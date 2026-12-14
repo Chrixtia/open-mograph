@@ -1,8 +1,8 @@
 # Anti-AI-Slop Art Direction & Studio Polish Standards
 
-Why do many LLM-generated Remotion videos look "AI-generated" even when their easing curves are smooth? Because motion physics alone cannot fix **fallback system fonts, debug telemetry copy, flat unreflected 3D primitives, and disconnected transitions.**
+Why do many LLM-generated Remotion videos look "AI-generated" even when their easing curves are smooth? Because motion physics alone cannot fix **fallback system fonts, debug telemetry copy, flat unreflected 3D primitives, plain lonely cards on empty solid backgrounds, repeated scene templates, and disconnected transitions.**
 
-Hold every commercial render to these five studio rules:
+Hold every commercial render to these seven studio rules:
 
 ---
 
@@ -44,3 +44,39 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 - **No disconnected crossfades:** Bridge every scene boundary physically (a centered pill wrapping a headline and tilting into a 3D card; locked optical zoom diving into an inner dark viewport; 3D camera squaring up `ry → 0°` so 3D slabs flatten into a 2D Swiss grid).
 - **No idle holds `> 0.6s`:** Keep zooms, cursor drags, Bézier handle interactions, or optical push-ins advancing briskly on beat.
 - **Seamless README Loops:** For looping showcase/README ads, match Frame `0` and the final frame to the exact same hero dot/pill geometry on the identical background color.
+
+---
+
+## 6. Zero Repeatable Hero Components (1-of-1 Scene Rule)
+
+Nothing marks a motion edit as "automated template output" faster than seeing the exact same player card, photo frame, or layout shell appear multiple times in one video with only the photo or text swapped.
+
+- **Hard Ban on Re-Mounting Hero Components:** Every act/scene in a video MUST introduce a **unique hero UI surface, visual motif, and compositional architecture**. Never reuse `<MusicCard>`, `<PhotoFrame>`, or `<MessageCard>` across two scenes of the same edit.
+- **What MAY Be Shared vs. What MUST Be Unique:**
+  - **Shared (Engine & Tiny System Atoms Only):** Low-level motion/typography utilities (`<Stage3D>`, `<Layer3D>`, `<FilmGrain>`, `<EditorialHeadline>`, `<OpticsCompensation>`) and tiny OS system chrome (`StatusBar`, `HomeIndicator`, cursor arrow, small vector icons).
+  - **Strictly 1-of-1 Per Scene:** The primary focal container, spatial layout, UI surface, and core interaction mechanic (`Act1`: Lock Screen, `Act2`: Photos Editor, `Act3`: iMessage Thread, `Act4`: System Alert → Fullscreen Live Lyrics, `Act5`: Home Screen Smart Stack Grid + Dock, `Act6`: NameDrop Contact Poster).
+- **Pre-Build Scene Uniqueness Matrix (Mandatory Before Writing JSX):** Draft a scene table verifying that no two scenes share the same:
+  1. Hero Component / File
+  2. OS Surface or Visual Motif
+  3. Lighting / Light-vs-Dark Mode Balance
+  4. Hero Interaction Mechanic
+
+---
+
+## 7. Authentic OS Visual Fidelity, Tall 9:19.5 Macro & Anti-Plainness
+
+Floating a shrunk `1:1` or tablet-shaped card inside empty blurred margins reads immediately as a boxy mockup rather than a real AE phone edit.
+
+- **Ban Boxy Floating Mobile Cards:** When editing mobile OS / app scenes inside a `1:1` (`1080×1080`) or `16:9` frame, build every screen at **true iPhone `9:19.5` proportions (`1080×2340` centered inside a `1480×2740` seamless edge-bleed plane)**. Keep the camera **zoomed in edge-to-edge (`1.15×–1.75×`, tilted `10°–20°`)** gliding smoothly vertically and diagonally across active regions (Clock → Notifications, Portrait → Saturation Dial, Search Bar → Result, Keyboard → Translation, Map Pin → Lyrics)—never floating tiny rounded frames with empty side gutters unless an explicit transition pull-back calls for it.
+- **Full-Bleed Layered Depth & CPU-Safe Glass:** Support translucent glass UI with 2D blurred wallpaper meshes (`filter: blur(28px)`) **behind** `<Stage3D>`, diagonal volumetric light beams, `<SpecularSweep>`, and crisp `1px` specular bevel hairlines.
+- **Authentic HIG Visual Contrast:** Match real Light Mode (`#FFFFFF`, `#F2F2F7`, `#E9E9EB`, `#007AFF`) AND Dark Mode (`#000000`, `#1C1C1E`, `#FFD60A`, `#FF453A`) tokens and native anatomy (curved SVG speech tails, QWERTY keyboards, dial rulers, swipe-to-trash buttons). See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
+
+---
+
+## 8. Literal Lyric-to-App Metaphors & Cross-App Ecosystem
+
+Top AE mograph editors don't force every beat through generic iOS system cards—they turn each spoken/sung phrase into a **literal interactive app pun** across the entire everyday software ecosystem:
+
+- **Cross-App Surprise:** Combine native OS UI (Lock Screen, iMessage, Mail Swipe-to-Trash, Find My Radar, Home Screen, Slide-to-Power-Off) with recognizable real-world apps (**Adobe Lightroom Color Mix**, **Safari/Google Search & Clear History**, **Google Translate**, **Instagram Double-Tap Heart**, **Spotify Repeat-1**, **Duolingo**, **Discord/Game Disconnect Errors**, **Windows BSOD**, **macOS PIN Lock**).
+- **Match Words to Native Mechanics:** *"Color it grey"* → Lightroom Orange Saturation slider `0 → -100`; *"forget you"* → Google Search + Safari `"Clear History"`; *"dearest Clementine"* → Google Translate Korean-to-English + tapping QWERTY keys; *"throw it away"* → iOS Mail red swipe-to-Trash; *"close enough to you"* → Find My 3D Precision Radar (`0.1 ft`); *"fall in love"* → Instagram double-tap heart burst; *"every time"* → Spotify `Repeat 1` glowing pulse.
+- **Diegetic Creator Watermarks:** Hide creator handles naturally inside authentic UI fields (Instagram author handle, iMessage contact subtitle, lock-screen disclaimer, BSOD URL, or slide-to-power-off fine print) instead of tacky floating corner stamps.
