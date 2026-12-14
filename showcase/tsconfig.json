@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "typeRoots": ["./node_modules/@types"],
+    "paths": {
+      "@open-mograph": ["../skills/open-mograph/scripts/kit/index.ts"],
+      "@open-mograph/*": ["../skills/open-mograph/scripts/kit/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "three": ["./node_modules/@types/three"],
+      "three/*": ["./node_modules/@types/three/*"],
+      "remotion": ["./node_modules/remotion"],
+      "@remotion/motion-blur": ["./node_modules/@remotion/motion-blur"],
+      "@remotion/three": ["./node_modules/@remotion/three"],
+      "@react-three/fiber": ["./node_modules/@react-three/fiber"]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "tests/**/*",
+    "../skills/open-mograph/scripts/kit/**/*"
+  ]
+}

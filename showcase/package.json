@@ -1,0 +1,36 @@
+{
+  "name": "open-mograph-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runnable 60fps Remotion + Three.js verification showcase for open-mograph",
+  "scripts": {
+    "studio": "npx remotion studio src/index.ts",
+    "typecheck": "npx tsc --noEmit",
+    "test": "NODE_PATH=./node_modules npx tsx --test tests/engine.test.ts",
+    "beat": "python3 scripts/gen_demo_beat.py",
+    "render:reel": "npx remotion render src/index.ts MasterReel out/master-reel-raw.mp4 --concurrency=2 --gl=swangle --codec=h264",
+    "mux": "python3 ../skills/open-mograph/scripts/open_mograph_cli.py mux out/master-reel-raw.mp4 public/demo-beat.mp3 out/master-reel.mp4",
+    "qa": "python3 ../skills/open-mograph/scripts/open_mograph_cli.py qa out/master-reel.mp4 --fps 15 --center 0.5 --max-static-run 6 --strict"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/roboto-flex": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.549",
+    "@remotion/motion-blur": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "remotion": "4.0.549",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.172.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
