@@ -50,3 +50,6 @@ Always visually inspect `open_mograph_cli.py sheet out/final.mp4 out/sheet_2fps.
 - Unintended font fallbacks widening rows
 - Blank Three.js WebGL frames
 - Overblown `DeepGlow` washing out legible glyphs
+- **Scene Uniqueness Audit:** Zero repeated hero UI components or recycled templates across acts (every scene introduces a bespoke 1-of-1 visual surface)
+- **Authentic OS Chrome, Tall `9:19.5` Macro & Cross-App Depth:** Real `1080×2340` edge-bleed phone proportions traversed by macro zoom/tilt (no squashed square iPad boxes), authentic Light/Dark chrome, SVG tails, dials, and layered depth
+- **Non-Latin / CJK & Emoji Glyphs:** Verify Hangul, Kanji, and OS emojis render cleanly (zero missing tofu boxes `□□□`) using installed fonts like `Noto Sans CJK KR` on pre-flight stills

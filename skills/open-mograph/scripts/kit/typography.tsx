@@ -695,7 +695,7 @@ export const CursorTypewriter: React.FC<CursorTypewriterProps> = ({
             style={{
               position: 'relative',
               display: 'inline-block',
-              padding: '2px 8px',
+              padding: '3px 15px 3px 10px',
               margin: '0 2px',
               borderRadius: 6,
               color: hp > 0.4 ? highlightTextColor : color,
