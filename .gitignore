@@ -1,0 +1,8 @@
+node_modules/
+showcase/out/
+showcase/public/generated/
+**/__pycache__/
+*.pyc
+.DS_Store
+*.log
+.env
