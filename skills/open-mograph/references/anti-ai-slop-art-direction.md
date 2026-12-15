@@ -2,7 +2,7 @@
 
 Why do many LLM-generated Remotion videos look "AI-generated" even when their easing curves are smooth? Because motion physics alone cannot fix **fallback system fonts, debug telemetry copy, flat unreflected 3D primitives, plain lonely cards on empty solid backgrounds, repeated scene templates, and disconnected transitions.**
 
-Hold every commercial render to these seven studio rules:
+Hold every commercial render to these ten studio rules:
 
 ---
 
@@ -67,7 +67,7 @@ Nothing marks a motion edit as "automated template output" faster than seeing th
 
 Floating a shrunk `1:1` or tablet-shaped card inside empty blurred margins reads immediately as a boxy mockup rather than a real AE phone edit.
 
-- **Ban Boxy Floating Mobile Cards:** When editing mobile OS / app scenes inside a `1:1` (`1080×1080`) or `16:9` frame, build every screen at **true iPhone `9:19.5` proportions (`1080×2340` centered inside a `1480×2740` seamless edge-bleed plane)**. Keep the camera **zoomed in edge-to-edge (`1.15×–1.75×`, tilted `10°–20°`)** gliding smoothly vertically and diagonally across active regions (Clock → Notifications, Portrait → Saturation Dial, Search Bar → Result, Keyboard → Translation, Map Pin → Lyrics)—never floating tiny rounded frames with empty side gutters unless an explicit transition pull-back calls for it.
+- **Ban Boxy Floating Mobile Cards:** When editing mobile OS / app scenes inside a `1:1` (`1080×1080`) or `16:9` frame, build every screen at **true iPhone `9:19.5` proportions (`1080×2340` centered inside a `1480×2740`–`1680×2940` seamless edge-bleed plane)**. Keep the camera **zoomed in edge-to-edge (`1.04×–1.45×`, tilted `9°–18°`, horizontal padding `84–104px`)** gliding smoothly across active regions without exposing clipped outer columns.
 - **Full-Bleed Layered Depth & CPU-Safe Glass:** Support translucent glass UI with 2D blurred wallpaper meshes (`filter: blur(28px)`) **behind** `<Stage3D>`, diagonal volumetric light beams, `<SpecularSweep>`, and crisp `1px` specular bevel hairlines.
 - **Authentic HIG Visual Contrast:** Match real Light Mode (`#FFFFFF`, `#F2F2F7`, `#E9E9EB`, `#007AFF`) AND Dark Mode (`#000000`, `#1C1C1E`, `#FFD60A`, `#FF453A`) tokens and native anatomy (curved SVG speech tails, QWERTY keyboards, dial rulers, swipe-to-trash buttons). See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
 
@@ -80,3 +80,25 @@ Top AE mograph editors don't force every beat through generic iOS system cards�
 - **Cross-App Surprise:** Combine native OS UI (Lock Screen, iMessage, Mail Swipe-to-Trash, Find My Radar, Home Screen, Slide-to-Power-Off) with recognizable real-world apps (**Adobe Lightroom Color Mix**, **Safari/Google Search & Clear History**, **Google Translate**, **Instagram Double-Tap Heart**, **Spotify Repeat-1**, **Duolingo**, **Discord/Game Disconnect Errors**, **Windows BSOD**, **macOS PIN Lock**).
 - **Match Words to Native Mechanics:** *"Color it grey"* → Lightroom Orange Saturation slider `0 → -100`; *"forget you"* → Google Search + Safari `"Clear History"`; *"dearest Clementine"* → Google Translate Korean-to-English + tapping QWERTY keys; *"throw it away"* → iOS Mail red swipe-to-Trash; *"close enough to you"* → Find My 3D Precision Radar (`0.1 ft`); *"fall in love"* → Instagram double-tap heart burst; *"every time"* → Spotify `Repeat 1` glowing pulse.
 - **Diegetic Creator Watermarks:** Hide creator handles naturally inside authentic UI fields (Instagram author handle, iMessage contact subtitle, lock-screen disclaimer, BSOD URL, or slide-to-power-off fine print) instead of tacky floating corner stamps.
+
+---
+
+## 9. Shallow-DOF Rack Focus Hierarchy (Zero Flat Uniform Sharpness)
+
+Rendering an entire 16-icon Home Screen, QWERTY keyboard, Mail inbox, or street map at 100% uniform optical crispness scatters the viewer's eye so the edit feels like a flat UI recording with no focal center.
+
+- **Separate Hero Planes (`Layer3D z > 0`) from Peripheral Chrome:** Lift the beat's focal banner, smart widget, notification, or photo card onto a raised foreground layer (`z: +40..+68` with deep contact shadow) above the base canvas (`z: 0`).
+- **Apply CPU-Safe Peripheral Defocus (`filter: blur(2.5px–6px)` + brightness/opacity falloff):** Softly blur surrounding iOS app grids, inactive keyboards, modal backgrounds, neighbor inbox rows, and map street geometry behind the sharp hero subject—**never** `backdropFilter` inside CSS 3D `preserve-3d`.
+- **Keep Auxiliary Controls Subordinate:** Soften secondary dials (`Luminance`/`Hue`) and inactive lyric lines (`opacity: 0.25–0.65`, slight blur) so the active hero word/control always reads in under `0.2s`.
+
+---
+
+## 10. Persistent Lyric & Headline Viewport Lock
+
+An aggressive camera pan can accidentally leave a scene's sung lyric **off-screen at frame `0`** (e.g., search bar at `localY = 230` when camera starts at `y = -650`) or **scroll the hero lyric off the top edge mid-beat** while dwelling on a filler UI row.
+
+- **Viewport Safety Bounds Formula:** For a tall canvas of height `H_phone` centered at `0` (`worldY = localY - H_phone / 2`), a camera centered at `camera.y` with zoom `Z` inside a viewport of height `H_view` shows:
+  `localY ∈ [camera.y + (H_phone / 2) - (H_view / (2 * Z)) + margin, camera.y + (H_phone / 2) + (H_view / (2 * Z)) - margin]`.
+  Verify mathematically that every scene's sung lyric / primary headline stays inside those bounds across **BOTH start and end frames** of its musical phrase!
+- **No Unwanted Filler Telemetry/Badges:** Never invent cheesy synthetic overlay tags like `"DETECTED MEMORY · NAME"` or floating lyric badges when authentic OS UI elements (the message bubble, search query, notification banner, translation card, or Spotify Live Lyrics card) can present the copy cleanly in-world.
+

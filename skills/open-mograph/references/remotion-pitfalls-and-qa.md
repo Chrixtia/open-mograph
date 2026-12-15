@@ -44,12 +44,18 @@ A slowly shifting background gradient or bottom audio waveform can push full-fra
 - **Black-Flash Detection:** Flags isolated dark frames (`luma < 8`) flanked by normal frames (`> 40`).
 - **Asymmetric Edge-Bleed Detection:** Flags camera shake/tilt clips exposing pure-black canvas borders.
 
+### Dual-Timestamp Pre-Flight Check (Early + Late Frame per Scene)
+Never validate a multi-scene edit from a single midpoint still per scene before rendering a full 30/60 fps timeline:
+- Render **at least two stills per key lyric/hero scene**—an **early frame** (`start + 20..40f`, verifying initial UI hooks like top search typing start cleanly inside frame) AND a **late frame** (`end - 35..50f`, verifying the active lyric did NOT scroll off the top edge or clip left/right under late zoom-ins).
+- Inspect `Layer3D` depth scenes (`blur` + raised hero layers) directly on Chromium SwANGLE stills to confirm foreground text and peripheral bokeh separate cleanly without `backdropFilter` artifacts.
+
 ### Visual Contact Sheet Checklist
 Always visually inspect `open_mograph_cli.py sheet out/final.mp4 out/sheet_2fps.png --fps 2` (plus a `6 fps` strip across transitions) for:
-- Clipped text near safe margins (`>= 6%` padding on all sides)
-- Unintended font fallbacks widening rows
-- Blank Three.js WebGL frames
-- Overblown `DeepGlow` washing out legible glyphs
+- Clipped text near tilted horizontal edges (keep `>= 84–104px` inner safe padding on full-width tilted `1080px` rows so `ry` foreshortening never slices edge letters/icons)
+- **Lyric Persistence & Viewport Lock:** Every spoken/sung lyric line stays continuously legible inside the viewport throughout its vocal phrase (zero silent off-screen typing bars or scrolled-off headers)
+- **Rack-Focus Focal Separation:** Dense grids, keyboards, and inbox lists visibly blur/soften behind the primary foreground subject rather than reading flat
+- Unintended font fallbacks widening rows, blank Three.js WebGL frames, or overblown `DeepGlow` washing out legible glyphs
 - **Scene Uniqueness Audit:** Zero repeated hero UI components or recycled templates across acts (every scene introduces a bespoke 1-of-1 visual surface)
 - **Authentic OS Chrome, Tall `9:19.5` Macro & Cross-App Depth:** Real `1080×2340` edge-bleed phone proportions traversed by macro zoom/tilt (no squashed square iPad boxes), authentic Light/Dark chrome, SVG tails, dials, and layered depth
 - **Non-Latin / CJK & Emoji Glyphs:** Verify Hangul, Kanji, and OS emojis render cleanly (zero missing tofu boxes `□□□`) using installed fonts like `Noto Sans CJK KR` on pre-flight stills
+
