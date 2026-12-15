@@ -30,12 +30,16 @@ export type StoryboardValidationResult = {
   warnings: string[];
 };
 
+const BANNED_SLIDE_TRANSITION_RE =
+  /\b(slide[- ]?(in|out|left|right|up|down|cut|transition)|carousel|push[- ]?transition|wipe[- ]?cut|hard[- ]?cut|crossfade[- ]?only)\b/i;
+
 /**
  * Deterministic Storyboard IR validator enforcing:
  * 1) 1-of-1 Scene Uniqueness (zero repeated heroSurface or interactionMechanic)
  * 2) Anti-PowerPoint max hold <= 0.6s
  * 3) Restrained <= 4-value core palette
  * 4) Full timeline frame bounds & continuity
+ * 5) Zero slide-deck / carousel transitions (continuous shared-element morphs)
  */
 export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResult => {
   const errors: string[] = [];
@@ -115,6 +119,16 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
     if (s.maxHoldFrames !== undefined && s.maxHoldFrames > maxAllowedHoldFrames) {
       errors.push(
         `Anti-PowerPoint hold violation in '${s.id}': maxHoldFrames=${s.maxHoldFrames} exceeds 0.6s (${maxAllowedHoldFrames}f @ ${doc.fps}fps).`
+      );
+    }
+
+    if (s.bridgeOut && BANNED_SLIDE_TRANSITION_RE.test(s.bridgeOut)) {
+      errors.push(
+        `Slide-deck transition violation in '${s.id}': bridgeOut '${s.bridgeOut}' uses a banned slide/carousel/hard-cut transition. Use a continuous shared-element transform morph instead.`
+      );
+    } else if (i < sorted.length - 1 && (!s.bridgeOut || !s.bridgeOut.trim())) {
+      warnings.push(
+        `Scene '${s.id}' omits bridgeOut; declare an explicit shared-element morph transform into '${sorted[i + 1].id}'.`
       );
     }
 

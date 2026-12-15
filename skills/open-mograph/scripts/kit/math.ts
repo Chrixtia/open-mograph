@@ -626,3 +626,159 @@ export const handoffEnterToTarget = (
   const u = clamp01((frame - startFrame) / duration);
   return evaluateHermiteSegment(u, duration, startVal, initialVelocity, endVal, 0);
 };
+
+const parseHexRgb = (hex: string): [number, number, number] => {
+  const clean = hex.trim().replace('#', '');
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16);
+    const g = parseInt(clean[1] + clean[1], 16);
+    const b = parseInt(clean[2] + clean[2], 16);
+    if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) return [r, g, b];
+  } else if (clean.length >= 6) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) return [r, g, b];
+  }
+  return [255, 255, 255];
+};
+
+/**
+ * Deterministic sRGB hex color interpolation (#RGB or #RRGGBB -> #RRGGBB).
+ */
+export const lerpHexColor = (hexA: string, hexB: string, t: number): string => {
+  const u = clamp01(t);
+  const [r0, g0, b0] = parseHexRgb(hexA);
+  const [r1, g1, b1] = parseHexRgb(hexB);
+  const toHex = (v: number): string =>
+    clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0').toUpperCase();
+  return `#${toHex(lerp(r0, r1, u))}${toHex(lerp(g0, g1, u))}${toHex(lerp(b0, b1, u))}`;
+};
+
+export type MorphBoxKeyframe = {
+  frame: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius?: number;
+  scale?: number;
+  rotate?: number;
+  opacity?: number;
+  bg?: string;
+  borderColor?: string;
+  mode?: KeyframeMode;
+  easing?: (t: number) => number;
+};
+
+export type MorphBoxState = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  radius: number;
+  scale: number;
+  rotate: number;
+  opacity: number;
+  bg: string;
+  borderColor: string;
+};
+
+/**
+ * Pure-2D Shared-Element Morph Evaluator:
+ * Continuously transforms position, size, corner radius, rotation, scale, opacity,
+ * and surface colors across keyframes without disjoint slide cuts.
+ */
+export const evalMorphBox = (
+  frame: number,
+  keyframes: MorphBoxKeyframe[]
+): MorphBoxState => {
+  if (!keyframes.length) {
+    return {
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 54,
+      radius: 27,
+      scale: 1,
+      rotate: 0,
+      opacity: 1,
+      bg: '#FFFFFF',
+      borderColor: '#FFFFFF',
+    };
+  }
+
+  const sorted = [...keyframes].sort((a, b) => a.frame - b.frame);
+  const normalized = sorted.map((k, idx) => {
+    const prevBg = idx > 0 ? undefined : '#FFFFFF';
+    const prevBorder = idx > 0 ? undefined : '#FFFFFF';
+    return {
+      ...k,
+      radius: k.radius ?? 24,
+      scale: k.scale ?? 1,
+      rotate: k.rotate ?? 0,
+      opacity: k.opacity ?? 1,
+      bg: k.bg ?? prevBg ?? '',
+      borderColor: k.borderColor ?? prevBorder ?? '',
+      resolvedMode: k.mode ?? (k.easing ? ('bezier' as KeyframeMode) : undefined),
+    };
+  });
+
+  // Forward-fill omitted optional colors across knots cleanly
+  for (let i = 0; i < normalized.length; i++) {
+    if (!normalized[i].bg) {
+      normalized[i].bg = i > 0 ? normalized[i - 1].bg : '#FFFFFF';
+    }
+    if (!normalized[i].borderColor) {
+      normalized[i].borderColor = i > 0 ? normalized[i - 1].borderColor : '#FFFFFF';
+    }
+  }
+
+  const makeTrack = (pick: (k: (typeof normalized)[number]) => number): Keyframe[] =>
+    normalized.map((k) => ({
+      frame: k.frame,
+      value: pick(k),
+      mode: k.resolvedMode,
+      easing: k.easing,
+    }));
+
+  const x = evalTrack(frame, makeTrack((k) => k.x));
+  const y = evalTrack(frame, makeTrack((k) => k.y));
+  const width = Math.max(1, evalTrack(frame, makeTrack((k) => k.width)));
+  const height = Math.max(1, evalTrack(frame, makeTrack((k) => k.height)));
+  const radius = Math.max(0, evalTrack(frame, makeTrack((k) => k.radius)));
+  const scale = Math.max(0.01, evalTrack(frame, makeTrack((k) => k.scale)));
+  const rotate = evalTrack(frame, makeTrack((k) => k.rotate));
+  const opacity = clamp01(evalTrack(frame, makeTrack((k) => k.opacity)));
+
+  let bg = normalized[0].bg;
+  let borderColor = normalized[0].borderColor;
+
+  if (normalized.length > 1) {
+    if (frame <= normalized[0].frame) {
+      bg = normalized[0].bg;
+      borderColor = normalized[0].borderColor;
+    } else if (frame >= normalized[normalized.length - 1].frame) {
+      const last = normalized[normalized.length - 1];
+      bg = last.bg;
+      borderColor = last.borderColor;
+    } else {
+      for (let i = 0; i < normalized.length - 1; i++) {
+        const k0 = normalized[i];
+        const k1 = normalized[i + 1];
+        if (frame >= k0.frame && frame <= k1.frame) {
+          const dt = Math.max(1e-6, k1.frame - k0.frame);
+          const u = clamp01((frame - k0.frame) / dt);
+          const ease = k0.easing ?? AE_EASE.aeFlowMid;
+          const ct = k0.mode === 'hold' ? (u >= 1 ? 1 : 0) : ease(u);
+          bg = lerpHexColor(k0.bg, k1.bg, ct);
+          borderColor = lerpHexColor(k0.borderColor, k1.borderColor, ct);
+          break;
+        }
+      }
+    }
+  }
+
+  return {x, y, width, height, radius, scale, rotate, opacity, bg, borderColor};
+};
+

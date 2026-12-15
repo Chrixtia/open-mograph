@@ -17,9 +17,18 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 ---
 
-## Edge-Bleed `1080×2340` (`9:19.5`) Tall Phone Macro Architecture
+## Pure 2D Continuous Morph Mode (Flat Apple HIG Standard)
 
-When rendering mobile OS edits inside a `1080×1080` square (or `16:9`) frame, **never shrink the iPhone into a square floating card**:
+When the user asks for **Pure 2D** (or whenever building flat UI hero commercials without perspective skew), stay **strictly orthographic (`0°` 3D tilt)**:
+
+1. **Zero Perspective / Zero 3D Rotation:** Render inside `<Stage2D>` (NEVER `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or canvas shear transforms).
+2. **Single-Canvas Morph Chains (`evalMorphBox` + `<MorphBox2D>`):** Never mount disjoint `<Sequence>` slides that push left/right. Keep 1–2 primary hero containers alive from Frame `0` to the loop end—expanding Dynamic Island → Notification → iMessage Window, detaching a blue bubble → Spotlight Search bar while morphing Light → Dark `#1C1C20`, splitting `1 → 3` into Control Center tiles, and merging `3 → 1` back into the exact Frame `0` pill.
+
+---
+
+## Edge-Bleed `1080×2340` (`9:19.5`) Tall Phone Macro Architecture (Opt-In 3D)
+
+When rendering mobile OS macro edits with oblique 3D tilts inside a `1080×1080` square (or `16:9`) frame, **never shrink the iPhone into a square floating card**:
 
 1. **Seamless Coordinate Plane:** Author scenes inside a `<TallPhoneCanvas>` outer surface bleed of **`1680×2940`** (`PHONE_BLEED = 300`) containing the centered **`1080×2340`** authentic iPhone UI layout safe column with `84–104px` inner safe horizontal padding so oblique tilts never clip edge icons or characters.
 2. **Macro Pan & Tilt Camera Choreography:** Drive `evalCameraRig3D` at **`zoom: 1.04–1.35`**, oblique tilt **`rx: 9°–15°`**, **`ry: -14°–+14°`**, keeping the primary lyric/action safely centered throughout its vocal window rather than panning past it mid-phrase.

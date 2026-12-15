@@ -5,15 +5,15 @@
 [![CI](https://github.com/Chrixtia/open-mograph/actions/workflows/ci.yml/badge.svg)](https://github.com/Chrixtia/open-mograph/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-5%20Published-FF3B1D)](./skills)
-[![QA Benchmark](https://img.shields.io/badge/QA%20Benchmark-100%2F100%20PASS-16A34A)](#verified-benchmark-scoreboard)
+[![QA Benchmark](https://img.shields.io/badge/QA%20Benchmark-98%2F100%20PASS-16A34A)](#verified-benchmark-scoreboard)
 
 `open-mograph` turns any AI coding assistant, MCP bot, or browser artifact model into an After Effects motion studio—replacing flat slides and dead-stop AI templates with **C¹ through-velocity splines & analytical springs**, **exponential `< 0.01 px` locked optical zoom**, **3-tier axis-snapped velocity blur**, **elevated `Layer3D` shallow-DOF rack focus**, **procedural 48 kHz stereo foley (`whoosh`, `impact`, `ui_tap`, `chime`)**, **declarative Storyboard IR verification**, and an **anti-PowerPoint `0–100` benchmark gate**.
 
 <p align="center">
-  <img src="./assets/open-mograph-preview.gif" alt="open-mograph v2 15s 2.5D Spatial iOS launch preview with procedural SFX and 100/100 QA score" width="800" />
+  <img src="./assets/open-mograph-preview.gif" alt="open-mograph v2 15s Pure-2D Continuous iOS Morph preview with procedural SFX and 98/100 STRICT QA score" width="800" />
 </p>
 
-> **Try Zero-Install Live Playground:** Open [`playground/index.html`](./playground/index.html) in any browser for 60 fps **2.5D iOS Spatial Stage**, Editorial Kinetic Type, and Vox Data-Viz scenes with live Speed HUD, WebAudio SFX, and 1-click WebM export (`5.7 KB` gzipped [`open-mograph-html.min.js`](./dist/open-mograph-html.min.js)).
+> **Try Zero-Install Live Playground:** Open [`playground/index.html`](./playground/index.html) in any browser for 60 fps **Pure 2D iOS Morph Stage**, Editorial Kinetic Type, and Vox Data-Viz scenes with live Speed HUD, WebAudio SFX, and 1-click WebM export (`6.3 KB` gzipped [`open-mograph-html.min.js`](./dist/open-mograph-html.min.js)).
 
 ---
 
@@ -28,7 +28,7 @@ Every coding-agent rule, prompt pack, `llms.txt` index, and `.skill` bundle is a
 | **Claude Desktop / Claude.ai Projects** | Upload [`dist/open-mograph.skill`](./dist/open-mograph.skill) or paste [`dist/prompt-packs/open-mograph-full.md`](./dist/prompt-packs/open-mograph-full.md) |
 | **xAI Grok Build (CLI)** | Run `npx skills add Chrixtia/open-mograph` or use the included [`.grok/workflows/open-mograph.js`](./.grok/workflows/open-mograph.js) workflow + `npx @open-mograph/mcp` |
 | **Grok Bot / ChatGPT Connectors / Remote Meta Muse** | Start open-source Streamable HTTP MCP: `npx @open-mograph/mcp --http --port 3333 --token YOUR_SECRET` and connect `http://127.0.0.1:3333/mcp` |
-| **ChatGPT Custom GPT / Gemini Gems / Grok Custom Instructions** | Paste [`dist/prompt-packs/open-mograph-lite.md`](./dist/prompt-packs/open-mograph-lite.md) (`3,595` chars — fits strict `<= 7.5k` character limits) |
+| **ChatGPT Custom GPT / Gemini Gems / Grok Custom Instructions** | Paste [`dist/prompt-packs/open-mograph-lite.md`](./dist/prompt-packs/open-mograph-lite.md) (`3,638` chars — fits strict `<= 7.5k` character limits) |
 | **Chat-Only Web AIs (No Node/Remotion)** | Give the model [`llms.txt`](./llms.txt) or [`open-mograph-web-canvas`](./skills/open-mograph-web-canvas/SKILL.md) to emit a single `.html` artifact using `dist/open-mograph-html.min.js` |
 
 ---
@@ -90,17 +90,17 @@ Connects cleanly over **`stdio`** (`npx @open-mograph/mcp`) or **Streamable HTTP
 
 ## Verified Benchmark Scoreboard
 
-Real measured audit from `node packages/cli/dist/cli.js benchmark showcase/out/commercial-ios-v2.mp4 --beat-sync showcase/src/beat-sync.json --strict`:
+Real measured audit from `node packages/cli/dist/cli.js benchmark showcase/out/commercial-2d-morph.mp4 --beat-sync showcase/src/beat-sync.json --strict`:
 
-| Metric | CommercialAd 2.5D iOS Result | Gate |
+| Metric | CommercialAd Pure-2D iOS Morph Result | Gate |
 | :--- | :--- | :--- |
-| **Open-Mograph Quality Score** | **`100 / 100` (`PASS`)** | `>= 80 / 100` |
-| **Score Breakdown** | `flow=29.7/30`, `continuity=25/25`, `beat=20/20`, `hygiene=15/15`, `contrast=10/10` | Per-pillar check |
-| **Center Crop (`50%×50%`) Motion** | `mean_diff = 9.963`, `near_static = 0.45%` | Anti-static center lock |
-| **Full Frame Motion** | `mean_diff = 6.420`, `near_static = 0.00%` | Zero frozen slides |
-| **Beat-to-Motion Correlation** | **`70%`** (`60 fps` 128.57 BPM strong kicks & procedural 48 kHz iOS foley) | `±0.15s` peak lock |
+| **Open-Mograph Quality Score** | **`98 / 100` (`PASS`)** | `>= 80 / 100` |
+| **Score Breakdown** | `flow=29/30`, `continuity=25/25`, `beat=20/20`, `hygiene=15/15`, `contrast=8.5/10` | Per-pillar check |
+| **Center Crop (`50%×50%`) Motion** | `mean_diff = 5.477`, `near_static = 1.34%` | Anti-static center lock |
+| **Full Frame Motion** | `mean_diff = 3.315`, `near_static = 2.23%` | Zero frozen slides |
+| **Beat-to-Motion Correlation** | **`82%`** (`60 fps` 128.57 BPM strong kicks & procedural 48 kHz iOS foley) | `±0.15s` peak lock |
 | **Defects (`Dead Stops` / `Black Flashes` / `Edge Bleeds`)** | **`0` / `0` / `0`** | Strict zero-tolerance |
-| **Cross-AI Adapter Sync & Unit Tests** | `npm run sync:check` **`0` drift** · `5` skills · full workspace suite **`PASS`** | CI verified on push |
+| **Cross-AI Adapter Sync & Unit Tests** | `npm run sync:check` **`0` drift** · `5` skills · full workspace suite **`PASS`** (`26/26`) | CI verified on push |
 
 ---
 
@@ -111,7 +111,7 @@ npm install
 npm run build
 npm test
 npm --workspace=showcase run typecheck
-node packages/cli/dist/cli.js benchmark showcase/out/commercial-ios-v2.mp4 --beat-sync showcase/src/beat-sync.json --strict
+node packages/cli/dist/cli.js benchmark showcase/out/commercial-2d-morph.mp4 --beat-sync showcase/src/beat-sync.json --strict
 ```
 
 ## License

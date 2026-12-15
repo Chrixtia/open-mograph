@@ -189,3 +189,176 @@ export const MorphContainer: React.FC<MorphContainerProps> = ({
     </div>
   );
 };
+
+export type Stage2DProps = {
+  camera?: {
+    state: Pick<CameraState3D, 'x' | 'y' | 'rz' | 'zoom'>;
+    velocity: CameraVelocity3D;
+  };
+  background?: string;
+  overscan?: number;
+  velocityBlur?: boolean;
+  shutterAngle?: number;
+  maxBlurPx?: number;
+  children: React.ReactNode;
+};
+
+const ZERO_VEL_2D: CameraVelocity3D = {
+  vx: 0,
+  vy: 0,
+  vz: 0,
+  vrx: 0,
+  vry: 0,
+  vrz: 0,
+  vLogZoom: 0,
+  speed2D: 0,
+  angleDeg: 0,
+};
+
+/**
+ * Stage2D: Flat orthographic Pure-2D viewport wrapper locked strictly to rx=0, ry=0
+ * (no CSS perspective or 3D tilt distortion), centered at viewport midpoint.
+ */
+export const Stage2D: React.FC<Stage2DProps> = ({
+  camera,
+  background = 'transparent',
+  overscan = 1.0,
+  velocityBlur = true,
+  shutterAngle = 180,
+  maxBlurPx = 28,
+  children,
+}) => {
+  const {width, height} = useVideoConfig();
+  const viewport = {width, height};
+  const cam2d = camera?.state ?? {x: 0, y: 0, rz: 0, zoom: 1};
+  const vel2d = camera?.velocity ?? ZERO_VEL_2D;
+
+  const fullState: CameraState3D = {
+    x: cam2d.x,
+    y: cam2d.y,
+    z: 0,
+    rx: 0,
+    ry: 0,
+    rz: cam2d.rz,
+    zoom: cam2d.zoom,
+    logZoom: Math.log(Math.max(1e-4, cam2d.zoom)),
+    focalLength: 1100,
+    focusZ: 0,
+  };
+
+  const worldTransform = [
+    Math.abs(cam2d.rz) > 1e-4 ? `rotate(${(-cam2d.rz).toFixed(4)}deg)` : '',
+    `scale(${cam2d.zoom.toFixed(6)})`,
+    `translate3d(${(-cam2d.x).toFixed(3)}px, ${(-cam2d.y).toFixed(3)}px, 0)`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const stageBody = (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width,
+        height,
+        transform: overscan !== 1 ? `scale(${overscan})` : undefined,
+        transformOrigin: '50% 50%',
+        overflow: 'hidden',
+      }}
+    >
+      <div
+        style={{
+          position: 'absolute',
+          left: width / 2,
+          top: height / 2,
+          width: 0,
+          height: 0,
+          transform: worldTransform,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+
+  return (
+    <Camera3DProvider state={fullState} velocity={vel2d} viewport={viewport}>
+      <AbsoluteFill style={{background, overflow: 'hidden'}}>
+        {velocityBlur ? (
+          <VelocityBlur shutterAngle={shutterAngle} maxBlurPx={maxBlurPx}>
+            {stageBody}
+          </VelocityBlur>
+        ) : (
+          stageBody
+        )}
+      </AbsoluteFill>
+    </Camera3DProvider>
+  );
+};
+
+export type MorphBox2DProps = {
+  box: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    radius: number;
+    scale: number;
+    rotate: number;
+    opacity: number;
+    bg: string;
+    borderColor: string;
+  };
+  shadow?: string | boolean;
+  padding?: number | string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+};
+
+/**
+ * MorphBox2D: Centered Pure-2D shared-element container driven directly by evalMorphBox().
+ * Zero CSS 3D tilt and zero backdropFilter.
+ */
+export const MorphBox2D: React.FC<MorphBox2DProps> = ({
+  box,
+  shadow = true,
+  padding = 0,
+  style,
+  children,
+}) => {
+  const clampedRadius = Math.min(
+    box.radius,
+    Math.min(box.width, box.height) / 2
+  );
+  const resolvedShadow =
+    typeof shadow === 'string'
+      ? shadow
+      : shadow
+        ? '0 8px 24px rgba(10,10,14,0.10), 0 24px 56px rgba(10,10,14,0.16)'
+        : undefined;
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: box.width,
+        height: box.height,
+        padding,
+        borderRadius: clampedRadius,
+        background: box.bg,
+        border: `1.5px solid ${box.borderColor}`,
+        opacity: box.opacity,
+        boxShadow: resolvedShadow,
+        overflow: 'hidden',
+        transform: `translate(-50%, -50%) translate3d(${box.x.toFixed(2)}px, ${box.y.toFixed(2)}px, 0) rotate(${box.rotate.toFixed(3)}deg) scale(${box.scale.toFixed(4)})`,
+        transformOrigin: '50% 50%',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+

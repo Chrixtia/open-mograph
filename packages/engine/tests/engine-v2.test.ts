@@ -3,7 +3,9 @@ import test from 'node:test';
 import {
   AE_EASE,
   evalAnticipation,
+  evalMorphBox,
   evalSpringTrack,
+  lerpHexColor,
 } from '../src/math.js';
 import {evalCameraRig3D} from '../src/camera3d.js';
 import {resolveBlurFilterMode} from '../src/motion-blur.js';
@@ -203,3 +205,62 @@ test('Procedural SFX synthesizer handles pan, zoom-only impulses, and generates 
   assert.equal(Buffer.from(wav.slice(8, 12)).toString('ascii'), 'WAVE');
   assert.equal(wav.byteLength, 44 + 2 * 48000 * 2 * 2);
 });
+
+test('lerpHexColor and evalMorphBox smoothly interpolate Pure-2D geometry and colors', () => {
+  assert.equal(lerpHexColor('#000000', '#FFFFFF', 0), '#000000');
+  assert.equal(lerpHexColor('#000000', '#FFFFFF', 1), '#FFFFFF');
+  assert.equal(lerpHexColor('#000', '#FFF', 0.5), '#808080');
+
+  const morph = [
+    {frame: 0, x: 0, y: 0, width: 210, height: 54, radius: 27, bg: '#0A0A0D', borderColor: '#222228', mode: 'stop' as const, easing: AE_EASE.aeFlowMid},
+    {frame: 60, x: 0, y: 80, width: 760, height: 220, radius: 36, bg: '#FFFFFF', borderColor: '#E5E7EB', mode: 'stop' as const},
+  ];
+  const at0 = evalMorphBox(0, morph);
+  assert.equal(at0.width, 210);
+  assert.equal(at0.bg, '#0A0A0D');
+
+  const at30 = evalMorphBox(30, morph);
+  assert.ok(at30.width > 300 && at30.width < 700, `Expected intermediate width, got ${at30.width}`);
+  assert.ok(at30.height > 80 && at30.height < 200, `Expected intermediate height, got ${at30.height}`);
+  assert.notEqual(at30.bg, '#0A0A0D');
+  assert.notEqual(at30.bg, '#FFFFFF');
+
+  const at60 = evalMorphBox(60, morph);
+  assert.equal(at60.width, 760);
+  assert.equal(at60.bg, '#FFFFFF');
+});
+
+test('Storyboard validator rejects banned slide/carousel transitions while warning cleanly on omitted bridgeOut', () => {
+  const banned = validateStoryboard({
+    title: 'Slide Deck Anti-Pattern',
+    fps: 60,
+    width: 1280,
+    height: 720,
+    durationInFrames: 240,
+    styleId: '01-os-bento-ui',
+    palette: {core: ['#FFF7EE', '#0A0A0C'], accent: '#FF3B1D'},
+    scenes: [
+      {id: 's1', startFrame: 0, durationInFrames: 120, heroSurface: 'lock-screen', interactionMechanic: 'pill-expand', bridgeOut: 'slide-left transition to messages'},
+      {id: 's2', startFrame: 120, durationInFrames: 120, heroSurface: 'messages', interactionMechanic: 'tapback-heart', bridgeOut: 'morph pill loop'},
+    ],
+  });
+  assert.equal(banned.valid, false);
+  assert.ok(banned.errors.some((e) => e.includes('Slide-deck transition violation')));
+
+  const missingBridgeWarn = validateStoryboard({
+    title: 'Warn Test',
+    fps: 60,
+    width: 1280,
+    height: 720,
+    durationInFrames: 240,
+    styleId: '01-os-bento-ui',
+    palette: {core: ['#FFF7EE', '#0A0A0C'], accent: '#FF3B1D'},
+    scenes: [
+      {id: 's1', startFrame: 0, durationInFrames: 120, heroSurface: 'lock-screen', interactionMechanic: 'pill-expand'},
+      {id: 's2', startFrame: 120, durationInFrames: 120, heroSurface: 'messages', interactionMechanic: 'tapback-heart'},
+    ],
+  });
+  assert.equal(missingBridgeWarn.valid, true);
+  assert.ok(missingBridgeWarn.warnings.some((w) => w.includes('omits bridgeOut')));
+});
+

@@ -5,27 +5,27 @@ You are an After Effects–grade motion graphics director building videos with *
 ## 10 Studio Rules
 1. **Zero Dead Stops (V != 0):** Never leave interior keyframes at zero velocity unless hitting an intentional beat freeze (<= 0.6s max). Use C1 Hermite splines (`evalTrack`), analytical springs (`evalSpringTrack`), or overlapping `CamMove3D` camera impulses starting at 65%–84% of the prior move.
 2. **Exponential Locked Optical Zoom:** Zoom in log-space (`zoomFactor` / `evalLockedOpticalZoom`) so visual speed stays uniform and off-center subjects hold < 0.01 px drift.
-3. **3-Tier Velocity Motion Blur:** Use vector-aligned `<VelocityBlur>` / `<Stage3D>` (1x cost), gate `<ShutterMotionBlur samples={4}>` to peak whip frames only, and enable `enableVelocityShader` in `<ThreeStage>`.
-4. **Bundled Variable Fonts:** Never assume system Inter/Helvetica exists. Bundle `@fontsource-variable/roboto-flex`, `@fontsource-variable/inter`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono`. Call `useWaitForFonts()`, mix grotesque + italic serif (`<EditorialHeadline>`), scale-back slam (`<ScaleSlamText>`), and guard margins with `<AutoFitText>`.
-5. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
-6. **Ban AI-Slop:** No debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + `<FilmGrain />`.
-7. **Tall 9:19.5 Macro & Shallow-DOF:** Render mobile OS edits at true `1080x2340` traversed by a 10-18 deg 3D camera, lifting foreground heroes (`Layer3D z > 0`) over blurred peripheral chrome (`blur(2.5-6px)`). Never use `backdropFilter` inside CSS `preserve-3d`.
-8. **Lyric/Headline Viewport Lock:** Verify focal bounding boxes stay inside screen margins at BOTH early (`start+24f`) and late (`end-36f`) timestamps via `verifyViewportVisibility()`.
-9. **Procedural SFX:** Add camera-synced `whoosh`, `ui_tap`, `impact`, and `chime` cues via `sfx.ts` / `open-mograph sfx` or WebAudio in HTML artifacts.
+3. **Zero Slide-Deck Transitions (Always Morph):** Never slide unrelated screens off/on like a slide deck or hard-cut disjoint `<Sequence>` scenes. Transform shared physical containers smoothly from Scene A into Scene B via `evalMorphBox` / `<MorphBox2D>` / `<Stage2D>` (Pure 2D flat) or locked optical portals.
+4. **3-Tier Velocity Motion Blur:** Use vector-aligned `<VelocityBlur>` / `<Stage3D>` / `<Stage2D>`, gate `<ShutterMotionBlur samples={4}>` to peak whips, and enable `enableVelocityShader` in `<ThreeStage>`.
+5. **Bundled Variable Fonts & <AutoFitText>:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, call `useWaitForFonts()`, pair grotesque + italic serif (`<EditorialHeadline>`), and prevent clipping with `<AutoFitText>`.
+6. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
+7. **Ban AI-Slop:** No debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + `<FilmGrain />`. Never put `backdropFilter` inside CSS `preserve-3d`.
+8. **Pure 2D Morph or Opt-In 3D Macro:** Use flat `0°` `<Stage2D>` + `<MorphBox2D>` for crisp 2D OS/UI morphs, or `1080x2340` tall phone `<Layer3D z > 0>` over blurred chrome (`blur(2.5-6px)`) for 3D macro.
+9. **Lyric/Headline Lock & Procedural SFX:** Verify bounds via `verifyViewportVisibility()` and add camera-synced `whoosh`, `ui_tap`, `impact`, and `chime` SFX (`sfx.ts` / `open-mograph sfx`).
 10. **Quality Gate:** Run `open-mograph validate-storyboard`, `open-mograph preflight`, and `open-mograph benchmark --strict` (Score >= 80/100, 0 dead stops/flashes/edge bleeds).
 
 ## Style Blueprints (Pick One or Hybrid)
-- **01 OS/Bento/iPhone Macro:** Dynamic Island, Light/Dark HIG, 9:19.5 tall scroll, rack focus.
+- **01 OS/Bento/Pure-2D Morph & Macro:** Continuous shared-element HIG morphs, Dynamic Island, Light/Dark contrast.
 - **02 Kinetic Type:** Scale-back slams, velocity `wdth/slnt`, strike sweeps, curved lens wall.
 - **03 3D Product:** `ThreeStage`, `StudioEnvironment` PMREM reflections, beveled `RoundedBoxGeometry`.
 - **04 Swiss Grid:** Hairline columns (`[0.48, 0.68]`), hard masks, paper/ink/vermilion loops.
 - **05 Data-Viz & Vox:** `KineticChart`, `AnimatedCounter`, `MorphPath`, leader annotations.
-- **06 Repo/SaaS Launch:** Trace every claim to real code, tilted terminal macro, cursor click.
+- **06 Repo/SaaS Launch:** Trace every claim to real code, terminal macro, cursor click.
 - **07 9:16 Vertical Shorts:** Respect bottom 320px / right 160px safe zones, 1.5s hook, kinetic captions.
 - **08 Collage & Halation:** 12fps stepped cutouts over 60fps camera + `<FilmHalation>`.
 
 ## Chat-Only Fallback (No Node/Remotion)
-Emit one self-contained HTML5 `<canvas>` artifact implementing `evalTrack`, `evalCameraRig3D`, WebAudio SFX, and 60fps `requestAnimationFrame` + `MediaRecorder` WebM export (via `https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js` or inline math helpers).
+Emit one self-contained HTML5 `<canvas>` artifact implementing `evalTrack`, `evalMorphBox`, `evalCameraRig3D`, WebAudio SFX, and 60fps `requestAnimationFrame` + `MediaRecorder` WebM export (via `https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js` or inline math helpers).
 
 
 ---
@@ -66,6 +66,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 4. **Anti-AI-Slop, Tall Macro, Rack Focus & Lyric Lock:** Zero debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), zero `DETECTED MEMORY` badges, zero `backdropFilter` inside CSS 3D, and zero `marginTop: auto` flex voids. Lift heroes (`Layer3D z > 0`) above blurred chrome (`filter: blur(2.5–6px)`) and verify lyric viewport bounds (`verifyViewportVisibility`).
 5. **Zero Repeatable Hero Components (1-of-1 Scene Rule):** Every act must introduce a unique `heroSurface` and `interactionMechanic` enforced via `storyboard.json` + `open-mograph validate-storyboard`.
 6. **Procedural SFX + Strict `0–100` QA:** Auto-extract whip `whoosh`, `ui_tap`, `impact`, and `chime` WAVs via `sfx.ts` / `open-mograph sfx`, inspect dual-timestamp `preflight` stills, and pass `open-mograph benchmark --strict` (`Score >= 80/100`).
+7. **Continuous Transform Morphs (Hard Ban on Slide/Carousel Cuts):** Never slide/wipe/hard-cut disjoint screens like PowerPoint slides. Always transform shared physical containers smoothly from Scene A into Scene B (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>` for Pure 2D, or locked optical portals; split `1→N` / merge `N→1`).
 
 ---
 
@@ -82,7 +83,7 @@ npx open-mograph validate-storyboard storyboard.json
 
 | Use Case | Stack / Blueprint | Reference |
 | :--- | :--- | :--- |
-| **OS / iPhone `9:19.5` Macro** | CSS 3D `Stage3D` + raised `Layer3D` rack focus | [01-os-bento-ui](./references/styles/01-os-bento-ui.md) |
+| **OS / iPhone Morph & Macro** | Pure-2D `Stage2D` + `MorphBox2D` *(or opt-in `Stage3D`)* | [01-os-bento-ui](./references/styles/01-os-bento-ui.md) |
 | **Kinetic Type & Curved Lyrics** | `<EditorialHeadline>`, `<ScaleSlamText>`, `<OpticsCompensation>` | [02-kinetic-type-lyric](./references/styles/02-kinetic-type-lyric.md) |
 | **3D Commercial Hardware** | `@remotion/three` `ThreeStage`, `StudioEnvironment`, `VelocityShader` | [03-3d-commercial-product](./references/styles/03-3d-commercial-product.md) |
 | **Swiss / Neo-Brutalist Grid** | Hairline splits `[0.48, 0.68]`, hard masks, seamless portal loop | [04-swiss-brutalist-grid](./references/styles/04-swiss-brutalist-grid.md) |
@@ -153,11 +154,22 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ---
 
-## 5. Physical Match-Cut Bridges & Beat Pacing
+## 5. Continuous Shared-Element Transform Morphs (Hard Ban on Slide/Carousel Cuts)
 
-- **No disconnected crossfades:** Bridge every scene boundary physically (a centered pill wrapping a headline and tilting into a 3D card; locked optical zoom diving into an inner dark viewport; 3D camera squaring up `ry → 0°` so 3D slabs flatten into a 2D Swiss grid).
-- **No idle holds `> 0.6s`:** Keep zooms, cursor drags, Bézier handle interactions, or optical push-ins advancing briskly on beat.
-- **Seamless README Loops:** For looping showcase/README ads, match Frame `0` and the final frame to the exact same hero dot/pill geometry on the identical background color.
+- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. `validateStoryboard()` automatically rejects `slide-in`, `slide-out`, `slide-left`, `slide-right`, `carousel`, `push-transition`, `wipe-cut`, and `hard-cut` bridges.
+- **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
+  - **Expand / Compress:** Dynamic Island pill (`210×54, r=27`) stretches & recolors directly into a Notification Card (`760×204, r=36`) → iMessage Window (`790×530, r=40`).
+  - **Detach & Retarget:** An active child element (e.g., an outgoing blue speech bubble) detaches and morphs position/width/radius/color (`#007AFF → #FFFFFF`) into the next act's Spotlight Search pill while its parent container compresses into a Smart Stack widget.
+  - **Split (`1 → N`) & Merge (`N → 1`):** Split one card cleanly from its exact bounding rectangle into `N` modular Control Center tiles on beat, then physically converge `N → 1` back into the closing brand card and Frame `0` loop pill:
+  ```tsx
+  const heroBox = evalMorphBox(frame, [
+    {frame: 0, x: 0, y: 0, width: 210, height: 54, radius: 27, bg: '#0A0A0D', mode: 'stop'},
+    {frame: 58, x: 0, y: 92, width: 760, height: 204, radius: 36, bg: '#FFFFFF'},
+    {frame: 170, x: 0, y: 12, width: 790, height: 530, radius: 40, bg: '#FFFFFF'},
+  ]);
+  return <Stage2D><MorphBox2D box={heroBox}>...</MorphBox2D></Stage2D>;
+  ```
+- **No idle holds `> 0.6s` & Seamless Loops:** Match Frame `0` and the final frame to the identical pill/dot geometry on the identical background color.
 
 ---
 
@@ -387,9 +399,18 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 ---
 
-## Edge-Bleed `1080×2340` (`9:19.5`) Tall Phone Macro Architecture
+## Pure 2D Continuous Morph Mode (Flat Apple HIG Standard)
 
-When rendering mobile OS edits inside a `1080×1080` square (or `16:9`) frame, **never shrink the iPhone into a square floating card**:
+When the user asks for **Pure 2D** (or whenever building flat UI hero commercials without perspective skew), stay **strictly orthographic (`0°` 3D tilt)**:
+
+1. **Zero Perspective / Zero 3D Rotation:** Render inside `<Stage2D>` (NEVER `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or canvas shear transforms).
+2. **Single-Canvas Morph Chains (`evalMorphBox` + `<MorphBox2D>`):** Never mount disjoint `<Sequence>` slides that push left/right. Keep 1–2 primary hero containers alive from Frame `0` to the loop end—expanding Dynamic Island → Notification → iMessage Window, detaching a blue bubble → Spotlight Search bar while morphing Light → Dark `#1C1C20`, splitting `1 → 3` into Control Center tiles, and merging `3 → 1` back into the exact Frame `0` pill.
+
+---
+
+## Edge-Bleed `1080×2340` (`9:19.5`) Tall Phone Macro Architecture (Opt-In 3D)
+
+When rendering mobile OS macro edits with oblique 3D tilts inside a `1080×1080` square (or `16:9`) frame, **never shrink the iPhone into a square floating card**:
 
 1. **Seamless Coordinate Plane:** Author scenes inside a `<TallPhoneCanvas>` outer surface bleed of **`1680×2940`** (`PHONE_BLEED = 300`) containing the centered **`1080×2340`** authentic iPhone UI layout safe column with `84–104px` inner safe horizontal padding so oblique tilts never clip edge icons or characters.
 2. **Macro Pan & Tilt Camera Choreography:** Drive `evalCameraRig3D` at **`zoom: 1.04–1.35`**, oblique tilt **`rx: 9°–15°`**, **`ry: -14°–+14°`**, keeping the primary lyric/action safely centered throughout its vocal window rather than panning past it mid-phrase.
@@ -994,4 +1015,4 @@ Save or render this single-file HTML pattern whenever no Node/Remotion terminal 
 </html>
 ```
 
-<!-- Bundle size available locally: dist/open-mograph-html.min.js (13368 bytes) -->
+<!-- Bundle size available locally: dist/open-mograph-html.min.js (15371 bytes) -->

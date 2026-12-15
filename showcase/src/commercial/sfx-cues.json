@@ -2,72 +2,72 @@
   {
     "type": "chime",
     "timeSec": 0.47,
-    "durationSec": 0.36,
+    "durationSec": 0.34,
     "gain": 0.56,
     "pan": 0,
     "pitchHz": 987.77
   },
   {
     "type": "ui_tap",
-    "timeSec": 0.92,
+    "timeSec": 1.13,
     "durationSec": 0.09,
     "gain": 0.62,
-    "pan": -0.1,
+    "pan": -0.08,
     "pitchHz": 880
   },
   {
     "type": "whoosh",
-    "timeSec": 2.65,
-    "durationSec": 0.34,
-    "gain": 0.68,
-    "pan": 0.22,
-    "intensity": 0.85
+    "timeSec": 2.8,
+    "durationSec": 0.36,
+    "gain": 0.7,
+    "pan": 0.2,
+    "intensity": 0.86
   },
   {
     "type": "ui_tap",
-    "timeSec": 2.95,
+    "timeSec": 3.23,
     "durationSec": 0.08,
     "gain": 0.58,
-    "pan": -0.25,
+    "pan": -0.24,
     "pitchHz": 920
   },
   {
     "type": "ui_tap",
-    "timeSec": 3.58,
+    "timeSec": 3.93,
     "durationSec": 0.08,
     "gain": 0.6,
-    "pan": 0.25,
-    "pitchHz": 1080
+    "pan": -0.2,
+    "pitchHz": 1060
   },
   {
     "type": "ui_tap",
-    "timeSec": 4.21,
-    "durationSec": 0.08,
-    "gain": 0.58,
-    "pan": -0.25,
-    "pitchHz": 940
+    "timeSec": 4.6,
+    "durationSec": 0.09,
+    "gain": 0.64,
+    "pan": 0.25,
+    "pitchHz": 1140
   },
   {
     "type": "impact",
-    "timeSec": 4.68,
+    "timeSec": 5.15,
     "durationSec": 0.28,
     "gain": 0.66,
     "pan": 0.28
   },
   {
     "type": "chime",
-    "timeSec": 4.72,
-    "durationSec": 0.3,
+    "timeSec": 5.19,
+    "durationSec": 0.28,
     "gain": 0.44,
     "pan": 0.28,
     "pitchHz": 1174.66
   },
   {
     "type": "whoosh",
-    "timeSec": 5.95,
+    "timeSec": 6.08,
     "durationSec": 0.36,
     "gain": 0.72,
-    "pan": -0.35,
+    "pan": -0.32,
     "intensity": 0.92
   },
   {
@@ -80,38 +80,30 @@
   },
   {
     "type": "whoosh",
-    "timeSec": 9.22,
+    "timeSec": 9.37,
     "durationSec": 0.38,
     "gain": 0.74,
-    "pan": 0.32,
+    "pan": 0.3,
     "intensity": 0.94
   },
   {
+    "type": "ui_tap",
+    "timeSec": 10.27,
+    "durationSec": 0.09,
+    "gain": 0.66,
+    "pan": 0.22,
+    "pitchHz": 1046.5
+  },
+  {
     "type": "impact",
-    "timeSec": 9.38,
-    "durationSec": 0.38,
+    "timeSec": 12.18,
+    "durationSec": 0.36,
     "gain": 0.72,
     "pan": 0
   },
   {
-    "type": "ui_tap",
-    "timeSec": 10.3,
-    "durationSec": 0.09,
-    "gain": 0.64,
-    "pan": 0.24,
-    "pitchHz": 1020
-  },
-  {
-    "type": "whoosh",
-    "timeSec": 12.05,
-    "durationSec": 0.34,
-    "gain": 0.66,
-    "pan": -0.2,
-    "intensity": 0.84
-  },
-  {
     "type": "chime",
-    "timeSec": 14.05,
+    "timeSec": 14.0,
     "durationSec": 0.48,
     "gain": 0.56,
     "pan": 0,
