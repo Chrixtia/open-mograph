@@ -8,9 +8,9 @@
     "typecheck": "npx tsc --noEmit",
     "test": "NODE_PATH=./node_modules npx tsx --test tests/engine.test.ts",
     "beat": "python3 scripts/gen_demo_beat.py",
-    "render:reel": "npx remotion render src/index.ts MasterReel out/master-reel-raw.mp4 --concurrency=2 --gl=swangle --codec=h264",
-    "mux": "python3 ../skills/open-mograph/scripts/open_mograph_cli.py mux out/master-reel-raw.mp4 public/demo-beat.mp3 out/master-reel.mp4",
-    "qa": "python3 ../skills/open-mograph/scripts/open_mograph_cli.py qa out/master-reel.mp4 --fps 15 --center 0.5 --max-static-run 6 --strict"
+    "render": "npx remotion render src/index.ts CommercialAd out/commercial-ad-raw.mp4 --concurrency=2 --gl=swangle --codec=h264",
+    "mux": "python3 ../skills/open-mograph/scripts/open_mograph_cli.py mux out/commercial-ad-raw.mp4 public/demo-beat.mp3 out/commercial-ad.mp4",
+    "qa": "python3 ../skills/open-mograph/scripts/open_mograph_cli.py qa out/commercial-ad.mp4 --fps 15 --center 0.5 --max-static-run 6 --strict"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

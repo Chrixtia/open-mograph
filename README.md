@@ -28,16 +28,16 @@ Installing via `npx skills add` copies only [`skills/open-mograph/`](./skills/op
 | :--- | :--- | :--- |
 | **Motion Blur** | Static CSS blur on fades | **3-Tier Velocity Blur**: angle-aligned directional SVG + radial zoom streaks from velocity derivatives (`1×` cost), gated `@remotion/motion-blur` shutter sampling for hero whips, and a Three.js GLSL velocity shader |
 | **Optical Zoom** | Linear `scale += ds` (anchor drift) | **Exponential Locked Optical Zoom**: log-space accumulation `exp(Σ dLogZoom)` + reciprocal-scale focal locking (`< 0.01 px` drift) |
-| **3D Depth & DoF** | Flat 2D CSS transforms | **Unified 6-DOF `CameraRig3D`**: drives both CSS 3D (`Stage3D`, `Layer3D` with Z-depth rack focus) and Three.js (`ThreeStage`) with 1:1 frustum parity |
+| **3D Depth & DoF** | Flat 2D CSS transforms | **Unified 6-DOF `CameraRig3D` + Shallow-DOF Rack Focus**: drives both CSS 3D (`Stage3D`, elevated `Layer3D` foreground heroes over CPU-safe blurred peripheral chrome) and Three.js (`ThreeStage`) with 1:1 frustum parity |
 | **Keyframe Flow** | Zero-slope endpoints (`V = 0` stops) | **Dual-Mode AE Engine**: $C^1$ non-uniform Hermite spline tracks (`evalTrack`) + AE Speed Graph influence solver + overlapping ping-pong camera relays + cross-scene velocity handoffs |
-| **Style Range** | Single flat card look | **4 First-Class AE Style Blueprints** + composable AE FX (`DeepGlow`, `OpticsCompensation`, `TurbulentReveal`, `ChromaticSplit`, `GlossyFloor`, `SpecularSweep`, `CrtCollapse`) |
-| **Audio & QA CLI** | Basic RMS & frame diff | **Beat-Sync + Strict QA CLI** (`open_mograph_cli.py`): 3-band bass/mid/high FFT energy, onset/BPM detection, 50% center-crop dead-stop detection, black-flash & edge-bleed checks |
+| **Style Range** | Single flat card look | **4 First-Class AE Style Blueprints** + **1-of-1 non-repeatable scene craft**, tall `9:19.5` macro mobile traversal, persistent lyric/headline viewport lock, and composable AE FX (`DeepGlow`, `OpticsCompensation`, `TurbulentReveal`, `ChromaticSplit`, `GlossyFloor`, `SpecularSweep`, `CrtCollapse`) |
+| **Audio & QA CLI** | Basic RMS & frame diff | **Beat-Sync + Strict QA CLI** (`open_mograph_cli.py`): 3-band bass/mid/high FFT energy, onset/BPM detection, dual-timestamp (early + late frame) pre-flight verification, 50% center-crop dead-stop detection, black-flash & edge-bleed checks |
 
 ---
 
 ## Style Blueprints Included
 
-1. **[OS / Bento / Glass UI Kinetic](./skills/open-mograph/references/styles/01-os-bento-ui.md)** — Dynamic Island elastic morphs, 3D tilted app windows, glossy studio floor reflections, diagonal specular sweeps, and optical zoom dives.
+1. **[OS / Bento / Glass UI Kinetic](./skills/open-mograph/references/styles/01-os-bento-ui.md)** — Tall `9:19.5` edge-bleed macro phone traversal, Dynamic Island elastic morphs, cross-app visual metaphors, elevated `Layer3D` rack-focus isolation, glossy studio floor reflections, and optical zoom dives.
 2. **[Kinetic Typography & Curved Lyric Flow](./skills/open-mograph/references/styles/02-kinetic-type-lyric.md)** — Variable-weight type pops, wide-lens `OpticsCompensation` curved 3D lyric walls, multi-pass `DeepGlow` keyword highlights, and beat-locked auto-banking whips.
 3. **[3D Commercial & Studio Product Launch](./skills/open-mograph/references/styles/03-3d-commercial-product.md)** — Deterministic `@remotion/three` PBR studio renders, dual colored rim lighting, orbital locked dollies, and GLSL velocity/chromatic shader passes.
 4. **[Swiss / Neo-Brutalist Graphic Grid](./skills/open-mograph/references/styles/04-swiss-brutalist-grid.md)** — Continuous kinetic grid subdivisions, razor-sharp hard-mask typography reveals, and geometric shape choreography.
@@ -110,7 +110,7 @@ python3 skills/open-mograph/scripts/open_mograph_cli.py gif out/final.mp4 previe
 
 ## Run & Verify the Showcase Demo
 
-The [`showcase/`](./showcase) workspace renders the 60 fps `15.0s` `16:9` (`1280×720`) **CommercialAd** launch preview (bundled `@fontsource-variable/*` typography, `RoomEnvironment` PMREM studio glass/titanium Three.js rig, physical match-cut transitions, and seamless infinite loop), alongside the `MasterReel` (`16.5s`), 4 standalone style compositions, and mathematical unit tests:
+The [`showcase/`](./showcase) workspace renders the 60 fps `15.0s` `16:9` (`1280×720`) **CommercialAd** launch preview (bundled `@fontsource-variable/*` typography, `RoomEnvironment` PMREM studio glass/titanium Three.js rig, physical match-cut transitions, and seamless infinite loop) and includes the mathematical unit tests:
 
 ```bash
 cd showcase
