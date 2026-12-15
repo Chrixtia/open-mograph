@@ -62,9 +62,13 @@ jobs:
 
       - name: Validate agentskills.io skill discovery (5 skills)
         run: |
-          out=$(npx --yes skills add . --list)
+          out=$(NO_COLOR=1 npx --yes skills add . --list)
           echo "$out"
-          echo "$out" | grep -q "Found 5 skills"
+          clean=$(printf '%s\n' "$out" | sed -E $'s/\x1B\\[[0-9;?]*[A-Za-z]//g')
+          echo "$clean" | grep -q "Found 5 skills"
+          for s in open-mograph open-mograph-dataviz open-mograph-repo-launch open-mograph-shorts open-mograph-web-canvas; do
+            echo "$clean" | grep -qw "$s"
+          done
 
       - name: Compile-check Python fallback CLI
         run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py
