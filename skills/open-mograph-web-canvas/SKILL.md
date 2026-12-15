@@ -18,6 +18,7 @@ Produce rich, deterministic 60 fps After Effects motion graphics inside a **sing
 2. **Deterministic Frame-Driven Canvas Draw:** Never mutate physics with `dt += elapsed` drift inside `requestAnimationFrame`. Drive every frame cleanly via `createMotionStage({ canvas, width: 1280, height: 720, fps: 60, durationInFrames, sfxCues, renderFrame })` so Play/Pause, timeline scrubbing, and WebM export stay frame-accurate.
 3. **Built-In WebAudio Foley & WebM Export:** Wire `sfxCues` (`whoosh`, `ui_tap`, `chime`, `impact`) plus an interactive scrubber, Mute toggle, and `stage.exportWebM()` download button—see [`playground/index.html`](../../playground/index.html) for the complete reference implementation.
 4. **Apply Full Studio Art Direction:** Keep a `<= 4`-color palette (`#F5F2EB`, `#0A0A0C`, `#FFFFFF`, `#FF3B1D`), contrasting grotesque + italic serif typography, `1-of-1` unique scenes, shallow-DOF blurred background elements behind elevated sharp hero layers, and subtle `computeCanvasBlurFilter(...)` directional motion blur during whip pans.
+5. **Continuous Transform Morphs (Zero Slide Cuts):** Never slide unrelated screens off/on like a presentation deck. Use `om.evalMorphBox(f, knots)` + `om.lerpHexColor(...)` in Pure 2D Canvas so pills expand directly into notification/message cards, split cleanly `1 → N` into modular tiles, and merge back into Frame `0`.
 
 ## Minimal Self-Contained Artifact Template
 ```html

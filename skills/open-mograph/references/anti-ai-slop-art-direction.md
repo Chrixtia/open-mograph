@@ -39,11 +39,22 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ---
 
-## 5. Physical Match-Cut Bridges & Beat Pacing
+## 5. Continuous Shared-Element Transform Morphs (Hard Ban on Slide/Carousel Cuts)
 
-- **No disconnected crossfades:** Bridge every scene boundary physically (a centered pill wrapping a headline and tilting into a 3D card; locked optical zoom diving into an inner dark viewport; 3D camera squaring up `ry → 0°` so 3D slabs flatten into a 2D Swiss grid).
-- **No idle holds `> 0.6s`:** Keep zooms, cursor drags, Bézier handle interactions, or optical push-ins advancing briskly on beat.
-- **Seamless README Loops:** For looping showcase/README ads, match Frame `0` and the final frame to the exact same hero dot/pill geometry on the identical background color.
+- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. `validateStoryboard()` automatically rejects `slide-in`, `slide-out`, `slide-left`, `slide-right`, `carousel`, `push-transition`, `wipe-cut`, and `hard-cut` bridges.
+- **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
+  - **Expand / Compress:** Dynamic Island pill (`210×54, r=27`) stretches & recolors directly into a Notification Card (`760×204, r=36`) → iMessage Window (`790×530, r=40`).
+  - **Detach & Retarget:** An active child element (e.g., an outgoing blue speech bubble) detaches and morphs position/width/radius/color (`#007AFF → #FFFFFF`) into the next act's Spotlight Search pill while its parent container compresses into a Smart Stack widget.
+  - **Split (`1 → N`) & Merge (`N → 1`):** Split one card cleanly from its exact bounding rectangle into `N` modular Control Center tiles on beat, then physically converge `N → 1` back into the closing brand card and Frame `0` loop pill:
+  ```tsx
+  const heroBox = evalMorphBox(frame, [
+    {frame: 0, x: 0, y: 0, width: 210, height: 54, radius: 27, bg: '#0A0A0D', mode: 'stop'},
+    {frame: 58, x: 0, y: 92, width: 760, height: 204, radius: 36, bg: '#FFFFFF'},
+    {frame: 170, x: 0, y: 12, width: 790, height: 530, radius: 40, bg: '#FFFFFF'},
+  ]);
+  return <Stage2D><MorphBox2D box={heroBox}>...</MorphBox2D></Stage2D>;
+  ```
+- **No idle holds `> 0.6s` & Seamless Loops:** Match Frame `0` and the final frame to the identical pill/dot geometry on the identical background color.
 
 ---
 

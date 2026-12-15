@@ -8,6 +8,7 @@ import {
   clamp01,
   cubicBezier,
   evalAnticipation,
+  evalMorphBox,
   evalSpringTrack,
   evalTrack,
   evalTrackWithVelocity,
@@ -16,6 +17,7 @@ import {
   handoffExit,
   handoffExitVelocity,
   lerp,
+  lerpHexColor,
   sec,
 } from '@open-mograph/engine/math';
 import {
@@ -38,6 +40,7 @@ export {
   clamp01,
   cubicBezier,
   evalAnticipation,
+  evalMorphBox,
   evalSpringTrack,
   evalTrack,
   evalTrackWithVelocity,
@@ -46,6 +49,7 @@ export {
   handoffExit,
   handoffExitVelocity,
   lerp,
+  lerpHexColor,
   sec,
   computeDirectionalBlurParams,
   evalCameraRig3D,

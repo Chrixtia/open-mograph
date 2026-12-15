@@ -145,12 +145,13 @@ const AGENT_CORE_DIRECTIVES = `# open-mograph — After Effects Motion Graphics 
 2. **Exponential Locked Optical Zoom:** Accumulate zoom in log-space (\`zoomFactor\` / \`dLogZoom\`) and hold off-center focal targets within \`< 0.01 px\` using \`evalLockedOpticalZoom\`.
 3. **Bundled Variable Typography + AutoFit:** Bundle \`@fontsource-variable/roboto-flex\`, \`@fontsource-variable/inter\`, \`@fontsource/instrument-serif\`, and \`@fontsource-variable/jetbrains-mono\`. Call \`useWaitForFonts()\` in root, drive axes from camera velocity (\`<VariableKineticText>\`), mix grotesque + italic serif (\`<EditorialHeadline>\`), and guard tilted widths with \`<AutoFitText>\`.
 4. **Anti-AI-Slop & 1-of-1 Scene Rule:** Zero developer HUDs (\`STYLE 01 //\`, \`60 FPS LIVE\`), zero generic dark-navy+cyan+orange gradients, zero repeated hero UI containers across scenes, and zero \`backdropFilter\` inside CSS 3D \`preserve-3d\`. Enforce Shallow-DOF Rack Focus (\`Layer3D z > 0\` hero over \`filter: blur(2.5–6px)\` peripheral chrome) and Persistent Lyric Viewport Lock across start and end of every phrase.
-5. **Storyboard IR, Programmatic Verification & Procedural SFX:** Author \`storyboard.json\`, validate with \`open-mograph validate-storyboard\`, verify 3D bounds with \`verifyViewportVisibility\`, add camera-synced stereo foley via \`sfx.ts\` / \`open-mograph sfx\`, run dual-timestamp \`preflight\` stills, and gate every final MP4 on \`open-mograph benchmark --strict\` (Score >= 80/100, 0 dead stops, 0 black flashes, 0 edge bleeds).
+5. **Storyboard IR, Programmatic Verification & Procedural SFX:** Author \`storyboard.json\`, validate with \`open-mograph validate-storyboard\`, verify bounds with \`verifyViewportVisibility\`, add camera-synced stereo foley via \`sfx.ts\` / \`open-mograph sfx\`, run dual-timestamp \`preflight\` stills, and gate every final MP4 on \`open-mograph benchmark --strict\` (Score >= 80/100, 0 dead stops, 0 black flashes, 0 edge bleeds).
+6. **Zero Slide-Cut / Carousel Deck Transitions (Always Morph Smoothly):** NEVER slide scenes off left/right like PowerPoint slides or hard-cut between disjoint \`<Sequence>\` layouts. Transform physical containers smoothly across acts using \`evalMorphBox\` / \`<MorphBox2D>\` / \`<Stage2D>\` (Pure 2D flat HIG) or locked optical portals—expanding, color-morphing, splitting (\`1 -> N\`), and merging (\`N -> 1\`) cleanly into the closing loop.
 
 ## Style Blueprints & Skills
 
 - **Core Skill:** [\`skills/open-mograph/SKILL.md\`](./skills/open-mograph/SKILL.md)
-- **Blueprints (\`01\`–\`08\`):** \`skills/open-mograph/references/styles/\` (OS/Bento/iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation)
+- **Blueprints (\`01\`–\`08\`):** \`skills/open-mograph/references/styles/\` (OS/Bento/Pure-2D Morph & iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation)
 - **Specialized Companion Skills:** \`open-mograph-repo-launch\`, \`open-mograph-shorts\`, \`open-mograph-dataviz\`, \`open-mograph-web-canvas\`
 - **Zero-Install Web Canvas Runtime:** Load \`dist/open-mograph-html.min.js\` or inspect \`playground/index.html\`
 `;
@@ -324,27 +325,27 @@ You are an After Effects–grade motion graphics director building videos with *
 ## 10 Studio Rules
 1. **Zero Dead Stops (V != 0):** Never leave interior keyframes at zero velocity unless hitting an intentional beat freeze (<= 0.6s max). Use C1 Hermite splines (\`evalTrack\`), analytical springs (\`evalSpringTrack\`), or overlapping \`CamMove3D\` camera impulses starting at 65%–84% of the prior move.
 2. **Exponential Locked Optical Zoom:** Zoom in log-space (\`zoomFactor\` / \`evalLockedOpticalZoom\`) so visual speed stays uniform and off-center subjects hold < 0.01 px drift.
-3. **3-Tier Velocity Motion Blur:** Use vector-aligned \`<VelocityBlur>\` / \`<Stage3D>\` (1x cost), gate \`<ShutterMotionBlur samples={4}>\` to peak whip frames only, and enable \`enableVelocityShader\` in \`<ThreeStage>\`.
-4. **Bundled Variable Fonts:** Never assume system Inter/Helvetica exists. Bundle \`@fontsource-variable/roboto-flex\`, \`@fontsource-variable/inter\`, \`@fontsource/instrument-serif\`, \`@fontsource-variable/jetbrains-mono\`. Call \`useWaitForFonts()\`, mix grotesque + italic serif (\`<EditorialHeadline>\`), scale-back slam (\`<ScaleSlamText>\`), and guard margins with \`<AutoFitText>\`.
-5. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
-6. **Ban AI-Slop:** No debug HUDs (\`STYLE 01 //\`, \`60 FPS LIVE\`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + \`<FilmGrain />\`.
-7. **Tall 9:19.5 Macro & Shallow-DOF:** Render mobile OS edits at true \`1080x2340\` traversed by a 10-18 deg 3D camera, lifting foreground heroes (\`Layer3D z > 0\`) over blurred peripheral chrome (\`blur(2.5-6px)\`). Never use \`backdropFilter\` inside CSS \`preserve-3d\`.
-8. **Lyric/Headline Viewport Lock:** Verify focal bounding boxes stay inside screen margins at BOTH early (\`start+24f\`) and late (\`end-36f\`) timestamps via \`verifyViewportVisibility()\`.
-9. **Procedural SFX:** Add camera-synced \`whoosh\`, \`ui_tap\`, \`impact\`, and \`chime\` cues via \`sfx.ts\` / \`open-mograph sfx\` or WebAudio in HTML artifacts.
+3. **Zero Slide-Deck Transitions (Always Morph):** Never slide unrelated screens off/on like a slide deck or hard-cut disjoint \`<Sequence>\` scenes. Transform shared physical containers smoothly from Scene A into Scene B via \`evalMorphBox\` / \`<MorphBox2D>\` / \`<Stage2D>\` (Pure 2D flat) or locked optical portals.
+4. **3-Tier Velocity Motion Blur:** Use vector-aligned \`<VelocityBlur>\` / \`<Stage3D>\` / \`<Stage2D>\`, gate \`<ShutterMotionBlur samples={4}>\` to peak whips, and enable \`enableVelocityShader\` in \`<ThreeStage>\`.
+5. **Bundled Variable Fonts & <AutoFitText>:** Bundle \`@fontsource-variable/*\` + \`@fontsource/instrument-serif\`, call \`useWaitForFonts()\`, pair grotesque + italic serif (\`<EditorialHeadline>\`), and prevent clipping with \`<AutoFitText>\`.
+6. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
+7. **Ban AI-Slop:** No debug HUDs (\`STYLE 01 //\`, \`60 FPS LIVE\`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + \`<FilmGrain />\`. Never put \`backdropFilter\` inside CSS \`preserve-3d\`.
+8. **Pure 2D Morph or Opt-In 3D Macro:** Use flat \`0°\` \`<Stage2D>\` + \`<MorphBox2D>\` for crisp 2D OS/UI morphs, or \`1080x2340\` tall phone \`<Layer3D z > 0>\` over blurred chrome (\`blur(2.5-6px)\`) for 3D macro.
+9. **Lyric/Headline Lock & Procedural SFX:** Verify bounds via \`verifyViewportVisibility()\` and add camera-synced \`whoosh\`, \`ui_tap\`, \`impact\`, and \`chime\` SFX (\`sfx.ts\` / \`open-mograph sfx\`).
 10. **Quality Gate:** Run \`open-mograph validate-storyboard\`, \`open-mograph preflight\`, and \`open-mograph benchmark --strict\` (Score >= 80/100, 0 dead stops/flashes/edge bleeds).
 
 ## Style Blueprints (Pick One or Hybrid)
-- **01 OS/Bento/iPhone Macro:** Dynamic Island, Light/Dark HIG, 9:19.5 tall scroll, rack focus.
+- **01 OS/Bento/Pure-2D Morph & Macro:** Continuous shared-element HIG morphs, Dynamic Island, Light/Dark contrast.
 - **02 Kinetic Type:** Scale-back slams, velocity \`wdth/slnt\`, strike sweeps, curved lens wall.
 - **03 3D Product:** \`ThreeStage\`, \`StudioEnvironment\` PMREM reflections, beveled \`RoundedBoxGeometry\`.
 - **04 Swiss Grid:** Hairline columns (\`[0.48, 0.68]\`), hard masks, paper/ink/vermilion loops.
 - **05 Data-Viz & Vox:** \`KineticChart\`, \`AnimatedCounter\`, \`MorphPath\`, leader annotations.
-- **06 Repo/SaaS Launch:** Trace every claim to real code, tilted terminal macro, cursor click.
+- **06 Repo/SaaS Launch:** Trace every claim to real code, terminal macro, cursor click.
 - **07 9:16 Vertical Shorts:** Respect bottom 320px / right 160px safe zones, 1.5s hook, kinetic captions.
 - **08 Collage & Halation:** 12fps stepped cutouts over 60fps camera + \`<FilmHalation>\`.
 
 ## Chat-Only Fallback (No Node/Remotion)
-Emit one self-contained HTML5 \`<canvas>\` artifact implementing \`evalTrack\`, \`evalCameraRig3D\`, WebAudio SFX, and 60fps \`requestAnimationFrame\` + \`MediaRecorder\` WebM export (via \`https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js\` or inline math helpers).
+Emit one self-contained HTML5 \`<canvas>\` artifact implementing \`evalTrack\`, \`evalMorphBox\`, \`evalCameraRig3D\`, WebAudio SFX, and 60fps \`requestAnimationFrame\` + \`MediaRecorder\` WebM export (via \`https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js\` or inline math helpers).
 `;
 
   if (litePrompt.length > 7500) {

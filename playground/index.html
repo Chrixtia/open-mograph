@@ -139,7 +139,7 @@
         </div>
       </div>
       <div class="tabs" id="sceneTabs">
-        <button class="active" data-scene="ios">1. 2.5D iOS Spatial Stage</button>
+        <button class="active" data-scene="ios">1. Pure 2D iOS Morph Stage</button>
         <button data-scene="editorial">2. Editorial Kinetic Type</button>
         <button data-scene="dataviz">3. Vox Data-Viz Counter</button>
       </div>
@@ -263,239 +263,392 @@
         return cam;
       }
 
-      function renderIosSpatial(ctx, f, w, h) {
-        const cam = om.evalCameraRig3D(f, [
-          { s: 0, e: 95, dx: 92, dy: -28, drz: -1.6, zoomFactor: 1.07, ez: om.AE_EASE.aeFlowTail },
-          { s: 72, e: 205, dx: -148, dy: 34, drz: 2.8, zoomFactor: 1.09, ez: om.AE_EASE.aeFlowMid },
-          { s: 185, e: 299, dx: 56, dy: -6, drz: -1.2, zoomFactor: 0.858, ez: om.AE_EASE.aeFlowSmooth }
-        ], { zoom: 1.02 }, { autoBank: true });
+      function morphAlpha(f, a, b, c, d) {
+        if (f <= a || f >= d) return 0;
+        if (f < b) return om.AE_EASE.aeFlowMid((f - a) / Math.max(1, b - a));
+        if (f > c) return 1 - om.AE_EASE.aeFlowSmooth((f - c) / Math.max(1, d - c));
+        return 1;
+      }
 
-        // Warm sunlit apricot / ivory / coral drifting mesh backdrop (Apple HIG Light)
-        const baseGrad = ctx.createLinearGradient(0, 0, w, h);
-        baseGrad.addColorStop(0, '#FFF7EE');
-        baseGrad.addColorStop(0.5, '#FFE4D6');
-        baseGrad.addColorStop(1, '#FCE1EA');
-        ctx.fillStyle = baseGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        const driftX = Math.sin(f * 0.026) * 52;
-        const driftY = Math.cos(f * 0.022) * 38;
-        const o1 = ctx.createRadialGradient(w * 0.25 + driftX, h * 0.28 + driftY, 10, w * 0.25 + driftX, h * 0.28 + driftY, w * 0.45);
-        o1.addColorStop(0, 'rgba(255, 138, 76, 0.36)');
-        o1.addColorStop(1, 'rgba(255, 138, 76, 0)');
-        ctx.fillStyle = o1;
-        ctx.fillRect(0, 0, w, h);
-
-        const o2 = ctx.createRadialGradient(w * 0.78 - driftX, h * 0.72 - driftY, 10, w * 0.78 - driftX, h * 0.72 - driftY, w * 0.44);
-        o2.addColorStop(0, 'rgba(251, 113, 133, 0.32)');
-        o2.addColorStop(1, 'rgba(251, 113, 133, 0)');
-        ctx.fillStyle = o2;
-        ctx.fillRect(0, 0, w, h);
-
-        // Layer 1 (z-back): Perspective-sheared defocused 4x3 iOS app icon grid
+      function paintMorphShell(ctx, box, shadowRgba, drawInside) {
+        if (box.opacity <= 0.01) return;
+        const r = Math.min(box.radius, Math.min(box.width, box.height) / 2);
         ctx.save();
-        om.applyCameraCanvas2D(ctx, cam.state, w, h);
-        ctx.transform(1, -0.055, 0.095, 0.94, 0, 18);
-        ctx.filter = 'blur(4.5px) brightness(0.92)';
-        const tileColors = [
-          '#FFFFFF', '#FFFFFF', '#34C759', '#FA233B',
-          '#2563EB', '#60A5FA', '#FFD60A', '#9CA3AF',
-          '#1C1C22', '#0A84FF', '#0284C7', '#FF3B1D'
-        ];
-        for (let row = 0; row < 3; row++) {
-          for (let col = 0; col < 4; col++) {
-            const ix = -270 + col * 144;
-            const iy = -170 + row * 124;
-            ctx.fillStyle = tileColors[row * 4 + col];
-            ctx.globalAlpha = 0.85;
-            roundRect(ctx, ix, iy, 92, 92, 22);
-            ctx.fill();
-          }
-        }
-        ctx.globalAlpha = 1;
-        ctx.filter = 'none';
-        ctx.restore();
+        ctx.globalAlpha = box.opacity;
+        ctx.translate(box.x, box.y);
+        if (Math.abs(box.rotate) > 1e-4) ctx.rotate((box.rotate * Math.PI) / 180);
+        if (Math.abs(box.scale - 1) > 1e-4) ctx.scale(box.scale, box.scale);
 
-        // Layer 2 (mid-top): Expanding Glossy Dynamic Island Pill
-        ctx.save();
-        om.applyCameraCanvas2D(ctx, cam.state, w, h);
-        const islandP = om.clamp01(om.evalSpringTrack(f, [
-          { frame: 4, value: 0 },
-          { frame: 34, value: 1 },
-          { frame: 215, value: 1 },
-          { frame: 280, value: 0 }
-        ], { stiffness: 195, damping: 16, fps: FPS }).value);
-        const iw = om.lerp(200, 490, islandP);
-        const ih = om.lerp(48, 86, islandP);
-        ctx.translate(0, -196);
-        ctx.shadowColor = 'rgba(0,0,0,0.28)';
-        ctx.shadowBlur = 32;
-        ctx.shadowOffsetY = 14;
-        ctx.fillStyle = '#0A0A0D';
-        roundRect(ctx, -iw / 2, -ih / 2, iw, ih, ih / 2);
+        ctx.shadowColor = shadowRgba;
+        ctx.shadowBlur = 38;
+        ctx.shadowOffsetY = 16;
+        ctx.fillStyle = box.bg;
+        roundRect(ctx, -box.width / 2, -box.height / 2, box.width, box.height, r);
         ctx.fill();
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+
+        ctx.strokeStyle = box.borderColor;
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Vermilion indicator dot + live pulsing equalizer bars
-        ctx.fillStyle = '#FF3B1D';
-        ctx.beginPath();
-        ctx.arc(-iw / 2 + 30, 0, 10 + islandP * 6, 0, Math.PI * 2);
-        ctx.fill();
-        if (islandP > 0.25) {
-          ctx.globalAlpha = om.clamp01((islandP - 0.25) * 1.4);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '700 17px system-ui, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('OPEN MOGRAPH · 2.5D', -iw / 2 + 56, -8);
-          ctx.fillStyle = '#A1A1AA';
-          ctx.font = '500 11px ui-monospace, monospace';
-          ctx.fillText('LOCKED ZOOM · ZERO DEAD STOPS', -iw / 2 + 56, 12);
-          for (let b = 0; b < 5; b++) {
-            const bh = 8 + 18 * Math.abs(Math.sin(f * 0.22 + b * 1.1));
-            ctx.fillStyle = b % 2 === 0 ? '#FF3B1D' : '#FF8A65';
-            roundRect(ctx, iw / 2 - 54 + b * 8, -bh / 2, 4, bh, 2);
-            ctx.fill();
-          }
-        }
-        ctx.restore();
-
-        // Layer 3 (foreground left-center): Oblique Frosted Light-Mode iMessage Card + Tapback Heart
-        ctx.save();
-        om.applyCameraCanvas2D(ctx, cam.state, w, h);
-        const cardPop = om.evalSpringTrack(f, [
-          { frame: 18, value: 0 },
-          { frame: 56, value: 1 }
-        ], { stiffness: 190, damping: 15, fps: FPS }).value;
-        ctx.translate(-92, 54 + (1 - cardPop) * 90);
-        ctx.transform(1, -0.032, 0.045, 0.98, 0, 0);
-        ctx.shadowColor = 'rgba(24,18,14,0.20)';
-        ctx.shadowBlur = 46;
-        ctx.shadowOffsetY = 22;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        roundRect(ctx, -280, -110, 560, 220, 32);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Subtle diagonal specular sweep across frosted glass
-        ctx.save();
-        roundRect(ctx, -280, -110, 560, 220, 32);
-        ctx.clip();
-        const sweepX = om.lerp(-420, 420, ((f % 150) / 150));
-        const spGrad = ctx.createLinearGradient(sweepX - 80, -110, sweepX + 80, 110);
-        spGrad.addColorStop(0, 'rgba(255,255,255,0)');
-        spGrad.addColorStop(0.5, 'rgba(255,255,255,0.52)');
-        spGrad.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = spGrad;
-        ctx.fillRect(-280, -110, 560, 220);
-        ctx.restore();
-
-        // iMessage outgoing bubble inside card (sized cleanly to text width)
-        ctx.font = '600 17.5px system-ui, sans-serif';
-        const msgText = 'C¹ splines. Locked zoom. Zero dead stops.';
-        const msgW = Math.min(472, Math.round(ctx.measureText(msgText).width + 52));
-        ctx.fillStyle = '#007AFF';
-        roundRect(ctx, -236, -68, msgW, 54, 22);
-        ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(msgText, -214, -41);
-
-        // Editorial headline beneath bubble with dynamic measured spacing
-        ctx.fillStyle = '#0A0A0C';
-        ctx.font = '800 31px system-ui, sans-serif';
-        const leadText = 'Motion in code ';
-        const leadW = ctx.measureText(leadText).width;
-        ctx.fillText(leadText, -236, 30);
-        ctx.fillStyle = '#FF3B1D';
-        ctx.font = 'italic 400 33px Georgia, serif';
-        ctx.fillText('never hits a stop.', -236 + leadW, 30);
-        ctx.fillStyle = '#71717A';
-        ctx.font = '500 13px ui-monospace, monospace';
-        ctx.fillText('HIGH-CONTRAST 2.5D HIG GLASS · LAYER3D DEPTH', -236, 74);
-
-        // Popping #FF2D55 Tapback Heart badge on beat
-        const tapP = Math.max(0, om.evalSpringTrack(f, [
-          { frame: 76, value: 0 },
-          { frame: 108, value: 1 }
-        ], { stiffness: 250, damping: 12, fps: FPS }).value);
-        if (tapP > 0.02) {
+        if (drawInside) {
           ctx.save();
-          ctx.translate(-236 + msgW - 2, -82);
-          ctx.scale(tapP, tapP);
-          ctx.fillStyle = '#FF2D55';
-          ctx.shadowColor = 'rgba(255,45,85,0.45)';
-          ctx.shadowBlur = 18;
-          roundRect(ctx, -26, -22, 52, 44, 22);
-          ctx.fill();
-          ctx.shadowColor = 'transparent';
-          ctx.shadowBlur = 0;
-          ctx.shadowOffsetY = 0;
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '700 22px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('♥', 0, 2);
+          roundRect(ctx, -box.width / 2, -box.height / 2, box.width, box.height, r);
+          ctx.clip();
+          drawInside();
           ctx.restore();
         }
         ctx.restore();
+      }
 
-        // Layer 4 (foreground right): OLED Dark-Mode Control Center Shutter Slider Pill
+      function renderIosPure2DMorph(ctx, f, w, h) {
+        // Strictly flat Pure-2D camera (dx, dy, drz, dLogZoom only; net sum = 0 for exact Frame 0 <-> 299 loop)
+        const cam = om.evalCameraRig3D(f, [
+          { s: 0, e: 95, dx: -18, dy: -10, drz: -0.4, dLogZoom: 0.045, ez: om.AE_EASE.aeFlowMid },
+          { s: 72, e: 195, dx: 34, dy: 18, drz: 0.7, dLogZoom: -0.025, ez: om.AE_EASE.aeFlowSym },
+          { s: 170, e: 298, dx: -16, dy: -8, drz: -0.3, dLogZoom: -0.02, ez: om.AE_EASE.aeFlowSmooth }
+        ], { zoom: 1 });
+
+        const darkMix =
+          f < 176 ? 0 :
+          f < 200 ? om.AE_EASE.aeFlowMid((f - 176) / 24) :
+          f < 252 ? 1 :
+          f < 286 ? 1 - om.AE_EASE.aeFlowSmooth((f - 252) / 34) : 0;
+
+        ctx.fillStyle = om.lerpHexColor('#F8E9D6', '#121318', darkMix);
+        ctx.fillRect(0, 0, w, h);
+
+        // Seamless looped ambient orbs (Frame 0 === Frame 299)
+        const theta = (f / 299) * Math.PI * 2;
+        const driftX = Math.sin(theta) * 54;
+        const driftY = Math.cos(theta) * 34;
+        const o1 = ctx.createRadialGradient(w * 0.28 + driftX, h * 0.3 + driftY, 10, w * 0.28 + driftX, h * 0.3 + driftY, w * 0.44);
+        o1.addColorStop(0, darkMix < 0.5 ? 'rgba(255, 126, 56, 0.38)' : 'rgba(0, 122, 255, 0.24)');
+        o1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = o1;
+        ctx.fillRect(0, 0, w, h);
+
+        const o2 = ctx.createRadialGradient(w * 0.74 - driftX, h * 0.72 - driftY, 10, w * 0.74 - driftX, h * 0.72 - driftY, w * 0.44);
+        o2.addColorStop(0, darkMix < 0.5 ? 'rgba(56, 189, 248, 0.24)' : 'rgba(255, 59, 29, 0.20)');
+        o2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = o2;
+        ctx.fillRect(0, 0, w, h);
+
+        // Flat Pure-2D Hero Continuous Morph Sequence:
+        // Island (0) -> Notif (32) -> iMessage (86) -> Smart Stack (146) -> Control Slider Tile (204) -> Brand Card (252) -> Island (298)
+        const heroBox = om.evalMorphBox(f, [
+          { frame: 0, x: 0, y: 0, width: 210, height: 54, radius: 27, bg: '#0C0C0E', borderColor: '#2A2B30', easing: om.AE_EASE.elasticBack },
+          { frame: 18, x: 0, y: -12, width: 240, height: 58, radius: 29, scale: 1.03, bg: '#0C0C0E', borderColor: '#2A2B30', easing: om.AE_EASE.expoSnap },
+          { frame: 40, x: 0, y: 0, width: 690, height: 184, radius: 34, bg: '#FFFFFF', borderColor: '#E2E8F0', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 74, x: 0, y: -4, width: 694, height: 186, radius: 34, bg: '#FFFFFF', borderColor: '#E2E8F0', easing: om.AE_EASE.expoSnap },
+          { frame: 96, x: 0, y: 0, width: 730, height: 390, radius: 36, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 126, x: 0, y: -2, width: 732, height: 390, radius: 36, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.expoSnap },
+          { frame: 150, x: 0, y: 74, width: 620, height: 224, radius: 32, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 178, x: 0, y: 72, width: 620, height: 224, radius: 32, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.aeFlowMid },
+          { frame: 192, x: -214, y: 40, width: 196, height: 266, radius: 36, bg: '#888B94', borderColor: '#565A64', easing: om.AE_EASE.expoSnap },
+          { frame: 204, x: -230, y: 8, width: 196, height: 288, radius: 38, bg: '#1C1C20', borderColor: '#2F313A', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 238, x: -230, y: 8, width: 196, height: 288, radius: 38, bg: '#1C1C20', borderColor: '#2F313A', easing: om.AE_EASE.expoSnap },
+          { frame: 256, x: 0, y: 0, width: 700, height: 290, radius: 42, bg: '#121216', borderColor: '#2D2F36', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 274, x: 0, y: -2, width: 700, height: 290, radius: 42, bg: '#121216', borderColor: '#2D2F36', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 298, x: 0, y: 0, width: 210, height: 54, radius: 27, bg: '#0C0C0E', borderColor: '#2A2B30', easing: om.AE_EASE.linear }
+        ]);
+
+        // Detached Outgoing Blue Bubble -> Morphs seamlessly into Spotlight Pill
+        const detachBox = om.evalMorphBox(f, [
+          { frame: 0, x: 118, y: 118, width: 240, height: 46, radius: 23, scale: 0.85, opacity: 0, bg: '#007AFF', borderColor: '#0066DB' },
+          { frame: 102, x: 118, y: 118, width: 240, height: 46, radius: 23, scale: 0.85, opacity: 0, bg: '#007AFF', borderColor: '#0066DB', easing: om.AE_EASE.elasticBack },
+          { frame: 114, x: 120, y: 100, width: 374, height: 56, radius: 24, scale: 1, opacity: 1, bg: '#007AFF', borderColor: '#0066DB', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 126, x: 120, y: 100, width: 374, height: 56, radius: 24, scale: 1, opacity: 1, bg: '#007AFF', borderColor: '#0066DB', easing: om.AE_EASE.expoSnap },
+          { frame: 150, x: 0, y: -124, width: 640, height: 76, radius: 38, scale: 1, opacity: 1, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 178, x: 0, y: -124, width: 640, height: 76, radius: 38, scale: 1, opacity: 1, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.expoSnap },
+          { frame: 192, x: 112, y: -12, width: 416, height: 128, radius: 34, scale: 0.96, opacity: 0, bg: '#888B94', borderColor: '#565A64' }
+        ]);
+
+        // Smart Stack 1->3 Split Tiles B & C -> 3->1 Merge
+        const tileBBox = om.evalMorphBox(f, [
+          { frame: 0, x: 0, y: 72, width: 620, height: 224, radius: 32, opacity: 0, bg: '#FFFFFF', borderColor: '#CBD5E1' },
+          { frame: 176, x: 0, y: 72, width: 620, height: 224, radius: 32, opacity: 0, bg: '#FFFFFF', borderColor: '#CBD5E1' },
+          { frame: 179, x: 0, y: 72, width: 620, height: 224, radius: 32, opacity: 1, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.aeFlowMid },
+          { frame: 192, x: 112, y: -12, width: 416, height: 128, radius: 34, opacity: 1, bg: '#888B94', borderColor: '#565A64', easing: om.AE_EASE.expoSnap },
+          { frame: 204, x: 116, y: -62, width: 444, height: 142, radius: 36, opacity: 1, bg: '#1C1C20', borderColor: '#2F313A', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 238, x: 116, y: -62, width: 444, height: 142, radius: 36, opacity: 1, bg: '#1C1C20', borderColor: '#2F313A', easing: om.AE_EASE.expoSnap },
+          { frame: 256, x: 0, y: 0, width: 700, height: 290, radius: 42, opacity: 0, bg: '#121216', borderColor: '#2D2F36' }
+        ]);
+
+        const tileCBox = om.evalMorphBox(f, [
+          { frame: 0, x: 0, y: 72, width: 620, height: 224, radius: 32, opacity: 0, bg: '#FFFFFF', borderColor: '#CBD5E1' },
+          { frame: 176, x: 0, y: 72, width: 620, height: 224, radius: 32, opacity: 0, bg: '#FFFFFF', borderColor: '#CBD5E1' },
+          { frame: 179, x: 0, y: 72, width: 620, height: 224, radius: 32, opacity: 1, bg: '#FFFFFF', borderColor: '#CBD5E1', easing: om.AE_EASE.aeFlowMid },
+          { frame: 192, x: 112, y: 128, width: 416, height: 128, radius: 34, opacity: 1, bg: '#888B94', borderColor: '#565A64', easing: om.AE_EASE.expoSnap },
+          { frame: 204, x: 116, y: 98, width: 444, height: 136, radius: 36, opacity: 1, bg: '#1C1C20', borderColor: '#2F313A', easing: om.AE_EASE.aeFlowSmooth },
+          { frame: 238, x: 116, y: 98, width: 444, height: 136, radius: 36, opacity: 1, bg: '#1C1C20', borderColor: '#2F313A', easing: om.AE_EASE.expoSnap },
+          { frame: 256, x: 0, y: 0, width: 700, height: 290, radius: 42, opacity: 0, bg: '#121216', borderColor: '#2D2F36' }
+        ]);
+
+        const cardShadow = darkMix > 0.5 ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.14)';
+
         ctx.save();
         om.applyCameraCanvas2D(ctx, cam.state, w, h);
-        const ccPop = om.evalSpringTrack(f, [
-          { frame: 28, value: 0 },
-          { frame: 66, value: 1 }
-        ], { stiffness: 185, damping: 15, fps: FPS }).value;
-        ctx.translate(310, 56 + (1 - ccPop) * 75);
-        ctx.transform(1, 0.038, -0.05, 0.97, 0, 0);
-        ctx.shadowColor = 'rgba(0,0,0,0.34)';
-        ctx.shadowBlur = 40;
-        ctx.shadowOffsetY = 18;
-        ctx.fillStyle = 'rgba(24, 24, 28, 0.94)';
-        roundRect(ctx, -78, -118, 156, 236, 30);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
 
-        const fillFrac = om.clamp01(om.evalSpringTrack(f, [
-          { frame: 50, value: 0.36 },
-          { frame: 112, value: 0.66 },
-          { frame: 220, value: 0.44 }
-        ], { stiffness: 170, damping: 16, fps: FPS }).value);
-        ctx.fillStyle = '#A1A1AA';
-        ctx.font = '700 10px ui-monospace, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('SHUTTER', -54, -84);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 24px system-ui, sans-serif';
-        ctx.fillText(Math.round((fillFrac / 0.66) * 180) + '°', -54, -58);
+        // Tile B: Morph Continuity Switch
+        const tileBAlpha = morphAlpha(f, 198, 208, 232, 240);
+        paintMorphShell(ctx, tileBBox, 'rgba(0,0,0,0.34)', () => {
+          if (tileBAlpha <= 0.01) return;
+          ctx.globalAlpha *= tileBAlpha;
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('CONTINUOUS PURE 2D', -194, -36);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 24px system-ui, sans-serif';
+          ctx.fillText('Morph Continuity', -194, -4);
+          ctx.fillStyle = '#A1A1AA';
+          ctx.font = '500 13px system-ui, sans-serif';
+          ctx.fillText('Zero slide cuts · 60 fps fluid', -194, 24);
 
-        ctx.save();
-        roundRect(ctx, -78, -118, 156, 236, 30);
-        ctx.clip();
-        const barH = 236 * fillFrac;
-        ctx.fillStyle = '#FFFFFF';
-        roundRect(ctx, -78, 118 - barH, 156, barH + 16, 16);
-        ctx.fill();
-        ctx.restore();
+          const swOn = om.AE_EASE.aeFlowSmooth(om.clamp01((f - 210) / 10));
+          ctx.fillStyle = om.lerpHexColor('#3A3A3C', '#34C759', swOn);
+          roundRect(ctx, 118, -20, 74, 40, 20);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(138 + swOn * 34, 0, 16, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Tile C: 48 kHz Stereo Foley EQ
+        paintMorphShell(ctx, tileCBox, 'rgba(0,0,0,0.34)', () => {
+          if (tileBAlpha <= 0.01) return;
+          ctx.globalAlpha *= tileBAlpha;
+          ctx.fillStyle = '#FF3B1D';
+          ctx.beginPath();
+          ctx.arc(-188, -34, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 19px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('48 kHz Stereo Foley', -174, -34);
+
+          const weights = [0.45, 0.72, 0.95, 0.62, 0.88, 1.0, 0.76, 0.56, 0.9, 0.65];
+          weights.forEach((wt, i) => {
+            const wave = 0.5 + 0.45 * Math.sin(f * 0.28 + i * 0.8);
+            const bh = Math.round(12 + wt * wave * 34);
+            ctx.fillStyle = i % 3 === 2 ? '#FF3B1D' : '#F8FAFC';
+            roundRect(ctx, -192 + i * 39, 44 - bh, 26, bh, 6);
+            ctx.fill();
+          });
+        });
+
+        // Primary Morph Box
+        paintMorphShell(ctx, heroBox, cardShadow, () => {
+          const islandA = Math.max(morphAlpha(f, -1, 0, 14, 24), morphAlpha(f, 280, 290, 300, 301));
+          if (islandA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= islandA;
+            ctx.fillStyle = '#34C759';
+            ctx.beginPath();
+            ctx.arc(-78, 0, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1E2026';
+            roundRect(ctx, -62, -7, 22, 14, 7);
+            ctx.fill();
+            for (let i = 0; i < 3; i++) {
+              const bh = i === 1 ? 18 : 11;
+              ctx.fillStyle = '#FF9F0A';
+              roundRect(ctx, 64 + i * 7, -bh / 2, 3.5, bh, 1.5);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          const notifA = morphAlpha(f, 34, 44, 70, 82);
+          if (notifA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= notifA;
+            ctx.fillStyle = '#FF3B1D';
+            roundRect(ctx, -304, -34, 68, 68, 18);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-288, 12);
+            ctx.bezierCurveTo(-278, -14, -262, 12, -252, -14);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748B';
+            ctx.font = '700 13px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('open-mograph', -214, -26);
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 26px system-ui, sans-serif';
+            ctx.fillText('Motion in code that never stops.', -214, 2);
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 15px system-ui, sans-serif';
+            ctx.fillText('Pure 2D continuous morph physics · Remotion + Canvas', -214, 28);
+            ctx.restore();
+          }
+
+          const msgA = morphAlpha(f, 88, 98, 122, 134);
+          if (msgA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= msgA;
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillRect(-366, -195, 732, 74);
+            ctx.fillStyle = '#007AFF';
+            ctx.font = '600 16px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('< Back', -334, -158);
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '700 18px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('open-mograph', 0, -158);
+
+            ctx.fillStyle = '#E9E9EB';
+            roundRect(ctx, -330, -86, 360, 52, 22);
+            ctx.fill();
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '600 19px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Zero dead stops or slide cuts?', -308, -60);
+
+            ctx.fillStyle = '#E9E9EB';
+            roundRect(ctx, -330, -16, 412, 52, 22);
+            ctx.fill();
+            ctx.fillStyle = '#0F172A';
+            ctx.fillText('C1 splines. Locked zoom. Pure 2D.', -308, 10);
+            ctx.restore();
+          }
+
+          const stackA = morphAlpha(f, 144, 154, 172, 180);
+          if (stackA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= stackA;
+            ctx.fillStyle = '#16A34A';
+            ctx.font = '700 13px ui-monospace, monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('BENCHMARK GATE · STRICT PASS', -270, -68);
+
+            const scoreVal = Math.round(om.lerp(62, 100, om.AE_EASE.expoSnap(om.clamp01((f - 148) / 22))));
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 72px system-ui, sans-serif';
+            ctx.fillText(String(scoreVal), -270, 12);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '700 28px system-ui, sans-serif';
+            ctx.fillText('/100', -126, 22);
+
+            ctx.fillStyle = '#DCFCE7';
+            roundRect(ctx, 130, -10, 142, 38, 19);
+            ctx.fill();
+            ctx.fillStyle = '#15803D';
+            ctx.font = '700 14px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('0 DEAD STOPS', 201, 9);
+
+            ctx.fillStyle = '#475569';
+            ctx.font = '600 16px ui-monospace, monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('0.00 px optical drift · 98/100 score', -270, 74);
+            ctx.restore();
+          }
+
+          const tileAA = morphAlpha(f, 198, 208, 232, 240);
+          if (tileAA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= tileAA;
+            const fillPct = om.lerp(0.28, 0.64, om.AE_EASE.aeFlowSym(om.clamp01((f - 204) / 26)));
+            const fh = 288 * fillPct;
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillRect(-98, 144 - fh, 196, fh);
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '800 24px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('180°', 0, 86);
+            ctx.fillStyle = '#475569';
+            ctx.font = '700 11px system-ui, sans-serif';
+            ctx.fillText('SHUTTER BLUR', 0, 112);
+            ctx.restore();
+          }
+
+          const brandA = morphAlpha(f, 250, 260, 272, 280);
+          if (brandA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= brandA;
+            ctx.fillStyle = '#FF3B1D';
+            ctx.font = '700 12px ui-monospace, monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('OPEN-MOGRAPH v2.0', -300, -90);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '800 38px system-ui, sans-serif';
+            const partA = 'Pure 2D ';
+            ctx.fillText(partA, -296, -4);
+            const wA = ctx.measureText(partA).width;
+            ctx.fillStyle = '#FF5B3B';
+            ctx.font = 'italic 400 41px Georgia, serif';
+            const partB = 'physics ';
+            ctx.fillText(partB, -296 + wA, -4);
+            const wB = ctx.measureText(partB).width;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 38px system-ui, sans-serif';
+            ctx.fillText('for every AI.', -296 + wA + wB, -4);
+
+            ctx.fillStyle = '#A1A1AA';
+            ctx.font = '500 15px system-ui, sans-serif';
+            ctx.fillText('npx skills add Chrixtia/open-mograph', -296, 88);
+            ctx.restore();
+          }
+        });
+
+        // Detached Outgoing Blue Pill -> Morphs into Spotlight Pill
+        const detachShadow = f < 138 ? 'rgba(0,122,255,0.28)' : 'rgba(15,23,42,0.12)';
+        paintMorphShell(ctx, detachBox, detachShadow, () => {
+          const bA = morphAlpha(f, 106, 114, 124, 132);
+          if (bA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= bA;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '600 19px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Ships everywhere. Morphs live →', 0, 0);
+            ctx.restore();
+          }
+
+          const spA = morphAlpha(f, 144, 152, 172, 178);
+          if (spA > 0.01) {
+            ctx.save();
+            ctx.globalAlpha *= spA;
+            ctx.strokeStyle = '#64748B';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(-282, -2, 8, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(-276, 4);
+            ctx.lineTo(-270, 10);
+            ctx.stroke();
+
+            const cliText = 'open-mograph benchmark --strict';
+            const shown = cliText.slice(0, Math.max(1, Math.round(om.clamp01((f - 144) / 22) * cliText.length)));
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '600 20px ui-monospace, monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(shown, -252, 0);
+            ctx.restore();
+          }
+        });
+
         ctx.restore();
         return cam;
       }
@@ -564,7 +717,7 @@
         },
         renderFrame: (ctx, f, info) => {
           let cam;
-          if (activeScene === 'ios') cam = renderIosSpatial(ctx, f, info.width, info.height);
+          if (activeScene === 'ios') cam = renderIosPure2DMorph(ctx, f, info.width, info.height);
           else if (activeScene === 'dataviz') cam = renderDataViz(ctx, f, info.width, info.height);
           else cam = renderEditorial(ctx, f, info.width, info.height);
 
