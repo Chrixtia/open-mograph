@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>open-mograph v2 — Live AE Physics Browser Playground</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FF3B1D'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23FFF' stroke-width='3'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0a0a0c;
@@ -138,8 +139,8 @@
         </div>
       </div>
       <div class="tabs" id="sceneTabs">
-        <button class="active" data-scene="editorial">1. Editorial Kinetic Type</button>
-        <button data-scene="ios">2. iOS Macro &amp; Rack Focus</button>
+        <button class="active" data-scene="ios">1. 2.5D iOS Spatial Stage</button>
+        <button data-scene="editorial">2. Editorial Kinetic Type</button>
         <button data-scene="dataviz">3. Vox Data-Viz Counter</button>
       </div>
     </div>
@@ -179,7 +180,7 @@
       const exportBtn = document.getElementById('exportBtn');
       const tabs = Array.from(document.querySelectorAll('#sceneTabs button'));
 
-      let activeScene = 'editorial';
+      let activeScene = 'ios';
       let showHud = false;
       const DURATION = 300;
       const FPS = 60;
@@ -262,65 +263,239 @@
         return cam;
       }
 
-      function renderIosMacro(ctx, f, w, h) {
+      function renderIosSpatial(ctx, f, w, h) {
         const cam = om.evalCameraRig3D(f, [
-          { s: 0, e: 120, dx: 120, dy: -60, drz: -2, zoomFactor: 1.15, ez: om.AE_EASE.aeFlowTail },
-          { s: 95, e: 220, dx: -150, dy: 55, drz: 3.2, zoomFactor: 1.12, ez: om.AE_EASE.aeFlowMid },
-          { s: 200, e: 299, dx: 30, dy: 5, drz: -1.2, zoomFactor: 0.78, ez: om.AE_EASE.aeFlowSmooth }
-        ], { zoom: 1.05 }, { autoBank: true });
+          { s: 0, e: 95, dx: 92, dy: -28, drz: -1.6, zoomFactor: 1.07, ez: om.AE_EASE.aeFlowTail },
+          { s: 72, e: 205, dx: -148, dy: 34, drz: 2.8, zoomFactor: 1.09, ez: om.AE_EASE.aeFlowMid },
+          { s: 185, e: 299, dx: 56, dy: -6, drz: -1.2, zoomFactor: 0.858, ez: om.AE_EASE.aeFlowSmooth }
+        ], { zoom: 1.02 }, { autoBank: true });
 
-        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-        bgGrad.addColorStop(0, '#FF7A2F');
-        bgGrad.addColorStop(0.55, '#D946EF');
-        bgGrad.addColorStop(1, '#1E1B4B');
-        ctx.fillStyle = bgGrad;
+        // Warm sunlit apricot / ivory / coral drifting mesh backdrop (Apple HIG Light)
+        const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+        baseGrad.addColorStop(0, '#FFF7EE');
+        baseGrad.addColorStop(0.5, '#FFE4D6');
+        baseGrad.addColorStop(1, '#FCE1EA');
+        ctx.fillStyle = baseGrad;
         ctx.fillRect(0, 0, w, h);
 
-        // Defocused peripheral Home Screen app grid
+        const driftX = Math.sin(f * 0.026) * 52;
+        const driftY = Math.cos(f * 0.022) * 38;
+        const o1 = ctx.createRadialGradient(w * 0.25 + driftX, h * 0.28 + driftY, 10, w * 0.25 + driftX, h * 0.28 + driftY, w * 0.45);
+        o1.addColorStop(0, 'rgba(255, 138, 76, 0.36)');
+        o1.addColorStop(1, 'rgba(255, 138, 76, 0)');
+        ctx.fillStyle = o1;
+        ctx.fillRect(0, 0, w, h);
+
+        const o2 = ctx.createRadialGradient(w * 0.78 - driftX, h * 0.72 - driftY, 10, w * 0.78 - driftX, h * 0.72 - driftY, w * 0.44);
+        o2.addColorStop(0, 'rgba(251, 113, 133, 0.32)');
+        o2.addColorStop(1, 'rgba(251, 113, 133, 0)');
+        ctx.fillStyle = o2;
+        ctx.fillRect(0, 0, w, h);
+
+        // Layer 1 (z-back): Perspective-sheared defocused 4x3 iOS app icon grid
         ctx.save();
         om.applyCameraCanvas2D(ctx, cam.state, w, h);
-        ctx.filter = 'blur(5.5px) brightness(0.84)';
+        ctx.transform(1, -0.055, 0.095, 0.94, 0, 18);
+        ctx.filter = 'blur(4.5px) brightness(0.92)';
+        const tileColors = [
+          '#FFFFFF', '#FFFFFF', '#34C759', '#FA233B',
+          '#2563EB', '#60A5FA', '#FFD60A', '#9CA3AF',
+          '#1C1C22', '#0A84FF', '#0284C7', '#FF3B1D'
+        ];
         for (let row = 0; row < 3; row++) {
           for (let col = 0; col < 4; col++) {
-            const ix = -260 + col * 145;
-            const iy = -165 + row * 145;
-            ctx.fillStyle = (row + col) % 2 === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.45)';
-            roundRect(ctx, ix, iy, 98, 98, 22);
+            const ix = -270 + col * 144;
+            const iy = -170 + row * 124;
+            ctx.fillStyle = tileColors[row * 4 + col];
+            ctx.globalAlpha = 0.85;
+            roundRect(ctx, ix, iy, 92, 92, 22);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        ctx.filter = 'none';
+        ctx.restore();
+
+        // Layer 2 (mid-top): Expanding Glossy Dynamic Island Pill
+        ctx.save();
+        om.applyCameraCanvas2D(ctx, cam.state, w, h);
+        const islandP = om.clamp01(om.evalSpringTrack(f, [
+          { frame: 4, value: 0 },
+          { frame: 34, value: 1 },
+          { frame: 215, value: 1 },
+          { frame: 280, value: 0 }
+        ], { stiffness: 195, damping: 16, fps: FPS }).value);
+        const iw = om.lerp(200, 490, islandP);
+        const ih = om.lerp(48, 86, islandP);
+        ctx.translate(0, -196);
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 14;
+        ctx.fillStyle = '#0A0A0D';
+        roundRect(ctx, -iw / 2, -ih / 2, iw, ih, ih / 2);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Vermilion indicator dot + live pulsing equalizer bars
+        ctx.fillStyle = '#FF3B1D';
+        ctx.beginPath();
+        ctx.arc(-iw / 2 + 30, 0, 10 + islandP * 6, 0, Math.PI * 2);
+        ctx.fill();
+        if (islandP > 0.25) {
+          ctx.globalAlpha = om.clamp01((islandP - 0.25) * 1.4);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 17px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('OPEN MOGRAPH · 2.5D', -iw / 2 + 56, -8);
+          ctx.fillStyle = '#A1A1AA';
+          ctx.font = '500 11px ui-monospace, monospace';
+          ctx.fillText('LOCKED ZOOM · ZERO DEAD STOPS', -iw / 2 + 56, 12);
+          for (let b = 0; b < 5; b++) {
+            const bh = 8 + 18 * Math.abs(Math.sin(f * 0.22 + b * 1.1));
+            ctx.fillStyle = b % 2 === 0 ? '#FF3B1D' : '#FF8A65';
+            roundRect(ctx, iw / 2 - 54 + b * 8, -bh / 2, 4, bh, 2);
             ctx.fill();
           }
         }
         ctx.restore();
 
-        // Crisp elevated foreground Push Banner hero (Shallow-DOF separation)
+        // Layer 3 (foreground left-center): Oblique Frosted Light-Mode iMessage Card + Tapback Heart
         ctx.save();
         om.applyCameraCanvas2D(ctx, cam.state, w, h);
-        const pop = om.evalSpringTrack(f, [
-          { frame: 10, value: 0 },
-          { frame: 48, value: 1 }
-        ], { stiffness: 210, damping: 16, fps: FPS }).value;
-        ctx.translate(0, -110 + (1 - pop) * -80);
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 44;
-        ctx.shadowOffsetY = 20;
-        ctx.fillStyle = 'rgba(24, 24, 28, 0.94)';
-        roundRect(ctx, -320, -56, 640, 112, 28);
+        const cardPop = om.evalSpringTrack(f, [
+          { frame: 18, value: 0 },
+          { frame: 56, value: 1 }
+        ], { stiffness: 190, damping: 15, fps: FPS }).value;
+        ctx.translate(-92, 54 + (1 - cardPop) * 90);
+        ctx.transform(1, -0.032, 0.045, 0.98, 0, 0);
+        ctx.shadowColor = 'rgba(24,18,14,0.20)';
+        ctx.shadowBlur = 46;
+        ctx.shadowOffsetY = 22;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        roundRect(ctx, -280, -110, 560, 220, 32);
         ctx.fill();
+        ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Subtle diagonal specular sweep across frosted glass
+        ctx.save();
+        roundRect(ctx, -280, -110, 560, 220, 32);
+        ctx.clip();
+        const sweepX = om.lerp(-420, 420, ((f % 150) / 150));
+        const spGrad = ctx.createLinearGradient(sweepX - 80, -110, sweepX + 80, 110);
+        spGrad.addColorStop(0, 'rgba(255,255,255,0)');
+        spGrad.addColorStop(0.5, 'rgba(255,255,255,0.52)');
+        spGrad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = spGrad;
+        ctx.fillRect(-280, -110, 560, 220);
+        ctx.restore();
+
+        // iMessage outgoing bubble inside card (sized cleanly to text width)
+        ctx.font = '600 17.5px system-ui, sans-serif';
+        const msgText = 'C¹ splines. Locked zoom. Zero dead stops.';
+        const msgW = Math.min(472, Math.round(ctx.measureText(msgText).width + 52));
+        ctx.fillStyle = '#007AFF';
+        roundRect(ctx, -236, -68, msgW, 54, 22);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(msgText, -214, -41);
+
+        // Editorial headline beneath bubble with dynamic measured spacing
+        ctx.fillStyle = '#0A0A0C';
+        ctx.font = '800 31px system-ui, sans-serif';
+        const leadText = 'Motion in code ';
+        const leadW = ctx.measureText(leadText).width;
+        ctx.fillText(leadText, -236, 30);
+        ctx.fillStyle = '#FF3B1D';
+        ctx.font = 'italic 400 33px Georgia, serif';
+        ctx.fillText('never hits a stop.', -236 + leadW, 30);
+        ctx.fillStyle = '#71717A';
+        ctx.font = '500 13px ui-monospace, monospace';
+        ctx.fillText('HIGH-CONTRAST 2.5D HIG GLASS · LAYER3D DEPTH', -236, 74);
+
+        // Popping #FF2D55 Tapback Heart badge on beat
+        const tapP = Math.max(0, om.evalSpringTrack(f, [
+          { frame: 76, value: 0 },
+          { frame: 108, value: 1 }
+        ], { stiffness: 250, damping: 12, fps: FPS }).value);
+        if (tapP > 0.02) {
+          ctx.save();
+          ctx.translate(-236 + msgW - 2, -82);
+          ctx.scale(tapP, tapP);
+          ctx.fillStyle = '#FF2D55';
+          ctx.shadowColor = 'rgba(255,45,85,0.45)';
+          ctx.shadowBlur = 18;
+          roundRect(ctx, -26, -22, 52, 44, 22);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 22px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('♥', 0, 2);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Layer 4 (foreground right): OLED Dark-Mode Control Center Shutter Slider Pill
+        ctx.save();
+        om.applyCameraCanvas2D(ctx, cam.state, w, h);
+        const ccPop = om.evalSpringTrack(f, [
+          { frame: 28, value: 0 },
+          { frame: 66, value: 1 }
+        ], { stiffness: 185, damping: 15, fps: FPS }).value;
+        ctx.translate(310, 56 + (1 - ccPop) * 75);
+        ctx.transform(1, 0.038, -0.05, 0.97, 0, 0);
+        ctx.shadowColor = 'rgba(0,0,0,0.34)';
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetY = 18;
+        ctx.fillStyle = 'rgba(24, 24, 28, 0.94)';
+        roundRect(ctx, -78, -118, 156, 236, 30);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
         ctx.strokeStyle = 'rgba(255,255,255,0.18)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.fillStyle = '#FF3B1D';
-        roundRect(ctx, -296, -30, 60, 60, 16);
-        ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 26px system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('OPEN MOGRAPH · RACK FOCUS', -216, -14);
+        const fillFrac = om.clamp01(om.evalSpringTrack(f, [
+          { frame: 50, value: 0.36 },
+          { frame: 112, value: 0.66 },
+          { frame: 220, value: 0.44 }
+        ], { stiffness: 170, damping: 16, fps: FPS }).value);
         ctx.fillStyle = '#A1A1AA';
-        ctx.font = '400 20px system-ui, sans-serif';
-        ctx.fillText('Elevated hero plane over defocused peripheral chrome', -216, 18);
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('SHUTTER', -54, -84);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 24px system-ui, sans-serif';
+        ctx.fillText(Math.round((fillFrac / 0.66) * 180) + '°', -54, -58);
+
+        ctx.save();
+        roundRect(ctx, -78, -118, 156, 236, 30);
+        ctx.clip();
+        const barH = 236 * fillFrac;
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(ctx, -78, 118 - barH, 156, barH + 16, 16);
+        ctx.fill();
+        ctx.restore();
         ctx.restore();
         return cam;
       }
@@ -389,7 +564,7 @@
         },
         renderFrame: (ctx, f, info) => {
           let cam;
-          if (activeScene === 'ios') cam = renderIosMacro(ctx, f, info.width, info.height);
+          if (activeScene === 'ios') cam = renderIosSpatial(ctx, f, info.width, info.height);
           else if (activeScene === 'dataviz') cam = renderDataViz(ctx, f, info.width, info.height);
           else cam = renderEditorial(ctx, f, info.width, info.height);
 
