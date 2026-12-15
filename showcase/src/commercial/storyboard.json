@@ -1,65 +1,65 @@
 {
-  "title": "open-mograph Launch Commercial v2",
+  "title": "open-mograph 2.5D Spatial iOS Launch Preview",
   "fps": 60,
   "width": 1280,
   "height": 720,
   "durationInFrames": 900,
-  "styleId": "hybrid",
+  "styleId": "01-os-bento-ui",
   "maxStaticHoldSec": 0.6,
   "palette": {
-    "core": ["#F5F2EB", "#0A0A0C", "#FFFFFF", "#A1A1AA"],
+    "core": ["#FFF7EE", "#0A0A0C", "#FFFFFF", "#007AFF"],
     "accent": "#FF3B1D"
   },
   "scenes": [
     {
-      "id": "act1-editorial-hook",
+      "id": "act1-ios-lock-screen",
       "startFrame": 0,
-      "durationInFrames": 180,
-      "heroSurface": "editorial-paper-scale-slam-and-pill-seed",
-      "interactionMechanic": "exponential scale-back slam + strike sweep + pill portal morph",
-      "lyricOrHeadline": "Motion in code shouldn't feel like slides.",
-      "maxHoldFrames": 18,
-      "bridgeOut": "obsidian pill zoom morph"
-    },
-    {
-      "id": "act2-tactile-composer",
-      "startFrame": 180,
-      "durationInFrames": 192,
-      "heroSurface": "3d-studio-speed-graph-composer-window",
-      "interactionMechanic": "live bezier handle drag + typewriter highlight + optical zoom dive",
-      "lyricOrHeadline": "Every keyframe flows.",
-      "maxHoldFrames": 20,
-      "bridgeOut": "locked optical zoom into dark preview pane"
-    },
-    {
-      "id": "act3-curved-kinetic-type",
-      "startFrame": 372,
-      "durationInFrames": 186,
-      "heroSurface": "curved-wide-lens-lyric-wall",
-      "interactionMechanic": "velocity-coupled variable font stretch + subframe shutter whip",
-      "lyricOrHeadline": "Zero dead stops. Locked optical zoom. True velocity blur.",
-      "maxHoldFrames": 18,
-      "bridgeOut": "portal whip zoom to 3D rig"
-    },
-    {
-      "id": "act4-three-studio",
-      "startFrame": 558,
-      "durationInFrames": 174,
-      "heroSurface": "threejs-pmrem-glass-titanium-rig",
-      "interactionMechanic": "orbital 6-dof camera dolly + GLSL velocity chromatic shader",
-      "lyricOrHeadline": "Real 3D Depth.",
-      "maxHoldFrames": 16,
-      "bridgeOut": "symmetric portal expansion to archival paper"
-    },
-    {
-      "id": "act5-swiss-and-loop",
-      "startFrame": 732,
       "durationInFrames": 168,
-      "heroSurface": "swiss-editorial-grid-and-turbulent-lockup",
-      "interactionMechanic": "hard mask split + turbulent reveal + infinite dot loop closure",
-      "lyricOrHeadline": "Built for Remotion & Three.js — open-mograph.",
+      "heroSurface": "ios-lockscreen-expanding-dynamic-island",
+      "interactionMechanic": "210x54 capsule lift + elastic island expansion + frosted notification card pop + optical dive",
+      "lyricOrHeadline": "Motion in code that never stops.",
       "maxHoldFrames": 18,
-      "bridgeOut": "58px obsidian + 18px vermilion seed dot loop"
+      "bridgeOut": "locked optical zoom dive into frosted notification"
+    },
+    {
+      "id": "act2-ios-messages",
+      "startFrame": 168,
+      "durationInFrames": 197,
+      "heroSurface": "ios-light-imessage-thread-tapback",
+      "interactionMechanic": "curved-tail Light HIG bubbles + analytical spring Tapback heart slam + leftward whip",
+      "lyricOrHeadline": "C1 splines. Locked zoom. Zero dead stops.",
+      "maxHoldFrames": 18,
+      "bridgeOut": "leftward momentum handoff whip across sunlit glass"
+    },
+    {
+      "id": "act3-ios-spotlight-stack",
+      "startFrame": 365,
+      "durationInFrames": 197,
+      "heroSurface": "ios-spotlight-search-and-smart-stack",
+      "interactionMechanic": "defocused 4x4 home grid bokeh + CursorTypewriter spotlight + 3D flipping Smart Stack card",
+      "lyricOrHeadline": "98/100 STRICT PASS · 0.00 px drift",
+      "maxHoldFrames": 18,
+      "bridgeOut": "high-velocity yaw whip into OLED Dark Mode"
+    },
+    {
+      "id": "act4-ios-control-center",
+      "startFrame": 562,
+      "durationInFrames": 169,
+      "heroSurface": "ios-dark-control-center-spatial-tiles",
+      "interactionMechanic": "180-deg liquid shutter slider + green Depth toggle snap + 48kHz equalizer",
+      "lyricOrHeadline": "Velocity Blur · Spatial Depth · 48 kHz Foley",
+      "maxHoldFrames": 16,
+      "bridgeOut": "forward depth dolly into spatial brand lockup"
+    },
+    {
+      "id": "act5-ios-spatial-loop",
+      "startFrame": 731,
+      "durationInFrames": 169,
+      "heroSurface": "ios-spatial-brand-card-to-dynamic-island-loop",
+      "interactionMechanic": "dark spatial now-playing brand lockup collapsing smoothly into exact Frame 0 Dynamic Island seed",
+      "lyricOrHeadline": "open-mograph — After Effects physics for every AI.",
+      "maxHoldFrames": 18,
+      "bridgeOut": "210x54 glossy Dynamic Island seed at exact origin"
     }
   ]
 }
