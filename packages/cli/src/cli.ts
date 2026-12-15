@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
+import {analyzeAudioBeats} from './audio.js';
+import {buildAdapters} from './adapters.js';
+import {
+  dissectVideo,
+  exportGif,
+  generateContactSheet,
+  generateSfxFile,
+  muxAudio,
+  renderPreflightStills,
+  renderVideoSmart,
+  scaffoldProject,
+  type ScaffoldTemplate,
+} from './media.js';
+import {formatQaReport, runQaAudit} from './qa.js';
+
+const args = process.argv.slice(2);
+const cmd = args[0];
+
+const getFlag = (name: string, def?: string): string | undefined => {
+  const eq = args.find((a) => a.startsWith(`--${name}=`));
+  if (eq) return eq.slice(name.length + 3);
+  const idx = args.indexOf(`--${name}`);
+  if (idx >= 0 && args[idx + 1] && !args[idx + 1].startsWith('--')) return args[idx + 1];
+  return def;
+};
+
+const hasFlag = (name: string): boolean => args.includes(`--${name}`);
+const positionals = (): string[] => {
+  const out: string[] = [];
+  for (let i = 1; i < args.length; i++) {
+    const a = args[i];
+    if (a.startsWith('--')) {
+      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['strict', 'json', 'draft', 'resume', 'check'].includes(a.slice(2))) {
+        i++;
+      }
+      continue;
+    }
+    out.push(a);
+  }
+  return out;
+};
+
+const usage = (): void => {
+  console.log(`open-mograph CLI v2.0.0
+
+Commands:
+  init <dir> [--template commercial|os-macro|shorts|dataviz|repo-launch]
+  validate-storyboard <storyboard.json> [--json]
+  audio <in> <out.mp3> <beat-sync.json> [--fps 60]
+  sfx <cues.json> <out.wav> [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
+  preflight <entry> <compId> <storyboard.json> [--out-dir out/preflight] [--cwd DIR]
+  render <entry> <compId> <out.mp4> [--cwd DIR] [--gl auto|vulkan|angle|swangle] [--chunks auto|N] [--frames N] [--draft] [--resume] [--audio track.mp3] [--sfx cues.json]
+  qa <video.mp4> [--fps 15] [--center 0.5] [--max-static-run 6] [--beat-sync beat-sync.json] [--min-score 80] [--strict] [--json]
+  benchmark <video.mp4> [...] (alias for qa with 0-100 score breakdown)
+  sheet <video.mp4> <out.png> [--fps 2] [--cols 8] [--rows 6]
+  mux <video.mp4> <audio> <out.mp4>
+  gif <video.mp4> <out.gif> [--width 800] [--fps 24] [--max-mb 8]
+  dissect <ref.mp4> <out_dir> [--fps 60]
+  build-adapters [--check]`);
+};
+
+try {
+  const pos = positionals();
+  if (!cmd || cmd === '--help' || cmd === '-h') {
+    usage();
+    process.exit(0);
+  }
+
+  if (cmd === 'init') {
+    const dir = pos[0] ?? 'my-mograph-video';
+    const tpl = (getFlag('template', 'commercial') ?? 'commercial') as ScaffoldTemplate;
+    const res = scaffoldProject(dir, tpl);
+    console.log(`Scaffolded ${res.template} project at ${res.dir}`);
+  } else if (cmd === 'validate-storyboard') {
+    if (!pos[0]) throw new Error('Usage: open-mograph validate-storyboard <storyboard.json>');
+    const doc = JSON.parse(fs.readFileSync(pos[0], 'utf8')) as StoryboardDoc;
+    const res = validateStoryboard(doc);
+    if (hasFlag('json')) {
+      console.log(JSON.stringify(res, null, 2));
+    } else {
+      console.log(`Storyboard [${res.valid ? 'VALID' : 'INVALID'}]`);
+      for (const e of res.errors) console.error(`  ERROR: ${e}`);
+      for (const w of res.warnings) console.warn(`  WARN : ${w}`);
+    }
+    if (!res.valid) process.exit(1);
+  } else if (cmd === 'audio') {
+    if (pos.length < 3) throw new Error('Usage: open-mograph audio <in> <out.mp3> <out.json> [--fps 60]');
+    const fps = Number(getFlag('fps', '60'));
+    const r = analyzeAudioBeats(pos[0], pos[1], pos[2], fps);
+    console.log(`Saved beat-sync JSON: ${pos[2]} (BPM=${r.bpm}, onsets=${r.onsetFrames.length}, strong=${r.strongBeatFrames.length})`);
+  } else if (cmd === 'sfx') {
+    if (pos.length < 2) throw new Error('Usage: open-mograph sfx <cues.json> <out.wav> [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]');
+    const r = generateSfxFile(pos[0], pos[1], {
+      durationSec: getFlag('duration') ? Number(getFlag('duration')) : undefined,
+      mixMusicPath: getFlag('mix-music'),
+      outMixedPath: getFlag('out-mixed'),
+    });
+    console.log(`Generated ${r.cuesCount} SFX cues -> ${r.wavPath} (${r.bytes} bytes)${r.mixedPath ? ` + mixed -> ${r.mixedPath}` : ''}`);
+  } else if (cmd === 'preflight') {
+    if (pos.length < 3) throw new Error('Usage: open-mograph preflight <entry> <compId> <storyboard.json> [--out-dir out/preflight]');
+    const r = renderPreflightStills(pos[0], pos[1], pos[2], getFlag('out-dir', 'out/preflight')!, getFlag('cwd'));
+    console.log(`Rendered ${r.stills.length} preflight stills -> grid: ${r.gridPath}`);
+  } else if (cmd === 'render') {
+    if (pos.length < 3) throw new Error('Usage: open-mograph render <entry> <compId> <out.mp4>');
+    const chunksArg = getFlag('chunks', 'auto')!;
+    const r = renderVideoSmart(pos[0], pos[1], pos[2], {
+      cwd: getFlag('cwd'),
+      gl: (getFlag('gl', 'auto') as 'auto' | 'vulkan' | 'angle' | 'swangle'),
+      chunks: chunksArg === 'auto' ? 'auto' : Number(chunksArg),
+      chunkSize: Number(getFlag('chunk-size', '360')),
+      draft: hasFlag('draft'),
+      resume: hasFlag('resume'),
+      concurrency: getFlag('concurrency') ? Number(getFlag('concurrency')) : undefined,
+      totalFrames: getFlag('frames') ? Number(getFlag('frames')) : undefined,
+      audioPath: getFlag('audio'),
+      sfxCuesPath: getFlag('sfx'),
+    });
+    console.log(`Rendered ${r.outMp4} (gl=${r.gl}, chunks=${r.chunks}, frames=${r.durationInFrames})`);
+  } else if (cmd === 'qa' || cmd === 'benchmark') {
+    if (!pos[0]) throw new Error(`Usage: open-mograph ${cmd} <video.mp4>`);
+    const centerRatio = Number(getFlag('center', '0.5'));
+    const report = runQaAudit(pos[0], {
+      sampleFps: Number(getFlag('fps', '15')),
+      centerRatio,
+      thresh: Number(getFlag('thresh', '0.15')),
+      maxStaticRun: Number(getFlag('max-static-run', '6')),
+      beatSyncPath: getFlag('beat-sync'),
+      minScore: Number(getFlag('min-score', '80')),
+    });
+    if (hasFlag('json')) console.log(JSON.stringify(report, null, 2));
+    else console.log(formatQaReport(report, centerRatio));
+    if (hasFlag('strict') && report.status !== 'PASS') process.exit(1);
+  } else if (cmd === 'sheet') {
+    if (pos.length < 2) throw new Error('Usage: open-mograph sheet <video.mp4> <out.png>');
+    generateContactSheet(pos[0], pos[1], {
+      fps: Number(getFlag('fps', '2')),
+      cols: Number(getFlag('cols', '8')),
+      rows: Number(getFlag('rows', '6')),
+    });
+    console.log(`Saved contact sheet: ${pos[1]}`);
+  } else if (cmd === 'mux') {
+    if (pos.length < 3) throw new Error('Usage: open-mograph mux <video.mp4> <audio> <out.mp4>');
+    muxAudio(pos[0], pos[1], pos[2]);
+    console.log(`Muxed ${pos[0]} + ${pos[1]} -> ${pos[2]}`);
+  } else if (cmd === 'gif') {
+    if (pos.length < 2) throw new Error('Usage: open-mograph gif <video.mp4> <out.gif>');
+    const r = exportGif(pos[0], pos[1], {
+      width: Number(getFlag('width', '800')),
+      fps: Number(getFlag('fps', '24')),
+      maxMb: Number(getFlag('max-mb', '8')),
+    });
+    console.log(`Saved GIF: ${pos[1]} (${r.width}px @ ${r.fps}fps, ${r.sizeMb} MB)`);
+  } else if (cmd === 'dissect') {
+    if (pos.length < 2) throw new Error('Usage: open-mograph dissect <ref.mp4> <out_dir>');
+    const r = dissectVideo(pos[0], pos[1], Number(getFlag('fps', '60')));
+    console.log(JSON.stringify(r, null, 2));
+  } else if (cmd === 'build-adapters') {
+    const check = hasFlag('check');
+    const r = buildAdapters({check});
+    if (check) {
+      if (r.drifted.length > 0) {
+        console.error(`Adapter drift detected:\n${r.drifted.map((d) => `  - ${d}`).join('\n')}`);
+        process.exit(1);
+      }
+      console.log(`sync:check PASS (lite=${r.liteChars} chars <= 7500, .skill=${r.skillBytes} bytes, 0 drift)`);
+    } else {
+      console.log(`Synced adapters (written=${r.written.length}, lite=${r.liteChars} chars <= 7500, .skill=${r.skillBytes} bytes)`);
+    }
+  } else {
+    throw new Error(`Unknown command: ${cmd}`);
+  }
+} catch (err) {
+  console.error((err as Error).message);
+  process.exit(1);
+}

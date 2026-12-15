@@ -1,0 +1,70 @@
+name: open-mograph CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build all monorepo packages
+        run: npm run build
+
+      - name: Typecheck showcase workspace
+        run: npm --workspace=showcase run typecheck
+
+      - name: Run full engine, HTML runtime, CLI, MCP, and showcase test suites
+        run: npm test
+
+      - name: Verify cross-AI adapter & kit sync (zero drift)
+        run: npm run sync:check
+
+      - name: Validate SKILL.md line budgets & prompt pack limits
+        run: |
+          for f in skills/*/SKILL.md; do
+            lines=$(wc -l < "$f")
+            echo "$f: $lines lines"
+            if [ "$lines" -gt 100 ]; then
+              echo "::error file=$f::SKILL.md exceeds 100-line limit ($lines lines)"
+              exit 1
+            fi
+          done
+          lite_bytes=$(wc -c < dist/prompt-packs/open-mograph-lite.md)
+          echo "open-mograph-lite.md: $lite_bytes bytes"
+          if [ "$lite_bytes" -gt 7500 ]; then
+            echo "::error file=dist/prompt-packs/open-mograph-lite.md::Lite prompt pack exceeds 7500 bytes ($lite_bytes)"
+            exit 1
+          fi
+
+      - name: Validate agentskills.io skill discovery (5 skills)
+        run: |
+          out=$(npx --yes skills add . --list)
+          echo "$out"
+          echo "$out" | grep -q "Found 5 skills"
+
+      - name: Compile-check Python fallback CLI
+        run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py

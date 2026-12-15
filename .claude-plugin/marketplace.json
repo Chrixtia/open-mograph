@@ -1,0 +1,37 @@
+{
+  "name": "open-mograph",
+  "owner": {
+    "name": "Chrixtia",
+    "url": "https://github.com/Chrixtia/open-mograph"
+  },
+  "metadata": {
+    "description": "Open-source After Effects–grade motion graphics engine, 5 agent skills, 8 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime."
+  },
+  "plugins": [
+    {
+      "name": "open-mograph",
+      "source": "./skills/open-mograph",
+      "description": "Complete After Effects motion engine & 8 style blueprints for Remotion + Three.js"
+    },
+    {
+      "name": "open-mograph-repo-launch",
+      "source": "./skills/open-mograph-repo-launch",
+      "description": "15-30s SaaS & GitHub repo launch video workflow"
+    },
+    {
+      "name": "open-mograph-shorts",
+      "source": "./skills/open-mograph-shorts",
+      "description": "9:16 vertical TikTok/Reels/Shorts kinetic & OS macro edit workflow"
+    },
+    {
+      "name": "open-mograph-dataviz",
+      "source": "./skills/open-mograph-dataviz",
+      "description": "Animated charts, counters, and Vox-style map explainer workflow"
+    },
+    {
+      "name": "open-mograph-web-canvas",
+      "source": "./skills/open-mograph-web-canvas",
+      "description": "Zero-install Single-HTML Canvas + WebAudio AE motion graphics for browser artifacts"
+    }
+  ]
+}

@@ -1,4 +1,6 @@
 node_modules/
+packages/*/dist/
+*.tsbuildinfo
 showcase/out/
 showcase/public/generated/
 **/__pycache__/

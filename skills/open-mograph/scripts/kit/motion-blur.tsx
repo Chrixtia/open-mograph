@@ -1,6 +1,6 @@
 import React, {createContext, useContext, useId} from 'react';
 import {CameraMotionBlur} from '@remotion/motion-blur';
-import {clamp} from './curves';
+import {clamp} from './math';
 import {
   computeDirectionalBlurParams,
   type CameraState3D,
@@ -25,6 +25,29 @@ export const Camera3DContext = createContext<Camera3DContextValue | null>(null);
 
 export const useCamera3D = (): Camera3DContextValue | null =>
   useContext(Camera3DContext);
+
+export type BlurFilterMode = 'none' | 'horizontal' | 'vertical' | 'rotated';
+
+/**
+ * Axis-snapped fast path resolver:
+ * Eliminates expensive DOM rotation + bounding-box inflation on pure horizontal
+ * or vertical camera pans by aligning SVG stdDeviation directly to X or Y.
+ */
+export const resolveBlurFilterMode = (
+  angleDeg: number,
+  dirBlurPx: number,
+  threshold = 0.35
+): BlurFilterMode => {
+  if (dirBlurPx < threshold) return 'none';
+  const norm = ((angleDeg % 360) + 360) % 360;
+  if (norm <= 2 || norm >= 358 || Math.abs(norm - 180) <= 2) {
+    return 'horizontal';
+  }
+  if (Math.abs(norm - 90) <= 2 || Math.abs(norm - 270) <= 2) {
+    return 'vertical';
+  }
+  return 'rotated';
+};
 
 export type VelocityBlurProps = {
   /** Horizontal velocity in px/frame (auto-read from Camera3DContext if omitted) */
@@ -53,11 +76,8 @@ export type VelocityBlurProps = {
 };
 
 /**
- * Tier 1 Analytical Velocity-Based Motion Blur (1x render cost):
- * Rotates an SVG <feGaussianBlur stdDeviation="blur 0" /> strictly along the
- * instantaneous 360-degree motion vector. When rapid optical zoom triggers without
- * DOM cloning (`radialEchoes = 0`), applies a zero-clone optical radial vignette pulse
- * plus subtle single-pass blur so full Stage3D compositions stay fast.
+ * Tier 1 Analytical Velocity-Based Motion Blur (1x render cost) with axis-snapped
+ * zero-rotation fast path for horizontal and vertical pans.
  */
 export const VelocityBlur: React.FC<VelocityBlurProps> = ({
   vx: propVx,
@@ -104,6 +124,10 @@ export const VelocityBlur: React.FC<VelocityBlurProps> = ({
     );
   }
 
+  const mode = params.isDirActive
+    ? resolveBlurFilterMode(params.angleDeg, params.dirBlurPx, threshold)
+    : 'none';
+
   const radialSign = vLogZoom >= 0 ? 1 : -1;
   const echoCount =
     params.isRadialActive && radialEchoes > 0
@@ -113,6 +137,14 @@ export const VelocityBlur: React.FC<VelocityBlurProps> = ({
     !params.isDirActive && params.isRadialActive && echoCount === 0
       ? Math.min(6, params.radialIntensity * 5)
       : 0;
+
+  const stdDev =
+    mode === 'vertical'
+      ? `0 ${params.dirBlurPx.toFixed(2)}`
+      : `${params.dirBlurPx.toFixed(2)} 0`;
+
+  const padPct = clamp(Math.ceil(params.dirBlurPx * 1.4 + 4), 4, 30);
+  const needRotate = mode === 'rotated';
 
   return (
     <div
@@ -125,7 +157,7 @@ export const VelocityBlur: React.FC<VelocityBlurProps> = ({
         ...style,
       }}
     >
-      {params.isDirActive && (
+      {mode !== 'none' && (
         <svg
           width="0"
           height="0"
@@ -135,54 +167,52 @@ export const VelocityBlur: React.FC<VelocityBlurProps> = ({
           <defs>
             <filter
               id={filterId}
-              x="-30%"
-              y="-30%"
-              width="160%"
-              height="160%"
+              x={`-${padPct}%`}
+              y={`-${padPct}%`}
+              width={`${100 + padPct * 2}%`}
+              height={`${100 + padPct * 2}%`}
               colorInterpolationFilters="sRGB"
             >
-              <feGaussianBlur
-                in="SourceGraphic"
-                stdDeviation={`${params.dirBlurPx.toFixed(2)} 0`}
-              />
+              <feGaussianBlur in="SourceGraphic" stdDeviation={stdDev} />
             </filter>
           </defs>
         </svg>
       )}
 
-      {/* Main content blurred strictly along motion vector theta */}
       <div
         style={{
           position: 'relative',
           width: '100%',
           height: '100%',
-          transform: params.isDirActive
+          transform: needRotate
             ? `rotate(${params.angleDeg.toFixed(2)}deg)`
             : undefined,
           transformOrigin: '50% 50%',
-          filter: params.isDirActive
-            ? `url(#${filterId})`
-            : singlePassRadialBlur > 0.35
-              ? `blur(${singlePassRadialBlur.toFixed(1)}px)`
-              : undefined,
+          filter:
+            mode !== 'none'
+              ? `url(#${filterId})`
+              : singlePassRadialBlur > 0.35
+                ? `blur(${singlePassRadialBlur.toFixed(1)}px)`
+                : undefined,
         }}
       >
-        <div
-          style={{
-            position: 'relative',
-            width: '100%',
-            height: '100%',
-            transform: params.isDirActive
-              ? `rotate(${(-params.angleDeg).toFixed(2)}deg)`
-              : undefined,
-            transformOrigin: '50% 50%',
-          }}
-        >
-          {children}
-        </div>
+        {needRotate ? (
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              height: '100%',
+              transform: `rotate(${(-params.angleDeg).toFixed(2)}deg)`,
+              transformOrigin: '50% 50%',
+            }}
+          >
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </div>
 
-      {/* Zero-clone radial optical zoom speed vignette when radialEchoes === 0 */}
       {params.isRadialActive && echoCount === 0 && (
         <div
           aria-hidden="true"
@@ -195,7 +225,6 @@ export const VelocityBlur: React.FC<VelocityBlurProps> = ({
         />
       )}
 
-      {/* Optional opt-in radial echoes for lightweight leaf elements */}
       {echoCount > 0 &&
         Array.from({length: echoCount}).map((_, idx) => {
           const step = (idx + 1) / (echoCount + 1);
@@ -236,8 +265,6 @@ export type ShutterMotionBlurProps = {
 
 /**
  * Tier 2 Physical Sub-Frame Shutter Blur (wraps @remotion/motion-blur CameraMotionBlur).
- * IMPORTANT: Any child animating on frame must call `useCurrentFrame()` INSIDE this
- * wrapper so each temporal sample receives its offset timestamp.
  */
 export const ShutterMotionBlur: React.FC<ShutterMotionBlurProps> = ({
   active = true,

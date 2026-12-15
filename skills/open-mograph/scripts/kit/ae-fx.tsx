@@ -1,25 +1,29 @@
 import React, {useId} from 'react';
 import {AbsoluteFill, interpolate} from 'remotion';
-import {AE_EASE, CLAMP, clamp, clamp01} from './curves';
+import {AE_EASE, CLAMP, clamp, clamp01, lerp} from './math';
 
 export type DeepGlowProps = {
   color?: string;
   intensity?: number;
   radius?: number;
   coreOpacity?: number;
+  /** 'svg' = multi-pass exponential blur filter; 'css' = zero-SVG drop-shadow fast path */
+  mode?: 'svg' | 'css';
   style?: React.CSSProperties;
   children: React.ReactNode;
 };
 
 /**
  * AE Deep Glow equivalent (plugin-free):
- * Stacked exponential blur radii (1x, 2.8x, 6.5x) tinted via color matrix + crisp SourceGraphic on top.
+ * Stacked exponential blur radii (1x, 2.8x, 6.5x) tinted via color matrix + crisp SourceGraphic on top,
+ * with tight dynamic SVG filter bounds or zero-SVG `mode="css"` fast path.
  */
 export const DeepGlow: React.FC<DeepGlowProps> = ({
   color = '#FF3B30',
   intensity = 1.0,
   radius = 8,
   coreOpacity = 1,
+  mode = 'svg',
   style,
   children,
 }) => {
@@ -30,16 +34,35 @@ export const DeepGlow: React.FC<DeepGlowProps> = ({
     return <span style={style}>{children}</span>;
   }
 
-  // Parse hex color (#RRGGBB) to normalized RGB for feFlood/feColorMatrix
+  const r1 = Math.max(0.5, radius);
+  const r2 = r1 * 2.8;
+  const r3 = r1 * 6.5;
+
+  if (mode === 'css') {
+    const a1 = clamp01(intensity * 0.65).toFixed(2);
+    const a2 = clamp01(intensity * 0.35).toFixed(2);
+    return (
+      <span
+        style={{
+          position: 'relative',
+          display: 'inline-block',
+          filter: `drop-shadow(0 0 ${r1.toFixed(1)}px ${color}) drop-shadow(0 0 ${r2.toFixed(1)}px ${color})`,
+          opacity: clamp01(coreOpacity * 0.9 + 0.1),
+          textShadow: `0 0 ${r1.toFixed(1)}px rgba(255,255,255,${a1}), 0 0 ${r2.toFixed(1)}px rgba(255,255,255,${a2})`,
+          ...style,
+        }}
+      >
+        {children}
+      </span>
+    );
+  }
+
   const hex = color.replace('#', '');
   const validHex = hex.length === 6 ? hex : 'FFFFFF';
   const r = parseInt(validHex.slice(0, 2), 16) / 255;
   const g = parseInt(validHex.slice(2, 4), 16) / 255;
   const b = parseInt(validHex.slice(4, 6), 16) / 255;
-
-  const r1 = Math.max(0.5, radius);
-  const r2 = r1 * 2.8;
-  const r3 = r1 * 6.5;
+  const padPct = clamp(Math.ceil(r3 * 0.45 + 18), 22, 85);
 
   return (
     <span style={{position: 'relative', display: 'inline-block', ...style}}>
@@ -52,10 +75,10 @@ export const DeepGlow: React.FC<DeepGlowProps> = ({
         <defs>
           <filter
             id={filterId}
-            x="-80%"
-            y="-80%"
-            width="260%"
-            height="260%"
+            x={`-${padPct}%`}
+            y={`-${padPct}%`}
+            width={`${100 + padPct * 2}%`}
+            height={`${100 + padPct * 2}%`}
             colorInterpolationFilters="sRGB"
           >
             <feColorMatrix
@@ -84,11 +107,8 @@ export const DeepGlow: React.FC<DeepGlowProps> = ({
 };
 
 export type OpticsCompensationProps = {
-  /** Lens curvature intensity (0 = flat, 1 = wide-angle AE curved wall) */
   curvature?: number;
-  /** Subtle radial edge vignette opacity */
   vignette?: number;
-  /** Peripheral lens softness in px */
   edgeBlur?: number;
   style?: React.CSSProperties;
   children: React.ReactNode;
@@ -149,7 +169,6 @@ export const OpticsCompensation: React.FC<OpticsCompensationProps> = ({
 };
 
 export type TurbulentRevealProps = {
-  /** Reveal progress 0 (heavily displaced/liquid) -> 1 (crisp resolved) */
   progress: number;
   maxScale?: number;
   baseFrequency?: number;
@@ -250,7 +269,6 @@ export const TurbulentReveal: React.FC<TurbulentRevealProps> = ({
 };
 
 export type ChromaticSplitProps = {
-  /** Pixel dispersion between R and B channels */
   amount?: number;
   angleDeg?: number;
   style?: React.CSSProperties;
@@ -337,7 +355,6 @@ export const GlossyFloor: React.FC<GlossyFloorProps> = ({
   return (
     <div style={{position: 'relative', display: 'inline-block', ...style}}>
       {children}
-      {/* Contact shadow */}
       <div
         aria-hidden="true"
         style={{
@@ -352,7 +369,6 @@ export const GlossyFloor: React.FC<GlossyFloorProps> = ({
           pointerEvents: 'none',
         }}
       />
-      {/* Mirrored reflection */}
       <div
         aria-hidden="true"
         style={{
@@ -387,7 +403,7 @@ export type SpecularSweepProps = {
 };
 
 /**
- * Animated diagonal glass specular highlight sweep (place inside overflow: hidden container).
+ * Animated diagonal glass specular highlight sweep.
  */
 export const SpecularSweep: React.FC<SpecularSweepProps> = ({
   progress,
@@ -415,12 +431,7 @@ export const SpecularSweep: React.FC<SpecularSweepProps> = ({
   );
 };
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
 export type CrtCollapseProps = {
-  /** Collapse progress: 0 = open, 0.55 = compressed laser line, 1 = extinguished */
   progress: number;
   glowColor?: string;
   children: React.ReactNode;
@@ -499,17 +510,11 @@ export const CrtCollapse: React.FC<CrtCollapseProps> = ({
 export type WhipDirection = 'left' | 'right' | 'up' | 'down';
 
 export type WhipTransitionProps = {
-  /** Local frame relative to scene start */
   f: number;
-  /** Total duration of scene in frames */
   dur: number;
-  /** Overlap window in frames (default 14 at 60fps / 7 at 30fps) */
   overlap?: number;
-  /** Incoming whip direction (scene slides IN from this edge) */
   enterFrom?: WhipDirection;
-  /** Outgoing whip direction (scene slides OUT toward this edge) */
   exitTo?: WhipDirection;
-  /** Viewport span in px for full slide (default 1080) */
   spanPx?: number;
   children: React.ReactNode;
 };
@@ -528,9 +533,7 @@ const dirSign = (d: WhipDirection): {dx: number; dy: number} => {
 };
 
 /**
- * Black-flash-proof Whip Transition wrapper:
- * Outgoing scene stays `opacity: 1` behind incoming scene and translates/blurs out
- * while incoming scene enters with directional blur — NEVER multiplies `inP * (1 - outP)`.
+ * Black-flash-proof Whip Transition wrapper.
  */
 export const WhipTransition: React.FC<WhipTransitionProps> = ({
   f,
@@ -563,7 +566,7 @@ export const WhipTransition: React.FC<WhipTransitionProps> = ({
   return (
     <AbsoluteFill
       style={{
-        opacity: inP, // Outgoing remains opaque (1) so background never flashes black!
+        opacity: inP,
         transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
         filter: blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : undefined,
       }}
@@ -655,8 +658,9 @@ export const StrikeSweep: React.FC<StrikeSweepProps> = ({
   );
 };
 
-const GRAIN_DATA_URI =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E";
+// Pre-baked 48x48 lossless PNG monochrome film grain tile (zero SVG <feTurbulence> CPU overhead)
+const GRAIN_PNG_DATA_URI =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAADFBMVEWAgIBISEi4uLjw8PA+MfN4AAAABHRSTlMAkaXICY22cwAAAntJREFUeNoBcAKP/QDRF/h0FjNGdtIxp0sAv1I8BfpXLAFPyYfaAM4TsbZ+u7hfmFqwBACE/cp4xj5cy2yKOQwApGhfc6adlVECDNU9ALYYhRsMP2I+KpEksAAWuk7oE7PEuBBSaX4AbjXziblh68hCZSqJAEFqEqR7mW1IA+f18wAGnQA+l9a2sMi+iFAAF4YY5CPwllffhBcBAGfwdbrTDTM3yoNW1ABos1fvLtmWP5dySL4A807trhXBkq0GkJtLAHlJvUUhJ45pa+COWgD6y0F5aE7lXcWUuL4AVBRY2XTGHUR4myfPAPa9kf2mOXrDUiJqzQC/AF7W47Nh8aKRwXcATwTbIDmyH16Kl8XGAObpZ3BDnR0vprlF/QA0Afy1ASfKf2MKMGYARxdKnVheOP6CZHPqAHUVo8eDUZInvQIQJgCxdtQiUx4/IXS7O7UA+hIwLT0f201i/20nAJu+HAmGdOMd4kOR0gBA2xLZLID9rRUdyQcAV0Xw/xO/am17E05QAOAYtZk/6usEJjqmYABJnTwR4nhxWx95KvMA8aB5IqJeiXd0Yp8VAL+wGU0Wi7ClnGP1FgABYDV/jzAlfItHSHQActyjELiLMrOFjGMZAL4CfoKQkDdSc8YXjQCoC8q3eFV37pEu7JUAjgLUbMdISgAonkxOAGh4y2safqWSqw/m4ACOXr4Dyel+MnhzxwYA9CTElJt4pkl2QHeRACuiVBiTsUHkEz5WHQBacdZRCqIQt0enV0YAdHu+skdwH7xwJ5tkALksIuLkXCnmP5zPoQA+trkOKdAPXm3pXokA2U8hlH+T3flDFWEcAAv8y/fKLOI27r4rXKimDywNQ8EsAAAAAElFTkSuQmCC';
 
 export type FilmGrainProps = {
   opacity?: number;
@@ -664,28 +668,123 @@ export type FilmGrainProps = {
 };
 
 /**
- * Zero-cost pre-baked subtle 35mm cinema grain overlay that breaks up digital
- * gradient banding without running expensive SVG filters every frame.
+ * Zero-SVG-filter 35mm cinema grain overlay backed by a pre-baked PNG sprite.
  */
 export const FilmGrain: React.FC<FilmGrainProps> = ({
   opacity = 0.032,
   frame = 0,
 }) => {
   if (opacity <= 0.001) return null;
-  const ox = (frame * 47) % 160;
-  const oy = (frame * 83) % 160;
+  const ox = (frame * 29) % 96;
+  const oy = (frame * 53) % 96;
   return (
     <AbsoluteFill
       style={{
         pointerEvents: 'none',
         opacity,
         mixBlendMode: 'overlay',
-        backgroundImage: `url("${GRAIN_DATA_URI}")`,
+        backgroundImage: `url("${GRAIN_PNG_DATA_URI}")`,
         backgroundRepeat: 'repeat',
-        backgroundSize: '160px 160px',
+        backgroundSize: '96px 96px',
         backgroundPosition: `${ox}px ${oy}px`,
       }}
     />
   );
 };
 
+export type FilmHalationProps = {
+  /** Subtle warm 35mm emulsion halation strength (0..1) */
+  intensity?: number;
+  /** RGB tint in "R, G, B" format (default Kodak warm red-orange) */
+  tint?: string;
+  /** Radial focal offset X/Y in % */
+  originX?: number;
+  originY?: number;
+  children?: React.ReactNode;
+};
+
+/**
+ * Subtle 35mm Kodak/CineStill red-orange halation bloom overlay without expensive blur passes.
+ */
+export const FilmHalation: React.FC<FilmHalationProps> = ({
+  intensity = 0.32,
+  tint = '255, 72, 36',
+  originX = 50,
+  originY = 48,
+  children,
+}) => {
+  const a = clamp01(intensity);
+  return (
+    <AbsoluteFill>
+      {children}
+      {a > 0.005 && (
+        <AbsoluteFill
+          aria-hidden="true"
+          style={{
+            pointerEvents: 'none',
+            mixBlendMode: 'screen',
+            background: `radial-gradient(ellipse 65% 60% at ${originX}% ${originY}%, rgba(${tint}, ${(a * 0.22).toFixed(3)}) 0%, rgba(${tint}, ${(a * 0.08).toFixed(3)}) 46%, transparent 78%)`,
+          }}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+export type ColorGradePresetId =
+  | 'editorialPaper'
+  | 'obsidianVermilion'
+  | 'tokyoNight'
+  | 'kodakWarm'
+  | 'appleStudioLight';
+
+export const COLOR_GRADES: Record<
+  ColorGradePresetId,
+  {
+    bg: string;
+    surface: string;
+    ink: string;
+    accent: string;
+    cssFilter: string;
+  }
+> = {
+  editorialPaper: {
+    bg: '#F5F2EB',
+    surface: '#FFFFFF',
+    ink: '#0A0A0C',
+    accent: '#FF3B1D',
+    cssFilter: 'contrast(1.03) saturate(0.96)',
+  },
+  obsidianVermilion: {
+    bg: '#0A0A0C',
+    surface: '#16161B',
+    ink: '#F8FAFC',
+    accent: '#FF3B1D',
+    cssFilter: 'contrast(1.06) saturate(1.04)',
+  },
+  tokyoNight: {
+    bg: '#07090F',
+    surface: '#121726',
+    ink: '#F1F5F9',
+    accent: '#38BDF8',
+    cssFilter: 'contrast(1.08) saturate(1.12) hue-rotate(-3deg)',
+  },
+  kodakWarm: {
+    bg: '#110E0B',
+    surface: '#1E1813',
+    ink: '#FBF7F0',
+    accent: '#F59E0B',
+    cssFilter: 'contrast(1.05) sepia(0.08) saturate(1.12)',
+  },
+  appleStudioLight: {
+    bg: '#F2F2F7',
+    surface: '#FFFFFF',
+    ink: '#111114',
+    accent: '#007AFF',
+    cssFilter: 'contrast(1.02) saturate(1.02)',
+  },
+};
+
+export const getColorGradeStyle = (preset: ColorGradePresetId): React.CSSProperties => ({
+  filter: COLOR_GRADES[preset].cssFilter,
+});

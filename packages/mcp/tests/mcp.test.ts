@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js';
+import {createOpenMographMcpServer} from '../src/tools.js';
+
+test('MCP Server lists resources/tools and executes validate_storyboard, verify_viewport_bounds, get_style_blueprint & generate_sfx_track', async () => {
+  const repoRoot = path.resolve(import.meta.dirname, '../../..');
+  const server = createOpenMographMcpServer(repoRoot);
+  const client = new Client({name: 'test-client', version: '1.0.0'});
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+
+  await Promise.all([
+    server.connect(serverTransport),
+    client.connect(clientTransport),
+  ]);
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-mcp-test-'));
+  try {
+    const tools = await client.listTools();
+    const names = tools.tools.map((t) => t.name);
+    assert.ok(names.includes('get_style_blueprint'));
+    assert.ok(names.includes('validate_storyboard'));
+    assert.ok(names.includes('verify_viewport_bounds'));
+    assert.ok(names.includes('generate_sfx_track'));
+    assert.ok(names.includes('run_qa_benchmark'));
+
+    const resources = await client.listResources();
+    assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/core'));
+    assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://blueprints/01'));
+
+    const sbCall = await client.callTool({
+      name: 'validate_storyboard',
+      arguments: {
+        storyboard: {
+          title: 'MCP Test',
+          fps: 60,
+          width: 1280,
+          height: 720,
+          durationInFrames: 120,
+          styleId: '02-kinetic-type-lyric',
+          palette: {core: ['#F5F2EB', '#0A0A0C'], accent: '#FF3B1D'},
+          scenes: [
+            {id: 's1', startFrame: 0, durationInFrames: 60, heroSurface: 'kinetic-type', interactionMechanic: 'slam'},
+            {id: 's2', startFrame: 60, durationInFrames: 60, heroSurface: 'brand-portal', interactionMechanic: 'wipe'},
+          ],
+        },
+      },
+    });
+    assert.equal(sbCall.isError, false);
+
+    const boundsCall = await client.callTool({
+      name: 'verify_viewport_bounds',
+      arguments: {
+        viewportWidth: 1080,
+        viewportHeight: 1080,
+        safeMarginPx: 32,
+        moves: [{s: 0, e: 60, dx: 0, dy: 0, zoomFactor: 1.15}],
+        targets: [
+          {
+            label: 'center-lyric',
+            frames: [10, 50],
+            rect: {x: 0, y: 0, z: 0, width: 420, height: 120},
+          },
+        ],
+      },
+    });
+    assert.equal(boundsCall.isError, false);
+
+    const bp05 = await client.callTool({name: 'get_style_blueprint', arguments: {styleId: '05'}});
+    assert.equal(bp05.isError ?? false, false);
+    assert.ok((bp05.content[0] as {text: string}).text.includes('Style Blueprint 05'));
+
+    const bpHtml = await client.callTool({name: 'get_style_blueprint', arguments: {styleId: 'html-canvas'}});
+    assert.equal(bpHtml.isError ?? false, false);
+    assert.ok((bpHtml.content[0] as {text: string}).text.includes('Single-HTML'));
+
+    const cuesPath = path.join(tmp, 'cues.json');
+    const wavPath = path.join(tmp, 'mcp-sfx.wav');
+    fs.writeFileSync(cuesPath, JSON.stringify([{type: 'whoosh', timeSec: 0.2, gain: 0.8}]));
+    const sfxCall = await client.callTool({
+      name: 'generate_sfx_track',
+      arguments: {cuesJsonPath: cuesPath, outWavPath: wavPath, durationSec: 1.0},
+    });
+    assert.equal(sfxCall.isError ?? false, false);
+    assert.equal(fs.existsSync(wavPath), true);
+  } finally {
+    fs.rmSync(tmp, {recursive: true, force: true});
+    await client.close();
+    await server.close();
+  }
+});

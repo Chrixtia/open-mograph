@@ -1,0 +1,85 @@
+{
+  "name": "@open-mograph/engine",
+  "version": "2.0.0",
+  "description": "After Effects physics, 6-DOF camera rig, locked optical zoom, velocity blur, procedural SFX, data-viz, and deterministic layout verifier for Remotion + Three.js.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chrixtia/open-mograph.git",
+    "directory": "packages/engine"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./math": {
+      "types": "./dist/math.d.ts",
+      "default": "./dist/math.js"
+    },
+    "./camera3d": {
+      "types": "./dist/camera3d.d.ts",
+      "default": "./dist/camera3d.js"
+    },
+    "./curves": {
+      "types": "./dist/curves.d.ts",
+      "default": "./dist/curves.js"
+    },
+    "./three": {
+      "types": "./dist/three/index.d.ts",
+      "default": "./dist/three/index.js"
+    },
+    "./verifier": {
+      "types": "./dist/verifier.d.ts",
+      "default": "./dist/verifier.js"
+    },
+    "./storyboard": {
+      "types": "./dist/storyboard.d.ts",
+      "default": "./dist/storyboard.js"
+    },
+    "./sfx": {
+      "types": "./dist/sfx.d.ts",
+      "default": "./dist/sfx.js"
+    },
+    "./dataviz": {
+      "types": "./dist/dataviz.d.ts",
+      "default": "./dist/dataviz.js"
+    },
+    "./storyboard.schema.json": "./src/storyboard.schema.json"
+  },
+  "files": [
+    "dist",
+    "src/storyboard.schema.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && cp src/storyboard.schema.json dist/storyboard.schema.json && node scripts/fix-esm.mjs"
+  },
+  "peerDependencies": {
+    "@react-three/fiber": ">=9.0.0",
+    "@remotion/motion-blur": ">=4.0.0",
+    "@remotion/three": ">=4.0.0",
+    "react": ">=18.0.0",
+    "remotion": ">=4.0.0",
+    "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "@react-three/fiber": { "optional": true },
+    "@remotion/motion-blur": { "optional": true },
+    "@remotion/three": { "optional": true },
+    "three": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.10",
+    "@types/three": "^0.172.0",
+    "remotion": "4.0.549",
+    "@remotion/motion-blur": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "@react-three/fiber": "^9.8.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "three": "^0.172.0"
+  }
+}

@@ -1,0 +1,64 @@
+[
+  {
+    "type": "impact",
+    "timeSec": 0.16,
+    "durationSec": 0.36,
+    "gain": 0.62,
+    "pan": 0
+  },
+  {
+    "type": "whoosh",
+    "timeSec": 2.85,
+    "durationSec": 0.34,
+    "gain": 0.68,
+    "pan": -0.28,
+    "intensity": 0.85
+  },
+  {
+    "type": "ui_tap",
+    "timeSec": 4.5,
+    "durationSec": 0.08,
+    "gain": 0.58,
+    "pan": 0.18,
+    "pitchHz": 960
+  },
+  {
+    "type": "whoosh",
+    "timeSec": 6.05,
+    "durationSec": 0.36,
+    "gain": 0.72,
+    "pan": 0.35,
+    "intensity": 0.9
+  },
+  {
+    "type": "whoosh",
+    "timeSec": 9.15,
+    "durationSec": 0.38,
+    "gain": 0.74,
+    "pan": -0.32,
+    "intensity": 0.92
+  },
+  {
+    "type": "impact",
+    "timeSec": 9.3,
+    "durationSec": 0.42,
+    "gain": 0.72,
+    "pan": 0
+  },
+  {
+    "type": "whoosh",
+    "timeSec": 12.05,
+    "durationSec": 0.34,
+    "gain": 0.68,
+    "pan": 0.25,
+    "intensity": 0.85
+  },
+  {
+    "type": "chime",
+    "timeSec": 13.5,
+    "durationSec": 0.45,
+    "gain": 0.54,
+    "pan": 0,
+    "pitchHz": 1046.5
+  }
+]

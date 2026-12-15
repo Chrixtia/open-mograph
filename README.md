@@ -1,138 +1,118 @@
 # `open-mograph`
 
-**After Effects–grade kinetic motion graphics engine & Agent Skill for Remotion (+ optional Three.js).**
+**Universal After Effects–grade motion graphics engine, 5 Agent Skills, open-source MCP server (`stdio` + HTTP), procedural foley synthesizer, and zero-install Single-HTML runtime.**
 
-`open-mograph` upgrades raw programmatic video from robotic PowerPoint-style slides into fluid, commercial After Effects edits—featuring **hybrid 3-tier velocity-based motion blur**, **true 6-DOF 3D depth**, **exponential locked optical zoom**, **non-stop $C^1$ through-velocity keyframes**, **multi-style AE blueprints**, and an **anti-PowerPoint QA gate**.
+[![CI](https://github.com/Chrixtia/open-mograph/actions/workflows/ci.yml/badge.svg)](https://github.com/Chrixtia/open-mograph/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-5%20Published-FF3B1D)](./skills)
+[![QA Benchmark](https://img.shields.io/badge/QA%20Benchmark-98%2F100%20PASS-16A34A)](#verified-benchmark-scoreboard)
+
+`open-mograph` turns any AI coding assistant, MCP bot, or browser artifact model into an After Effects motion studio—replacing flat slides and dead-stop AI templates with **C¹ through-velocity splines & analytical springs**, **exponential `< 0.01 px` locked optical zoom**, **3-tier axis-snapped velocity blur**, **elevated `Layer3D` shallow-DOF rack focus**, **procedural 48 kHz stereo foley (`whoosh`, `impact`, `ui_tap`, `chime`)**, **declarative Storyboard IR verification**, and an **anti-PowerPoint `0–100` benchmark gate**.
 
 <p align="center">
-  <img src="./assets/open-mograph-preview.gif" alt="open-mograph 15s commercial preview" width="800" />
+  <img src="./assets/open-mograph-preview.gif" alt="open-mograph v2 15s launch preview with procedural SFX and 98/100 QA score" width="800" />
 </p>
 
+> **Try Zero-Install Live Playground:** Open [`playground/index.html`](./playground/index.html) in any browser for 60 fps Editorial Type, iOS Rack-Focus Macro, and Data-Viz scenes with live Speed HUD, WebAudio SFX, and 1-click WebM export (`5.7 KB` gzipped [`open-mograph-html.min.js`](./dist/open-mograph-html.min.js)).
+
 ---
 
-## Install as an Agent Skill
+## Use With Any AI (Universal 4-Tier Setup Matrix)
 
-Install `skills/open-mograph` directly into Antigravity, Claude Code, Cursor, Codex, OpenCode, or any [`agentskills.io`](https://agentskills.io)–compatible coding agent:
+Every coding-agent rule, prompt pack, `llms.txt` index, and `.skill` bundle is auto-generated from one source of truth and drift-checked in CI:
+
+| AI Platform / Tool | How to Install or Connect |
+| :--- | :--- |
+| **Claude Code / Codex / Cursor / Antigravity / Gemini CLI / Windsurf / OpenCode** | `npx skills add Chrixtia/open-mograph` (installs all 5 [`agentskills.io`](https://agentskills.io) skills; repo root also ships auto-synced [`AGENTS.md`](./AGENTS.md), [`CLAUDE.md`](./CLAUDE.md), [`GEMINI.md`](./GEMINI.md), [`.cursor/rules/open-mograph.mdc`](./.cursor/rules/open-mograph.mdc), [`.github/copilot-instructions.md`](./.github/copilot-instructions.md)) |
+| **Claude Code Plugin Marketplace** | `/plugin marketplace add Chrixtia/open-mograph` → `/plugin install open-mograph@open-mograph` |
+| **Claude Desktop / Claude.ai Projects** | Upload [`dist/open-mograph.skill`](./dist/open-mograph.skill) or paste [`dist/prompt-packs/open-mograph-full.md`](./dist/prompt-packs/open-mograph-full.md) |
+| **xAI Grok Build (CLI)** | Run `npx skills add Chrixtia/open-mograph` or use the included [`.grok/workflows/open-mograph.js`](./.grok/workflows/open-mograph.js) workflow + `npx @open-mograph/mcp` |
+| **Grok Bot / ChatGPT Connectors / Remote Meta Muse** | Start open-source Streamable HTTP MCP: `npx @open-mograph/mcp --http --port 3333 --token YOUR_SECRET` and connect `http://127.0.0.1:3333/mcp` |
+| **ChatGPT Custom GPT / Gemini Gems / Grok Custom Instructions** | Paste [`dist/prompt-packs/open-mograph-lite.md`](./dist/prompt-packs/open-mograph-lite.md) (`3,595` chars — fits strict `<= 7.5k` character limits) |
+| **Chat-Only Web AIs (No Node/Remotion)** | Give the model [`llms.txt`](./llms.txt) or [`open-mograph-web-canvas`](./skills/open-mograph-web-canvas/SKILL.md) to emit a single `.html` artifact using `dist/open-mograph-html.min.js` |
+
+---
+
+## 5 Installable Skills (`npx skills add Chrixtia/open-mograph`)
+
+| Skill | Purpose |
+| :--- | :--- |
+| **[`open-mograph`](./skills/open-mograph/SKILL.md)** | Complete AE physics & 3D motion engine, 8 studio blueprints, Storyboard IR, procedural SFX, and `0–100` QA gate |
+| **[`open-mograph-repo-launch`](./skills/open-mograph-repo-launch/SKILL.md)** | Factual 15–30s GitHub repo & SaaS launch trailers (traces every on-screen stat to real codebase files) |
+| **[`open-mograph-shorts`](./skills/open-mograph-shorts/SKILL.md)** | Retention-engineered `9:16` (`1080×1920`) YouTube Shorts / Reels / TikTok edits with platform UI safe zones |
+| **[`open-mograph-dataviz`](./skills/open-mograph-dataviz/SKILL.md)** | CSV/JSON → Vox-style animated charts (`<KineticChart>`), `<AnimatedCounter>`, and `<MorphPath>` maps |
+| **[`open-mograph-web-canvas`](./skills/open-mograph-web-canvas/SKILL.md)** | Zero-install Single-HTML Canvas + WebAudio SFX + 1-click WebM export for chat-only AIs |
+
+---
+
+## 8 Studio Style Blueprints
+
+1. **[OS / Bento / Tall `9:19.5` Phone Macro](./skills/open-mograph/references/styles/01-os-bento-ui.md)** — Seamless `1080×2340` iOS 18 macro traversal, Dynamic Island morphs, cross-app metaphors, elevated `Layer3D` rack-focus bokeh, and no-void keyboard stacking.
+2. **[Kinetic Typography & Curved Lyric Flow](./skills/open-mograph/references/styles/02-kinetic-type-lyric.md)** — `<EditorialHeadline>` grotesque + italic serif contrast, `<ScaleSlamText>` (`4.4× → 1×`), `<AutoFitText>`, velocity-driven variable axes, and curved wide-lens `<OpticsCompensation>` walls.
+3. **[3D Commercial & Studio Product Launch](./skills/open-mograph/references/styles/03-3d-commercial-product.md)** — `@remotion/three` `RoomEnvironment` PMREM studio reflections, beveled `RoundedBoxGeometry` hardware, `1:1` CSS ↔ Three.js frustum parity, and GLSL velocity shaders.
+4. **[Swiss / Neo-Brutalist Graphic Grid](./skills/open-mograph/references/styles/04-swiss-brutalist-grid.md)** — Continuous hairline dividers (`[0.48, 0.68]` safe headline columns), hard `overflow: hidden` editorial text masks, and seamless dot-to-portal infinite loops.
+5. **[Data-Viz & Vox Editorial Maps](./skills/open-mograph/references/styles/05-data-viz-vox-maps.md)** — Spring-driven `<KineticChart>` (`bar`, `horizontalBar`, `line`, `donut`), tabular `<AnimatedCounter>`, leader callouts, and SVG path morphs (`<MorphPath>`).
+6. **[SaaS & Open-Source Repo Launch](./skills/open-mograph/references/styles/06-saas-repo-launch.md)** — Code-verified 4-act launch architecture with oblique 3D terminal macro dives (`<CursorTypewriter>`) and locked optical zoom transitions.
+7. **[Vertical `9:16` Shorts, Reels & TikTok](./skills/open-mograph/references/styles/07-vertical-shorts-reels.md)** — Clears bottom `340 px` & right `160 px` platform UI zones, fires visual hooks inside `1.0s`, and resets visual surfaces every `2.5s`.
+8. **[Editorial Collage & 35mm Halation](./skills/open-mograph/references/styles/08-editorial-collage-halation.md)** — Tactile `12 fps` quantized cutouts floating inside smooth `60 fps` camera glides, lossless PNG `<FilmGrain>`, warm `<FilmHalation>`, and Kodak color grades.
+
+---
+
+## Pure Node CLI, Smart Renderer & Open-Source MCP Server
+
+Monorepo workspaces: [`@open-mograph/engine`](./packages/engine) · [`@open-mograph/cli`](./packages/cli) · [`@open-mograph/mcp`](./packages/mcp) · [`@open-mograph/html-runtime`](./packages/html-runtime) *(plus [`open_mograph_cli.py`](./skills/open-mograph/scripts/open_mograph_cli.py) fallback)*.
 
 ```bash
-npx skills add Chrixtia/open-mograph
+# 1. Scaffold a ready-to-render Remotion 4 project + Storyboard IR
+npx open-mograph init my-edit --template commercial
+
+# 2. Enforce 1-of-1 scene uniqueness, <= 0.6s max hold & restrained palette
+npx open-mograph validate-storyboard storyboard.json
+
+# 3. Synthesize 48 kHz stereo procedural foley (whoosh, ui_tap, impact, chime)
+npx open-mograph sfx sfx-cues.json out/sfx.wav --mix-music public/beat.mp3 --out-mixed out/mix.m4a
+
+# 4. Render early + late dual-timestamp pre-flight contact grid per scene
+npx open-mograph preflight src/index.ts MainComp storyboard.json
+
+# 5. Smart render (--gl=auto GPU/SwANGLE, --chunks=auto crash-resumable, --draft 0.5x proxy)
+npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto --audio public/beat.mp3 --sfx sfx-cues.json
+
+# 6. Strict 0-100 benchmark audit + beat-to-motion correlation
+npx open-mograph benchmark out/final.mp4 --beat-sync src/beat-sync.json --strict
 ```
 
-Installing via `npx skills add` copies only [`skills/open-mograph/`](./skills/open-mograph/SKILL.md) (`SKILL.md`, `references/`, `scripts/`), keeping your workspace clean without pulling the demo project.
+### MCP Server (`@open-mograph/mcp`)
+Connects cleanly over **`stdio`** (`npx @open-mograph/mcp`) or **Streamable HTTP** (`npx @open-mograph/mcp --http --port 3333`) exposing **9 Blueprint/Schema Resources** and **10 Tools**:
+`get_style_blueprint` · `validate_storyboard` · `verify_viewport_bounds` · `scaffold_project` · `analyze_audio_beats` · `generate_sfx_track` · `render_preflight_stills` · `render_video` · `run_qa_benchmark` · `export_preview_gif`.
 
 ---
 
-## What Makes `open-mograph` Different
+## Verified Benchmark Scoreboard
 
-| Feature | Flat Slide / Basic Kit | `open-mograph` Engine |
+Real measured audit from `node packages/cli/dist/cli.js benchmark showcase/out/commercial-ad-v2.mp4 --beat-sync showcase/src/beat-sync.json --strict`:
+
+| Metric | CommercialAd v2 Result | Gate |
 | :--- | :--- | :--- |
-| **Motion Blur** | Static CSS blur on fades | **3-Tier Velocity Blur**: angle-aligned directional SVG + radial zoom streaks from velocity derivatives (`1×` cost), gated `@remotion/motion-blur` shutter sampling for hero whips, and a Three.js GLSL velocity shader |
-| **Optical Zoom** | Linear `scale += ds` (anchor drift) | **Exponential Locked Optical Zoom**: log-space accumulation `exp(Σ dLogZoom)` + reciprocal-scale focal locking (`< 0.01 px` drift) |
-| **3D Depth & DoF** | Flat 2D CSS transforms | **Unified 6-DOF `CameraRig3D` + Shallow-DOF Rack Focus**: drives both CSS 3D (`Stage3D`, elevated `Layer3D` foreground heroes over CPU-safe blurred peripheral chrome) and Three.js (`ThreeStage`) with 1:1 frustum parity |
-| **Keyframe Flow** | Zero-slope endpoints (`V = 0` stops) | **Dual-Mode AE Engine**: $C^1$ non-uniform Hermite spline tracks (`evalTrack`) + AE Speed Graph influence solver + overlapping ping-pong camera relays + cross-scene velocity handoffs |
-| **Style Range** | Single flat card look | **4 First-Class AE Style Blueprints** + **1-of-1 non-repeatable scene craft**, tall `9:19.5` macro mobile traversal, persistent lyric/headline viewport lock, and composable AE FX (`DeepGlow`, `OpticsCompensation`, `TurbulentReveal`, `ChromaticSplit`, `GlossyFloor`, `SpecularSweep`, `CrtCollapse`) |
-| **Audio & QA CLI** | Basic RMS & frame diff | **Beat-Sync + Strict QA CLI** (`open_mograph_cli.py`): 3-band bass/mid/high FFT energy, onset/BPM detection, dual-timestamp (early + late frame) pre-flight verification, 50% center-crop dead-stop detection, black-flash & edge-bleed checks |
+| **Open-Mograph Quality Score** | **`98 / 100` (`PASS`)** | `>= 80 / 100` |
+| **Score Breakdown** | `flow=27.7/30`, `continuity=25/25`, `beat=20/20`, `hygiene=15/15`, `contrast=10/10` | Per-pillar check |
+| **Center Crop (`50%×50%`) Motion** | `mean_diff = 11.712`, `near_static = 3.13%` | Anti-static center lock |
+| **Full Frame Motion** | `mean_diff = 6.956`, `near_static = 1.34%` | Zero frozen slides |
+| **Beat-to-Motion Correlation** | **`61%`** (`60 fps` 128.57 BPM strong kicks & procedural SFX mix) | `±0.15s` peak lock |
+| **Defects (`Dead Stops` / `Black Flashes` / `Edge Bleeds`)** | **`0` / `0` / `0`** | Strict zero-tolerance |
+| **Cross-AI Adapter Sync & Unit Tests** | `npm run sync:check` **`0` drift** · `5` skills · full workspace suite **`PASS`** | CI verified on push |
 
 ---
 
-## Style Blueprints Included
-
-1. **[OS / Bento / Glass UI Kinetic](./skills/open-mograph/references/styles/01-os-bento-ui.md)** — Tall `9:19.5` edge-bleed macro phone traversal, Dynamic Island elastic morphs, cross-app visual metaphors, elevated `Layer3D` rack-focus isolation, glossy studio floor reflections, and optical zoom dives.
-2. **[Kinetic Typography & Curved Lyric Flow](./skills/open-mograph/references/styles/02-kinetic-type-lyric.md)** — Variable-weight type pops, wide-lens `OpticsCompensation` curved 3D lyric walls, multi-pass `DeepGlow` keyword highlights, and beat-locked auto-banking whips.
-3. **[3D Commercial & Studio Product Launch](./skills/open-mograph/references/styles/03-3d-commercial-product.md)** — Deterministic `@remotion/three` PBR studio renders, dual colored rim lighting, orbital locked dollies, and GLSL velocity/chromatic shader passes.
-4. **[Swiss / Neo-Brutalist Graphic Grid](./skills/open-mograph/references/styles/04-swiss-brutalist-grid.md)** — Continuous kinetic grid subdivisions, razor-sharp hard-mask typography reveals, and geometric shape choreography.
-
----
-
-## Quickstart: Use the Motion Kit in Any Remotion Project
-
-Copy [`skills/open-mograph/scripts/kit/`](./skills/open-mograph/scripts/kit) into your Remotion app (omit `kit/three/` if not using Three.js):
-
-```tsx
-import {
-  AE_EASE,
-  DeepGlow,
-  Stage3D,
-  Layer3D,
-  evalCameraRig3D,
-  evalTrack,
-} from './kit';
-
-// 1. Overlapping 6-DOF camera with exponential zoom & auto banking
-const cam = evalCameraRig3D(
-  frame,
-  [
-    {s: 0, e: 48, dx: 240, zoomFactor: 1.35, ez: AE_EASE.aeFlowTail},
-    {s: 32, e: 88, dx: -160, dy: 90, dry: -12, zoomFactor: 1.4, ez: AE_EASE.aeFlowMid},
-  ],
-  {focalLength: 1100},
-  {autoBank: {gain: 0.08, maxDeg: 5}}
-);
-
-// 2. Non-stop C1 flowing layer track (zero V=0 dead stops between interior knots)
-const cardY = evalTrack(frame, [
-  {frame: 0, value: 260, mode: 'stop'},
-  {frame: 30, value: 0},
-  {frame: 60, value: -80},
-]);
-
-// 3. Stage3D automatically applies velocity-vector directional + radial zoom blur
-<Stage3D camera={cam} velocityBlur shutterAngle={180}>
-  <Layer3D x={0} y={cardY} z={0} dofAperture={0.015}>
-    <DeepGlow color="#38BDF8" intensity={0.9} radius={8}>
-      <h1>OPEN MOGRAPH</h1>
-    </DeepGlow>
-  </Layer3D>
-</Stage3D>;
-```
-
----
-
-## Audio Beat-Sync & Anti-PowerPoint QA CLI
-
-Requires only Python 3, `ffmpeg`, and `numpy`:
+## Run & Verify Locally
 
 ```bash
-# Dissect a reference video (ffprobe spec + 2fps sheet + 60fps 3-band beat JSON + baseline QA)
-python3 skills/open-mograph/scripts/open_mograph_cli.py dissect ref.mp4 ./dissect_out --fps 60
-
-# Extract 3-band energy (bass/mid/high), onsetFrames, and BPM from an audio track
-python3 skills/open-mograph/scripts/open_mograph_cli.py audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
-
-# Audit rendered video for center-crop dead stops, black flashes, and edge bleeds
-python3 skills/open-mograph/scripts/open_mograph_cli.py qa out/final.mp4 --fps 15 --center 0.5 --max-static-run 6 --strict
-
-# Export an infinite-loop README/social GIF (< 8 MB via 2-pass palettegen/paletteuse)
-python3 skills/open-mograph/scripts/open_mograph_cli.py gif out/final.mp4 preview.gif --width 800 --fps 24 --max-mb 8
-```
-
----
-
-## Run & Verify the Showcase Demo
-
-The [`showcase/`](./showcase) workspace renders the 60 fps `15.0s` `16:9` (`1280×720`) **CommercialAd** launch preview (bundled `@fontsource-variable/*` typography, `RoomEnvironment` PMREM studio glass/titanium Three.js rig, physical match-cut transitions, and seamless infinite loop) and includes the mathematical unit tests:
-
-```bash
-cd showcase
 npm install
-
-# Run motion math, locked optical zoom, frustum parity, and variable-font axis tests
+npm run build
 npm test
-
-# Generate the 128 BPM beat track & beat-sync JSON
-python3 scripts/gen_demo_beat.py
-
-# Render & mux the 60 fps 16:9 CommercialAd (use --gl=angle with a GPU, or --gl=swangle on CPU-only Linux VMs)
-npx remotion render src/index.ts CommercialAd out/commercial-ad-raw.mp4 --concurrency=2 --gl=swangle --codec=h264
-python3 ../skills/open-mograph/scripts/open_mograph_cli.py mux out/commercial-ad-raw.mp4 public/demo-beat.mp3 out/commercial-ad.mp4
-
-# Run strict anti-PowerPoint QA, generate 2 fps contact sheet, and export infinite-loop README GIF
-python3 ../skills/open-mograph/scripts/open_mograph_cli.py qa out/commercial-ad.mp4 --fps 15 --center 0.5 --max-static-run 6 --strict
-python3 ../skills/open-mograph/scripts/open_mograph_cli.py sheet out/commercial-ad.mp4 out/commercial-sheet-2fps.png --fps 2
-python3 ../skills/open-mograph/scripts/open_mograph_cli.py gif out/commercial-ad.mp4 ../assets/open-mograph-preview.gif --width 800 --fps 24 --max-mb 8
+npm --workspace=showcase run typecheck
+node packages/cli/dist/cli.js benchmark showcase/out/commercial-ad-v2.mp4 --beat-sync showcase/src/beat-sync.json --strict
 ```
-
----
 
 ## License
 

@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>open-mograph v2 — Live AE Physics Browser Playground</title>
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --surface: #141418;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f2eb;
+      --muted: #9ca3af;
+      --accent: #ff3b1d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, #191922 0%, #0a0a0c 58%);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 18px 40px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 18px var(--accent);
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button:hover { border-color: rgba(255, 255, 255, 0.3); }
+    button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .stage-wrap {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #050507;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      aspect-ratio: 16 / 9;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 160px;
+      accent-color: var(--accent);
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 112px;
+      text-align: right;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <h1>open-mograph &middot; Zero-Install AE Canvas Playground</h1>
+          <div class="subtitle">C1 Hermite Splines &middot; Locked Optical Zoom &middot; Analytical Springs &middot; WebAudio SFX &middot; 60 fps WebM</div>
+        </div>
+      </div>
+      <div class="tabs" id="sceneTabs">
+        <button class="active" data-scene="editorial">1. Editorial Kinetic Type</button>
+        <button data-scene="ios">2. iOS Macro &amp; Rack Focus</button>
+        <button data-scene="dataviz">3. Vox Data-Viz Counter</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage"></canvas>
+    </div>
+
+    <div class="controls">
+      <button id="playBtn">Pause</button>
+      <input id="scrubber" type="range" min="0" max="299" value="0" />
+      <span class="mono" id="timecode">000 / 300f</span>
+      <button id="hudBtn">Speed HUD: Off</button>
+      <button id="sfxBtn">SFX: Off</button>
+      <button id="exportBtn">Export WebM</button>
+    </div>
+
+    <div class="status" id="statusMsg">Powered by @open-mograph/html-runtime (zero server / zero Remotion install required).</div>
+  </div>
+
+  <script src="../dist/open-mograph-html.min.js"></script>
+  <script>
+    (function () {
+      const om = window.OpenMograph;
+      const statusMsg = document.getElementById('statusMsg');
+      if (!om) {
+        statusMsg.textContent = 'Failed to load ../dist/open-mograph-html.min.js. Run npm run build first.';
+        return;
+      }
+
+      const canvas = document.getElementById('stage');
+      const playBtn = document.getElementById('playBtn');
+      const scrubber = document.getElementById('scrubber');
+      const timecode = document.getElementById('timecode');
+      const hudBtn = document.getElementById('hudBtn');
+      const sfxBtn = document.getElementById('sfxBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const tabs = Array.from(document.querySelectorAll('#sceneTabs button'));
+
+      let activeScene = 'editorial';
+      let showHud = false;
+      const DURATION = 300;
+      const FPS = 60;
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function renderEditorial(ctx, f, w, h) {
+        const cam = om.evalCameraRig3D(f, [
+          { s: 0, e: 75, dx: 90, dy: -20, zoomFactor: 1.06, ez: om.AE_EASE.aeFlowTail },
+          { s: 52, e: 145, dx: -170, dy: 45, zoomFactor: 1.18, ez: om.AE_EASE.aeFlowMid },
+          { s: 120, e: 230, dx: 80, dy: -25, zoomFactor: 0.9, ez: om.AE_EASE.aeFlowSmooth },
+          { s: 230, e: 299, dx: 0, dy: 0, zoomFactor: 0.88, ez: om.AE_EASE.snappyWhip }
+        ], { zoom: 1 }, { autoBank: { gain: 0.08, maxDeg: 4 } });
+
+        ctx.fillStyle = f > 240 ? '#0A0A0C' : '#F5F2EB';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.filter = om.computeCanvasBlurFilter(cam.velocity, cam.state, 190);
+        om.applyCameraCanvas2D(ctx, cam.state, w, h);
+
+        const slamU = om.clamp01(f / 26);
+        const slamP = om.AE_EASE.expoSnap(slamU);
+        const slamScale = Math.pow(3.6, 1 - slamP);
+
+        ctx.save();
+        ctx.translate(0, -44);
+        ctx.scale(slamScale, slamScale);
+        ctx.fillStyle = f > 240 ? '#F5F2EB' : '#0A0A0C';
+        ctx.font = '800 84px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = om.clamp01(slamU * 3);
+        ctx.fillText('Motion in code', 0, 0);
+        ctx.restore();
+
+        const subU = om.clamp01((f - 28) / 28);
+        const subP = om.AE_EASE.expoSnap(subU);
+        ctx.save();
+        ctx.translate(0, 54 + (1 - subP) * 28);
+        ctx.globalAlpha = subP;
+        ctx.font = 'italic 400 58px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = f > 240 ? '#9CA3AF' : '#3F3F46';
+        ctx.fillText("never hits a dead stop.", 0, 0);
+
+        const strikeP = om.AE_EASE.expoSnap(om.clamp01((f - 95) / 26));
+        if (strikeP > 0.01) {
+          ctx.strokeStyle = '#FF3B1D';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(95, 4);
+          ctx.lineTo(95 + 245 * strikeP, -4);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Loop portal dot matching frame 0 / 299
+        const portal = om.evalSpringTrack(f, [
+          { frame: 235, value: 18 },
+          { frame: 270, value: 2400 },
+          { frame: 299, value: 18 }
+        ], { stiffness: 175, damping: 16, fps: FPS }).value;
+        if (f > 230) {
+          ctx.fillStyle = '#0A0A0C';
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(8, portal * 0.45), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return cam;
+      }
+
+      function renderIosMacro(ctx, f, w, h) {
+        const cam = om.evalCameraRig3D(f, [
+          { s: 0, e: 120, dx: 120, dy: -60, drz: -2, zoomFactor: 1.15, ez: om.AE_EASE.aeFlowTail },
+          { s: 95, e: 220, dx: -150, dy: 55, drz: 3.2, zoomFactor: 1.12, ez: om.AE_EASE.aeFlowMid },
+          { s: 200, e: 299, dx: 30, dy: 5, drz: -1.2, zoomFactor: 0.78, ez: om.AE_EASE.aeFlowSmooth }
+        ], { zoom: 1.05 }, { autoBank: true });
+
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#FF7A2F');
+        bgGrad.addColorStop(0.55, '#D946EF');
+        bgGrad.addColorStop(1, '#1E1B4B');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Defocused peripheral Home Screen app grid
+        ctx.save();
+        om.applyCameraCanvas2D(ctx, cam.state, w, h);
+        ctx.filter = 'blur(5.5px) brightness(0.84)';
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 4; col++) {
+            const ix = -260 + col * 145;
+            const iy = -165 + row * 145;
+            ctx.fillStyle = (row + col) % 2 === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(15,23,42,0.45)';
+            roundRect(ctx, ix, iy, 98, 98, 22);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Crisp elevated foreground Push Banner hero (Shallow-DOF separation)
+        ctx.save();
+        om.applyCameraCanvas2D(ctx, cam.state, w, h);
+        const pop = om.evalSpringTrack(f, [
+          { frame: 10, value: 0 },
+          { frame: 48, value: 1 }
+        ], { stiffness: 210, damping: 16, fps: FPS }).value;
+        ctx.translate(0, -110 + (1 - pop) * -80);
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 20;
+        ctx.fillStyle = 'rgba(24, 24, 28, 0.94)';
+        roundRect(ctx, -320, -56, 640, 112, 28);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF3B1D';
+        roundRect(ctx, -296, -30, 60, 60, 16);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 26px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('OPEN MOGRAPH · RACK FOCUS', -216, -14);
+        ctx.fillStyle = '#A1A1AA';
+        ctx.font = '400 20px system-ui, sans-serif';
+        ctx.fillText('Elevated hero plane over defocused peripheral chrome', -216, 18);
+        ctx.restore();
+        return cam;
+      }
+
+      function renderDataViz(ctx, f, w, h) {
+        const cam = om.evalCameraRig3D(f, [
+          { s: 0, e: 120, dx: 40, dy: -12, zoomFactor: 1.05, ez: om.AE_EASE.aeFlowTail },
+          { s: 100, e: 299, dx: -40, dy: 12, zoomFactor: 0.96, ez: om.AE_EASE.aeFlowSmooth }
+        ], { zoom: 1 });
+
+        ctx.fillStyle = '#F5F2EB';
+        ctx.fillRect(0, 0, w, h);
+        ctx.save();
+        om.applyCameraCanvas2D(ctx, cam.state, w, h);
+
+        const pctP = om.AE_EASE.expoSnap(om.clamp01((f - 8) / 60));
+        const val = (93.3 * pctP).toFixed(1);
+        ctx.fillStyle = '#0A0A0C';
+        ctx.font = '800 92px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(val + '%', -440, -155);
+        ctx.fillStyle = '#52525B';
+        ctx.font = '500 22px ui-monospace, monospace';
+        ctx.fillText('PROGRAMMATIC VERIFIER HUMAN AGREEMENT', -440, -112);
+
+        const bars = [
+          { label: 'Programmatic QA (open-mograph)', val: 93.3, color: '#FF3B1D' },
+          { label: 'VLM Judge Ensemble', val: 84.5, color: '#18181B' },
+          { label: 'No Verification (Raw LLM)', val: 33.8, color: '#A1A1AA' }
+        ];
+        bars.forEach((b, i) => {
+          const sp = om.clamp01(om.evalSpringTrack(f, [
+            { frame: 24 + i * 14, value: 0 },
+            { frame: 58 + i * 14, value: 1 }
+          ], { stiffness: 185, damping: 16, fps: FPS }).value);
+          const y = -35 + i * 96;
+          ctx.fillStyle = '#0A0A0C';
+          ctx.font = '700 22px system-ui, sans-serif';
+          ctx.fillText(b.label, -440, y);
+          ctx.fillStyle = 'rgba(10,10,12,0.1)';
+          roundRect(ctx, -440, y + 14, 880, 34, 9);
+          ctx.fill();
+          ctx.fillStyle = b.color;
+          roundRect(ctx, -440, y + 14, Math.max(8, 880 * (b.val / 100) * sp), 34, 9);
+          ctx.fill();
+        });
+        ctx.restore();
+        return cam;
+      }
+
+      const stage = om.createMotionStage({
+        canvas,
+        width: 1280,
+        height: 720,
+        fps: FPS,
+        durationInFrames: DURATION,
+        sfxCues: [
+          { frame: 1, type: 'impact', gain: 0.25 },
+          { frame: 55, type: 'whoosh', gain: 0.28 },
+          { frame: 125, type: 'ui_tap', gain: 0.24 },
+          { frame: 235, type: 'chime', gain: 0.22 }
+        ],
+        onFrame: (f) => {
+          scrubber.value = String(f);
+          timecode.textContent = `${String(f).padStart(3, '0')} / ${DURATION}f`;
+        },
+        renderFrame: (ctx, f, info) => {
+          let cam;
+          if (activeScene === 'ios') cam = renderIosMacro(ctx, f, info.width, info.height);
+          else if (activeScene === 'dataviz') cam = renderDataViz(ctx, f, info.width, info.height);
+          else cam = renderEditorial(ctx, f, info.width, info.height);
+
+          if (showHud && cam) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(10, 10, 12, 0.84)';
+            roundRect(ctx, 24, 24, 340, 88, 12);
+            ctx.fill();
+            ctx.fillStyle = '#F5F2EB';
+            ctx.font = '600 13px ui-monospace, monospace';
+            ctx.fillText(`SPEED2D: ${cam.velocity.speed2D.toFixed(2)} px/f`, 40, 52);
+            ctx.fillText(`ZOOM   : ${cam.state.zoom.toFixed(3)}x (exp)`, 40, 74);
+            ctx.fillText(`BANK RZ: ${cam.state.rz.toFixed(2)} deg`, 40, 96);
+            ctx.restore();
+          }
+        }
+      });
+
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabs.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeScene = btn.dataset.scene;
+          stage.setFrame(0);
+        });
+      });
+
+      playBtn.addEventListener('click', () => {
+        const nowPlaying = stage.toggle();
+        playBtn.textContent = nowPlaying ? 'Pause' : 'Play';
+      });
+      scrubber.addEventListener('input', () => {
+        stage.pause();
+        playBtn.textContent = 'Play';
+        stage.setFrame(Number(scrubber.value));
+      });
+      hudBtn.addEventListener('click', () => {
+        showHud = !showHud;
+        hudBtn.textContent = `Speed HUD: ${showHud ? 'On' : 'Off'}`;
+        stage.setFrame(stage.getFrame());
+      });
+      sfxBtn.addEventListener('click', () => {
+        const nextMuted = !stage.isMuted();
+        stage.setMuted(nextMuted);
+        sfxBtn.textContent = `SFX: ${nextMuted ? 'Off' : 'On'}`;
+      });
+      exportBtn.addEventListener('click', async () => {
+        exportBtn.disabled = true;
+        exportBtn.textContent = 'Recording 5s...';
+        try {
+          const blob = await stage.exportWebM();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `open-mograph-${activeScene}.webm`;
+          a.click();
+          URL.revokeObjectURL(url);
+          statusMsg.textContent = `Exported open-mograph-${activeScene}.webm (${(blob.size / 1024).toFixed(1)} KB)`;
+        } catch (err) {
+          statusMsg.textContent = `WebM export error: ${err.message}`;
+        } finally {
+          exportBtn.disabled = false;
+          exportBtn.textContent = 'Export WebM';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

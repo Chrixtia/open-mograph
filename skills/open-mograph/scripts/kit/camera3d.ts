@@ -1,5 +1,5 @@
 import type React from 'react';
-import {AE_EASE, addDelta, clamp, clamp01, lerp} from './curves';
+import {AE_EASE, addDelta, clamp, clamp01, lerp} from './math';
 
 export type Vec2 = {x: number; y: number};
 export type Vec3 = {x: number; y: number; z: number};
@@ -125,7 +125,6 @@ const evalRawCameraPose = (
     for (const lz of lockedZooms) {
       if (frame < lz.s) continue;
       const res = evalLockedOpticalZoom(frame, lz);
-      // Apply incremental optical delta relative to segment start so multiple locked zooms compose cleanly
       const startZoom = Math.max(1e-4, lz.fromZoom);
       logZoom += Math.log(res.zoom / startZoom);
       x += res.x - lz.fromFocus.x;
@@ -149,14 +148,6 @@ const evalRawCameraPose = (
 
 /**
  * Evaluate a Locked Optical Zoom segment between two focal targets.
- *
- * Uses exponential zoom `s(u) = fromZoom * (toZoom / fromZoom)^u` combined with
- * reciprocal-scale focus interpolation `w = (1/s0 - 1/s) / (1/s0 - 1/s1)` so:
- * 1) Visual magnification speed feels completely uniform across 1x -> 10x+.
- * 2) When `fromFocus === toFocus`, the world target remains locked to the optical
- *    axis with zero screen-space drift (< 0.001 px).
- * 3) When panning from A to B while zooming, the target glides in a straight screen-space
- *    line instead of curving in a distorted banana arc.
  */
 export const evalLockedOpticalZoom = (
   frame: number,
@@ -211,7 +202,6 @@ export const evalCameraRig3D = (
   const vrzBase = (rawNext.rz - rawPrev.rz) / dt;
   const vLogZoom = (rawNext.logZoom - rawPrev.logZoom) / dt;
 
-  // Apply inertial banking from horizontal velocity if configured
   let rz = rawCenter.rz;
   let vrz = vrzBase;
   if (options.autoBank) {
@@ -222,7 +212,6 @@ export const evalCameraRig3D = (
     const bankAt = (vxVal: number) => clamp(-vxVal * gain, -maxDeg, maxDeg);
     rz += bankAt(vx);
 
-    // Estimate banked derivative over +-eps
     const rawPrev2 = evalRawCameraPose(frame - 2 * eps, moves, base, options.lockedZooms);
     const rawNext2 = evalRawCameraPose(frame + 2 * eps, moves, base, options.lockedZooms);
     const vxPrev = (rawCenter.x - rawPrev2.x) / dt;
@@ -230,7 +219,6 @@ export const evalCameraRig3D = (
     vrz += (bankAt(vxNext) - bankAt(vxPrev)) / dt;
   }
 
-  // Screen-space visual speed accounts for current zoom magnification
   const screenVx = -vx * rawCenter.zoom;
   const screenVy = -vy * rawCenter.zoom;
   const speed2D = Math.hypot(screenVx, screenVy);
@@ -274,7 +262,6 @@ export const computeDoFBlur = (
 
 /**
  * Generate CSS 3D stage & world styles matching CameraState3D.
- * World origin (0, 0, 0) corresponds to screen center (width / 2, height / 2).
  */
 export const toCssCameraStyle = (
   state: CameraState3D,
@@ -339,7 +326,6 @@ export const toThreeCameraProps = (
   const roll = -state.rz * degToRad;
   const dist = (state.focalLength + state.z) / pixelsPerUnit;
 
-  // Orbit offset R_y(yaw) * R_x(pitch) * [0, 0, dist]
   const y1 = -dist * Math.sin(pitch);
   const z1 = dist * Math.cos(pitch);
   const ox = z1 * Math.sin(yaw);
@@ -360,52 +346,43 @@ export const toThreeCameraProps = (
 };
 
 /**
- * Pure TypeScript 3D perspective projection matching `toCssCameraStyle`,
- * useful for focal-lock verification and HUD pin tracking over 3D scenes.
+ * Pure TypeScript 3D perspective projection matching `toCssCameraStyle`.
  */
 export const projectWorldToScreen = (
   worldPt: Vec3,
   state: CameraState3D,
   viewport: {width: number; height: number}
 ): Vec2 & {scale: number; depth: number} => {
-  // 1. translate3d(-x, -y, -z)
   let px = worldPt.x - state.x;
   let py = worldPt.y - state.y;
-  let pz = worldPt.z - state.z;
+  const pz = worldPt.z - state.z;
 
-  // 2. scale(zoom) (in CSS, uniform scale multiplies X and Y; Z remains metric depth in CSS 2D-scale)
-  // Note: CSS `scale(s)` scales X & Y by s while `scale3d` would scale Z.
   px *= state.zoom;
   py *= state.zoom;
 
-  // 3. rotateY(-ry) -> rotateX(-rx) -> rotateZ(-rz) (CSS applies right-to-left transform list)
   const rad = Math.PI / 180;
   const ry = -state.ry * rad;
   const rx = -state.rx * rad;
   const rz = -state.rz * rad;
 
-  // rotateY(ry)
   const cy = Math.cos(ry);
   const sy = Math.sin(ry);
   const x1 = px * cy + pz * sy;
   const y1 = py;
   const z1 = -px * sy + pz * cy;
 
-  // rotateX(rx)
   const cx = Math.cos(rx);
   const sx = Math.sin(rx);
   const x2 = x1;
   const y2 = y1 * cx - z1 * sx;
   const z2 = y1 * sx + z1 * cx;
 
-  // rotateZ(rz)
   const cz = Math.cos(rz);
   const sz = Math.sin(rz);
   const x3 = x2 * cz - y2 * sz;
   const y3 = x2 * sz + y2 * cz;
   const z3 = z2;
 
-  // 4. CSS perspective(P): screenScale = P / (P - z3)
   const P = state.focalLength;
   const denom = Math.max(1e-3, P - z3);
   const perspScale = P / denom;
@@ -436,7 +413,6 @@ export type VelocityBlurOptions = {
 
 /**
  * Pure velocity-to-blur calculation for Tier 1 analytical blur.
- * Scales blur magnitude strictly by `shutterAngle / 360` and motion vector angle.
  */
 export const computeDirectionalBlurParams = (
   vx: number,

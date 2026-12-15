@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Chrixtia/open-mograph/packages/engine/src/storyboard.schema.json",
+  "title": "OpenMographStoryboard",
+  "type": "object",
+  "required": ["title", "fps", "width", "height", "durationInFrames", "styleId", "palette", "scenes"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "fps": { "type": "number", "enum": [24, 30, 60] },
+    "width": { "type": "integer", "minimum": 320 },
+    "height": { "type": "integer", "minimum": 320 },
+    "durationInFrames": { "type": "integer", "minimum": 30 },
+    "styleId": {
+      "type": "string",
+      "enum": ["01-os-bento-ui", "02-kinetic-type-lyric", "03-3d-commercial-product", "04-swiss-brutalist-grid", "05-data-viz-vox-maps", "06-saas-repo-launch", "07-vertical-shorts-reels", "08-editorial-collage-halation", "hybrid"]
+    },
+    "maxStaticHoldSec": { "type": "number", "maximum": 0.6 },
+    "palette": {
+      "type": "object",
+      "required": ["core", "accent"],
+      "properties": {
+        "core": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 4 },
+        "accent": { "type": "string" }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "startFrame", "durationInFrames", "heroSurface", "interactionMechanic"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "startFrame": { "type": "integer", "minimum": 0 },
+          "durationInFrames": { "type": "integer", "minimum": 12 },
+          "heroSurface": { "type": "string", "minLength": 1 },
+          "interactionMechanic": { "type": "string", "minLength": 1 },
+          "lyricOrHeadline": { "type": "string" },
+          "maxHoldFrames": { "type": "integer", "minimum": 0 },
+          "bridgeOut": { "type": "string" }
+        }
+      }
+    }
+  }
+}
