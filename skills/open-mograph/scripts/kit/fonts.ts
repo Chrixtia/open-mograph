@@ -1,16 +1,7 @@
 import {useEffect, useState} from 'react';
 import {continueRender, delayRender} from 'remotion';
-import {clamp, clamp01} from './curves';
+import {clamp, clamp01} from './math';
 
-/**
- * Verified bundled @fontsource-variable & @fontsource font-family stacks.
- * Import the corresponding CSS in your Remotion entry point (`src/index.ts`):
- * - `@fontsource-variable/roboto-flex/full.css`
- * - `@fontsource-variable/inter/index.css`
- * - `@fontsource/instrument-serif/400.css`
- * - `@fontsource/instrument-serif/400-italic.css`
- * - `@fontsource-variable/jetbrains-mono/index.css`
- */
 export const FONT_STACKS = {
   editorialGrotesque: '"Roboto Flex Variable", "Inter Variable", sans-serif',
   editorialSerif: '"Instrument Serif", Georgia, serif',
@@ -57,9 +48,7 @@ export type VelocityFontOptions = {
 };
 
 /**
- * Couple motion velocity (px/frame) directly to real variable-font axes
- * (Roboto Flex `wdth`, `wght`, `slnt`) so typography physically stretches and
- * leans into rapid camera/object swings.
+ * Couple motion velocity (px/frame) directly to real variable-font axes.
  */
 export const computeVelocityFontAxes = (
   speedPxPerFrame: number,

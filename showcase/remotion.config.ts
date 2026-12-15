@@ -7,7 +7,7 @@ Config.setOverwriteOutput(true);
 
 const resolveShowcaseRoot = (): string => {
   const cwd = process.cwd();
-  if (fs.existsSync(path.resolve(cwd, '../skills/open-mograph/scripts/kit'))) {
+  if (fs.existsSync(path.resolve(cwd, 'src/commercial/CommercialAd.tsx'))) {
     return cwd;
   }
   if (fs.existsSync(path.resolve(cwd, 'showcase/package.json'))) {
@@ -18,8 +18,9 @@ const resolveShowcaseRoot = (): string => {
 
 Config.overrideWebpackConfig((currentConfiguration) => {
   const showcaseRoot = resolveShowcaseRoot();
-  const kitPath = path.resolve(showcaseRoot, '../skills/open-mograph/scripts/kit');
-  const nmPath = path.resolve(showcaseRoot, 'node_modules');
+  const engineSrc = path.resolve(showcaseRoot, '../packages/engine/src');
+  const nmLocal = path.resolve(showcaseRoot, 'node_modules');
+  const nmRoot = path.resolve(showcaseRoot, '../node_modules');
 
   return {
     ...currentConfiguration,
@@ -27,10 +28,11 @@ Config.overrideWebpackConfig((currentConfiguration) => {
       ...currentConfiguration.resolve,
       alias: {
         ...(currentConfiguration.resolve?.alias ?? {}),
-        '@open-mograph': kitPath,
+        '@open-mograph': engineSrc,
       },
       modules: [
-        nmPath,
+        nmLocal,
+        nmRoot,
         ...(currentConfiguration.resolve?.modules ?? ['node_modules']),
       ],
     },

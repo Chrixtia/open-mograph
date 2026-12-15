@@ -1,17 +1,57 @@
 # Style Blueprint 02 — Kinetic Typography & Curved Lyric Flow
 
-Inspired by high-velocity AE editorial/lyric edits combining contrast font pairings, exponential scale-back slams, and velocity-coupled variable axes.
+Inspired by flagship After Effects editorial title sequences and beat-locked lyric edits—uniting extreme font-family contrast, exponential scale-back slams, velocity-coupled variable axes, and curved wide-lens 3D type walls.
 
-## Visual DNA
-- **Canvas & Contrast:** Deep obsidian (`#0A0A0C`) or warm archival paper (`#F5F2EB`), finished with subtle `<FilmGrain opacity={0.03} />`.
-- **Dynamic Typography System:** Never leave fonts static. Use bundled `Roboto Flex Variable` (`wght`, `wdth`, `slnt`) colliding with `Instrument Serif` Italic (`<EditorialHeadline>`) and exponential `<ScaleSlamText>` (`4.4× → 1.0×` with tracking compression).
-- **Spatial Framing:** Wrap dark lyric walls in `<OpticsCompensation curvature={0.62} vignette={0.62}>` so lines wrap organically around the lens.
+---
 
-## Signature Motion & Curve Recipe
-1. **Exponential Scale-Back Slam (`<ScaleSlamText>`):** Pull oversized titles back from `4.4× → 1.0×` while compressing letter-spacing (`0.14em → -0.04em`) and contracting `wdth` (`146 → 104`).
-2. **Velocity-Coupled Variable Stretch (`<VariableKineticText>`):** Pass `velocitySpeed={cam.velocity.speed2D}` so text physically widens (`wdth: 100 → 136`) and leans (`slnt: 0 → -9°`) during peak camera whips.
-3. **Mixed-Font Emphasis Swaps (`<EditorialHeadline>`):** Pair tight grotesque words with oversized `Instrument Serif` Italic highlight words (`<DeepGlow>`) and `<StrikeSweep>` editorial redactions.
+## Visual DNA & Restrained Contrast
 
-## FX Stack & Anti-Patterns
-- **FX Stack:** `<EditorialHeadline>`, `<VariableKineticText>`, `<ScaleSlamText>`, `<OpticsCompensation>`, restrained `<DeepGlow>`, `<ChromaticSplit>`, gated `<ShutterMotionBlur samples={4}>`.
-- **Avoid:** Unloaded system `"Inter"` fallback, glowing every single word, monotonous all-caps sans-serif, or `V = 0` stops between lines.
+- **Approved Editorial Palettes (`COLOR_GRADES`):**
+  - *Dark Wall:* `COLOR_GRADES.obsidianVermilion` (`#0A0A0C` canvas, `#FFFFFF` primary ink, `#A1A1AA` muted line, `#FF3B1D` Signal Vermilion accent).
+  - *Light Print:* `COLOR_GRADES.editorialPaper` (`#F5F2EB` paper, `#0A0A0C` primary ink, `#FF3B1D` strike/highlight bar).
+- **Mandatory Font Stack Contrast:** Never render monotonous all-caps sans lines. Collide tight **`Roboto Flex Variable`** (`wght: 350–920`, `wdth: 96–151`, tracking `-0.035em`) with expressive **`Instrument Serif` Italic** (`scale: 1.18–1.25`) inside `<EditorialHeadline>`, guarded against overflow by `<AutoFitText>`.
+- **Surface Texture:** Layer `<FilmGrain opacity={0.03} frame={f} />` (lossless PNG grain) + optional subtle `<FilmHalation intensity={0.22} />` on warm hero cuts.
+
+---
+
+## Camera Choreography & Velocity Coupling
+
+Drive the camera with overlapping `CamMove3D` impulses and inertial Z-roll banking so headlines lean physically into horizontal whips:
+
+```tsx
+const cam = evalCameraRig3D(
+  f,
+  [
+    {s: 0, e: 44, dx: -110, dy: -24, dry: -8, zoomFactor: 1.08, ez: AE_EASE.aeFlowTail},
+    {s: 32, e: 96, dx: 220, dy: 48, dry: 14, zoomFactor: 1.14, ez: AE_EASE.aeFlowMid},
+    {s: 78, e: 142, dx: -95, dy: -16, dry: -4, zoomFactor: 1.06, ez: AE_EASE.aeFlowSmooth},
+    {s: 132, e: 170, dy: -620, drx: -24, zoomFactor: 0.72, ez: AE_EASE.expoIn},
+  ],
+  {focalLength: 1050},
+  {autoBank: {gain: 0.09, maxDeg: 5.5}}
+);
+```
+
+Couple camera velocity straight to live typography axes and chromatic dispersion:
+- `const chroma = clamp((cam.velocity.speed2D / 28) * 3.8, 0, 4.5);` -> `<ChromaticSplit amount={chroma} angleDeg={cam.velocity.angleDeg}>`
+- `<VariableKineticText velocitySpeed={cam.velocity.speed2D * 1.4} baseAxes={{wght: 780, wdth: 106, slnt: 0}} />`
+
+---
+
+## Signature Motion Mechanics
+
+1. **Exponential Scale-Back Slam (`<ScaleSlamText>`):** Pull hero openers back from `4.4× → 1.0×` over `24–28` frames (`AE_EASE.expoSnap`) while compressing letter-spacing (`+0.14em → -0.04em`) and contracting `wdth` (`146 → 104`) + clearing optical blur (`14px → 0px`).
+2. **Curved Wide-Lens Wall (`<OpticsCompensation>`):** Wrap multi-line lyric rigs inside `<OpticsCompensation curvature={0.62} vignette={0.58} edgeBlur={0}>` and tilt inactive lines along a cylindrical arc (`translateZ(-abs(dist) * 40px) rotateX(dist * 7.5deg)` + shallow-DOF blur `blur(2.5–3.5px)`).
+3. **Editorial Redaction & Highlight Pill:** Sweep `<StrikeSweep color="#FF3B1D" progress={...} />` across struck words or trigger `<CursorTypewriter highlightWord="..." highlightProgress={...} />` over dark cards.
+4. **Tier 2 Gated Subframe Whip:** Wrap peak exit/entry whip windows (`isWhipWindow = f >= exitStart`) in `<ShutterMotionBlur active={isWhipWindow} samples={4} shutterAngle={210}>` (`4×` cost strictly bounded to ~20 frames).
+
+---
+
+## Viewport Bounds, Sound Design & Anti-Patterns
+
+- **Lyric Lock Check:** Run `verifySceneTimeline` on active line bounding boxes (`safeMarginPx: 48`) so fast `dry` tilts never clip first/last letters. Use `computeAutoFitFontSize` on dynamic phrases `> 18` chars.
+- **Procedural SFX Pairing:**
+  - Opening `<ScaleSlamText>` landing -> `impact` (`timeSec: startSec`, `gain: 0.78`)
+  - `<StrikeSweep>` / whip-pan impulse -> `whoosh` (`durationSec: 0.34`, `pan: clamp(-vx/28, -0.7, 0.7)`)
+  - Hero accent word pop -> `ui_tap` or bright `chime`
+- **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, dead `V = 0` holds between consecutive lines, or `backdropFilter` inside CSS 3D walls.

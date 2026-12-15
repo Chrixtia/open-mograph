@@ -9,7 +9,7 @@ import {
   type CameraState3D,
   type CameraVelocity3D,
 } from '../camera3d';
-import {clamp} from '../curves';
+import {clamp} from '../math';
 import {createVelocityPostMaterial} from './VelocityShader';
 
 export type ThreeCameraSyncProps = {
@@ -18,10 +18,6 @@ export type ThreeCameraSyncProps = {
   pixelsPerUnit?: number;
 };
 
-/**
- * Deterministically synchronize Three.js PerspectiveCamera to CameraRig3D on every frame.
- * Purely reactive to Remotion frame state — never relies on frame-delta accumulation.
- */
 export const ThreeCameraSync: React.FC<ThreeCameraSyncProps> = ({
   state,
   viewport,
@@ -46,12 +42,6 @@ export type StudioEnvironmentProps = {
   blur?: number;
 };
 
-/**
- * Procedural Studio Softbox Environment (offline-safe PMREM RoomEnvironment).
- * Generates crisp softbox reflections synchronously inside `useMemo` before Remotion's
- * very first `advance()` draw so metallic, anodized, and frosted-glass PBR materials
- * catch commercial reflections instead of looking flat black.
- */
 export const StudioEnvironment: React.FC<StudioEnvironmentProps> = ({
   intensity = 1.2,
   blur = 0.04,
@@ -92,11 +82,6 @@ export type VelocityPostEffectProps = {
   vignette?: number;
 };
 
-/**
- * Tier 3 Three.js Fullscreen GLSL Velocity & Chromatic Post-Processing Pass.
- * Renders the main scene into an offscreen WebGLRenderTarget and composites with
- * directional + radial motion blur driven by CameraVelocity3D uniforms.
- */
 export const VelocityPostEffect: React.FC<VelocityPostEffectProps> = ({
   width,
   height,
@@ -182,9 +167,6 @@ export type StudioLightingProps = {
   ambientIntensity?: number;
 };
 
-/**
- * Curated 3-point + dual rim studio lighting rig for 3D commercial & product shots.
- */
 export const StudioLighting: React.FC<StudioLightingProps> = ({
   keyColor = '#FFFFFF',
   rimColorA = '#FFFFFF',
@@ -212,10 +194,6 @@ export type ThreeStageProps = {
   children: React.ReactNode;
 };
 
-/**
- * ThreeStage: Deterministic @remotion/three canvas synced directly to CameraRig3D,
- * equipped with headless-safe preserveDrawingBuffer and optional GLSL velocity shader pass.
- */
 export const ThreeStage: React.FC<ThreeStageProps> = ({
   camera,
   pixelsPerUnit = 100,

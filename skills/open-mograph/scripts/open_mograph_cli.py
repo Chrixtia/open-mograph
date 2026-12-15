@@ -20,7 +20,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -283,6 +283,8 @@ def cmd_qa(
     max_static_run: int = 6,
     strict: bool = False,
     as_json: bool = False,
+    beat_sync_path: Optional[str] = None,
+    min_score: int = 80,
 ) -> None:
     size = 160
     vf = f"fps={sample_fps},scale={size}:{size},format=gray"
@@ -306,6 +308,7 @@ def cmd_qa(
 
     # 1. Dead-stop run detection on center crop
     ctr_diffs = np.mean(np.abs(center_frames[1:] - center_frames[:-1]), axis=(1, 2))
+    full_diffs = np.mean(np.abs(frames[1:] - frames[:-1]), axis=(1, 2))
     dead_stop_runs: List[Dict[str, Any]] = []
     run_start = None
     for i, d in enumerate(ctr_diffs):
@@ -339,7 +342,7 @@ def cmd_qa(
                 }
             )
 
-    # 2. Black-flash detection (isolated dark dips flanked by bright content)
+    # 2. Black-flash detection
     full_luma = np.mean(frames, axis=(1, 2))
     black_flashes: List[Dict[str, Any]] = []
     for i in range(1, n_frames - 1):
@@ -355,22 +358,22 @@ def cmd_qa(
                     }
                 )
 
-    # 3. Asymmetric edge-bleed detection (catches missing camera overscan / inset bugs)
+    # 3. Asymmetric edge-bleed detection
     edge_bleeds: List[Dict[str, Any]] = []
     ctr_luma = np.mean(center_frames, axis=(1, 2))
     for i in range(n_frames):
         if ctr_luma[i] <= 35.0:
             continue
-        top = frames[i, :4, :]
-        bot = frames[i, -4:, :]
-        lft = frames[i, :, :4]
-        rgt = frames[i, :, -4:]
-        strips = [top, bot, lft, rgt]
+        strips = [
+            frames[i, :4, :],
+            frames[i, -4:, :],
+            frames[i, :, :4],
+            frames[i, :, -4:],
+        ]
         means = [float(np.mean(s)) for s in strips]
         stds = [float(np.std(s)) for s in strips]
         min_idx = int(np.argmin(means))
         max_mean = max(means)
-        # Asymmetric sharp clipping to black on at least one edge while another edge is bright
         if means[min_idx] < 3.5 and stds[min_idx] < 1.5 and max_mean > 25.0:
             edge_bleeds.append(
                 {
@@ -381,10 +384,67 @@ def cmd_qa(
                 }
             )
 
+    # 4. Beat-to-motion correlation & 0-100 Open-Mograph Score
+    beat_sync_correlation: Optional[float] = None
+    if beat_sync_path and os.path.exists(beat_sync_path):
+        bs = json.loads(Path(beat_sync_path).read_text())
+        beats = bs.get("strongBeatFrames") or bs.get("onsetFrames") or []
+        if beats:
+            motion_peaks_sec = [
+                i / sample_fps
+                for i in range(1, len(full_diffs) - 1)
+                if (
+                    (
+                        full_diffs[i] > max(0.25, full_stats["mean_diff"] * 0.45)
+                        and full_diffs[i] >= full_diffs[i - 1]
+                        and full_diffs[i] >= full_diffs[i + 1]
+                    )
+                    or abs(full_diffs[i + 1] - full_diffs[i]) > max(0.22, full_stats["mean_diff"] * 0.24)
+                )
+            ]
+            bs_fps = max(1, int(bs.get("fps", 60)))
+            hits = sum(
+                1
+                for bf in beats
+                if any(abs(mp - bf / bs_fps) <= 0.15 for mp in motion_peaks_sec)
+            )
+            beat_sync_correlation = round(hits / len(beats), 4)
+
+    center_flow = round(
+        float(
+            np.clip(
+                30.0
+                * (1.0 - np.clip(center_stats["near_static_pct"] / 40.0, 0.0, 1.0))
+                * np.clip(center_stats["mean_diff"] / 1.4, 0.35, 1.0),
+                0.0,
+                30.0,
+            )
+        ),
+        1,
+    )
+    jerk_ratio = center_stats["mean_jerk"] / max(0.35, center_stats["mean_diff"])
+    continuity = round(
+        float(np.clip(25.0 - len(dead_stop_runs) * 7.0 - max(0.0, jerk_ratio - 1.4) * 3.5, 0.0, 25.0)),
+        1,
+    )
+    beat_score = round(
+        float(
+            np.clip(20.0 * min(1.0, beat_sync_correlation / 0.55), 0.0, 20.0)
+            if beat_sync_correlation is not None
+            else np.clip(14.0 + 6.0 * min(1.0, center_stats["mean_diff"] / 2.5), 0.0, 20.0)
+        ),
+        1,
+    )
+    hygiene = round(float(np.clip(15.0 - len(black_flashes) * 8.0 - len(edge_bleeds) * 8.0, 0.0, 15.0)), 1)
+    avg_std = float(np.mean(np.std(frames, axis=(1, 2))))
+    contrast = round(float(np.clip((avg_std / 28.0) * 10.0, 0.0, 10.0)), 1)
+    score = int(round(float(np.clip(center_flow + continuity + beat_score + hygiene + contrast, 0.0, 100.0))))
+
     passed = (
         len(dead_stop_runs) == 0
         and len(black_flashes) == 0
         and len(edge_bleeds) == 0
+        and score >= min_score
     )
 
     report = {
@@ -398,13 +458,22 @@ def cmd_qa(
         "dead_stop_runs": dead_stop_runs,
         "black_flashes": black_flashes,
         "edge_bleeds": edge_bleeds,
+        "beat_sync_correlation": beat_sync_correlation,
+        "score": score,
+        "score_breakdown": {
+            "center_flow": center_flow,
+            "continuity": continuity,
+            "beat_sync": beat_score,
+            "hygiene": hygiene,
+            "contrast": contrast,
+        },
         "status": "PASS" if passed else "FAIL",
     }
 
     if as_json:
         print(json.dumps(report, indent=2))
     else:
-        print(f"=== open-mograph QA Audit [{report['status']}] ===")
+        print(f"=== open-mograph QA Audit [{report['status']}] | Score: {score}/100 ===")
         print(f"Video: {video_path} ({n_frames} samples @ {sample_fps:g} fps)")
         print(
             f"FULL FRAME         : mean_diff={full_stats['mean_diff']:.3f}, "
@@ -420,6 +489,8 @@ def cmd_qa(
             print(f"  - {r['start_sec']}s -> {r['end_sec']}s ({r['length_samples']} samples)")
         print(f"Black flashes      : {len(black_flashes)}")
         print(f"Edge bleeds        : {len(edge_bleeds)}")
+        corr_str = f"{round(beat_sync_correlation * 100)}%" if beat_sync_correlation is not None else "N/A"
+        print(f"Beat-sync corr     : {corr_str}")
 
     if strict and not passed:
         sys.exit(1)
@@ -566,14 +637,17 @@ def main() -> None:
     p_sheet.add_argument("--start", type=float, default=0.0)
     p_sheet.add_argument("--duration", type=float, default=0.0)
 
-    p_qa = sub.add_parser("qa", help="Run anti-PowerPoint motion & glitch QA checks")
-    p_qa.add_argument("video")
-    p_qa.add_argument("--fps", type=float, default=15.0)
-    p_qa.add_argument("--center", type=float, default=0.5)
-    p_qa.add_argument("--thresh", type=float, default=0.15)
-    p_qa.add_argument("--max-static-run", type=int, default=6)
-    p_qa.add_argument("--strict", action="store_true")
-    p_qa.add_argument("--json", action="store_true")
+    for sub_name in ("qa", "benchmark"):
+        p_qa = sub.add_parser(sub_name, help="Run anti-PowerPoint motion & 0-100 benchmark QA checks")
+        p_qa.add_argument("video")
+        p_qa.add_argument("--fps", type=float, default=15.0)
+        p_qa.add_argument("--center", type=float, default=0.5)
+        p_qa.add_argument("--thresh", type=float, default=0.15)
+        p_qa.add_argument("--max-static-run", type=int, default=6)
+        p_qa.add_argument("--beat-sync", default=None)
+        p_qa.add_argument("--min-score", type=int, default=80)
+        p_qa.add_argument("--strict", action="store_true")
+        p_qa.add_argument("--json", action="store_true")
 
     p_mux = sub.add_parser("mux", help="Safely mux H.264 video + audio track via ffmpeg")
     p_mux.add_argument("video_in")
@@ -605,7 +679,7 @@ def main() -> None:
             start=args.start,
             duration=args.duration,
         )
-    elif args.cmd == "qa":
+    elif args.cmd in ("qa", "benchmark"):
         cmd_qa(
             args.video,
             sample_fps=args.fps,
@@ -614,6 +688,8 @@ def main() -> None:
             max_static_run=args.max_static_run,
             strict=args.strict,
             as_json=args.json,
+            beat_sync_path=args.beat_sync,
+            min_score=args.min_score,
         )
     elif args.cmd == "mux":
         cmd_mux(args.video_in, args.audio_in, args.out_mp4)

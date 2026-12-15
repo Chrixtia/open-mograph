@@ -11,10 +11,10 @@
     "resolveJsonModule": true,
     "noEmit": true,
     "baseUrl": ".",
-    "typeRoots": ["./node_modules/@types"],
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
     "paths": {
-      "@open-mograph": ["../skills/open-mograph/scripts/kit/index.ts"],
-      "@open-mograph/*": ["../skills/open-mograph/scripts/kit/*"],
+      "@open-mograph": ["../packages/engine/src/index.ts"],
+      "@open-mograph/*": ["../packages/engine/src/*"],
       "react": ["./node_modules/@types/react"],
       "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
       "react-dom": ["./node_modules/@types/react-dom"],
@@ -29,6 +29,6 @@
   "include": [
     "src/**/*",
     "tests/**/*",
-    "../skills/open-mograph/scripts/kit/**/*"
+    "../packages/engine/src/**/*"
   ]
 }

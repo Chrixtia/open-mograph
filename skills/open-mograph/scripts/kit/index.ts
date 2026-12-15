@@ -1,3 +1,4 @@
+export * from './math';
 export * from './curves';
 export * from './camera3d';
 export * from './fonts';
@@ -5,3 +6,7 @@ export * from './motion-blur';
 export * from './ae-fx';
 export * from './typography';
 export * from './layout3d';
+export * from './dataviz';
+export * from './verifier';
+export * from './storyboard';
+export * from './sfx';

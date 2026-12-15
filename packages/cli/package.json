@@ -1,0 +1,25 @@
+{
+  "name": "@open-mograph/cli",
+  "version": "2.0.0",
+  "description": "Zero-Python Node CLI for open-mograph: project scaffolding, audio beat-sync, procedural WAV SFX, auto-chunked rendering, strict 0-100 QA benchmarking, and cross-AI adapter builds.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "open-mograph": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.chmodSync('dist/cli.js', 0o755)\""
+  },
+  "dependencies": {
+    "@open-mograph/engine": "*"
+  }
+}

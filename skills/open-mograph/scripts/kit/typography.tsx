@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, useVideoConfig} from 'remotion';
-import {AE_EASE, CLAMP, clamp01} from './curves';
+import {AE_EASE, CLAMP, clamp01} from './math';
 import {DeepGlow, StrikeSweep} from './ae-fx';
 import {
   FONT_STACKS,
@@ -38,6 +38,110 @@ export const measureTextWidth = (text: string, font: string): number => {
   return width;
 };
 
+/**
+ * Deterministic auto-fit font size calculator preventing tilted-viewport clipping or awkward line wraps.
+ */
+export const computeAutoFitFontSize = (
+  text: string,
+  opts: {
+    maxWidth: number;
+    maxFontSize: number;
+    minFontSize?: number;
+    maxLines?: number;
+    avgCharWidthRatio?: number;
+    letterSpacingEm?: number;
+    wdth?: number;
+  }
+): {fontSize: number; estimatedWidth: number; fittedToLines: number} => {
+  const minFont = opts.minFontSize ?? 16;
+  const maxFont = Math.max(minFont, opts.maxFontSize);
+  const maxLines = Math.max(1, opts.maxLines ?? 1);
+  const wdthScale = (opts.wdth ?? 100) / 100;
+  const avgRatio = (opts.avgCharWidthRatio ?? 0.56) * wdthScale;
+  const spacing = opts.letterSpacingEm ?? -0.025;
+  const charCount = Math.max(1, text.length);
+
+  const effectiveUnitWidth =
+    charCount * avgRatio + Math.max(0, charCount - 1) * spacing;
+  const targetSpan = Math.max(20, opts.maxWidth * maxLines * 0.94);
+
+  if (effectiveUnitWidth <= 0) {
+    return {fontSize: maxFont, estimatedWidth: 0, fittedToLines: 1};
+  }
+  const idealFont = Math.floor(targetSpan / effectiveUnitWidth);
+  const fontSize = Math.max(minFont, Math.min(maxFont, idealFont));
+  const estimatedWidth = fontSize * effectiveUnitWidth;
+  return {
+    fontSize,
+    estimatedWidth,
+    fittedToLines: Math.min(maxLines, Math.max(1, Math.ceil(estimatedWidth / opts.maxWidth))),
+  };
+};
+
+export type AutoFitTextProps = {
+  text: string;
+  maxWidth: number;
+  maxFontSize?: number;
+  minFontSize?: number;
+  maxLines?: number;
+  fontFamily?: string;
+  fontWeight?: number;
+  wdth?: number;
+  letterSpacingEm?: number;
+  color?: string;
+  align?: 'left' | 'center' | 'right';
+  style?: React.CSSProperties;
+};
+
+/**
+ * AutoFitText: Deterministic variable-type headline wrapper that scales fontSize safely
+ * inside `maxWidth` so tilted 3D phone & hero headlines never clip off horizontal margins.
+ */
+export const AutoFitText: React.FC<AutoFitTextProps> = ({
+  text,
+  maxWidth,
+  maxFontSize = 64,
+  minFontSize = 20,
+  maxLines = 1,
+  fontFamily = FONT_STACKS.editorialGrotesque,
+  fontWeight = 760,
+  wdth = 100,
+  letterSpacingEm = -0.025,
+  color = '#FFFFFF',
+  align = 'center',
+  style,
+}) => {
+  const fit = computeAutoFitFontSize(text, {
+    maxWidth,
+    maxFontSize,
+    minFontSize,
+    maxLines,
+    wdth,
+    letterSpacingEm,
+  });
+
+  return (
+    <div
+      style={{
+        maxWidth,
+        fontFamily,
+        fontSize: fit.fontSize,
+        fontWeight,
+        fontVariationSettings: buildFontVariation({wght: fontWeight, wdth}),
+        letterSpacing: `${letterSpacingEm.toFixed(4)}em`,
+        lineHeight: 1.08,
+        textAlign: align,
+        color,
+        whiteSpace: maxLines === 1 ? 'nowrap' : 'normal',
+        overflowWrap: 'break-word',
+        ...style,
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
 export type KineticRowProps = {
   words: string[];
   f: number;
@@ -48,21 +152,14 @@ export type KineticRowProps = {
   canvasWidth?: number;
   fontSize?: number;
   fontWeight?: number;
-  /** Optional target weight to pulse from as word enters (variable font effect) */
   entryWeight?: number;
   fontFamily?: string;
   color?: string;
-  /** Highlight specific words with AE DeepGlow */
   accentWords?: Record<string, {color: string; glowColor?: string; intensity?: number}>;
   gap?: number;
-  /** Optional micro vertical drift across life of row so text never freezes dead */
   driftY?: number;
 };
 
-/**
- * KineticRow: Auto-recentering kinetic typography row with per-word directional blur-in,
- * variable-weight pulse, DeepGlow accents, and continuous live micro-drift.
- */
 export const KineticRow: React.FC<KineticRowProps> = ({
   words,
   f,
@@ -183,9 +280,6 @@ export type CurvedLyricStageProps = {
   fontFamily?: string;
 };
 
-/**
- * Multi-line 3D curved lyric wall with smooth tracking across lines and per-word DeepGlow accents.
- */
 export const CurvedLyricStage: React.FC<CurvedLyricStageProps> = ({
   lines,
   f,
@@ -257,7 +351,6 @@ export const CurvedLyricStage: React.FC<CurvedLyricStageProps> = ({
 export type VariableKineticTextProps = {
   text: string;
   axes?: FontVariationAxes;
-  /** Optional motion speed (px/frame) to drive dynamic wdth/wght/slnt stretch */
   velocitySpeed?: number;
   baseAxes?: {wght?: number; wdth?: number; slnt?: number};
   trackingEm?: number;
@@ -268,10 +361,6 @@ export type VariableKineticTextProps = {
   style?: React.CSSProperties;
 };
 
-/**
- * Renders live multi-axis OpenType variable typography (`wght`, `wdth`, `slnt`, `opsz`),
- * optionally coupled directly to instantaneous motion velocity.
- */
 export const VariableKineticText: React.FC<VariableKineticTextProps> = ({
   text,
   axes,
@@ -394,10 +483,6 @@ const resolveVariantStyle = (
   };
 };
 
-/**
- * EditorialHeadline: Mixed-font auto-recentering kinetic headline pairing
- * variable grotesques, editorial italic serifs, and precision monospace in one fluid line.
- */
 export const EditorialHeadline: React.FC<EditorialHeadlineProps> = ({
   tokens,
   f,
@@ -415,7 +500,6 @@ export const EditorialHeadline: React.FC<EditorialHeadlineProps> = ({
     const variant = t.variant ?? 'grotesque';
     const rs = resolveVariantStyle(variant, fontSize, t);
     const fontSpec = `${rs.fontStyle === 'italic' ? 'italic ' : ''}${rs.fontWeight} ${rs.scaledSize}px ${rs.fontFamily}`;
-    // Approximate width stretch compensation for Canvas2D measurement when wdth != 100
     const wdthFactor =
       variant === 'grotesque' && t.wdth !== undefined ? t.wdth / 100 : 1;
     const trackingEm =
@@ -474,7 +558,6 @@ export const EditorialHeadline: React.FC<EditorialHeadlineProps> = ({
         const ty = (1 - p) * 26 + globalDriftY;
         const sc = 0.9 + 0.1 * p;
 
-        // Subtle baseline alignment tweak when mixing Instrument Serif with Roboto Flex
         const baselineShift =
           variant === 'serifItalic' || variant === 'serif' ? -fontSize * 0.04 : 0;
 
@@ -563,10 +646,6 @@ export type ScaleSlamTextProps = {
   style?: React.CSSProperties;
 };
 
-/**
- * ScaleSlamText: Signature AE exponential scale-back slam (`4.6x -> 1.0x`) paired with
- * live tracking compression, variable-font width/weight pull, and velocity-coupled blur.
- */
 export const ScaleSlamText: React.FC<ScaleSlamTextProps> = ({
   text,
   f,
@@ -596,7 +675,6 @@ export const ScaleSlamText: React.FC<ScaleSlamTextProps> = ({
   const wdth = fromWdth + (toWdth - fromWdth) * p;
   const wght = Math.round(fromWght + (toWght - fromWght) * p);
   const opacity = interpolate(rawU, [0, 0.22, 1], [0, 1, 1], CLAMP);
-  // Velocity-coupled optical blur peaks during fast scale-pull and settles cleanly at 0
   const blur = rawU < 0.85 ? (1 - p) * maxBlurPx * 0.75 : 0;
 
   return (
@@ -641,10 +719,6 @@ export type CursorTypewriterProps = {
   style?: React.CSSProperties;
 };
 
-/**
- * CursorTypewriter: Deterministic character typing with blinking caret and
- * optional sliding highlight selection pill for a target emphasis word.
- */
 export const CursorTypewriter: React.FC<CursorTypewriterProps> = ({
   text,
   f,

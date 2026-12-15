@@ -1,0 +1,366 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
+import {z} from 'zod';
+import {
+  evalCameraRig3D,
+  type CamMove3D,
+  type CameraBase3D,
+} from '@open-mograph/engine/camera3d';
+import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
+import {verifySceneTimeline} from '@open-mograph/engine/verifier';
+import {
+  analyzeAudioBeats,
+  exportGif,
+  formatQaReport,
+  generateSfxFile,
+  renderPreflightStills,
+  renderVideoSmart,
+  runQaAudit,
+  scaffoldProject,
+  type ScaffoldTemplate,
+} from '@open-mograph/cli';
+
+const BLUEPRINT_FILES: Record<string, string> = {
+  '01': '01-os-bento-ui.md',
+  '02': '02-kinetic-type-lyric.md',
+  '03': '03-3d-commercial-product.md',
+  '04': '04-swiss-brutalist-grid.md',
+  '05': '05-data-viz-vox-maps.md',
+  '06': '06-saas-repo-launch.md',
+  '07': '07-vertical-shorts-reels.md',
+  '08': '08-editorial-collage-halation.md',
+};
+
+const readRepoText = (repoRoot: string, relPath: string): string => {
+  const full = path.join(repoRoot, relPath);
+  return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : `Resource not found: ${relPath}`;
+};
+
+export const createOpenMographMcpServer = (
+  repoRoot = path.resolve(import.meta.dirname, '../../..')
+): McpServer => {
+  const server = new McpServer({
+    name: 'open-mograph',
+    version: '2.0.0',
+  });
+
+  // --- Resources (9): core skill, 8 blueprints, storyboard schema ---
+  server.registerResource(
+    'core-skill',
+    'open-mograph://skill/core',
+    {
+      description: 'Core open-mograph SKILL.md production laws and 5-phase workflow',
+      mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: readRepoText(repoRoot, 'skills/open-mograph/SKILL.md'),
+          mimeType: 'text/markdown',
+        },
+      ],
+    })
+  );
+
+  for (const [id, file] of Object.entries(BLUEPRINT_FILES)) {
+    server.registerResource(
+      `blueprint-${id}`,
+      `open-mograph://blueprints/${id}`,
+      {
+        description: `Style Blueprint ${id}: ${file}`,
+        mimeType: 'text/markdown',
+      },
+      async (uri) => ({
+        contents: [
+          {
+            uri: uri.href,
+            text: readRepoText(repoRoot, `skills/open-mograph/references/styles/${file}`),
+            mimeType: 'text/markdown',
+          },
+        ],
+      })
+    );
+  }
+
+  server.registerResource(
+    'storyboard-schema',
+    'open-mograph://schema/storyboard',
+    {
+      description: 'JSON Schema for open-mograph Storyboard IR',
+      mimeType: 'application/schema+json',
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: readRepoText(repoRoot, 'packages/engine/src/storyboard.schema.json'),
+          mimeType: 'application/schema+json',
+        },
+      ],
+    })
+  );
+
+  // --- Tools (10) ---
+  server.registerTool(
+    'get_style_blueprint',
+    {
+      description: 'Fetch one of the 8 studio style blueprints ("01".."08") or the Zero-Install HTML Canvas skill guide ("html-canvas").',
+      inputSchema: {
+        styleId: z.enum(['01', '02', '03', '04', '05', '06', '07', '08', 'html-canvas']),
+      },
+    },
+    async ({styleId}) => {
+      const text =
+        styleId === 'html-canvas'
+          ? readRepoText(repoRoot, 'skills/open-mograph-web-canvas/SKILL.md')
+          : readRepoText(repoRoot, `skills/open-mograph/references/styles/${BLUEPRINT_FILES[styleId]}`);
+      return {content: [{type: 'text', text}]};
+    }
+  );
+
+  server.registerTool(
+    'validate_storyboard',
+    {
+      description: 'Validate a declarative Storyboard IR JSON against 1-of-1 scene uniqueness, <=0.6s hold cap, palette restraint, and timeline continuity.',
+      inputSchema: {
+        storyboard: z.record(z.unknown()),
+      },
+    },
+    async ({storyboard}) => {
+      const res = validateStoryboard(storyboard as unknown as StoryboardDoc);
+      return {
+        content: [{type: 'text', text: JSON.stringify(res, null, 2)}],
+        isError: !res.valid,
+      };
+    }
+  );
+
+  server.registerTool(
+    'verify_viewport_bounds',
+    {
+      description: 'Project focal bounding boxes through CameraRig3D perspective math across multiple frames to catch off-screen or edge-clipped lyrics/headlines before rendering.',
+      inputSchema: {
+        viewportWidth: z.number().int().positive(),
+        viewportHeight: z.number().int().positive(),
+        safeMarginPx: z.number().nonnegative().default(32),
+        base: z.record(z.number()).default({}),
+        moves: z.array(
+          z.object({
+            s: z.number(),
+            e: z.number(),
+            dx: z.number().optional(),
+            dy: z.number().optional(),
+            dz: z.number().optional(),
+            drx: z.number().optional(),
+            dry: z.number().optional(),
+            drz: z.number().optional(),
+            zoomFactor: z.number().optional(),
+            dLogZoom: z.number().optional(),
+          })
+        ),
+        targets: z.array(
+          z.object({
+            label: z.string(),
+            frames: z.array(z.number()),
+            rect: z.object({
+              x: z.number(),
+              y: z.number(),
+              z: z.number().optional(),
+              width: z.number().positive(),
+              height: z.number().positive(),
+            }),
+          })
+        ),
+      },
+    },
+    async ({viewportWidth, viewportHeight, safeMarginPx, base, moves, targets}) => {
+      const checks = targets.flatMap((t) =>
+        t.frames.map((frame) => {
+          const cam = evalCameraRig3D(frame, moves as CamMove3D[], base as CameraBase3D);
+          return {
+            label: `${t.label}@f${frame}`,
+            frame,
+            rect: t.rect,
+            camera: cam.state,
+          };
+        })
+      );
+      const report = verifySceneTimeline(
+        checks,
+        {width: viewportWidth, height: viewportHeight},
+        safeMarginPx
+      );
+      return {
+        content: [{type: 'text', text: JSON.stringify(report, null, 2)}],
+        isError: !report.passed,
+      };
+    }
+  );
+
+  server.registerTool(
+    'scaffold_project',
+    {
+      description: 'Scaffold a ready-to-render Remotion 4 + bundled variable-font project wired cleanly to the open-mograph kit.',
+      inputSchema: {
+        targetDir: z.string(),
+        template: z.enum(['commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
+      },
+    },
+    async ({targetDir, template}) => {
+      const res = scaffoldProject(targetDir, template as ScaffoldTemplate, repoRoot);
+      return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
+    }
+  );
+
+  server.registerTool(
+    'analyze_audio_beats',
+    {
+      description: 'Extract BPM, 3-band bass/mid/high energy, onsetFrames, and strongBeatFrames from any audio/video file.',
+      inputSchema: {
+        inputPath: z.string(),
+        outAudioPath: z.string(),
+        outJsonPath: z.string(),
+        fps: z.number().int().positive().default(60),
+      },
+    },
+    async ({inputPath, outAudioPath, outJsonPath, fps}) => {
+      const report = analyzeAudioBeats(inputPath, outAudioPath, outJsonPath, fps);
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              {
+                bpm: report.bpm,
+                durationSec: report.durationSec,
+                totalFrames: report.totalFrames,
+                onsetCount: report.onsetFrames.length,
+                strongBeatCount: report.strongBeatFrames.length,
+                outJsonPath,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+  );
+
+  server.registerTool(
+    'generate_sfx_track',
+    {
+      description: 'Synthesize deterministic 48kHz stereo AE procedural foley SFX (whoosh, ui_tap, chime, shutter, riser, impact, power_down) from a cues JSON file, optionally mixing with background music.',
+      inputSchema: {
+        cuesJsonPath: z.string(),
+        outWavPath: z.string(),
+        durationSec: z.number().positive().optional(),
+        mixMusicPath: z.string().optional(),
+        outMixedPath: z.string().optional(),
+      },
+    },
+    async ({cuesJsonPath, outWavPath, durationSec, mixMusicPath, outMixedPath}) => {
+      const res = generateSfxFile(cuesJsonPath, outWavPath, {
+        durationSec,
+        mixMusicPath,
+        outMixedPath,
+      });
+      return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
+    }
+  );
+
+  server.registerTool(
+    'render_preflight_stills',
+    {
+      description: 'Render dual-timestamp (early + late frame) pre-flight stills for every storyboard scene and assemble preflight-grid.png.',
+      inputSchema: {
+        entry: z.string(),
+        compId: z.string(),
+        storyboardPath: z.string(),
+        outDir: z.string().default('out/preflight'),
+        cwd: z.string().optional(),
+      },
+    },
+    async ({entry, compId, storyboardPath, outDir, cwd}) => {
+      const res = renderPreflightStills(entry, compId, storyboardPath, outDir, cwd);
+      return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
+    }
+  );
+
+  server.registerTool(
+    'render_video',
+    {
+      description: 'Render a Remotion composition using auto-chunked H.264 rendering, --gl=auto detection, optional draft mode, and automatic music+SFX muxing.',
+      inputSchema: {
+        entry: z.string(),
+        compId: z.string(),
+        outMp4: z.string(),
+        cwd: z.string().optional(),
+        gl: z.enum(['auto', 'vulkan', 'angle', 'swangle']).default('auto'),
+        draft: z.boolean().default(false),
+        resume: z.boolean().default(true),
+        audioPath: z.string().optional(),
+        sfxCuesPath: z.string().optional(),
+      },
+    },
+    async ({entry, compId, outMp4, cwd, gl, draft, resume, audioPath, sfxCuesPath}) => {
+      const res = renderVideoSmart(entry, compId, outMp4, {
+        cwd,
+        gl,
+        chunks: 'auto',
+        draft,
+        resume,
+        audioPath,
+        sfxCuesPath,
+      });
+      return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
+    }
+  );
+
+  server.registerTool(
+    'run_qa_benchmark',
+    {
+      description: 'Audit a rendered MP4 for center-crop motion flow, dead-stop runs, black flashes, edge bleeds, beat-sync correlation, and 0-100 Open-Mograph Score.',
+      inputSchema: {
+        videoPath: z.string(),
+        sampleFps: z.number().positive().default(15),
+        beatSyncPath: z.string().optional(),
+        minScore: z.number().min(0).max(100).default(80),
+      },
+    },
+    async ({videoPath, sampleFps, beatSyncPath, minScore}) => {
+      const report = runQaAudit(videoPath, {sampleFps, beatSyncPath, minScore});
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `${formatQaReport(report)}\n\n${JSON.stringify(report, null, 2)}`,
+          },
+        ],
+        isError: report.status !== 'PASS',
+      };
+    }
+  );
+
+  server.registerTool(
+    'export_preview_gif',
+    {
+      description: 'Convert an MP4 into an infinite-loop 2-pass palette-dithered GIF (< 8 MB) suitable for GitHub READMEs.',
+      inputSchema: {
+        videoIn: z.string(),
+        outGif: z.string(),
+        width: z.number().int().positive().default(800),
+        fps: z.number().int().positive().default(24),
+        maxMb: z.number().positive().default(8),
+      },
+    },
+    async ({videoIn, outGif, width, fps, maxMb}) => {
+      const res = exportGif(videoIn, outGif, {width, fps, maxMb});
+      return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
+    }
+  );
+
+  return server;
+};

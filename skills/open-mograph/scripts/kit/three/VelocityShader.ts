@@ -70,10 +70,6 @@ export type VelocityPostUniforms = {
   uVignette: {value: number};
 };
 
-/**
- * Create a Three.js ShaderMaterial implementing Tier 3 GLSL directional velocity blur,
- * radial optical zoom smear, chromatic aberration, and subtle lens vignette.
- */
 export const createVelocityPostMaterial = (): THREE.ShaderMaterial => {
   return new THREE.ShaderMaterial({
     uniforms: {
