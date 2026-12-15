@@ -42,7 +42,7 @@ When rendering dense grids (16-app Home Screen), typing keyboards, or modal shee
 
   {/* Raised Foreground Hero #1 (z=56): crisp notification banner */}
   <Layer3D x={0} y={-875} z={56}>
-    <PushBanner width={780} copy="with my Clementine" />
+    <PushBanner width={780} copy="remember this moment" />
   </Layer3D>
 
   {/* Raised Foreground Hero #2 (z=44): centered Smart Stack widget */}
@@ -67,7 +67,7 @@ When building an OS/app scene, implement genuine platform anatomy—never generi
 7. **Apple Find My 3D Precision Radar:** Softly blurred (`2px`) dark street vector map (`#0D1014` avenues, green `#30D158` proximity glow) beneath sharp pulsing radar rings, raised `Layer3D` circular portrait pin (`z: +64`), and Apple's `0.1 ft · nearby` direction sheet.
 8. **Apple Music Fullscreen Live Lyrics:** Gently drifting blurred artwork mesh backdrop (`vignette={0}` on `OpticsCompensation` so zero rectangle seams), oversized time-synced lyrics locked cleanly center-frame across the full beat, blurred adjacent lines (`3.2px`), and softened scrubber + Quote / AirPlay / Queue icons.
 9. **Instagram Double-Tap Heart & Color Explosion:** Softened top nav bar, `@handle · Seoul` creator avatar, color post image preserving full head framing, giant popping gradient-to-`#FF3040` center heart + rising mini hearts, live incrementing likes counter, and editorial caption row.
-10. **Tall 16-App iOS 18 Home Screen + Rack-Focus Smart Stack:** Sunlit blurred wallpaper + `5.5px` defocused 16-app grid behind elevated `<Layer3D>` Push Notification banner (`with my Clementine`) and centered 2×2 **Memories Smart Stack** cycling full-color photos on beat.
+10. **Tall 16-App iOS 18 Home Screen + Rack-Focus Smart Stack:** Sunlit blurred wallpaper + `5.5px` defocused 16-app grid behind elevated `<Layer3D>` Push Notification banner (showing the active lyric or headline) and centered 2×2 **Memories Smart Stack** cycling full-color photos on beat.
 11. **Spotify `"Repeat 1"` Canvas → iOS `"slide to power off"`:** Full-bleed golden-hour canvas behind Spotify controls, pulsing `#1DB954` **`Repeat 1` (`🔁1`)** icon, and expanded focal Live Lyrics card transitioning smoothly into blurred backdrop behind Apple's frosted `"slide to power off"` capsule sliding continuously to warm cream dissolve.
 
 ---
