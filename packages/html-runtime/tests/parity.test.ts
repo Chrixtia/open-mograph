@@ -37,6 +37,16 @@ test('html-runtime matches @open-mograph/engine pure math to < 1e-6 across track
     assert.ok(Math.abs(ca.state.x - cb.state.x) < 1e-6);
     assert.ok(Math.abs(ca.state.zoom - cb.state.zoom) < 1e-6);
 
+    const fTargets = [
+      {frame: 0, x: -120, y: 60, zoom: 1.75},
+      {frame: 45, x: 160, y: -30, zoom: 2.25},
+      {frame: 90, x: 0, y: 0, zoom: 1.4},
+    ];
+    const fa = EngineCam.evalFollowCamera2D(f, fTargets, {autoBank: true});
+    const fb = HtmlRuntime.evalFollowCamera2D(f, fTargets, {autoBank: true});
+    assert.ok(Math.abs(fa.state.x - fb.state.x) < 1e-6);
+    assert.ok(Math.abs(fa.state.zoom - fb.state.zoom) < 1e-6);
+
     const ma = EngineMath.evalMorphBox(f, morphKf);
     const mb = HtmlRuntime.evalMorphBox(f, morphKf);
     assert.ok(Math.abs(ma.width - mb.width) < 1e-6);

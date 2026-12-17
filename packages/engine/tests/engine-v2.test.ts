@@ -264,3 +264,22 @@ test('Storyboard validator rejects banned slide/carousel transitions while warni
   assert.ok(missingBridgeWarn.warnings.some((w) => w.includes('omits bridgeOut')));
 });
 
+test('evalFollowCamera2D smoothly follows macro zoomed targets with Pure-2D rx=0/ry=0 lock', async () => {
+  const {evalFollowCamera2D} = await import('../src/camera3d.js');
+  const targets = [
+    {frame: 0, x: -120, y: 80, zoom: 1.8},
+    {frame: 40, x: 140, y: -40, zoom: 2.3},
+    {frame: 90, x: 0, y: 0, zoom: 1.4},
+  ];
+  const at0 = evalFollowCamera2D(0, targets);
+  const at40 = evalFollowCamera2D(40, targets, {autoBank: true});
+  const at90 = evalFollowCamera2D(90, targets);
+
+  assert.equal(at0.state.rx, 0);
+  assert.equal(at0.state.ry, 0);
+  assert.ok(Math.abs(at0.state.x - -120) < 1e-6);
+  assert.ok(Math.abs(at40.state.zoom - 2.3) < 1e-6);
+  assert.ok(Math.abs(at90.state.x) < 1e-6);
+  assert.ok(at40.velocity.speed2D > 0.5, `Expected non-zero follow velocity at frame 40, got ${at40.velocity.speed2D}`);
+});
+

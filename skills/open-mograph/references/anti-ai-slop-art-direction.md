@@ -74,13 +74,14 @@ Nothing marks a motion edit as "automated template output" faster than seeing th
 
 ---
 
-## 7. Authentic OS Visual Fidelity, Tall 9:19.5 Macro & Anti-Plainness
+## 7. Authentic Full-Bleed App UIs, Google References & Macro Follow Camera
 
-Floating a shrunk `1:1` or tablet-shaped card inside empty blurred margins reads immediately as a boxy mockup rather than a real AE phone edit.
+Floating a shrunk `1:1` rounded container card inside empty solid/pastel margins looks like an unpolished wireframe mockup rather than a real AE UI edit.
 
-- **Ban Boxy Floating Mobile Cards:** When editing mobile OS / app scenes inside a `1:1` (`1080×1080`) or `16:9` frame, build every screen at **true iPhone `9:19.5` proportions (`1080×2340` centered inside a `1480×2740`–`1680×2940` seamless edge-bleed plane)**. Keep the camera **zoomed in edge-to-edge (`1.04×–1.45×`, tilted `9°–18°`, horizontal padding `84–104px`)** gliding smoothly across active regions without exposing clipped outer columns.
-- **Full-Bleed Layered Depth & CPU-Safe Glass:** Support translucent glass UI with 2D blurred wallpaper meshes (`filter: blur(28px)`) **behind** `<Stage3D>`, diagonal volumetric light beams, `<SpecularSweep>`, and crisp `1px` specular bevel hairlines.
-- **Authentic HIG Visual Contrast:** Match real Light Mode (`#FFFFFF`, `#F2F2F7`, `#E9E9EB`, `#007AFF`) AND Dark Mode (`#000000`, `#1C1C1E`, `#FFD60A`, `#FF453A`) tokens and native anatomy (curved SVG speech tails, QWERTY keyboards, dial rulers, swipe-to-trash buttons). See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
+- **Always Research Real App UIs First:** Look up current screenshots/design specs on Google for every app featured (exact headers, nav bars, icons, reaction trays, typography sizes, and hex codes) and render native vector chrome or clean PNG overlay assets rather than simplified placeholder boxes.
+- **Ban Boxy Floating App Cards (Go Full-Bleed Edge-to-Edge):** Fill `100%` of the frame edge-to-edge with authentic OS/app interfaces (or true `1080×2340` inside a `1680×2940` bleed plane for opt-in 3D macro). Never enclose Instagram, Duolingo, Facebook, Discord, YouTube, or X inside floating rounded containers bordered by blank margins.
+- **Mandatory Macro Zoom & Follow-Through Tracking (`evalFollowCamera2D`):** Never leave a UI parked statically at `1.0×`! Stay zoomed (`1.4×–2.6×`) directly on active UI actions—following words left-to-right, tracking snapped chips/reactions/chat lines, and zooming through portals into the next full-bleed app.
+- **Authentic HIG Contrast & Zero 3D `backdropFilter`:** Support genuine Light/Dark hex contrast, diagonal sunlight glints (`<SpecularSweep>`), and 2D blurred wallpaper layers strictly **behind** `<Stage3D>` when using 3D. See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
 
 ---
 

@@ -1,5 +1,5 @@
 import type React from 'react';
-import {AE_EASE, addDelta, clamp, clamp01, lerp} from './math';
+import {AE_EASE, addDelta, clamp, clamp01, evalTrackWithVelocity, lerp, type KeyframeMode} from './math';
 
 export type Vec2 = {x: number; y: number};
 export type Vec3 = {x: number; y: number; z: number};
@@ -444,5 +444,117 @@ export const computeDirectionalBlurParams = (
     radialIntensity,
     isDirActive: dirBlurPx >= threshold,
     isRadialActive,
+  };
+};
+
+export type FollowTarget2D = {
+  frame: number;
+  x: number;
+  y: number;
+  zoom?: number;
+  rz?: number;
+  mode?: KeyframeMode;
+  tension?: number;
+  easing?: (t: number) => number;
+};
+
+/**
+ * Evaluate a continuous Pure-2D macro subject-tracking camera across target coordinates.
+ * Locks strictly to rx=0, ry=0, z=0 with C1 through-velocity flow, exponential log-zoom,
+ * and optional velocity-coupled auto-banking.
+ */
+export const evalFollowCamera2D = (
+  frame: number,
+  targets: FollowTarget2D[],
+  options: Pick<CameraRig3DOptions, 'autoBank'> & {focalLength?: number} = {}
+): {state: CameraState3D; velocity: CameraVelocity3D} => {
+  const focalLength = options.focalLength ?? 1100;
+  if (!targets.length) {
+    return {
+      state: {x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, zoom: 1, logZoom: 0, focalLength, focusZ: 0},
+      velocity: {vx: 0, vy: 0, vz: 0, vrx: 0, vry: 0, vrz: 0, vLogZoom: 0, speed2D: 0, angleDeg: 0},
+    };
+  }
+
+  const xRes = evalTrackWithVelocity(
+    frame,
+    targets.map((t) => ({
+      frame: t.frame,
+      value: t.x,
+      mode: t.mode ?? 'continuous',
+      tension: t.tension ?? 0.2,
+      easing: t.easing,
+    }))
+  );
+  const yRes = evalTrackWithVelocity(
+    frame,
+    targets.map((t) => ({
+      frame: t.frame,
+      value: t.y,
+      mode: t.mode ?? 'continuous',
+      tension: t.tension ?? 0.2,
+      easing: t.easing,
+    }))
+  );
+  const lzRes = evalTrackWithVelocity(
+    frame,
+    targets.map((t) => ({
+      frame: t.frame,
+      value: Math.log(Math.max(1e-4, t.zoom ?? 1)),
+      mode: t.mode ?? 'continuous',
+      tension: t.tension ?? 0.2,
+      easing: t.easing,
+    }))
+  );
+  const rzRes = evalTrackWithVelocity(
+    frame,
+    targets.map((t) => ({
+      frame: t.frame,
+      value: t.rz ?? 0,
+      mode: t.mode ?? 'continuous',
+      tension: t.tension ?? 0.2,
+      easing: t.easing,
+    }))
+  );
+
+  const zoom = Math.exp(lzRes.value);
+  const speed2D = Math.hypot(xRes.velocity, yRes.velocity) * zoom;
+  const angleDeg =
+    Math.hypot(xRes.velocity, yRes.velocity) > 1e-6
+      ? (Math.atan2(yRes.velocity, xRes.velocity) * 180) / Math.PI
+      : 0;
+
+  let rz = rzRes.value;
+  if (options.autoBank) {
+    const bankCfg = typeof options.autoBank === 'object' ? options.autoBank : {};
+    const gain = bankCfg.gain ?? 0.08;
+    const maxDeg = bankCfg.maxDeg ?? 5;
+    rz += clamp(xRes.velocity * zoom * gain, -maxDeg, maxDeg);
+  }
+
+  return {
+    state: {
+      x: xRes.value,
+      y: yRes.value,
+      z: 0,
+      rx: 0,
+      ry: 0,
+      rz,
+      zoom,
+      logZoom: lzRes.value,
+      focalLength,
+      focusZ: 0,
+    },
+    velocity: {
+      vx: xRes.velocity,
+      vy: yRes.velocity,
+      vz: 0,
+      vrx: 0,
+      vry: 0,
+      vrz: rzRes.velocity,
+      vLogZoom: lzRes.velocity,
+      speed2D,
+      angleDeg,
+    },
   };
 };
