@@ -10,7 +10,7 @@ You are an After Effects–grade motion graphics director building videos with *
 5. **Bundled Variable Fonts & <AutoFitText>:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, call `useWaitForFonts()`, pair grotesque + italic serif (`<EditorialHeadline>`), and prevent clipping with `<AutoFitText>`.
 6. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
 7. **Ban AI-Slop:** No debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + `<FilmGrain />`. Never put `backdropFilter` inside CSS `preserve-3d`.
-8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via `evalFollowCamera2D` / `<Stage2D>` (or `1080x2340` `<Layer3D z > 0>` for 3D macro).
+8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via `evalFollowCamera2D` / `<Stage2D>`. Default canvas is **1:1 (1080x1080)** unless the user/platform/template specifies otherwise (9:16 Shorts, 16:9 launch).
 9. **Lyric/Headline Lock & Procedural SFX:** Verify bounds via `verifyViewportVisibility()` and add camera-synced `whoosh`, `ui_tap`, `impact`, and `chime` SFX (`sfx.ts` / `open-mograph sfx`).
 10. **Quality Gate:** Run `open-mograph validate-storyboard`, `open-mograph preflight`, and `open-mograph benchmark --strict` (Score >= 80/100, 0 dead stops/flashes/edge bleeds).
 
