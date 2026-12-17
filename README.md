@@ -12,7 +12,7 @@
 `open-mograph` turns any AI coding assistant, MCP bot, or browser artifact model into an After Effects motion studio—replacing flat slides and dead-stop AI templates with **C¹ through-velocity splines & analytical springs**, **exponential `< 0.01 px` locked optical zoom**, **3-tier axis-snapped velocity blur**, **elevated `Layer3D` shallow-DOF rack focus**, **procedural 48 kHz stereo foley (`whoosh`, `impact`, `ui_tap`, `chime`)**, **declarative Storyboard IR verification**, and an **anti-PowerPoint `0–100` benchmark gate**.
 
 <p align="center">
-  <img src="./assets/open-mograph-preview.gif" alt="open-mograph v2 15s Pure-2D Continuous iOS Morph preview with procedural SFX and 98/100 STRICT QA score" width="800" />
+  <img src="./assets/open-mograph-readme-showcase.gif" alt="Open Mograph: install the toolkit, explore kinetic typography, product motion and data visualization, and discover five agent skills" width="800" />
 </p>
 
 > **Try Zero-Install Live Playground:** Open [`playground/index.html`](./playground/index.html) in any browser for 60 fps **Pure 2D iOS Morph Stage**, Editorial Kinetic Type, and Vox Data-Viz scenes with live Speed HUD, WebAudio SFX, and 1-click WebM export (`6.3 KB` gzipped [`open-mograph-html.min.js`](./dist/open-mograph-html.min.js)).
