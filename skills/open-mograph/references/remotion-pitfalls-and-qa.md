@@ -29,7 +29,13 @@ Battle-tested engineering guardrails for rendering zero-glitch 30/60 fps motion 
 
 ---
 
-## 2. Honest Anti-PowerPoint QA Protocol
+## 2. Gates Before QA (stills → draft → final)
+
+- **Gate 1 — stills approval:** 4–8 key stills at final framing (hero ≥⅓ frame height, transition midpoint, settle, loop-seam pair) + contact sheet vs reference board. No motion render until stills pass.
+- **Gate 2 — draft full-watch:** half-scale, **full-fps** draft (never half-fps — it cannot judge smoothness, 1–2f flash/glitch, or beat hits), watched in full with timestamped notes, motion strips across transitions; max 3 rounds, re-check touched beats only.
+- **Phase D:** estimate render cost from preflight timing, render final **once** at locked canvas/fps (Phase 0 brief lock; default 1:1, 60fps).
+
+## 3. Honest Anti-PowerPoint QA Protocol
 
 Run `open_mograph_cli.py qa` after every render:
 ```bash
@@ -55,7 +61,34 @@ Always visually inspect `open_mograph_cli.py sheet out/final.mp4 out/sheet_2fps.
 - **Lyric Persistence & Viewport Lock:** Every spoken/sung lyric line stays continuously legible inside the viewport throughout its vocal phrase (zero silent off-screen typing bars or scrolled-off headers)
 - **Rack-Focus Focal Separation:** Dense grids, keyboards, and inbox lists visibly blur/soften behind the primary foreground subject rather than reading flat
 - Unintended font fallbacks widening rows, blank Three.js WebGL frames, or overblown `DeepGlow` washing out legible glyphs
-- **Scene Uniqueness Audit:** Zero repeated hero UI components or recycled templates across acts (every scene introduces a bespoke 1-of-1 visual surface)
+- **Scene Uniqueness Audit:** No identical hero re-mounts; repetition/reprise legal only with new state/mechanic (Mandate 5)
 - **Authentic OS Chrome, Tall `9:19.5` Macro & Cross-App Depth:** Real `1080×2340` edge-bleed phone proportions traversed by macro zoom/tilt (no squashed square iPad boxes), authentic Light/Dark chrome, SVG tails, dials, and layered depth
 - **Non-Latin / CJK & Emoji Glyphs:** Verify Hangul, Kanji, and OS emojis render cleanly (zero missing tofu boxes `□□□`) using installed fonts like `Noto Sans CJK KR` on pre-flight stills
 
+### Truthful QA profile (by declared motion budget)
+
+QA honours storyboard-declared exceptions — it must not veto the target style
+(holds, voids, black tails, cropped lyric planes) nor excuse undeclared slop:
+
+- **Profile:** `continuous` (V≠0, overlap discipline) vs `burst-hold` (bursts +
+  declared holds). Dead-air ≤20% runtime, effect-hits ≤2, cropped plane and
+  static ending pass only if declared in `exceptions` before render.
+- **Sync offset in frames:** reveal/cut vs vocal/beat onset, median reported,
+  **fail >3f** (cuts may anticipate onsets 10–80ms when declared). No free
+  points: no beat file = no beat score; ±0.15s tolerance is not sync.
+- **Loudness:** **−14±1 LUFS integrated, true peak ≤−1 dBTP**. Music-as-master:
+  anchored SFX only, −6…−10dB under lead, ducked; silence is punctuation.
+- **Loop seam:** first/last frame diff (geometry, background, luminance);
+  seam masked by 1–2f flash counts against effect-hit budget.
+- **Readability:** canvas-relative min type size, dwell ≥ words÷3.5s (floor
+  0.8s), contrast vs background, keyword readable inside cropped planes,
+  hero ≥⅓ frame height in Gate 1 stills.
+- **Overshoot/settle & colour:** ≈4% UI overshoot (10–15% declared pop only,
+  never opacity/colour), one accent per act, clean finish (grain/halation
+  OFF unless opted in), keyword-only glow.
+- **Sampling honesty:** aspect-preserving sampling (never squash to square
+  grayscale), fps high enough to see 1–2f flash/glitch; same-FPS comparisons.
+- **Metrics can fail, never pass alone:** automated scores (incl.
+  `benchmark --strict`) are a floor check — PASS also requires the Gate 2 /
+  final **full watch** with timestamped notes and reference-fidelity check
+  against the board (`refs[]` ids resolve; tokens match `tokens.json`).

@@ -7,75 +7,63 @@ description: >-
   (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
   scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
   UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
-  Shorts/Reels, or beat-synced motion with procedural SFX and strict QA gating.
+  Shorts/Reels, or beat-synced motion with anchored SFX and strict QA gating.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
 
 # `open-mograph` v2 — Universal AE Motion Graphics Engine & Skill
 
-`open-mograph` turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade After Effects engine—preventing dead stops, anchor drift, uninstalled font fallbacks, repeated templates, and AI-demo clichés.
+Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
-> **Engine, CLI & MCP Entrypoints**
-> - **Node CLI / Package:** `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · Engine: [`scripts/kit/`](./scripts/kit/index.ts)
-> - **MCP Server (Grok Bot, ChatGPT, Claude, Muse, Cursor):** `npx @open-mograph/mcp` (`stdio` or `--http --port 3333`)
-> - **Core Manuals:** [Anti-AI-Slop Rules](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity Blur & Optics](./references/velocity-blur-and-optics.md) · [Three.js 3D](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md)
-> - **8 Style Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss Grid](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
-
----
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md)
+> **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
 
 ## Core Mandates (Read Before Authoring)
 
-1. **Zero Dead-End Stops (`V ≠ 0`):** Pass scalar motion through `evalTrack` (C¹ splines), `evalSpringTrack`, `evalAnticipation`, or overlapping `evalCameraRig3D` impulses starting at **65%–84%** of prior moves.
-2. **Exponential Locked Optical Zoom:** Accumulate `dLogZoom` and lock off-center focal targets within `< 0.01 px` using `evalLockedOpticalZoom`.
-3. **Bundled Variable Typography + `<AutoFitText>`:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, invoke `useWaitForFonts()`, pair grotesque + italic serif (`<EditorialHeadline>`), drive axes from speed (`<VariableKineticText>`), and prevent tilted overflow via `<AutoFitText>`.
-4. **Anti-AI-Slop, Tall Macro, Rack Focus & Lyric Lock:** Zero debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), zero `DETECTED MEMORY` badges, zero `backdropFilter` inside CSS 3D, and zero `marginTop: auto` flex voids. Lift heroes (`Layer3D z > 0`) above blurred chrome (`filter: blur(2.5–6px)`) and verify lyric viewport bounds (`verifyViewportVisibility`).
-5. **Zero Repeatable Hero Components (1-of-1 Scene Rule):** Every act must introduce a unique `heroSurface` and `interactionMechanic` enforced via `storyboard.json` + `open-mograph validate-storyboard`.
-6. **Procedural SFX + Strict `0–100` QA:** Auto-extract whip `whoosh`, `ui_tap`, `impact`, and `chime` WAVs via `sfx.ts` / `open-mograph sfx`, inspect dual-timestamp `preflight` stills, and pass `open-mograph benchmark --strict` (`Score >= 80/100`).
-7. **Continuous Transform Morphs (Hard Ban on Slide/Carousel Cuts):** Never slide/wipe/hard-cut disjoint screens like PowerPoint slides. Always transform shared physical containers smoothly from Scene A into Scene B (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>` for Pure 2D, or locked optical portals; split `1→N` / merge `N→1`).
-8. **Google-Verified Full-Bleed UI & Macro Follow Camera (`evalFollowCamera2D`):** Always research real current app layouts, SVG/image icons, and colors on Google before building any UI scene. Render apps **full-bleed** edge-to-edge (ban boxed floating cards surrounded by blank pastel margins), stay macro-zoomed (`1.4×–2.6×`) following each active word, chip, reaction, or scrubber via `evalFollowCamera2D`, and use crisp vector/overlay images where authentic.
-9. **Default Canvas `1:1` (`1080×1080`):** Unless the user, platform, or a named template/blueprint specifies otherwise (e.g. `9:16` Shorts/Reels, `16:9` repo launch), author every composition, storyboard, scaffold, and Single-HTML canvas at a square `1:1` aspect ratio, `1080×1080` by default.
+1. **Motion Budget, Holds Legal When Declared:** Default `V ≠ 0` via `evalTrack` (C¹), `evalSpringTrack`, `evalAnticipation`, overlapping impulses at **65%–84%**. Holds/dead-air are legal only when declared in storyboard `exceptions` and inside budget (dead-air ≤20% runtime; reading hold = words÷3.5s, floor 0.8s) — undeclared stillness still fails.
+2. **Exponential Locked Optical Zoom:** Accumulate `dLogZoom`; lock off-center focal targets `< 0.01 px` via `evalLockedOpticalZoom`. One camera rig + one focal length per piece (Phase C).
+3. **Bundled Typography + `<AutoFitText>`:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, `useWaitForFonts()`, grotesque + italic-serif pairing (`<EditorialHeadline>`), speed-driven axes (`<VariableKineticText>`), no tilted overflow. Exception: UI-native type inside authentic app acts (no serif pairing forced into native UI).
+4. **Anti-AI-Slop, Rack Focus & Lyric Lock:** Zero debug HUDs/badges, zero `backdropFilter` in CSS 3D, zero `marginTop:auto` voids; heroes lifted (`Layer3D z > 0`) over blurred chrome (2.5–6px); lyric viewport bounds verified (`verifyViewportVisibility`). Exception: a *declared* cropped lyric plane (line intentionally bleeding both edges, keyword readable, storyboard-flagged) is legal staging, not clipping.
+5. **1-of-1 Heroes, Repetition Legal With New State:** Every act introduces a unique `heroSurface`/`interactionMechanic` (`storyboard.json` + `validate-storyboard`). Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal when each return carries a new state/mechanic — identical re-mounts with swapped text still fail.
+6. **Music-as-Master SFX + Truthful QA:** The track is the master; added SFX are anchored accents only (whoosh peak/impact attack on the cut frame, ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, per-cue seed) — no procedural layer over vocal tracks unless requested. QA runs the profile for the declared motion budget (Phase D); metrics can fail a video, never pass it alone.
+7. **Morph-First, Cut Punctuation ≤2 Effect-Hits:** Transform shared containers (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>`, locked portals; split `1→N`/merge `N→1`); never slide/carousel disjoint screens. On-beat hard cut into mid-action UI, 1f glitch/flash, or whip hiding a flip are legal punctuation, budgeted `exceptions.effectHits ≤ 2`/video.
+8. **References First + Two Staging Modes:** Before storyboard/code, run [online-reference-research.md](./references/online-reference-research.md) for every UI/screen/icon/image/color/motion item (current version, official sources first); no reference, no scene (user refs count; search unavailable → say so, build generic). Staging is full-bleed edge-to-edge macro (`1.4×–2.6×`, `evalFollowCamera2D`) **or** declared void mode (flat void, system-component hero, soft shadow, never-static drift) — boxed cards in pastel margins stay banned. Vectors for icons/UI; embed images/logos only if licensed/user-provided.
+9. **Default Canvas `1:1` (`1080×1080`):** Unless user/platform/named template specifies otherwise (e.g. `9:16` Shorts, `16:9` launch), author composition, storyboard, scaffold, and Single-HTML canvas square `1:1`.
+10. **Reference AE Edit Grammar:** App-hopping lyric edits follow [reference-ae-edit-grammar.md](./references/reference-ae-edit-grammar.md): diegetic lyrics in native containers, word→char→letter escalation, container/aspect morphs + clip-mask reveal, acts ≈4 beats on the eighth-note grid, parameterised exceptions only. Outside those parameters the mandates bind.
 
----
+## Studio Workflow
 
-## 5-Phase Studio Workflow
-
-### Phase A — Scaffold, Storyboard & Beat Mapping
+### Phase 0 — Brief Lock (before anything)
+Lock and record in the storyboard: canvas (default `1:1` 1080×1080), **fps explicit — default 60 final** (30 only if the brief locks it), duration/loop beat-count, `motionBudget: continuous | burst-hold`, register (clean UI | expressive pop). Everything inherits these; no mid-build fps/canvas changes. Drafts are half-scale at **full fps**, never half-fps.
+### Phase A — Reference Research (enforced)
+Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. Video references go through `dissect` (transition timing, act segmentation, camera inventory), not screenshots alone. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
 ```bash
 npx open-mograph init my-video --template commercial   # or os-macro | shorts | dataviz | repo-launch
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 npx open-mograph validate-storyboard storyboard.json
 ```
-
-### Phase B — Select Style Blueprint (`01`–`08`) or Single-HTML Mode
-
-| Use Case | Stack / Blueprint | Reference |
-| :--- | :--- | :--- |
-| **OS / App UI Morph & Macro** | Full-bleed Pure-2D `Stage2D` + `evalFollowCamera2D` *(or `Stage3D`)* | [01-os-bento-ui](./references/styles/01-os-bento-ui.md) |
-| **Kinetic Type & Curved Lyrics** | `<EditorialHeadline>`, `<ScaleSlamText>`, `<OpticsCompensation>` | [02-kinetic-type-lyric](./references/styles/02-kinetic-type-lyric.md) |
-| **3D Commercial Hardware** | `@remotion/three` `ThreeStage`, `StudioEnvironment`, `VelocityShader` | [03-3d-commercial-product](./references/styles/03-3d-commercial-product.md) |
-| **Swiss / Neo-Brutalist Grid** | Hairline splits `[0.48, 0.68]`, hard masks, seamless portal loop | [04-swiss-brutalist-grid](./references/styles/04-swiss-brutalist-grid.md) |
-| **Vox Data-Viz & Maps** | `<AnimatedCounter>`, `<KineticChart>`, `<MorphPath>` | [05-data-viz-vox-maps](./references/styles/05-data-viz-vox-maps.md) |
-| **SaaS & Repo Launch** | Code-traced CLI/IDE 3D dives, interactive cursor drags | [06-saas-repo-launch](./references/styles/06-saas-repo-launch.md) |
-| **`9:16` Shorts & Reels** | `1080×1920` safe zones, `1.5s` hooks, chunked captions | [07-vertical-shorts-reels](./references/styles/07-vertical-shorts-reels.md) |
-| **Collage & 35mm Halation** | `12fps` cutouts over `60fps` camera + `<FilmHalation>` | [08-editorial-collage-halation](./references/styles/08-editorial-collage-halation.md) |
-| **Chat-Only Web AI (No Shell)** | Zero-install Single-HTML Canvas + WebAudio SFX + WebM export | [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md) |
-
-### Phase C — Synthesize Foley & Pre-Flight Viewport Bounds
+### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`08`
+Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
+### Gate 1 — Stills Approval (no render until pass)
+Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
+### Phase C — Author Under House Constants
+Named curves only (≤9 tokens, [motion-physics](./references/motion-physics-and-curves.md)): transitions 200–400ms expo-out, settle 220–500ms, **overshoot ≈4% UI default** (10–15% deliberate pop only; never on opacity/colour; no elastic default), anticipation 2–3f / pre-flash wash 200–300ms before the hit, stagger 40–60ms capped ~400ms, follow-through lag 50–100ms at 30–50% amplitude. One camera rig (target/dolly/orbit/focal) + one focal length (50mm default), depth planes, settle before lyric reads, whip ≤6–10f and ≤1 per 4–5s. **Clean finish default: grain OFF, halation OFF** (opt-in per blueprint/register), glow keyword/credit-only, shadow void-mode only, no chroma except 1f glitch. SFX per Mandate 6, placed after picture lock by anchor frame.
 ```bash
 npx open-mograph sfx src/sfx-cues.json out/sfx.wav --mix-music public/audio.mp3 --out-mixed out/audio-mix.m4a
 npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/preflight
 ```
-Inspect `out/preflight/preflight-grid.png` (early + late frame per act) before full video rendering.
-
-### Phase D — Render (`--gl=auto --chunks=auto`) & Pass Strict Benchmark
+### Gate 2 — Draft Full-Watch (max 3 rounds)
+Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with timestamped notes (fresh critic where possible); motion strips/onion skins across each transition from the rendered file. Fix as a batch, re-check touched beats only. Round 3 still failing → stop, report, don't render final.
+### Phase D — Final Render Once + Truthful QA
+Estimate render cost from preflight timing before committing; render final **once** at locked canvas/fps. QA profile by `motionBudget` honouring declared exceptions; checks: sync offset in frames (median, fail >3f), readability (min size, dwell, contrast), overshoot/settle, accent/colour discipline, loudness **−14±1 LUFS / true peak ≤−1 dBTP**, loop-seam diff, reference fidelity, aspect preserved, **no free beat points** (no beat file = no beat score). Automated metrics fail, never pass alone — full watch required. Detail: [remotion-pitfalls-and-qa.md](./references/remotion-pitfalls-and-qa.md).
 ```bash
 npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto --audio public/audio.mp3 --sfx src/sfx-cues.json
 npx open-mograph benchmark out/final.mp4 --beat-sync src/beat-sync.json --strict
 npx open-mograph sheet out/final.mp4 out/sheet_2fps.png --fps 2
-npx open-mograph gif out/final.mp4 out/preview.gif --width 800 --fps 24 --max-mb 8
 ```
-*(Python fallback available via `python3 scripts/open_mograph_cli.py` for Python-only skill installs.)*
+*(Python fallback: `python3 scripts/open_mograph_cli.py` for Python-only installs.)*
 
 ---
 
@@ -99,7 +87,7 @@ Headless Linux VMs and CI containers lack `Inter`, `SF Pro`, or `Helvetica`—si
 ## 2. Dynamic Editorial Typography (No Monotonous All-Caps Sans)
 
 Flat uniform sans-serif fade-ups scream template. Studio AE edits create typographic tension through **contrast and live axis motion**:
-- **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic.
+- **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic. **UI-native type is allowed inside authentic app acts** — hierarchy from the container, no serif-italic pairing forced into native UI; type hierarchy may jump 3–6× between acts.
 - **Velocity-Coupled Axes:** Drive `wght` (`100..1000`), `wdth` (`25..151`), and `slnt` (`-10..0`) directly from whip velocity (`computeVelocityFontAxes` / `<VariableKineticText>`) so headlines physically widen and lean into rapid swings.
 - **Scale-Back Slams & Typing:** Mix exponential `<ScaleSlamText>` (`4.4× → 1.0×` with tracking compression), `<CursorTypewriter>` selection sweeps, and `<StrikeSweep>` redactions—never repeat the exact same reveal across consecutive scenes.
 
@@ -110,7 +98,7 @@ Flat uniform sans-serif fade-ups scream template. Studio AE edits create typogra
 Never put developer debug readouts or generic Tailwind dashboards on screen as ad copy unless the user explicitly asked for a telemetry overlay:
 - **Banned Copy:** `STYLE 01 //`, `DRIFT < 0.000 px`, `3D FRUSTUM PARITY`, `C1 HERMITE SPLINE`, `60 FPS LIVE` pill badges, fake audio equalizer bars.
 - **Banned Palettes:** Generic dark-navy `#0F172A` backgrounds saturated with simultaneous electric cyan `#38BDF8` + neon orange `#F97316` gradients.
-- **Studio Standard:** Anchor every edit on a restrained 3–4 value editorial palette—e.g., **Obsidian `#0A0A0C` + Warm Paper `#F5F2EB` + Pure White `#FFFFFF` + ONE Signal Accent (`#FF3B1D` Vermilion or `#2563EB` Cobalt)**—finished with subtle `<FilmGrain opacity={0.03} />`.
+- **Studio Standard:** Anchor every edit on a restrained 3–4 value editorial palette—e.g., **Obsidian `#0A0A0C` + Warm Paper `#F5F2EB` + Pure White `#FFFFFF` + ONE Signal Accent (`#FF3B1D` Vermilion or `#2563EB` Cobalt)**—finished **clean by default: grain OFF, halation OFF** (opt-in only per blueprint/register, e.g. 08 collage), glow keyword/credit-only, shadow void-mode only, no chroma except a 1f glitch hit.
 
 ---
 
@@ -124,7 +112,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ## 5. Continuous Shared-Element Transform Morphs (Hard Ban on Slide/Carousel Cuts)
 
-- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. `validateStoryboard()` automatically rejects `slide-in`, `slide-out`, `slide-left`, `slide-right`, `carousel`, `push-transition`, `wipe-cut`, and `hard-cut` bridges.
+- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. Slide/carousel/push bridges stay banned; **cut punctuation is legal** as budgeted exception (`exceptions.effectHits ≤ 2`): on-beat hard cut into mid-action UI, 1f glitch/flash, whip hiding a flip (grammar §5). Validator enforces the budget/enums, not banned-word regex.
 - **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
   - **Expand / Compress:** Dynamic Island pill (`210×54, r=27`) stretches & recolors directly into a Notification Card (`760×204, r=36`) → iMessage Window (`790×530, r=40`).
   - **Detach & Retarget:** An active child element (e.g., an outgoing blue speech bubble) detaches and morphs position/width/radius/color (`#007AFF → #FFFFFF`) into the next act's Spotlight Search pill while its parent container compresses into a Smart Stack widget.
@@ -137,7 +125,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
   ]);
   return <Stage2D><MorphBox2D box={heroBox}>...</MorphBox2D></Stage2D>;
   ```
-- **No idle holds `> 0.6s` & Seamless Loops:** Match Frame `0` and the final frame to the identical pill/dot geometry on the identical background color.
+- **Holds legal when declared & budgeted:** undeclared idle stillness fails; declared holds/dead-air inside storyboard `exceptions` (dead-air ≤20% runtime, reading hold = words÷3.5s floor 0.8s, container still while text plays) are beats, not failures. Seamless loops: match Frame `0`/final geometry+background (or mask seam with 1–2f flash, ≤2 effect-hits).
 
 ---
 
@@ -145,7 +133,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 Nothing marks a motion edit as "automated template output" faster than seeing the exact same player card, photo frame, or layout shell appear multiple times in one video with only the photo or text swapped.
 
-- **Hard Ban on Re-Mounting Hero Components:** Every act/scene in a video MUST introduce a **unique hero UI surface, visual motif, and compositional architecture**. Never reuse `<MusicCard>`, `<PhotoFrame>`, or `<MessageCard>` across two scenes of the same edit.
+- **1-of-1 by default, repetition legal with new state:** every act introduces a unique hero surface/motif/mechanic. Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal structure when each return carries a new state/mechanic; identical re-mounts with only photo/text swapped (e.g. `<MusicCard>` twice, same state) still fail.
 - **What MAY Be Shared vs. What MUST Be Unique:**
   - **Shared (Engine & Tiny System Atoms Only):** Low-level motion/typography utilities (`<Stage3D>`, `<Layer3D>`, `<FilmGrain>`, `<EditorialHeadline>`, `<OpticsCompensation>`) and tiny OS system chrome (`StatusBar`, `HomeIndicator`, cursor arrow, small vector icons).
   - **Strictly 1-of-1 Per Scene:** The primary focal container, spatial layout, UI surface, and core interaction mechanic (`Act1`: Lock Screen, `Act2`: Photos Editor, `Act3`: iMessage Thread, `Act4`: System Alert → Fullscreen Live Lyrics, `Act5`: Home Screen Smart Stack Grid + Dock, `Act6`: NameDrop Contact Poster).
@@ -162,7 +150,7 @@ Nothing marks a motion edit as "automated template output" faster than seeing th
 Floating a shrunk `1:1` rounded container card inside empty solid/pastel margins looks like an unpolished wireframe mockup rather than a real AE UI edit.
 
 - **Always Research Real App UIs First:** Look up current screenshots/design specs on Google for every app featured (exact headers, nav bars, icons, reaction trays, typography sizes, and hex codes) and render native vector chrome or clean PNG overlay assets rather than simplified placeholder boxes.
-- **Ban Boxy Floating App Cards (Go Full-Bleed Edge-to-Edge):** Fill `100%` of the frame edge-to-edge with authentic OS/app interfaces (or true `1080×2340` inside a `1680×2940` bleed plane for opt-in 3D macro). Never enclose Instagram, Duolingo, Facebook, Discord, YouTube, or X inside floating rounded containers bordered by blank margins.
+- **Two staging modes, never blended accidentally:** (a) **full-bleed** — app UI fills `100%` edge-to-edge (or `1080×2340` in `1680×2940` bleed plane, opt-in 3D macro); never trap apps in floating rounded containers bordered by blank pastel margins. (b) **void** — declared `stagingMode: void`: one system-component hero (pill/widget/dialog) on flat white/grey/black void, 75–90% negative space, soft shadow, never-static drift (3–5% width, ±10–15% scale per ~1s hold). Void is a legal mode, not the banned boxed card.
 - **Mandatory Macro Zoom & Follow-Through Tracking (`evalFollowCamera2D`):** Never leave a UI parked statically at `1.0×`! Stay zoomed (`1.4×–2.6×`) directly on active UI actions—following words left-to-right, tracking snapped chips/reactions/chat lines, and zooming through portals into the next full-bleed app.
 - **Authentic HIG Contrast & Zero 3D `backdropFilter`:** Support genuine Light/Dark hex contrast, diagonal sunlight glints (`<SpecularSweep>`), and 2D blurred wallpaper layers strictly **behind** `<Stage3D>` when using 3D. See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
 
@@ -196,6 +184,26 @@ An aggressive camera pan can accidentally leave a scene's sung lyric **off-scree
   `localY ∈ [camera.y + (H_phone / 2) - (H_view / (2 * Z)) + margin, camera.y + (H_phone / 2) + (H_view / (2 * Z)) - margin]`.
   Verify mathematically that every scene's sung lyric / primary headline stays inside those bounds across **BOTH start and end frames** of its musical phrase!
 - **No Unwanted Filler Telemetry/Badges:** Never invent cheesy synthetic overlay tags like `"DETECTED MEMORY · NAME"` or floating lyric badges when authentic OS UI elements (the message bubble, search query, notification banner, translation card, or Spotify Live Lyrics card) can present the copy cleanly in-world.
+
+---
+
+## 11. Reconciled Exceptions & Clean Finish (summary)
+
+Declared in storyboard `exceptions` up front — never excused after the fact:
+
+| Exception | Legal when | Still fails when |
+| :--- | :--- | :--- |
+| Hold / dead-air | Budgeted, dead-air ≤20%, text/audio carries the beat | Undeclared, container+text both frozen |
+| Void staging | `stagingMode: void`, flat void, system hero, drift | Boxed app card in pastel margins |
+| Cropped lyric plane | Declared, line bleeds both edges by design, keyword readable | Accidental clipping, keyword/hero cut |
+| Repetition / reprise | Same hero, new state/mechanic, exact loop or compressed reprise | Identical re-mount, swapped text only |
+| Cut punctuation | ≤2 effect-hits, on-beat, into mid-action | Slide/carousel decks, unbudgeted cuts |
+
+**Clean finish (default):** grade → keyword/credit-only glow → grain OFF, halation OFF
+(opt-in per blueprint/register) → shadow void-mode only → no chroma except 1f glitch.
+Keyword glow may wash the environment (accent wash ramps 200–300ms *before* the hit);
+never glow every word. One accent colour per act/state; acts may alternate
+luminance/saturation extremes deliberately.
 
 ---
 
@@ -233,7 +241,7 @@ const cardX = evalTrackWithVelocity(f, [
 ```
 
 - **Interior `'continuous'` knots (default)** compute non-uniform Hermite tangents $m_i = (1 - \tau)\cdot \frac{1}{2}\left(\frac{\Delta y_+}{\Delta t_+} + \frac{\Delta y_-}{\Delta t_-}\right)$, guaranteeing left and right velocities match identically.
-- Use `mode: 'stop'` **only** for intentional dramatic freezes on bass drops or critical small-text readability windows.
+- Use `mode: 'stop'` for intentional freezes: bass drops, readability windows, and declared/budgeted holds (dead-air ≤20% runtime). Undeclared stillness still fails QA. Anticipation (pull-back dip ~4% / pre-flash wash 200–300ms before the hit) is authored explicitly — C¹ splines alone erase it.
 - Use `monotone: true` when you want zero overshoot on numbers, progress bars, or container dimensions.
 
 ### Mode B — AE Speed Graph Influence Solver (`aeSpeedBezier`)
@@ -276,9 +284,305 @@ const vOut = handoffExitVelocity(22, -960, 2.2); // px/frame at cut
 
 | Pattern | Overlap / Flow | Intentional Hold / Slow Drift |
 | :--- | :--- | :--- |
-| **Camera tours & UI pans** | Always overlap 65%–84% | Brief beat freeze on heavy sub-drop (`<= 6` frames at 60 fps) |
+| **Camera tours & UI pans** | Always overlap 65%–84% | Declared hold/dead-air within budget; beat freeze on sub-drop |
 | **Dynamic Island / card morphs** | Overlap scale + radius + content fade | Never stop container & text simultaneously |
 | **Small body copy / HUD stats** | Gentle micro-drift (`0.1–0.25 px/f`) | Do not whip-blur unreadable dense paragraphs |
+
+---
+
+## 5. House Motion Tokens (≤9 named curves — use these, invent none)
+
+Snappiness comes from duration, not bounce: transitions 200–400ms expo-out,
+settle 220–500ms, asymmetric landing influence (75–92%; symmetric F9 33% is the
+amateur tell). Frame counts scale with locked fps (Phase 0; default 60).
+
+| Token | cubic-bezier | Duration | Use |
+| :--- | :--- | :--- | :--- |
+| `snap` | `(0.16, 1, 0.3, 1)` | 200–400ms | UI state change, container morph landing |
+| `whip` | `(0.87, 0, 0.13, 1)` | 200–300ms (6–10f) | Whip-pan, ≤1 per 4–5s, hides flip/swap |
+| `pop` | `(0.22, 1.2, 0.36, 1)` | 220–350ms | Spatial pop, overshoot capped (below) |
+| `exit` | `(0.55, 0.055, 0.675, 0.19)` | 150–250ms | Exits accelerate away, no linger |
+| `emphasizedDecel` | `(0.05, 0.7, 0.1, 1)` | 400ms | Large/emphasized entrances |
+| `emphasizedAccel` | `(0.3, 0, 0.8, 0.15)` | 200ms | Emphasized exits |
+| `standard` | `(0.2, 0, 0, 1)` | 300ms | Default small UI move |
+| `standardDecel` | `(0, 0, 0, 1)` | 250ms | Standard entrance |
+| `standardAccel` | `(0.3, 0, 1, 1)` | 200ms | Standard exit |
+
+**Overshoot ≈4% UI default** (pill/note settle 1.04→1.0); 10–15% only as a
+deliberate pop (pin-drop); **never overshoot opacity/colour** (effects springs
+are critically damped). **No elastic default anywhere.**
+
+### Spring presets by intent (`evalSpringTrack`)
+
+| Preset | Damping ζ | Overshoot | Use |
+| :--- | :--- | :--- | :--- |
+| `settle` (default) | ≈0.71 | ≈4% | UI container/pill/banner landing |
+| `pop` (deliberate) | 0.52–0.60 | 10–15% | Single hero pop per act max |
+| `effects` | ≥1.0 | 0% | Opacity, colour, blur — never bounce |
+
+(ζ≈0.52 ⇒ ~15% overshoot is the old generic-bounce default; it is now `pop`-only.)
+
+### Anticipation, stagger, follow-through
+
+- **Anticipation 2–3f** before a hit: pull-back dip ~4% before push-in climax;
+  accent/pre-flash wash ramps in 200–300ms *before* the state change, exits as wipe.
+- **Stagger 40–60ms** per item (word 40–80ms, char 15–35ms), total capped ~400ms;
+  derive from the beat grid, one reveal family per piece.
+- **Follow-through:** secondary elements lag 50–100ms at 30–50% amplitude.
+- **Micro-events are instant cuts** inside morphing pieces (avatar swap on eighth
+  notes, typing 1 char/100ms, keypress on onset) — do not ease them.
+- **Camera:** one rig + one focal length (50mm default); slow push 1.00→1.06–1.12
+  per lyric line; settle before lyric reads; depth-plane parallax 0.3/1.0/1.15/1.6.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/online-reference-research.md -->
+
+# Online Reference Research — Mandatory for Every Video Request
+
+Never author a video from memory of what things look like. For **every** video
+request — UI edit, lyric edit, product launch, dataviz, collage, any blueprint —
+search online first for the references the video needs, then build against what
+you found. Memory of an app's layout, a logo's shape, or a product's proportions
+is stale the moment the real thing updates; a searched reference is ground truth.
+
+## Step 0 — Reference pass (before storyboard, before code)
+
+Run this pass at the start of Phase A, before scaffolding scenes:
+
+1. **List what the video needs to depict.** Per act/scene, enumerate every
+   real-world thing that will appear on screen:
+   - App/platform UIs and screens (exact screen states: feed, player, composer,
+     profile, settings, notifications, streaks, story tray, …)
+   - Icons, glyphs, reaction sets, emoji/sticker styles
+   - Images: product shots, album art, photos, textures, environments
+   - Typography: brand fonts, weights, casing, label copy conventions
+   - Color: brand hex tokens, gradients, dark/light mode palettes
+   - Motion references: how the real UI animates (tap feedback, sheet physics,
+     like bursts, progress fills) and AE/edit references for the requested style
+2. **Search online for each item.** Use web search and image search (Google or
+   the agent's equivalent). Prefer, in order: the product's own site/help/press
+   kit, app-store screenshots, design-system docs, then reputable screenshots
+   and recordings. Check dates — use the **current** version of the UI, not a
+   years-old screenshot, and note the version/date you verified.
+3. **Capture a reference board in the project (scaffold-enforced).** Scaffold
+   creates `references/` + `references/SOURCES.md` + `references/tokens.json`.
+   `SOURCES.md` lists per item: stable **ref id** (e.g. `ref:ig-feed-2026-12`),
+   what it is, source URL, version/date accessed, licence basis. Extracted
+   tokens (hex, proportions, radii, icon shapes, type scale) go in
+   `tokens.json`, which the composition **imports** — tokens are never
+   retyped from memory mid-build. Storyboard scenes cite ids in `refs[]`;
+   **validation fails on an unknown ref id**, and a scene with no ref entry
+   is not ready to build.
+4. **Extract, don't eyeball; dissect video references.** Pull concrete values
+   into `tokens.json`. Video/motion references go through `dissect`
+   (transition timing/durations, act segmentation, camera inventory, reveal
+   cadence), not screenshots alone — record findings against the ref id.
+5. **Verify stills against the board (Gate 1).** Compare the 4–8 Gate 1 stills
+   side-by-side with their cited refs: layout, colors, icon shapes, label
+   copy, and imported tokens must match, allowing only deliberate,
+   documented stylisation. No stills pass, no render.
+
+## Rules
+
+- **No reference, no scene.** If an act depicts a real app, product, place, or
+  object and no online reference was found, say so explicitly and either pick a
+  depictable alternative or mark the act as invented/generic — never present a
+  from-memory reconstruction as the real thing.
+- **Search even when you "know" it.** Familiar apps change constantly (icon
+  redesigns, renamed tabs, new gradients). The search is the verification.
+- **Reference ≠ asset theft.** References ground layout, color, and motion.
+  Recreate icons/UI as crisp vectors; only embed actual images/logos when they
+  are licensed, press-kit supplied, or provided by the user. Note the licence
+  basis in `SOURCES.md` for anything embedded.
+- **User-provided references count.** Files the user supplies (Drive folders,
+  uploads, links) satisfy the pass for what they cover; search online for
+  everything they don't cover.
+- **Offline fallback.** If search is unavailable, state that plainly, build
+  generic/stylised UI instead of fake-authentic UI, and flag every unverified
+  element in the delivery report.
+- **Keep it fast.** Batch searches per act, reuse one board across acts of the
+  same app, and timebox: the pass exists to prevent wrong-looking video, not to
+  become the project. A typical edit needs one board, built once, cited often.
+
+## Per-act checklist (copy into storyboard notes)
+
+- [ ] Real-world items in this act listed
+- [ ] Each item searched online; current version confirmed with date
+- [ ] Reference saved in `references/` + ref-id entry in `references/SOURCES.md`; storyboard `refs[]` cites it
+- [ ] Tokens in `references/tokens.json` and imported (hex, proportions, radii, icon shapes, copy)
+- [ ] Light+dark pair + state coverage captured; negative reference noted
+- [ ] Video refs dissected (transitions, acts, camera), not screenshot-only
+- [ ] Embedded assets licensed/user-provided, basis noted
+- [ ] Gate 1 stills compared against reference board + negative refs
+
+## Enforcement mechanics & quality bar
+
+- **Ref ids are the contract:** every storyboard scene depicting something real
+  carries `refs[]`; unknown/missing id = validation failure. Renaming a ref
+  means updating SOURCES.md, tokens.json, and storyboard together.
+- **Current version + date** on every entry; stale screenshots of a redesigned
+  UI are a failed reference, however pretty.
+- **Light+dark pair** for every app surface used in either mode; **state
+  coverage** for every state shown (empty/loading/active/error, pressed/
+  selected) — do not invent unreferenced states.
+- **Negative references:** save 1–3 examples of what this video must *not* look
+  like (boxed-card mockups, generic dashboard, wrong-era UI) with one line each
+  on why; Gate 1 stills are checked against them too.
+- **Tokens imported, not retyped:** if a hex/radius/type value is in the
+  composition, it traces to `tokens.json` or a documented deliberate deviation.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/reference-ae-edit-grammar.md -->
+
+# Reference AE Edit Grammar — App-Hopping Lyric Edits
+
+Distilled from frame-level analysis of five shipped 1:1 AE lyric edits (12–40s, 132–145 BPM).
+This is the grammar for **semantic app-hopping edits**: every lyric fragment staged inside the
+app that literalizes it. It deliberately carves parameterised exceptions into the core mandates
+(floating-on-void staging, hard-cut punctuation, dead-air holds) — each exception is legal only
+inside the parameters below.
+
+---
+
+## 1. Beat Grid & Act Arithmetic
+
+- Build on the track's eighth-note grid (at 132–145 BPM, eighth ≈ `0.42–0.45s`).
+- **Acts ≈ 4 beats** (`1.4–2.2s`); one structural hit per bar; micro-reveals (words, chars,
+  key presses, swaps) on vocal/percussion onsets, ~3/s.
+- Rapid chains may compress acts to `0.4–0.9s` (2 eighths) for one burst section.
+- **Loops are exact beat counts** (e.g. 16 beats = 6.67s @144 BPM), played 2×, then broken by
+  an outro. Mask the seam with a 1–2 frame color flash (§6).
+- Transitions run `200–400ms`. Snappiness comes from duration, not bounce: ease-out-expo /
+  cubic, mild spring overshoot only on UI-native settles (pill, pin, banner drop).
+
+## 2. Two Staging Modes (Pick Per Act, Never Blend Accidentally)
+
+| Mode | Staging | Hero scale | Use |
+| :--- | :--- | :--- | :--- |
+| **Full-bleed** | App UI fills 100% of frame, cropped at edges, native density | 40–70% frame width | Narrative / lyric energy (default) |
+| **Void** | One hero element floating on flat void, soft drop shadow, 75–90% negative space | 13–68% wide, ≤28% tall | Product calm, Dynamic-Island states, dialog/card beats |
+
+Void mode is **not** the banned boxed-card-on-pastel-margin: the void is flat (white/grey/black),
+the hero is a system component (pill, widget, dialog), and holds are never static — drift
+`3–5%` frame width + scale `±10–15%` ease-in-out over each ~1s hold, direction reversing per
+state. One accent color per state/act in both modes.
+
+## 3. Semantic Diegetic Staging & Reveal Escalation
+
+Assign each lyric fragment to the app that literalizes it (location → Maps, numbers →
+Calculator, greeting → assistant pill, answer → lesson chip, PIN → lock screen). Text lives in
+native containers; hierarchy comes from the container, not type styling. Escalate the reveal
+grammar as intensity rises:
+
+1. **Per-word** typing (bubble, banner) on vocal onsets.
+2. **Per-character** typing, metronomic `1 char / 100ms` (PIN, password, compose field).
+3. **Per-letter tracking expansion** for the climax word: letter-spacing `0 → ~0.35em`,
+   scale `1 → 1.4`, stagger `60ms`/letter — the container becomes a title card, then the
+   transition plane (§5).
+4. **Per-keypress** digits / per-eighth-note face swaps as instant cuts (no morph).
+
+Desktop acts: the **cursor is an actor** — its clicks cause act transitions (dock click opens
+the note; Reconnect click triggers the next act).
+
+## 4. Container Morph (The Core Transition)
+
+Keep one rounded-rect container; change its identity, never cut:
+
+```tsx
+// 150ms: contents blur 0->12px + desaturate
+// 250-300ms: width/height/aspect resize, AE_EASE.expoSnap or spring w/ slight overshoot
+// contents fade in staggered 80ms (artwork -> title -> controls)
+// text reveals by clip-mask tied to container width, lagging ~100ms
+```
+
+- **Aspect-only morph** (height `2.2×` in ~150ms, width fixed) reads as widget expansion;
+  masked artwork scales independently so it "grows into" the new space.
+- **Shared-element bridges**: selection highlight → pill from the highlight's exact bbox
+  (~200ms); full-bleed screen → widget via zoom-out `2.5×/350ms` hard ease-out (icons settle
+  staggered ~400ms); pin → orb across a `400ms` cross-dissolve, growing `2×` so the eye has
+  an anchor; hero scale narrative `15% → 20% → 55%` frame width replaces editing.
+
+## 5. Legal Cut Punctuation (Exceptions to the Zero-Cut Mandate)
+
+Hard cuts are legal **only** as beat punctuation, ≤2 effect-hits per video:
+
+- **On-beat hard cut** into the next UI *already mid-action* (typing half-done).
+- **Glitch break**: 3 frames color-invert + 1–2 frames RGB block glitch, total `<200ms`.
+- **Flash cut**: 1 frame overexposure to white + `400ms` exposure settle + vignette close-in —
+  reserve for the single biggest act change.
+- **Whip-pan**: `200–300ms`, directional blur `≥20px`; hide background color flips and scene
+  swaps inside the blur peak. One per video is enough.
+- **Rotation hand-off**: outgoing banner rotates `−14°` + scales `2.2×` into a wipe plane;
+  incoming scene enters tilted `~15°` and rotates upright. Rotation is continuous across the cut.
+- Slide/carousel cuts remain banned. If it isn't morph, whip, flash, glitch, or on-beat
+  mid-action cut, it's wrong.
+
+## 6. Color-Flash Beat Accents
+
+Full-frame saturated wash (pink = locked/restart, green = unlocked/success) at full strength
+1–2 frames, fading `300–500ms`, timed to state changes and the loop seam. The flash *is* the
+transition. Accent color is semantic and consistent per state.
+
+## 7. Camera Grammar
+
+- **Push-in to crop**: `1 → 2.2×` over a phrase (2–3s) ease-out-expo, most movement in the
+  first 35%; let text/UI bleed off both edges; re-stagger words during the push.
+- **Punch-in/reset**: zoom `1.6×/300ms` onto the punchline word, hold `~600ms`, snap back to
+  `0.55×` with `200ms` blur-whip.
+- **Snap zoom** `1.7×/200ms` (login → avatar); **zoom-out reveal** `0.3s` (full-bleed clip →
+  floating card); **caret-tracking pan** at constant text height (~18% frame) following typing.
+- Roll `±2°` on lyric planes, lateral sway `±5–8%` on particle finales. No shake except glitch.
+- **Dead-air system hold** (exception to zero dead stops): boot bar / crash screen / power-off
+  held `3–7s`, ≤20% of runtime, with audio dropping out or running against visual stillness.
+  The contrast makes re-entry hit. Budget it; never drift into it.
+
+## 8. 3D Moves
+
+- **Card flip**: `rotateY 0→360°`, `0.65s` ease-in-out, perspective `800–1000px`, motion blur
+  on edge-on frames, land at `rotateZ ~−3°`, settle flat `0.3s`. Grey void behind.
+- **Flatten with anchor**: `rotateX 0→~72°/1.25s` ease-out (height 28%→6% of frame),
+  `rotateZ −8°`; an icon/pin pops in (scale overshoot, `200ms`) and stays screen-facing while
+  the card disappears under it; exit via whip-blur + colored arc streak `~250ms`.
+- **Barrel pinch**: vertical fisheye squeeze to `~45%` frame height, in `400ms` ease-in-out,
+  hold `600ms`, release `500ms` — once, on the title/hook word.
+- Tilt skew `5–14°` with perspective during push-ins sells UI as physical cards in space.
+
+## 9. Kinetic Lyric Plane
+
+- Lines `130–150%` frame width, cropped both sides; line height `5–6%` frame at wide scale,
+  up to `~11%` at punch-in. Camera drifts continuously (pan `3–5%` frame/s + roll).
+- **Ghost reveal**: next word at `25–30%` opacity + blur `6px` → solid + sharp on its onset;
+  upcoming lines blurred `30–40px` as depth of field; background is the same plane blurred
+  `~40px` and darkened (spotlight pool behind the active line).
+- **Letter scatter exit**: letters skew + rise/drop + blur-fade, stagger `~30ms`, `250ms`
+  total — but keep the letter that starts the next line in place (**carryover letter**);
+  assemble the next line around it from skewed fragments.
+- **Keyword accent**: one word per line in the single reserved accent color, glow blur
+  `≈0.5×` cap height ramping in `300ms` on the word's onset, optional emoji at cap height.
+  Accent appears nowhere else.
+
+## 10. Motion Budgeting
+
+Pick one philosophy per piece: **continuous camera** (near-static frames `<25%`, hard cuts
+`≤2`) or **burst-and-hold** (near-static `50–68%`, motion concentrated in transition spikes,
+holds filled with drift). Static endings are standard: `≥0.6s` black hold (loop point),
+logo zoom-out `55%→30%/1s` + `1s` hold, or diegetic power-off (pill width `45%→12%`, text
+clipped inside, fade to black). Outro/credit spends `13–15%` of runtime; credit is front-loaded
++ diegetic (username, fine print) for narrative pieces, particle/logo end card for loop pieces.
+Lowercase sans, soft glow, no logos.
+
+## Engine Mapping
+
+| Mechanic | Primitive |
+| :--- | :--- |
+| Container/aspect morph | `evalMorphBox`, `<MorphBox2D>`, `lerpHexColor` |
+| Macro follow / push-in / punch | `evalFollowCamera2D` (1.4–2.6×), `evalLockedOpticalZoom` |
+| Whip / rotation hand-off / flip | `evalCameraRig3D` impulses, `<Stage3D>` `Layer3D` rx/ry |
+| Ghost reveal / scatter / tracking | `evalTrack` per-word tracks, `<VariableKineticText>`, `<AutoFitText>` |
+| Flash / glitch / pinch | overlay opacity tracks, `<ChromaticSplit>`, scaleY lens band |
+| Beat grid / loop arithmetic | storyboard `durationInFrames` from BPM; `open-mograph audio` onsets |
 
 ---
 
@@ -315,7 +619,13 @@ Battle-tested engineering guardrails for rendering zero-glitch 30/60 fps motion 
 
 ---
 
-## 2. Honest Anti-PowerPoint QA Protocol
+## 2. Gates Before QA (stills → draft → final)
+
+- **Gate 1 — stills approval:** 4–8 key stills at final framing (hero ≥⅓ frame height, transition midpoint, settle, loop-seam pair) + contact sheet vs reference board. No motion render until stills pass.
+- **Gate 2 — draft full-watch:** half-scale, **full-fps** draft (never half-fps — it cannot judge smoothness, 1–2f flash/glitch, or beat hits), watched in full with timestamped notes, motion strips across transitions; max 3 rounds, re-check touched beats only.
+- **Phase D:** estimate render cost from preflight timing, render final **once** at locked canvas/fps (Phase 0 brief lock; default 1:1, 60fps).
+
+## 3. Honest Anti-PowerPoint QA Protocol
 
 Run `open_mograph_cli.py qa` after every render:
 ```bash
@@ -341,9 +651,37 @@ Always visually inspect `open_mograph_cli.py sheet out/final.mp4 out/sheet_2fps.
 - **Lyric Persistence & Viewport Lock:** Every spoken/sung lyric line stays continuously legible inside the viewport throughout its vocal phrase (zero silent off-screen typing bars or scrolled-off headers)
 - **Rack-Focus Focal Separation:** Dense grids, keyboards, and inbox lists visibly blur/soften behind the primary foreground subject rather than reading flat
 - Unintended font fallbacks widening rows, blank Three.js WebGL frames, or overblown `DeepGlow` washing out legible glyphs
-- **Scene Uniqueness Audit:** Zero repeated hero UI components or recycled templates across acts (every scene introduces a bespoke 1-of-1 visual surface)
+- **Scene Uniqueness Audit:** No identical hero re-mounts; repetition/reprise legal only with new state/mechanic (Mandate 5)
 - **Authentic OS Chrome, Tall `9:19.5` Macro & Cross-App Depth:** Real `1080×2340` edge-bleed phone proportions traversed by macro zoom/tilt (no squashed square iPad boxes), authentic Light/Dark chrome, SVG tails, dials, and layered depth
 - **Non-Latin / CJK & Emoji Glyphs:** Verify Hangul, Kanji, and OS emojis render cleanly (zero missing tofu boxes `□□□`) using installed fonts like `Noto Sans CJK KR` on pre-flight stills
+
+### Truthful QA profile (by declared motion budget)
+
+QA honours storyboard-declared exceptions — it must not veto the target style
+(holds, voids, black tails, cropped lyric planes) nor excuse undeclared slop:
+
+- **Profile:** `continuous` (V≠0, overlap discipline) vs `burst-hold` (bursts +
+  declared holds). Dead-air ≤20% runtime, effect-hits ≤2, cropped plane and
+  static ending pass only if declared in `exceptions` before render.
+- **Sync offset in frames:** reveal/cut vs vocal/beat onset, median reported,
+  **fail >3f** (cuts may anticipate onsets 10–80ms when declared). No free
+  points: no beat file = no beat score; ±0.15s tolerance is not sync.
+- **Loudness:** **−14±1 LUFS integrated, true peak ≤−1 dBTP**. Music-as-master:
+  anchored SFX only, −6…−10dB under lead, ducked; silence is punctuation.
+- **Loop seam:** first/last frame diff (geometry, background, luminance);
+  seam masked by 1–2f flash counts against effect-hit budget.
+- **Readability:** canvas-relative min type size, dwell ≥ words÷3.5s (floor
+  0.8s), contrast vs background, keyword readable inside cropped planes,
+  hero ≥⅓ frame height in Gate 1 stills.
+- **Overshoot/settle & colour:** ≈4% UI overshoot (10–15% declared pop only,
+  never opacity/colour), one accent per act, clean finish (grain/halation
+  OFF unless opted in), keyword-only glow.
+- **Sampling honesty:** aspect-preserving sampling (never squash to square
+  grayscale), fps high enough to see 1–2f flash/glitch; same-FPS comparisons.
+- **Metrics can fail, never pass alone:** automated scores (incl.
+  `benchmark --strict`) are a floor check — PASS also requires the Gate 2 /
+  final **full watch** with timestamped notes and reference-fidelity check
+  against the board (`refs[]` ids resolve; tokens match `tokens.json`).
 
 ---
 
@@ -353,7 +691,7 @@ Always visually inspect `open_mograph_cli.py sheet out/final.mp4 out/sheet_2fps.
 
 Inspired by Apple Dynamic Island product films, authentic iOS 17/18 system workflows, and macOS tilted 3D UI edits.
 
-> **1-of-1 OS Surface Rule:** Never reuse the same UI container across two scenes in one edit (e.g., never repeat a Music card in Act 1 and Act 6, or reuse a generic Photo card across multiple acts). Every scene must showcase a **distinct native OS app or system surface**.
+> **1-of-1 OS Surface Rule:** Every scene showcases a **distinct native OS app or system surface**; repeating a hero is legal only as loop/reprise with a **new state/mechanic** (Mandate 5), never an identical re-mount.
 
 ---
 
@@ -363,7 +701,7 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 - **iOS Light Mode Tokens:** Canvas `#FFFFFF` / Grouped `#F2F2F7`, Bubble Grey `#E9E9EB`, System Blue `#007AFF`, Red `#FF3B30`, Green `#34C759`, Orange `#FF9500`.
 - **iOS Dark Mode Tokens:** Canvas `#000000`, Elevated `#1C1C1E` / `#2C2C2E`, System Blue `#0A84FF`, Red `#FF453A`, Photos Dial Yellow `#FFD60A`, Pink Tapback `#FF2D55`, Hairline `1px solid rgba(255,255,255,0.16)`.
-- **Typography:** Bundled `Inter Variable` + `Roboto Flex Variable` (`letter-spacing: -0.025em`) paired with `Instrument Serif` Italic for editorial emphasis (`<CursorTypewriter highlightWord="..." />`).
+- **Typography:** Bundled `Inter Variable` + `Roboto Flex Variable` (`letter-spacing: -0.025em`); **UI-native type inside app acts** (hierarchy from container, no forced serif pairing), `Instrument Serif` Italic only for editorial emphasis outside native UI (`<CursorTypewriter highlightWord="..." />`).
 - **Depth & CPU-Safe Frosted Glass:** Tilt hero 3D planes (`rx: 6–14°`, `ry: -14–16°`) inside `<Stage3D>` with `<SpecularSweep>`. **Crucial VM Performance Rule:** NEVER apply `backdropFilter: blur(...)` inside CSS 3D `preserve-3d`; instead place a 2D blurred wallpaper `<Img>` or animated mesh layer **behind** `<Stage3D>`, and render translucent frosted glass fills (`rgba(..., 0.72–0.88)`) + crisp `1px` specular inner bevels inside the 3D tree.
 
 ---
@@ -373,7 +711,7 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 When creating **Pure 2D** UI or social-app edits without perspective skew, stay **strictly orthographic (`0°` 3D tilt)** while driving full-screen macro camera travel:
 
 1. **Always Google-Verify Real App References First:** Look up exact current layouts, top/bottom nav bars, reaction pills, icons, and brand hex codes (`Instagram`, `Duolingo #131F24/#58CC02`, `Facebook #F0F2F5/#1877F2`, `Discord #313338/#5865F2`, `YouTube #0F0F0F/#FF0000`, `X #000000/#1D9BF0`) before authoring—plus crisp vector SVG icons or overlay PNGs so UIs look native.
-2. **Full-Bleed Native Screens (Ban Floating Boxed Cards):** NEVER trap an app UI inside a rounded `820×820` floating container card floating over blank pastel margins! Every app act MUST fill `100%` of the viewport edge-to-edge (at native mobile/web canvas density) so camera motion glides directly inside the real interface.
+2. **Full-Bleed Native Screens (Ban Floating Boxed Cards):** NEVER trap an app UI inside a rounded `820×820` floating container card floating over blank pastel margins! Every app act MUST fill `100%` of the viewport edge-to-edge (at native mobile/web canvas density) so camera motion glides directly inside the real interface. *(Sole exception: the parameterised floating-on-void staging mode in [reference-ae-edit-grammar](../reference-ae-edit-grammar.md) §2 — flat void, system-component hero, never-static drift.)*
 3. **Mandatory Subject-Follow Macro Camera (`evalFollowCamera2D`):** Never leave the camera parked at static `1.0×`! Stay macro-zoomed (`1.4×–2.6×`) directly on active elements—panning left-to-right across newly typed lyrics or Duolingo chips, diving onto double-tap hearts / Subscribe buttons / Reaction popovers—and zooming (`2.5×–3.0×`) through UI portals cleanly into the next full-bleed app inside `<Stage2D>`.
 4. **Zero Perspective Skew & Zero Slide Cuts:** Zero `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or horizontal slide cuts; use `evalMorphBox` / `lerpHexColor` for sub-element detach/split/merge transitions (`1 → N`, `N → 1`).
 
@@ -435,8 +773,8 @@ When building an OS/app scene, implement genuine platform anatomy—never generi
 ---
 
 ## FX Stack & Anti-Patterns
-- **FX Stack:** 2D blurred wallpaper backdrop + `<TallPhoneCanvas>` inside `<Stage3D velocityBlur>` + raised `<Layer3D>` focal planes + `<SpecularSweep>` + `<CursorTypewriter>` + `<OpticsCompensation>` + `<FilmGrain opacity={0.03} />`.
-- **Avoid:** Shrinking phones into boxed `1:1`/iPad cards inside empty margins, `marginTop: 'auto'` voids on `2340px` flex columns, scrolling hero lyrics off-screen mid-beat, uniform unblurred density across 16 icons/keyboards, `backdropFilter: blur()` inside `preserve-3d`, and dead `> 0.6s` holds.
+- **FX Stack (clean finish default):** 2D blurred wallpaper backdrop + `<TallPhoneCanvas>` inside `<Stage3D velocityBlur>` + raised `<Layer3D>` focal planes + `<SpecularSweep>` + `<CursorTypewriter>` + `<OpticsCompensation>`. **Grain OFF, halation OFF** (opt-in only), glow keyword-only, shadow void-mode only. House constants: ≤9 named curves, ≈4% overshoot, anticipation/stagger per [motion-physics](../motion-physics-and-curves.md); SFX music-as-master, anchored accents only.
+- **Avoid:** Shrinking phones into boxed `1:1`/iPad cards inside empty margins, `marginTop: 'auto'` voids on `2340px` flex columns, scrolling hero lyrics off-screen mid-beat, uniform unblurred density across 16 icons/keyboards, `backdropFilter: blur()` inside `preserve-3d`, undeclared dead holds (declared/budgeted holds and void staging are legal — Mandates 1/8), and grain/halation left on by default.
 
 ---
 
@@ -453,8 +791,8 @@ Inspired by flagship After Effects editorial title sequences and beat-locked lyr
 - **Approved Editorial Palettes (`COLOR_GRADES`):**
   - *Dark Wall:* `COLOR_GRADES.obsidianVermilion` (`#0A0A0C` canvas, `#FFFFFF` primary ink, `#A1A1AA` muted line, `#FF3B1D` Signal Vermilion accent).
   - *Light Print:* `COLOR_GRADES.editorialPaper` (`#F5F2EB` paper, `#0A0A0C` primary ink, `#FF3B1D` strike/highlight bar).
-- **Mandatory Font Stack Contrast:** Never render monotonous all-caps sans lines. Collide tight **`Roboto Flex Variable`** (`wght: 350–920`, `wdth: 96–151`, tracking `-0.035em`) with expressive **`Instrument Serif` Italic** (`scale: 1.18–1.25`) inside `<EditorialHeadline>`, guarded against overflow by `<AutoFitText>`.
-- **Surface Texture:** Layer `<FilmGrain opacity={0.03} frame={f} />` (lossless PNG grain) + optional subtle `<FilmHalation intensity={0.22} />` on warm hero cuts.
+- **Mandatory Font Stack Contrast:** Never render monotonous all-caps sans lines. Collide tight **`Roboto Flex Variable`** (`wght: 350–920`, `wdth: 96–151`, tracking `-0.035em`) with expressive **`Instrument Serif` Italic** (`scale: 1.18–1.25`) inside `<EditorialHeadline>`, guarded against overflow by `<AutoFitText>`. Inside authentic app acts, UI-native type is allowed instead (Mandate 3). A declared cropped lyric plane (bleeding both edges, keyword readable) is legal staging.
+- **Surface Texture (clean finish default):** **grain OFF, halation OFF**; opt in per register (`<FilmGrain opacity={0.03} />` / `<FilmHalation intensity={0.22} />`) only when the brief asks for filmic texture. Glow keyword/credit-only — never every word.
 
 ---
 
@@ -494,11 +832,11 @@ Couple camera velocity straight to live typography axes and chromatic dispersion
 ## Viewport Bounds, Sound Design & Anti-Patterns
 
 - **Lyric Lock Check:** Run `verifySceneTimeline` on active line bounding boxes (`safeMarginPx: 48`) so fast `dry` tilts never clip first/last letters. Use `computeAutoFitFontSize` on dynamic phrases `> 18` chars.
-- **Procedural SFX Pairing:**
-  - Opening `<ScaleSlamText>` landing -> `impact` (`timeSec: startSec`, `gain: 0.78`)
-  - `<StrikeSweep>` / whip-pan impulse -> `whoosh` (`durationSec: 0.34`, `pan: clamp(-vx/28, -0.7, 0.7)`)
-  - Hero accent word pop -> `ui_tap` or bright `chime`
-- **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, dead `V = 0` holds between consecutive lines, or `backdropFilter` inside CSS 3D walls.
+- **SFX (music-as-master, anchored accents only):** no procedural layer over vocal tracks unless requested; ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, anchor frame = hit frame.
+  - Opening `<ScaleSlamText>` landing -> anchored `impact`
+  - `<StrikeSweep>` / whip-pan impulse -> anchored `whoosh` (peak on cut)
+  - Hero accent word pop -> `ui_tap`/`chime` only if it earns its anchor
+- **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, undeclared dead `V = 0` holds (declared reading holds legal), elastic bounce (house tokens, ≈4% overshoot — [motion-physics](../motion-physics-and-curves.md)), grain/halation on by default, or `backdropFilter` inside CSS 3D walls.
 
 ---
 

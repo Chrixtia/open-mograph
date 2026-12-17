@@ -120,6 +120,195 @@ export const AE_EASE = {
 };
 
 /**
+ * House motion tokens (flow plan 2026-12-17): at most nine named curves —
+ * the Material five plus snap/whip/pop/exit. Author by token name (the
+ * storyboard `easing` enum uses these names), not by ad-hoc beziers.
+ * `AE_EASE` above stays as the backward-compatible legacy preset set.
+ */
+export type HouseEaseName =
+  | 'emphasized'
+  | 'emphasizedDecelerate'
+  | 'emphasizedAccelerate'
+  | 'standard'
+  | 'standardDecelerate'
+  | 'snap'
+  | 'whip'
+  | 'pop'
+  | 'exit';
+
+export type HouseMotionToken = {
+  /** CSS cubic-bezier control points [x1, y1, x2, y2]. */
+  bezier: readonly [number, number, number, number];
+  /** Canonical duration for this token, ms (Material duration tokens). */
+  durationMs: number;
+  ease: (t: number) => number;
+};
+
+const houseToken = (
+  bezier: readonly [number, number, number, number],
+  durationMs: number
+): HouseMotionToken => ({
+  bezier,
+  durationMs,
+  ease: cubicBezier(bezier[0], bezier[1], bezier[2], bezier[3]),
+});
+
+export const HOUSE_MOTION_TOKENS: Record<HouseEaseName, HouseMotionToken> = {
+  // Material five (m3.material.io easing + duration tokens).
+  emphasized: houseToken([0.2, 0, 0, 1], 500),
+  emphasizedDecelerate: houseToken([0.05, 0.7, 0.1, 1], 400),
+  emphasizedAccelerate: houseToken([0.3, 0, 0.8, 0.15], 200),
+  standard: houseToken([0.2, 0, 0, 1], 300),
+  standardDecelerate: houseToken([0, 0, 0, 1], 250),
+  // AE-edit grammar curves. `snap` is the expo-out transition curve
+  // (200–400ms); `pop` peaks at ~1.06 (spatial only, never opacity/colour).
+  snap: houseToken([0.16, 1, 0.3, 1], 300),
+  whip: houseToken([0.87, 0, 0.13, 1], 250),
+  pop: houseToken([0.34, 1.42, 0.64, 1], 300),
+  exit: houseToken([0.55, 0.055, 0.675, 0.19], 200),
+};
+
+export const HOUSE_EASE_NAMES = Object.keys(HOUSE_MOTION_TOKENS) as HouseEaseName[];
+
+export const HOUSE_EASE: Record<HouseEaseName, (t: number) => number> = Object.fromEntries(
+  HOUSE_EASE_NAMES.map((name) => [name, HOUSE_MOTION_TOKENS[name].ease])
+) as Record<HouseEaseName, (t: number) => number>;
+
+export const isHouseEaseName = (value: unknown): value is HouseEaseName =>
+  typeof value === 'string' && (HOUSE_EASE_NAMES as string[]).includes(value);
+
+/** Peak excursion past 1 of an easing curve (0 = no overshoot), sampled. */
+export const easeOvershoot = (ease: (t: number) => number, samples = 200): number => {
+  let peak = 1;
+  for (let i = 0; i <= samples; i++) peak = Math.max(peak, ease(i / samples));
+  return peak - 1;
+};
+
+/**
+ * House constants measured from the reference edits. Snappiness comes from
+ * duration, not bounce: UI settles overshoot ~4%, a deliberate pop may use
+ * 10–15%, and opacity/colour never overshoot (Material spatial/effects split).
+ */
+export const HOUSE_MOTION = {
+  overshoot: {
+    /** Default UI settle overshoot (fraction past target). */
+    ui: 0.04,
+    /** Deliberate pop budget, e.g. pin-drop; exception, not the default. */
+    popMin: 0.1,
+    popMax: 0.15,
+    /** Properties that must never overshoot. */
+    neverOn: ['opacity', 'colour', 'color'] as const,
+  },
+  anticipation: {
+    /** Pull-back dip before the hit, frames at the locked fps. */
+    framesMin: 2,
+    framesMax: 3,
+    /** Accent-wash pre-flash ramp before the state change, ms. */
+    preFlashMsMin: 200,
+    preFlashMsMax: 300,
+    /** Pull-back dip depth (fraction) before a push-in climax. */
+    pullBack: 0.04,
+  },
+  stagger: {
+    /** Per-item stagger step, ms. */
+    stepMs: 50,
+    stepMsMin: 40,
+    stepMsMax: 60,
+    /** Total stagger span cap, ms. */
+    capMs: 400,
+  },
+  followThrough: {
+    /** Secondary elements lag the hero by this much, ms. */
+    lagMs: 75,
+    lagMsMin: 50,
+    lagMsMax: 100,
+    /** Follow-through amplitude as a fraction of the hero move. */
+    amplitudeMin: 0.3,
+    amplitudeMax: 0.5,
+  },
+  transition: {
+    /** Expo-out (`snap`) transition duration window, ms. */
+    durationMsMin: 200,
+    durationMsMax: 400,
+    ease: 'snap' as HouseEaseName,
+  },
+  settle: {
+    durationMsMin: 220,
+    durationMsMax: 500,
+  },
+  /** Brief-lock default: 60fps final unless the brief explicitly locks else. */
+  defaultFps: 60,
+} as const;
+
+/** Clean finish: grain/halation are OFF by default, opt-in per brief. */
+export const HOUSE_FINISH_DEFAULTS = {
+  grain: 0,
+  halation: 0,
+  optIn: true,
+} as const;
+
+/** Stagger delay for item `index`, step clamped to 40–60ms, span capped 400ms. */
+export const staggerDelayMs = (index: number, stepMs: number = HOUSE_MOTION.stagger.stepMs): number =>
+  Math.min(
+    HOUSE_MOTION.stagger.capMs,
+    Math.max(0, index) * clamp(stepMs, HOUSE_MOTION.stagger.stepMsMin, HOUSE_MOTION.stagger.stepMsMax)
+  );
+
+export type SpringPresetName = 'ui' | 'pop' | 'gentle';
+
+export type SpringPreset = {
+  stiffness: number;
+  damping: number;
+  mass: number;
+  /** Damping ratio ζ. */
+  zeta: number;
+  /** Step-response overshoot fraction implied by ζ. */
+  overshoot: number;
+};
+
+/** Overshoot fraction of an underdamped spring step response. */
+export const springOvershootForZeta = (zeta: number): number =>
+  zeta >= 1 ? 0 : Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta));
+
+/** Damping ratio ζ for a stiffness/damping/mass triple. */
+export const springZeta = (config: {stiffness: number; damping: number; mass: number}): number =>
+  config.damping / (2 * Math.sqrt(Math.max(1e-6, config.stiffness * config.mass)));
+
+const springPreset = (stiffness: number, mass: number, overshoot: number): SpringPreset => {
+  const log = -Math.log(overshoot);
+  const zeta = log / Math.sqrt(Math.PI * Math.PI + log * log);
+  return {
+    stiffness,
+    damping: 2 * zeta * Math.sqrt(stiffness * mass),
+    mass,
+    zeta,
+    overshoot,
+  };
+};
+
+/**
+ * Spring presets by intent. `ui` is the house default: ~4% overshoot
+ * (ζ≈0.72), replacing the old ζ≈0.52 / ~15% default that bounced everything.
+ * `pop` is the deliberate 10–15% exception; `gentle` settles near-critically.
+ */
+export const HOUSE_SPRING_PRESETS: Record<SpringPresetName, SpringPreset> = {
+  ui: springPreset(180, 1, HOUSE_MOTION.overshoot.ui),
+  pop: springPreset(220, 1, 0.12),
+  gentle: springPreset(120, 1, 0.01),
+};
+
+/** Alias matching the token naming used in docs/storyboards. */
+export const SPRING_PRESETS = HOUSE_SPRING_PRESETS;
+
+/** Plain stiffness/damping/mass for a preset (Remotion `spring` config shape). */
+export const springPresetConfig = (
+  intent: SpringPresetName = 'ui'
+): {stiffness: number; damping: number; mass: number} => {
+  const p = HOUSE_SPRING_PRESETS[intent];
+  return {stiffness: p.stiffness, damping: p.damping, mass: p.mass};
+};
+
+/**
  * Additive delta ramp over [start, end], matching Null-layer parenting accumulation.
  */
 export const addDelta = (
@@ -450,9 +639,11 @@ export const evalSpringTrack = (
     return {value: knots[0].value, velocity: 0, acceleration: 0};
   }
 
-  const stiffness = config.stiffness ?? 180;
-  const damping = config.damping ?? 14;
-  const mass = config.mass ?? 1;
+  // House default: `ui` preset (~4% overshoot, ζ≈0.72). The previous
+  // 180/14/1 default was ζ≈0.52 ⇒ ~15% overshoot on every settle.
+  const stiffness = config.stiffness ?? HOUSE_SPRING_PRESETS.ui.stiffness;
+  const damping = config.damping ?? HOUSE_SPRING_PRESETS.ui.damping;
+  const mass = config.mass ?? HOUSE_SPRING_PRESETS.ui.mass;
   const fps = Math.max(1, config.fps ?? 60);
 
   let curVal = knots[0].value;
@@ -548,8 +739,8 @@ export const evalSpringTrack = (
  */
 export const evalAnticipation = (
   t: number,
-  pullBack = 0.14,
-  overshoot = 0.08
+  pullBack: number = HOUSE_MOTION.anticipation.pullBack,
+  overshoot: number = HOUSE_MOTION.overshoot.ui
 ): number => {
   if (t <= 0) return 0;
   if (t >= 1) return 1;

@@ -1,45 +1,389 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Chrixtia/open-mograph/packages/engine/src/storyboard.schema.json",
-  "title": "OpenMographStoryboard",
-  "type": "object",
-  "required": ["title", "fps", "width", "height", "durationInFrames", "styleId", "palette", "scenes"],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Storyboard IR v2. All v2 blocks (brief, references, per-scene staging/camera/easing/fx/audioCues/refs/exceptions/wordCues) are optional and backward-compatible. Budgets (effectHits <= 2, deadAirSec <= 20% runtime), reading-time holds, ref-id existence and easing-token validity are enforced by validateStoryboard in storyboard.ts, not by this schema alone.",
   "properties": {
-    "title": { "type": "string", "minLength": 1 },
-    "fps": { "type": "number", "enum": [24, 30, 60] },
-    "width": { "type": "integer", "minimum": 320 },
-    "height": { "type": "integer", "minimum": 320 },
-    "durationInFrames": { "type": "integer", "minimum": 30 },
-    "styleId": {
-      "type": "string",
-      "enum": ["01-os-bento-ui", "02-kinetic-type-lyric", "03-3d-commercial-product", "04-swiss-brutalist-grid", "05-data-viz-vox-maps", "06-saas-repo-launch", "07-vertical-shorts-reels", "08-editorial-collage-halation", "hybrid"]
-    },
-    "maxStaticHoldSec": { "type": "number", "maximum": 0.6 },
-    "palette": {
-      "type": "object",
-      "required": ["core", "accent"],
+    "brief": {
+      "description": "Phase-0 brief lock. fps defaults to 60 (final) when omitted; declared values must match the storyboard canvas/fps/runtime.",
       "properties": {
-        "core": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 4 },
-        "accent": { "type": "string" }
-      }
+        "canvas": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "properties": {
+                "height": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "width": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "width",
+                "height"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "durationSec": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "fps": {
+          "enum": [
+            24,
+            30,
+            60
+          ],
+          "type": "number"
+        },
+        "loopBeats": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "motionBudget": {
+          "enum": [
+            "continuous",
+            "burst-hold"
+          ],
+          "type": "string"
+        },
+        "register": {
+          "enum": [
+            "clean-ui",
+            "expressive-pop"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "durationInFrames": {
+      "minimum": 30,
+      "type": "integer"
+    },
+    "fps": {
+      "enum": [
+        24,
+        30,
+        60
+      ],
+      "type": "number"
+    },
+    "height": {
+      "minimum": 320,
+      "type": "integer"
+    },
+    "maxStaticHoldSec": {
+      "minimum": 0,
+      "type": "number"
+    },
+    "palette": {
+      "properties": {
+        "accent": {
+          "type": "string"
+        },
+        "core": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 2,
+          "type": "array"
+        }
+      },
+      "required": [
+        "core",
+        "accent"
+      ],
+      "type": "object"
+    },
+    "references": {
+      "description": "Reference registry; scenes cite entries by id in refs[].",
+      "items": {
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "scenes": {
-      "type": "array",
-      "minItems": 1,
       "items": {
-        "type": "object",
-        "required": ["id", "startFrame", "durationInFrames", "heroSurface", "interactionMechanic"],
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
-          "startFrame": { "type": "integer", "minimum": 0 },
-          "durationInFrames": { "type": "integer", "minimum": 12 },
-          "heroSurface": { "type": "string", "minLength": 1 },
-          "interactionMechanic": { "type": "string", "minLength": 1 },
-          "lyricOrHeadline": { "type": "string" },
-          "maxHoldFrames": { "type": "integer", "minimum": 0 },
-          "bridgeOut": { "type": "string" }
-        }
-      }
+          "accentColor": {
+            "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "type": "string"
+          },
+          "audioCues": {
+            "items": {
+              "properties": {
+                "anchorFrame": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "gainDb": {
+                  "type": "number"
+                },
+                "seed": {
+                  "type": "integer"
+                },
+                "timeSec": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "type": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "bridgeOut": {
+            "type": "string"
+          },
+          "camera": {
+            "properties": {
+              "moveType": {
+                "enum": [
+                  "static",
+                  "push-in",
+                  "pull-out",
+                  "pan",
+                  "follow",
+                  "whip",
+                  "orbit",
+                  "locked-zoom"
+                ],
+                "type": "string"
+              },
+              "subject": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "zoomRange": {
+                "items": {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              }
+            },
+            "required": [
+              "subject"
+            ],
+            "type": "object"
+          },
+          "durationInFrames": {
+            "minimum": 12,
+            "type": "integer"
+          },
+          "easing": {
+            "description": "Named house motion token (HOUSE_MOTION_TOKENS in math.ts).",
+            "enum": [
+              "emphasized",
+              "emphasizedDecelerate",
+              "emphasizedAccelerate",
+              "standard",
+              "standardDecelerate",
+              "snap",
+              "whip",
+              "pop",
+              "exit"
+            ],
+            "type": "string"
+          },
+          "exceptions": {
+            "description": "Declared grammar exceptions, budget-checked by the validator: total effectHits <= 2, total deadAirSec <= 20% of runtime.",
+            "properties": {
+              "deadAirSec": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "effectHits": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "holdBudget": {
+                "description": "Declared static-hold budget for this scene, seconds.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "staticEnding": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "fx": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "heroSurface": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "interactionMechanic": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "lyricOrHeadline": {
+            "type": "string"
+          },
+          "maxHoldFrames": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "refs": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revealLevel": {
+            "enum": [
+              "word",
+              "char",
+              "letter",
+              "keypress",
+              "swap"
+            ],
+            "type": "string"
+          },
+          "semanticMap": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "description": "Lyric fragment -> app/mechanic it is staged as. Also declares hero state for mandate-5 reprise legality.",
+            "minProperties": 1,
+            "type": "object"
+          },
+          "stagingMode": {
+            "enum": [
+              "fullBleed",
+              "void"
+            ],
+            "type": "string"
+          },
+          "startFrame": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "wordCues": {
+            "description": "Word-level vocal onsets, scene-relative seconds, ordered by startSec and within the scene.",
+            "items": {
+              "properties": {
+                "endSec": {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                "startSec": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "word": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "word",
+                "startSec",
+                "endSec"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "startFrame",
+          "durationInFrames",
+          "heroSurface",
+          "interactionMechanic"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "styleId": {
+      "enum": [
+        "01-os-bento-ui",
+        "02-kinetic-type-lyric",
+        "03-3d-commercial-product",
+        "04-swiss-brutalist-grid",
+        "05-data-viz-vox-maps",
+        "06-saas-repo-launch",
+        "07-vertical-shorts-reels",
+        "08-editorial-collage-halation",
+        "hybrid"
+      ],
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "width": {
+      "minimum": 320,
+      "type": "integer"
     }
-  }
+  },
+  "required": [
+    "title",
+    "fps",
+    "width",
+    "height",
+    "durationInFrames",
+    "styleId",
+    "palette",
+    "scenes"
+  ],
+  "title": "OpenMographStoryboard",
+  "type": "object"
 }

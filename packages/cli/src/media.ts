@@ -51,7 +51,9 @@ export const generateSfxFile = (
         '-i',
         outWavPath,
         '-filter_complex',
-        '[0:a]volume=0.86[m];[1:a]volume=0.95[s];[m][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.96[out]',
+        // Music-as-master: track stays at unity, anchored SFX accents sit
+        // ~-6dB under it and sidechain-duck it briefly instead of competing.
+        '[1:a]volume=0.5,asplit=2[s][sc];[0:a][sc]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=180[m];[m][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[out]',
         '-map',
         '[out]',
         '-c:a',
@@ -213,6 +215,63 @@ export const probeCompositionDuration = (
   return {durationInFrames: 300, fps: 60};
 };
 
+/**
+ * Draft = half-scale, FULL fps. Halving fps (the old --every-nth-frame=2)
+ * cannot judge 60fps smoothness, 1-2 frame flashes, or beat hits, so draft
+ * only quarters the pixels and keeps every frame.
+ */
+export const draftRenderFlags = (draft: boolean): string[] => (draft ? ['--scale=0.5'] : []);
+
+export const resolveDraftDimensions = (
+  width: number,
+  height: number,
+  draft: boolean
+): {width: number; height: number} =>
+  draft
+    ? {width: Math.max(2, Math.round(width / 2)), height: Math.max(2, Math.round(height / 2))}
+    : {width, height};
+
+export type RenderCostEstimate = {
+  frames: number;
+  width: number;
+  height: number;
+  draft: boolean;
+  estSeconds: number;
+  estMinutes: number;
+  basis: string;
+};
+
+/**
+ * Render-cost estimate before committing to a final. Basis: cloud benchmark
+ * ~2.4s/frame at 1080x1080, scaled by pixel count (draft = quarter pixels,
+ * same frame count). Pass secPerFrame from preflight still timing to refine.
+ */
+export const estimateRenderCost = (opts: {
+  durationInFrames: number;
+  width?: number;
+  height?: number;
+  draft?: boolean;
+  secPerFrame?: number;
+}): RenderCostEstimate => {
+  const width = opts.width ?? 1080;
+  const height = opts.height ?? 1080;
+  const dims = resolveDraftDimensions(width, height, opts.draft ?? false);
+  const pixelRatio = (dims.width * dims.height) / (1080 * 1080);
+  const secPerFrame = opts.secPerFrame ?? 2.4 * pixelRatio;
+  const estSeconds = Math.round(opts.durationInFrames * secPerFrame);
+  return {
+    frames: opts.durationInFrames,
+    width: dims.width,
+    height: dims.height,
+    draft: opts.draft ?? false,
+    estSeconds,
+    estMinutes: Math.round((estSeconds / 60) * 10) / 10,
+    basis: opts.secPerFrame
+      ? `preflight-measured ${secPerFrame.toFixed(2)}s/frame`
+      : `cloud benchmark 2.4s/frame @1080x1080 scaled by pixels (x${pixelRatio.toFixed(2)})`,
+  };
+};
+
 export type SmartRenderOptions = {
   cwd?: string;
   gl?: 'auto' | 'vulkan' | 'angle' | 'swangle';
@@ -230,15 +289,23 @@ export type SmartRenderOptions = {
  * Smart Remotion video renderer supporting:
  * - `--gl=auto` GPU vs CPU SwANGLE detection
  * - `--chunks=auto` frame chunking with `--resume` crash recovery
- * - `--draft` fast 0.5x proxy iteration
+ * - `--draft` half-scale FULL-fps review render (never fps-halved)
  * - Optional automatic procedural WAV SFX synthesis + FFmpeg muxing
+ * Prints a render-cost estimate before rendering; returns it too.
  */
 export const renderVideoSmart = (
   entry: string,
   compId: string,
   outMp4: string,
   opts: SmartRenderOptions = {}
-): {outMp4: string; gl: string; chunks: number; durationInFrames: number} => {
+): {
+  outMp4: string;
+  gl: string;
+  chunks: number;
+  durationInFrames: number;
+  draft: boolean;
+  estimate: RenderCostEstimate;
+} => {
   const cwd = path.resolve(opts.cwd ?? process.cwd());
   const absOut = path.resolve(cwd, outMp4);
   fs.mkdirSync(path.dirname(absOut), {recursive: true});
@@ -261,13 +328,19 @@ export const renderVideoSmart = (
     chunkCount = opts.chunks;
   }
 
+  const estimate = estimateRenderCost({durationInFrames: totalFrames, draft: opts.draft});
+  console.log(
+    `[open-mograph] render estimate: ${totalFrames} frames @${estimate.width}x${estimate.height}` +
+      `${opts.draft ? ' (draft half-scale, full fps)' : ''} ≈ ${estimate.estMinutes} min (${estimate.basis})`
+  );
+
   const rawSilentMp4 = absOut.replace(/\.mp4$/i, '.silent.mp4');
   const tmpDir = path.join(path.dirname(absOut), `.om-chunks-${compId}`);
   const commonFlags = [
     `--concurrency=${concurrency}`,
     `--gl=${gl}`,
     '--codec=h264',
-    ...(opts.draft ? ['--scale=0.5', '--every-nth-frame=2'] : []),
+    ...draftRenderFlags(opts.draft ?? false),
   ];
 
   if (chunkCount <= 1) {
@@ -350,7 +423,57 @@ export const renderVideoSmart = (
     fs.renameSync(rawSilentMp4, absOut);
   }
 
-  return {outMp4: absOut, gl, chunks: chunkCount, durationInFrames: totalFrames};
+  return {
+    outMp4: absOut,
+    gl,
+    chunks: chunkCount,
+    durationInFrames: totalFrames,
+    draft: opts.draft ?? false,
+    estimate,
+  };
+};
+
+export type PreflightFrame = {sceneId: string; tag: string; frame: number};
+
+/**
+ * Gate-1 stills plan: per scene early + transition-midpoint (where morphs,
+ * blur and overshoot fail) + settle + late, plus the loop-seam pair
+ * (frame 0 / last frame). Defensive against storyboard v2 optional blocks.
+ */
+export const preflightFramePlan = (sb: {
+  durationInFrames?: number;
+  fps?: number;
+  scenes?: Array<{id?: string; startFrame?: number; durationInFrames?: number}>;
+}): PreflightFrame[] => {
+  const total = Math.max(1, sb.durationInFrames ?? 1);
+  const fps = sb.fps ?? 60;
+  const clampFrame = (f: number): number => Math.max(0, Math.min(total - 1, Math.round(f)));
+  const plan: PreflightFrame[] = [];
+  const seen = new Set<string>();
+  const push = (sceneId: string, tag: string, frame: number): void => {
+    const f = clampFrame(frame);
+    const key = `${sceneId}:${f}`;
+    if (seen.has(key) && !tag.startsWith('loop-seam')) return;
+    seen.add(key);
+    plan.push({sceneId, tag, frame: f});
+  };
+  const scenes = sb.scenes ?? [];
+  scenes.forEach((s, idx) => {
+    const id = s.id ?? `scene-${idx + 1}`;
+    const start = s.startFrame ?? 0;
+    const dur = Math.max(1, s.durationInFrames ?? total);
+    if (idx > 0) {
+      // Midpoint of the ~200-400ms transition into this scene.
+      push(id, 'transition-midpoint', start + Math.round(fps * 0.15));
+    }
+    push(id, 'early', start + Math.min(28, Math.floor(dur * 0.2)));
+    // Settle: after the 220-500ms UI settle window, before the hold reads.
+    push(id, 'settle', start + Math.min(Math.round(fps * 0.6), Math.floor(dur * 0.45)));
+    push(id, 'late', Math.max(start + 4, start + dur - Math.min(36, Math.floor(dur * 0.25))));
+  });
+  push('loop', 'loop-seam-start', 0);
+  push('loop', 'loop-seam-end', total - 1);
+  return plan;
 };
 
 export const renderPreflightStills = (
@@ -359,32 +482,35 @@ export const renderPreflightStills = (
   storyboardPath: string,
   outDir: string,
   cwd = process.cwd()
-): {stills: string[]; gridPath: string} => {
+): {stills: string[]; gridPath: string; plan: PreflightFrame[]; estimate: RenderCostEstimate} => {
   const sb = JSON.parse(fs.readFileSync(path.resolve(cwd, storyboardPath), 'utf8')) as StoryboardDoc;
   const absOut = path.resolve(cwd, outDir);
   fs.mkdirSync(absOut, {recursive: true});
   const gl = detectBestGlBackend();
   const stills: string[] = [];
+  const plan = preflightFramePlan(sb);
+  const startedAt = Date.now();
 
-  for (const s of sb.scenes) {
-    const earlyF = Math.min(sb.durationInFrames - 1, s.startFrame + Math.min(28, Math.floor(s.durationInFrames * 0.2)));
-    const lateF = Math.min(
-      sb.durationInFrames - 1,
-      Math.max(earlyF + 4, s.startFrame + s.durationInFrames - Math.min(36, Math.floor(s.durationInFrames * 0.25)))
+  for (const {sceneId, tag, frame} of plan) {
+    const p = path.join(absOut, `${sceneId}_${tag}_f${frame}.png`);
+    const r = spawnSync(
+      'npx',
+      ['remotion', 'still', entry, compId, p, `--frame=${frame}`, `--gl=${gl}`],
+      {cwd, stdio: 'pipe'}
     );
-
-    for (const [tag, frame] of [['early', earlyF], ['late', lateF]] as const) {
-      const p = path.join(absOut, `${s.id}_${tag}_f${frame}.png`);
-      const r = spawnSync(
-        'npx',
-        ['remotion', 'still', entry, compId, p, `--frame=${frame}`, `--gl=${gl}`],
-        {cwd, stdio: 'pipe'}
-      );
-      if (r.status === 0 && fs.existsSync(p)) {
-        stills.push(p);
-      }
+    if (r.status === 0 && fs.existsSync(p)) {
+      stills.push(p);
     }
   }
+  // Still timing includes process startup, so this overestimates per-frame
+  // cost; it is a ceiling for the final-render decision, not a promise.
+  const secPerStill = stills.length ? (Date.now() - startedAt) / 1000 / stills.length : undefined;
+  const estimate = estimateRenderCost({
+    durationInFrames: sb.durationInFrames,
+    width: sb.width,
+    height: sb.height,
+    secPerFrame: secPerStill,
+  });
 
   const gridPath = path.join(absOut, 'preflight-grid.png');
   if (stills.length > 0) {
@@ -399,7 +525,7 @@ export const renderPreflightStills = (
     );
     fs.rmSync(list, {force: true});
   }
-  return {stills, gridPath};
+  return {stills, gridPath, plan, estimate};
 };
 
 export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record<string, unknown> => {
@@ -429,11 +555,88 @@ export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record
 
 export type ScaffoldTemplate = 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
 
+/** Correct blueprint per template (os-macro/commercial were wrongly 02). */
+export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
+  commercial: '03-3d-commercial-product',
+  'os-macro': '01-os-bento-ui',
+  shorts: '07-vertical-shorts-reels',
+  dataviz: '05-data-viz-vox-maps',
+  'repo-launch': '06-saas-repo-launch',
+};
+
+type TemplateBrief = {
+  motionBudget: 'continuous' | 'burst-hold';
+  register: 'clean-ui' | 'expressive-pop';
+  stagingMode: 'fullBleed' | 'void';
+  revealLevel: 'word' | 'char' | 'letter';
+  /** Lyric-ish templates get a word-cues.json placeholder. */
+  lyricish: boolean;
+  scenes: Array<{id: string; heroSurface: string; interactionMechanic: string; headline: string}>;
+};
+
+export const TEMPLATE_BRIEF: Record<ScaffoldTemplate, TemplateBrief> = {
+  commercial: {
+    motionBudget: 'continuous',
+    register: 'clean-ui',
+    stagingMode: 'void',
+    revealLevel: 'word',
+    lyricish: false,
+    scenes: [
+      {id: 'act1-hero', heroSurface: 'product-hero-turntable', interactionMechanic: 'locked optical zoom push-in', headline: 'Built with open-mograph.'},
+      {id: 'act2-resolve', heroSurface: 'final-logo-portal', interactionMechanic: 'portal closure + settle', headline: 'open-mograph'},
+    ],
+  },
+  'os-macro': {
+    motionBudget: 'burst-hold',
+    register: 'clean-ui',
+    stagingMode: 'fullBleed',
+    revealLevel: 'word',
+    lyricish: true,
+    scenes: [
+      {id: 'act1-app', heroSurface: 'full-bleed-app-ui', interactionMechanic: 'macro follow-camera typing track', headline: 'Built with open-mograph.'},
+      {id: 'act2-resolve', heroSurface: 'notification-pill-resolve', interactionMechanic: 'container morph + 4% settle', headline: 'open-mograph'},
+    ],
+  },
+  shorts: {
+    motionBudget: 'burst-hold',
+    register: 'expressive-pop',
+    stagingMode: 'fullBleed',
+    revealLevel: 'word',
+    lyricish: true,
+    scenes: [
+      {id: 'act1-hook', heroSurface: 'vertical-lyric-stage', interactionMechanic: 'word reveal on vocal onsets', headline: 'Built with open-mograph.'},
+      {id: 'act2-resolve', heroSurface: 'final-logo-portal', interactionMechanic: 'locked optical zoom + portal closure', headline: 'open-mograph'},
+    ],
+  },
+  dataviz: {
+    motionBudget: 'continuous',
+    register: 'clean-ui',
+    stagingMode: 'fullBleed',
+    revealLevel: 'word',
+    lyricish: false,
+    scenes: [
+      {id: 'act1-chart', heroSurface: 'animated-chart-stage', interactionMechanic: 'axis build + data morph', headline: 'Built with open-mograph.'},
+      {id: 'act2-resolve', heroSurface: 'takeaway-callout', interactionMechanic: 'camera push to callout', headline: 'open-mograph'},
+    ],
+  },
+  'repo-launch': {
+    motionBudget: 'continuous',
+    register: 'clean-ui',
+    stagingMode: 'fullBleed',
+    revealLevel: 'word',
+    lyricish: false,
+    scenes: [
+      {id: 'act1-repo', heroSurface: 'repo-ui-full-bleed', interactionMechanic: 'macro follow-camera scroll track', headline: 'Built with open-mograph.'},
+      {id: 'act2-resolve', heroSurface: 'install-command-card', interactionMechanic: 'container morph + type-on', headline: 'open-mograph'},
+    ],
+  },
+};
+
 export const scaffoldProject = (
   targetDir: string,
   template: ScaffoldTemplate = 'commercial',
   repoRoot = path.resolve(import.meta.dirname, '../../..')
-): {dir: string; template: ScaffoldTemplate; files: string[]} => {
+): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
@@ -501,7 +704,10 @@ export const RemotionRoot: React.FC = () => (
 
   const mainTsx = `import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {AE_EASE, EditorialHeadline, FilmGrain, Layer3D, Stage3D, evalCameraRig3D, useWaitForFonts} from './kit';
+import {AE_EASE, EditorialHeadline, Layer3D, Stage3D, evalCameraRig3D, useWaitForFonts} from './kit';
+// Clean finish by default: grain/halation OFF (opt in per blueprint, not here).
+// Extracted reference tokens live in references/tokens.json — import them
+// instead of re-typing colours/radii from memory.
 
 export const MainComp: React.FC = () => {
   const f = useCurrentFrame();
@@ -527,51 +733,129 @@ export const MainComp: React.FC = () => {
           ]}
         />
       </Layer3D>
-      <FilmGrain opacity={0.03} frame={f} />
     </Stage3D>
   );
 };
 `;
 
+  const briefCfg = TEMPLATE_BRIEF[template];
+  const fps = 60; // brief lock: explicit fps, 60 final / draft half-scale full-fps
   const storyboardJson = {
     title: `${path.basename(abs)} (${template})`,
-    fps: 60,
+    fps,
     width,
     height,
     durationInFrames: 360,
-    styleId: template === 'dataviz' ? '05-data-viz-vox-maps' : template === 'shorts' ? '07-vertical-shorts-reels' : template === 'repo-launch' ? '06-saas-repo-launch' : '02-kinetic-type-lyric',
+    styleId: TEMPLATE_STYLE_ID[template],
     maxStaticHoldSec: 0.6,
     palette: {core: ['#F5F2EB', '#0A0A0C', '#FFFFFF'], accent: '#FF3B1D'},
-    scenes: [
-      {
-        id: 'act1-hook',
-        startFrame: 0,
-        durationInFrames: 180,
-        heroSurface: 'editorial-scale-slam-headline',
-        interactionMechanic: 'exponential scale-back + auto-banking whip',
-        lyricOrHeadline: 'Built with open-mograph.',
-        maxHoldFrames: 18,
-      },
-      {
-        id: 'act2-resolve',
-        startFrame: 180,
-        durationInFrames: 180,
-        heroSurface: 'final-logo-portal',
-        interactionMechanic: 'locked optical zoom + portal closure',
-        maxHoldFrames: 18,
-      },
+    // Phase 0 brief lock: everything downstream inherits these.
+    brief: {
+      canvas: {width, height, aspect: isVertical ? '9:16' : '1:1'},
+      fps,
+      motionBudget: briefCfg.motionBudget,
+      register: briefCfg.register,
+      loop: false,
+      finishing: {grain: false, halation: false},
+      audio: {mode: 'music-as-master', sfx: 'anchored-accents-only'},
+    },
+    // Reference registry: scenes cite ref ids; fill via the online pass.
+    references: [
+      {id: 'ref-01', kind: 'ui', source: 'references/SOURCES.md', status: 'TODO-search-online'},
     ],
+    scenes: briefCfg.scenes.map((s, i) => ({
+      id: s.id,
+      startFrame: i * 180,
+      durationInFrames: 180,
+      heroSurface: s.heroSurface,
+      interactionMechanic: s.interactionMechanic,
+      lyricOrHeadline: s.headline,
+      maxHoldFrames: 18,
+      stagingMode: briefCfg.stagingMode,
+      semanticMap: {},
+      revealLevel: briefCfg.revealLevel,
+      camera: {subject: s.heroSurface, zoomRange: [1, 1.4], move: 'push-in'},
+      easing: 'snap',
+      fx: {grain: false, halation: false},
+      audioCues: [] as unknown[],
+      refs: ['ref-01'],
+      // Declare grammar exceptions up front; QA honours them within budget
+      // (effectHits <=2, deadAirSec <=20% runtime). Zero = none declared.
+      exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false, holdBudget: 0},
+      ...(briefCfg.lyricish ? {wordCues: [] as unknown[]} : {}),
+    })),
   };
 
+  const sourcesMd = `# References — ${path.basename(abs)} (${template})
+
+No reference, no scene: search online for every UI/screen/icon/image this
+video depicts (official/app-store/design-system sources first), verify the
+current version, and record it here before storyboard/code. Extracted tokens
+go in \`tokens.json\` (machine-readable; import, never re-type from memory).
+Storyboard scenes cite these ids in \`refs[]\`.
+
+| id | kind | source URL | version/date checked | what was extracted | licence |
+|----|------|------------|----------------------|--------------------|---------|
+| ref-01 | ui | TODO-search-online | | | |
+
+Notes: light+dark pair where the real UI has both; state coverage
+(empty/loading/error); negative references (what to avoid) below.
+
+## Negative references
+- TODO
+`;
+
+  const tokensJson = {
+    colors: {background: '#F5F2EB', ink: '#0A0A0C', surface: '#FFFFFF', accent: '#FF3B1D'},
+    radii: {},
+    type: {},
+    spacing: {},
+    motion: {overshoot: 0.04, settleMs: [220, 500], transitionMs: [200, 400], easing: 'snap'},
+    finishing: {grain: false, halation: false},
+    audio: {mode: 'music-as-master', sfx: 'anchored-accents-only', loudnessLufs: -14, truePeakDbtp: -1},
+  };
+
+  const files = [
+    'package.json',
+    'storyboard.json',
+    'references/SOURCES.md',
+    'references/tokens.json',
+    'src/index.ts',
+    'src/Root.tsx',
+    'src/MainComp.tsx',
+    'src/kit/*',
+  ];
+  fs.mkdirSync(path.join(abs, 'references'), {recursive: true});
   fs.writeFileSync(path.join(abs, 'package.json'), JSON.stringify(pkg, null, 2), 'utf8');
   fs.writeFileSync(path.join(srcDir, 'index.ts'), indexTs, 'utf8');
   fs.writeFileSync(path.join(srcDir, 'Root.tsx'), rootTsx, 'utf8');
   fs.writeFileSync(path.join(srcDir, 'MainComp.tsx'), mainTsx, 'utf8');
   fs.writeFileSync(path.join(abs, 'storyboard.json'), JSON.stringify(storyboardJson, null, 2), 'utf8');
+  fs.writeFileSync(path.join(abs, 'references', 'SOURCES.md'), sourcesMd, 'utf8');
+  fs.writeFileSync(
+    path.join(abs, 'references', 'tokens.json'),
+    JSON.stringify(tokensJson, null, 2),
+    'utf8'
+  );
+  if (briefCfg.lyricish) {
+    // Manual word cues first: {word, timeSec} per vocal onset; QA gates
+    // median sync offset at <=3 frames against these.
+    fs.writeFileSync(
+      path.join(abs, 'word-cues.json'),
+      JSON.stringify(
+        {fps, note: 'Manual word cues: one {word, timeSec} per vocal onset.', wordCues: []},
+        null,
+        2
+      ),
+      'utf8'
+    );
+    files.push('word-cues.json');
+  }
 
   return {
     dir: abs,
     template,
-    files: ['package.json', 'storyboard.json', 'src/index.ts', 'src/Root.tsx', 'src/MainComp.tsx', 'src/kit/*'],
+    files,
+    estimate: estimateRenderCost({durationInFrames: 360, width, height}),
   };
 };

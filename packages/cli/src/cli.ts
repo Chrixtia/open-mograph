@@ -33,7 +33,7 @@ const positionals = (): string[] => {
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
     if (a.startsWith('--')) {
-      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['strict', 'json', 'draft', 'resume', 'check'].includes(a.slice(2))) {
+      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['strict', 'json', 'draft', 'resume', 'check', 'loop', 'no-loudness'].includes(a.slice(2))) {
         i++;
       }
       continue;
@@ -49,11 +49,11 @@ const usage = (): void => {
 Commands:
   init <dir> [--template commercial|os-macro|shorts|dataviz|repo-launch]
   validate-storyboard <storyboard.json> [--json]
-  audio <in> <out.mp3> <beat-sync.json> [--fps 60]
+  audio <in> <out.mp3> <beat-sync.json> [--fps 60] [--word-cues word-cues.json]
   sfx <cues.json> <out.wav> [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
   preflight <entry> <compId> <storyboard.json> [--out-dir out/preflight] [--cwd DIR]
-  render <entry> <compId> <out.mp4> [--cwd DIR] [--gl auto|vulkan|angle|swangle] [--chunks auto|N] [--frames N] [--draft] [--resume] [--audio track.mp3] [--sfx cues.json]
-  qa <video.mp4> [--fps 15] [--center 0.5] [--max-static-run 6] [--beat-sync beat-sync.json] [--min-score 80] [--strict] [--json]
+  render <entry> <compId> <out.mp4> [--cwd DIR] [--gl auto|vulkan|angle|swangle] [--chunks auto|N] [--frames N] [--draft half-scale FULL-fps] [--resume] [--audio track.mp3] [--sfx cues.json]
+  qa <video.mp4> [--fps 15] [--center 0.5] [--max-static-run 6] [--beat-sync beat-sync.json] [--storyboard storyboard.json] [--profile continuous|burst-hold] [--word-cues word-cues.json] [--loop] [--no-loudness] [--min-score 80] [--strict] [--json]
   benchmark <video.mp4> [...] (alias for qa with 0-100 score breakdown)
   sheet <video.mp4> <out.png> [--fps 2] [--cols 8] [--rows 6]
   mux <video.mp4> <audio> <out.mp4>
@@ -74,6 +74,10 @@ try {
     const tpl = (getFlag('template', 'commercial') ?? 'commercial') as ScaffoldTemplate;
     const res = scaffoldProject(dir, tpl);
     console.log(`Scaffolded ${res.template} project at ${res.dir}`);
+    console.log(`Files: ${res.files.join(', ')}`);
+    console.log(
+      `Final render estimate: ${res.estimate.frames} frames @${res.estimate.width}x${res.estimate.height} ≈ ${res.estimate.estMinutes} min (${res.estimate.basis}); draft is half-scale full-fps.`
+    );
   } else if (cmd === 'validate-storyboard') {
     if (!pos[0]) throw new Error('Usage: open-mograph validate-storyboard <storyboard.json>');
     const doc = JSON.parse(fs.readFileSync(pos[0], 'utf8')) as StoryboardDoc;
@@ -89,8 +93,10 @@ try {
   } else if (cmd === 'audio') {
     if (pos.length < 3) throw new Error('Usage: open-mograph audio <in> <out.mp3> <out.json> [--fps 60]');
     const fps = Number(getFlag('fps', '60'));
-    const r = analyzeAudioBeats(pos[0], pos[1], pos[2], fps);
-    console.log(`Saved beat-sync JSON: ${pos[2]} (BPM=${r.bpm}, onsets=${r.onsetFrames.length}, strong=${r.strongBeatFrames.length})`);
+    const r = analyzeAudioBeats(pos[0], pos[1], pos[2], fps, {wordCuesPath: getFlag('word-cues')});
+    console.log(
+      `Saved beat-sync JSON: ${pos[2]} (BPM=${r.bpm}, confidence=${r.bpmConfidence}, beatPhase=${r.beatPhaseFrames}f, onsets=${r.onsetFrames.length}, strong=${r.strongBeatFrames.length}, wordCues=${r.wordCues.length})`
+    );
   } else if (cmd === 'sfx') {
     if (pos.length < 2) throw new Error('Usage: open-mograph sfx <cues.json> <out.wav> [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]');
     const r = generateSfxFile(pos[0], pos[1], {
@@ -103,6 +109,9 @@ try {
     if (pos.length < 3) throw new Error('Usage: open-mograph preflight <entry> <compId> <storyboard.json> [--out-dir out/preflight]');
     const r = renderPreflightStills(pos[0], pos[1], pos[2], getFlag('out-dir', 'out/preflight')!, getFlag('cwd'));
     console.log(`Rendered ${r.stills.length} preflight stills -> grid: ${r.gridPath}`);
+    console.log(
+      `Final render estimate: ${r.estimate.frames} frames ≈ ${r.estimate.estMinutes} min (${r.estimate.basis}; still timing includes startup, so this is a ceiling).`
+    );
   } else if (cmd === 'render') {
     if (pos.length < 3) throw new Error('Usage: open-mograph render <entry> <compId> <out.mp4>');
     const chunksArg = getFlag('chunks', 'auto')!;
@@ -122,12 +131,21 @@ try {
   } else if (cmd === 'qa' || cmd === 'benchmark') {
     if (!pos[0]) throw new Error(`Usage: open-mograph ${cmd} <video.mp4>`);
     const centerRatio = Number(getFlag('center', '0.5'));
+    const profileArg = getFlag('profile');
+    if (profileArg && profileArg !== 'continuous' && profileArg !== 'burst-hold') {
+      throw new Error(`Invalid --profile ${profileArg}. Expected continuous or burst-hold.`);
+    }
     const report = runQaAudit(pos[0], {
       sampleFps: Number(getFlag('fps', '15')),
       centerRatio,
       thresh: Number(getFlag('thresh', '0.15')),
       maxStaticRun: Number(getFlag('max-static-run', '6')),
       beatSyncPath: getFlag('beat-sync'),
+      storyboardPath: getFlag('storyboard'),
+      profile: profileArg as 'continuous' | 'burst-hold' | undefined,
+      wordCuesPath: getFlag('word-cues'),
+      loop: hasFlag('loop') ? true : undefined,
+      loudnessCheck: !hasFlag('no-loudness'),
       minScore: Number(getFlag('min-score', '80')),
     });
     if (hasFlag('json')) console.log(JSON.stringify(report, null, 2));

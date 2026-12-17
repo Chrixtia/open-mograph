@@ -5,8 +5,30 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {createDeterministicZip} from '../src/adapters.js';
-import {generateSfxFile, scaffoldProject} from '../src/media.js';
-import {computeMotionStatsFromDiffs} from '../src/qa.js';
+import {estimateBeatPhaseConfidence, validateWordCues} from '../src/audio.js';
+import {
+  TEMPLATE_STYLE_ID,
+  draftRenderFlags,
+  estimateRenderCost,
+  generateSfxFile,
+  preflightFramePlan,
+  resolveDraftDimensions,
+  scaffoldProject,
+} from '../src/media.js';
+import {
+  applyMotionBudgetExceptions,
+  checkReadability,
+  computeLoopSeamDiff,
+  computeMotionStatsFromDiffs,
+  computeQaScore,
+  computeSampleDimensions,
+  computeSyncOffset,
+  evaluateLoudness,
+  extractStoryboardExceptions,
+  parseLoudnormJson,
+  resolveQaProfile,
+  type DeadStopRun,
+} from '../src/qa.js';
 
 const cliBin = path.resolve(import.meta.dirname, '../dist/cli.js');
 
@@ -111,4 +133,248 @@ test('CLI --help outputs render --cwd and all supported v2 commands', () => {
   assert.ok(res.stdout.includes('validate-storyboard'));
   assert.ok(res.stdout.includes('build-adapters'));
   assert.ok(res.stdout.includes('--cwd'));
+});
+
+const run = (start: number, end: number): DeadStopRun => ({
+  start_sample: Math.round(start * 15),
+  end_sample: Math.round(end * 15),
+  length_samples: Math.round((end - start) * 15),
+  start_sec: start,
+  end_sec: end,
+});
+
+test('QA burst-hold profile honours declared exceptions within budget, continuous does not', () => {
+  // 12s reference-style piece: 1.5s dead-air hold mid-piece + 1.3s black tail.
+  const runs = [run(4, 5.5), run(10.7, 12)];
+  const storyboard = {
+    fps: 60,
+    brief: {motionBudget: 'burst-hold', fps: 60},
+    scenes: [
+      {id: 'a', exceptions: {effectHits: 1, deadAirSec: 1.5}},
+      {id: 'b', exceptions: {effectHits: 1, staticEnding: true}},
+    ],
+  };
+  assert.equal(resolveQaProfile(storyboard), 'burst-hold');
+  assert.equal(resolveQaProfile(storyboard, 'continuous'), 'continuous');
+  assert.equal(resolveQaProfile(null), 'continuous');
+
+  const ex = extractStoryboardExceptions(storyboard, 12);
+  assert.equal(ex.effectHitBudget, 2);
+  assert.equal(ex.deadAirAllowanceSec, 1.5);
+  assert.equal(ex.staticEnding, true);
+  assert.deepEqual(ex.violations, []);
+  const honoured = applyMotionBudgetExceptions(runs, {
+    runtimeSec: 12,
+    sampleFps: 15,
+    maxStaticRun: 6,
+    exceptions: ex,
+  });
+  assert.equal(honoured.unexcused.length, 0);
+  assert.ok(honoured.excusedSec >= 2.8);
+
+  // Same holds, nothing declared: both runs are unexcused dead stops.
+  const none = extractStoryboardExceptions({fps: 60, scenes: []}, 12);
+  const undeclared = applyMotionBudgetExceptions(runs, {
+    runtimeSec: 12,
+    sampleFps: 15,
+    maxStaticRun: 6,
+    exceptions: none,
+  });
+  assert.equal(undeclared.unexcused.length, 2);
+
+  // Over-declaring is capped and flagged, not honoured.
+  const over = extractStoryboardExceptions(
+    {scenes: [{exceptions: {effectHits: 5, deadAirSec: 6, holdBudget: 99}}]},
+    12
+  );
+  assert.equal(over.effectHitBudget, 2);
+  assert.equal(over.deadAirAllowanceSec, 2.4); // 20% of 12s
+  assert.ok(over.violations.length >= 2);
+
+  // Burst-hold scoring tolerates near-static holds continuous scoring punishes.
+  const stats = {mean_diff: 1.2, near_static_pct: 60, mean_jerk: 1.0};
+  const base = {
+    centerStats: stats,
+    unexcusedDeadStops: 0,
+    unexcusedBlackFlashes: 0,
+    unexcusedEdgeBleeds: 0,
+    beatSyncCorrelation: 0.8,
+    avgStd: 30,
+  };
+  const burst = computeQaScore({...base, profile: 'burst-hold'});
+  const cont = computeQaScore({...base, profile: 'continuous'});
+  assert.ok(burst.score > cont.score, `burst ${burst.score} should beat continuous ${cont.score}`);
+});
+
+test('QA gives no free beat points: no evidence = N/A renormalized, bad sync penalized', () => {
+  const base = {
+    centerStats: {mean_diff: 2.0, near_static_pct: 5, mean_jerk: 0.8},
+    unexcusedDeadStops: 0,
+    unexcusedBlackFlashes: 0,
+    unexcusedEdgeBleeds: 0,
+    avgStd: 30,
+    profile: 'continuous' as const,
+  };
+  const noEvidence = computeQaScore({...base, beatSyncCorrelation: null});
+  assert.equal(noEvidence.breakdown.beat_sync, 0);
+  assert.equal(noEvidence.renormalized, true);
+  const raw80 =
+    noEvidence.breakdown.center_flow +
+    noEvidence.breakdown.continuity +
+    noEvidence.breakdown.hygiene +
+    noEvidence.breakdown.contrast;
+  assert.equal(noEvidence.score, Math.round((raw80 / 80) * 100));
+
+  const badSync = computeQaScore({...base, beatSyncCorrelation: 0});
+  assert.equal(badSync.breakdown.beat_sync, 0);
+  assert.equal(badSync.renormalized, false);
+  assert.ok(badSync.score < noEvidence.score);
+
+  const goodSync = computeQaScore({...base, beatSyncCorrelation: 0.9});
+  assert.equal(goodSync.breakdown.beat_sync, 20);
+  assert.ok(goodSync.score >= noEvidence.score);
+});
+
+test('QA helpers: aspect sampling, loudness, loop seam, sync offset, readability', () => {
+  assert.deepEqual(computeSampleDimensions(1080, 1920), {width: 90, height: 160});
+  assert.deepEqual(computeSampleDimensions(1920, 1080), {width: 160, height: 90});
+  assert.deepEqual(computeSampleDimensions(1080, 1080), {width: 160, height: 160});
+
+  const parsed = parseLoudnormJson('noise\n{\n"input_i" : "-14.20",\n"input_tp" : "-1.30"\n}\n');
+  assert.deepEqual(parsed, {integratedLufs: -14.2, truePeakDbtp: -1.3});
+  assert.equal(evaluateLoudness(-14.2, -1.3), 'pass');
+  assert.equal(evaluateLoudness(-11, -1.3), 'fail');
+  assert.equal(evaluateLoudness(-14, -0.2), 'fail');
+  assert.equal(parseLoudnormJson('no json here'), null);
+
+  assert.equal(computeLoopSeamDiff(new Uint8Array([10, 20]), new Uint8Array([10, 20])), 0);
+  assert.ok(computeLoopSeamDiff(new Uint8Array([0, 0]), new Uint8Array([255, 255])) > 15);
+
+  const onTime = computeSyncOffset([1, 2, 3], [1.01, 2.0, 2.99], 60);
+  assert.equal(onTime.matched, 3);
+  assert.ok((onTime.medianAbsOffsetFrames ?? 99) <= 3);
+  const late = computeSyncOffset([1, 2, 3], [1.2, 2.2, 3.2], 60);
+  assert.ok((late.medianAbsOffsetFrames ?? 0) > 3);
+
+  const readability = checkReadability({
+    fps: 60,
+    scenes: [
+      {id: 'ok', durationInFrames: 180, lyricOrHeadline: 'short line here'},
+      {id: 'rushed', durationInFrames: 30, lyricOrHeadline: 'one two three four five six seven'},
+    ],
+  });
+  assert.equal(readability?.status, 'fail');
+  assert.equal(readability?.violations[0].scene, 'rushed');
+  assert.equal(checkReadability({fps: 60, scenes: [{id: 'x', durationInFrames: 60}]}), null);
+});
+
+test('scaffold: correct styleId per template, references/, brief lock, word cues', () => {
+  assert.equal(TEMPLATE_STYLE_ID['os-macro'], '01-os-bento-ui');
+  assert.equal(TEMPLATE_STYLE_ID.commercial, '03-3d-commercial-product');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-scaffold-test-'));
+  try {
+    const macroDir = path.join(tmp, 'macro-app');
+    const macro = scaffoldProject(macroDir, 'os-macro');
+    const sb = JSON.parse(fs.readFileSync(path.join(macroDir, 'storyboard.json'), 'utf8'));
+    assert.equal(sb.styleId, '01-os-bento-ui');
+    assert.equal(sb.width, 1080);
+    assert.equal(sb.height, 1080); // 1:1 default
+    assert.equal(sb.brief.canvas.aspect, '1:1');
+    assert.equal(sb.brief.fps, 60);
+    assert.equal(sb.brief.motionBudget, 'burst-hold');
+    assert.equal(sb.brief.finishing.grain, false);
+    assert.equal(sb.brief.finishing.halation, false);
+    assert.equal(sb.brief.audio.mode, 'music-as-master');
+    assert.equal(sb.references[0].id, 'ref-01');
+    assert.deepEqual(sb.scenes[0].refs, ['ref-01']);
+    assert.equal(sb.scenes[0].stagingMode, 'fullBleed');
+    assert.deepEqual(sb.scenes[0].exceptions, {
+      effectHits: 0,
+      deadAirSec: 0,
+      staticEnding: false,
+      holdBudget: 0,
+    });
+    assert.equal(fs.existsSync(path.join(macroDir, 'references', 'SOURCES.md')), true);
+    const tokens = JSON.parse(
+      fs.readFileSync(path.join(macroDir, 'references', 'tokens.json'), 'utf8')
+    );
+    assert.equal(tokens.finishing.grain, false);
+    assert.equal(tokens.audio.mode, 'music-as-master');
+    assert.equal(fs.existsSync(path.join(macroDir, 'word-cues.json')), true); // lyric-ish
+    assert.ok(macro.files.includes('references/tokens.json'));
+    assert.ok(macro.estimate.frames === 360 && macro.estimate.estMinutes > 0);
+    const main = fs.readFileSync(path.join(macroDir, 'src', 'MainComp.tsx'), 'utf8');
+    assert.ok(!main.includes('FilmGrain opacity')); // clean finish default
+
+    const commDir = path.join(tmp, 'comm-app');
+    scaffoldProject(commDir, 'commercial');
+    const csb = JSON.parse(fs.readFileSync(path.join(commDir, 'storyboard.json'), 'utf8'));
+    assert.equal(csb.styleId, '03-3d-commercial-product');
+    assert.equal(csb.brief.motionBudget, 'continuous');
+    assert.equal(fs.existsSync(path.join(commDir, 'word-cues.json')), false);
+    assert.equal(fs.existsSync(path.join(commDir, 'references', 'SOURCES.md')), true);
+  } finally {
+    fs.rmSync(tmp, {recursive: true, force: true});
+  }
+});
+
+test('draft is half-scale FULL-fps and render-cost estimate scales by pixels', () => {
+  assert.deepEqual(draftRenderFlags(true), ['--scale=0.5']);
+  assert.ok(!draftRenderFlags(true).some((f) => f.includes('every-nth-frame')));
+  assert.deepEqual(draftRenderFlags(false), []);
+  assert.deepEqual(resolveDraftDimensions(1080, 1080, true), {width: 540, height: 540});
+  assert.deepEqual(resolveDraftDimensions(1080, 1920, true), {width: 540, height: 960});
+  assert.deepEqual(resolveDraftDimensions(1080, 1080, false), {width: 1080, height: 1080});
+
+  const final = estimateRenderCost({durationInFrames: 600, width: 1080, height: 1080});
+  const draft = estimateRenderCost({durationInFrames: 600, width: 1080, height: 1080, draft: true});
+  assert.equal(final.frames, draft.frames); // full fps: same frame count
+  assert.ok(draft.estSeconds < final.estSeconds / 3);
+  assert.equal(final.estSeconds, 600 * 2.4);
+});
+
+test('preflight plan covers transition midpoint, settle and loop-seam pair', () => {
+  const plan = preflightFramePlan({
+    durationInFrames: 360,
+    fps: 60,
+    scenes: [
+      {id: 'a', startFrame: 0, durationInFrames: 180},
+      {id: 'b', startFrame: 180, durationInFrames: 180},
+    ],
+  });
+  const tags = plan.map((p) => `${p.sceneId}:${p.tag}`);
+  assert.ok(tags.includes('b:transition-midpoint'));
+  assert.ok(tags.includes('a:settle'));
+  assert.ok(tags.includes('b:settle'));
+  assert.ok(tags.includes('loop:loop-seam-start'));
+  assert.ok(tags.includes('loop:loop-seam-end'));
+  assert.equal(plan.find((p) => p.tag === 'loop-seam-end')?.frame, 359);
+  assert.ok(plan.every((p) => p.frame >= 0 && p.frame < 360));
+});
+
+test('word cues validate/normalize and beat phase/confidence are sane', () => {
+  const ok = validateWordCues(
+    {wordCues: [{word: 'world', frame: 120}, {word: 'hello', timeSec: 0.5}]},
+    60,
+    10
+  );
+  assert.equal(ok.valid, true);
+  assert.deepEqual(
+    ok.cues.map((c) => [c.word, c.timeSec, c.frame]),
+    [
+      ['hello', 0.5, 30],
+      ['world', 2, 120],
+    ]
+  );
+  assert.equal(validateWordCues([{timeSec: 1}], 60).valid, false);
+  assert.equal(validateWordCues([{word: 'x', timeSec: -1}], 60).valid, false);
+  assert.equal(validateWordCues('nope', 60).valid, false);
+  assert.equal(validateWordCues([], 60).valid, true);
+
+  // Perfect 120 BPM grid at 60fps: period 30f, phase 5f, high confidence.
+  const grid = estimateBeatPhaseConfidence([5, 35, 65, 95, 125], 120, 60);
+  assert.ok(Math.abs(grid.beatPhaseFrames - 5) < 0.5);
+  assert.ok(grid.bpmConfidence > 0.9);
+  const sparse = estimateBeatPhaseConfidence([10], 120, 60);
+  assert.equal(sparse.bpmConfidence, 0);
 });

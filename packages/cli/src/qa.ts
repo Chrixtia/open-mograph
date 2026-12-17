@@ -17,13 +17,71 @@ export type DeadStopRun = {
   end_sec: number;
 };
 
+/** Motion-budget profile from the brief lock (Phase 0). */
+export type MotionBudgetProfile = 'continuous' | 'burst-hold';
+
+/**
+ * Loose storyboard shape read defensively: storyboard v2 blocks are optional
+ * and may be absent (v1 docs) or carry extra fields. Nothing here depends on
+ * exact engine exports.
+ */
+export type QaStoryboardLike = {
+  fps?: number;
+  durationInFrames?: number;
+  loop?: boolean;
+  motionBudget?: string;
+  brief?: {
+    motionBudget?: string;
+    fps?: number;
+    loop?: boolean;
+    register?: string;
+    canvas?: {width?: number; height?: number; aspect?: string} | string;
+  };
+  references?: unknown[];
+  exceptions?: Record<string, unknown>;
+  wordCues?: unknown;
+  scenes?: Array<{
+    id?: string;
+    startFrame?: number;
+    durationInFrames?: number;
+    lyricOrHeadline?: string;
+    headline?: string;
+    text?: string;
+    stagingMode?: string;
+    exceptions?: Record<string, unknown>;
+    wordCues?: unknown;
+    audioCues?: unknown;
+  }>;
+};
+
+export type DeclaredExceptions = {
+  /** Declared effect-hits (hard-cut/glitch/flash punctuation), before cap. */
+  effectHits: number;
+  /** Honoured effect-hit budget: declared, capped at 2 per piece. */
+  effectHitBudget: number;
+  /** Declared dead-air seconds, before the 20%-of-runtime cap. */
+  deadAirSec: number;
+  /** Honoured dead-air allowance after cap. */
+  deadAirAllowanceSec: number;
+  staticEnding: boolean;
+  /** Declared static-ending seconds, or null when boolean-only. */
+  staticEndingSec: number | null;
+  holdBudgetSec: number;
+  /** Cropped-plane / void staging declared somewhere: edge bleeds excused. */
+  voidStaging: boolean;
+  violations: string[];
+};
+
 export type QaScoreBreakdown = {
   center_flow: number;
   continuity: number;
+  /** 0 when no beat/word evidence was supplied — never free points. */
   beat_sync: number;
   hygiene: number;
   contrast: number;
 };
+
+export type QaCheck = {name: string; status: 'pass' | 'fail' | 'n/a'; detail: string};
 
 export type QaReport = {
   video: string;
@@ -31,15 +89,47 @@ export type QaReport = {
   samples: number;
   thresh: number;
   max_static_run: number;
+  profile: MotionBudgetProfile;
+  source_width: number | null;
+  source_height: number | null;
+  sample_width: number;
+  sample_height: number;
   full_frame: MotionStats;
   center_crop: MotionStats;
   dead_stop_runs: DeadStopRun[];
+  unexcused_dead_stop_runs: DeadStopRun[];
+  excused_dead_stop_sec: number;
   black_flashes: Array<{sample: number; sec: number; luma: number}>;
+  unexcused_black_flashes: number;
   edge_bleeds: Array<{sample: number; sec: number; min_edge_luma: number; max_edge_luma: number}>;
+  unexcused_edge_bleeds: number;
+  exceptions: DeclaredExceptions;
   beat_sync_correlation: number | null;
+  beat_sync_status: 'measured' | 'n/a';
+  /** True when beat_sync is N/A and the other 80 points were renormalized. */
+  score_renormalized: boolean;
+  loudness: {integrated_lufs: number; true_peak_dbtp: number; status: 'pass' | 'fail'} | null;
+  loop_seam: {mean_abs_diff: number; declared_loop: boolean; status: 'pass' | 'fail' | 'n/a'};
+  sync: {
+    source: 'word-cues' | 'beats';
+    cues: number;
+    matched: number;
+    median_offset_frames: number | null;
+    median_abs_offset_frames: number | null;
+    status: 'pass' | 'fail' | 'n/a';
+  } | null;
+  readability: {
+    scenes_checked: number;
+    violations: Array<{scene: string; words: number; dwell_sec: number; required_sec: number}>;
+    status: 'pass' | 'fail' | 'n/a';
+  } | null;
+  checks: QaCheck[];
   score: number;
   score_breakdown: QaScoreBreakdown;
   status: 'PASS' | 'FAIL';
+  /** Automated metrics can fail a video, never pass it alone. */
+  full_watch_required: true;
+  notes: string[];
 };
 
 export type QaOptions = {
@@ -49,12 +139,26 @@ export type QaOptions = {
   maxStaticRun?: number;
   beatSyncPath?: string;
   minScore?: number;
+  /** Explicit profile; overrides storyboard brief.motionBudget. */
+  profile?: MotionBudgetProfile;
+  storyboardPath?: string;
+  storyboard?: QaStoryboardLike;
+  wordCuesPath?: string;
+  /** Frame rate used to express sync offset in frames (default storyboard/beat fps, else 60). */
+  fps?: number;
+  /** Declare the piece a loop: loop-seam diff becomes a failing check. */
+  loop?: boolean;
+  /** Set false to skip the -14±1 LUFS / true-peak gate (default: on when audio exists). */
+  loudnessCheck?: boolean;
 };
 
 const roundN = (v: number, digits: number): number => {
   const m = 10 ** digits;
   return Math.round(v * m) / m;
 };
+
+const asNumber = (v: unknown): number | null =>
+  typeof v === 'number' && Number.isFinite(v) ? v : null;
 
 export const computeMotionStatsFromDiffs = (diffs: number[], thresh: number): MotionStats => {
   if (!diffs.length) return {mean_diff: 0, near_static_pct: 100, mean_jerk: 0};
@@ -76,41 +180,404 @@ export const computeMotionStatsFromDiffs = (diffs: number[], thresh: number): Mo
   };
 };
 
+/** Aspect-preserving QA sampling: long edge capped, never squashed to square. */
+export const computeSampleDimensions = (
+  width: number,
+  height: number,
+  maxEdge = 160
+): {width: number; height: number} => {
+  if (!width || !height || width < 1 || height < 1) return {width: maxEdge, height: maxEdge};
+  const scale = Math.min(1, maxEdge / Math.max(width, height));
+  return {
+    width: Math.max(8, Math.round(width * scale)),
+    height: Math.max(8, Math.round(height * scale)),
+  };
+};
+
+export const resolveQaProfile = (
+  storyboard?: QaStoryboardLike | null,
+  explicit?: string
+): MotionBudgetProfile => {
+  const raw = explicit ?? storyboard?.brief?.motionBudget ?? storyboard?.motionBudget;
+  return raw === 'burst-hold' ? 'burst-hold' : 'continuous';
+};
+
+/** holdBudget may be seconds, a 0..1 runtime fraction, frames, or an object. */
+const parseHoldBudgetSec = (v: unknown, runtimeSec: number, fps: number): number => {
+  const n = asNumber(v);
+  if (n !== null) return n > 0 && n <= 1 ? n * runtimeSec : Math.max(0, n);
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    const sec = asNumber(o.sec) ?? asNumber(o.seconds) ?? asNumber(o.maxHoldSec);
+    if (sec !== null) return Math.max(0, sec);
+    const frames = asNumber(o.frames) ?? asNumber(o.maxHoldFrames);
+    if (frames !== null) return Math.max(0, frames) / Math.max(1, fps);
+    const pct = asNumber(o.pct) ?? asNumber(o.percent) ?? asNumber(o.fraction);
+    if (pct !== null) return (pct > 1 ? pct / 100 : pct) * runtimeSec;
+  }
+  return 0;
+};
+
+/**
+ * Aggregate declared storyboard exceptions (top-level and/or per-scene).
+ * Top-level is treated as a piece total, per-scene values are summed, and the
+ * larger of the two wins so declaring both does not double-count. Budgets are
+ * capped here: effectHits <= 2, deadAir <= 20% of runtime; over-declaring is
+ * recorded as a violation rather than honoured.
+ */
+export const extractStoryboardExceptions = (
+  storyboard: QaStoryboardLike | null | undefined,
+  runtimeSec: number
+): DeclaredExceptions => {
+  const fps = storyboard?.brief?.fps ?? storyboard?.fps ?? 60;
+  const blocks: Array<Record<string, unknown>> = [];
+  if (storyboard?.exceptions) blocks.push(storyboard.exceptions);
+  const sceneBlocks = (storyboard?.scenes ?? [])
+    .map((s) => s?.exceptions)
+    .filter((e): e is Record<string, unknown> => !!e && typeof e === 'object');
+  const sum = (list: Array<Record<string, unknown>>, key: string): number =>
+    list.reduce((a, b) => a + Math.max(0, asNumber(b[key]) ?? 0), 0);
+  const top = blocks[0] ?? {};
+
+  const effectHits = Math.max(asNumber(top.effectHits) ?? 0, sum(sceneBlocks, 'effectHits'));
+  const deadAirSec = Math.max(asNumber(top.deadAirSec) ?? 0, sum(sceneBlocks, 'deadAirSec'));
+  const holdBudgetSec = Math.max(
+    parseHoldBudgetSec(top.holdBudget, runtimeSec, fps),
+    sceneBlocks.reduce((a, b) => a + parseHoldBudgetSec(b.holdBudget, runtimeSec, fps), 0)
+  );
+  let staticEnding = top.staticEnding === true || asNumber(top.staticEnding) !== null;
+  let staticEndingSec = asNumber(top.staticEnding);
+  for (const b of sceneBlocks) {
+    if (b.staticEnding === true || asNumber(b.staticEnding) !== null) staticEnding = true;
+    const s = asNumber(b.staticEnding);
+    if (s !== null) staticEndingSec = Math.max(staticEndingSec ?? 0, s);
+  }
+  const voidStaging =
+    (storyboard?.scenes ?? []).some((s) => s?.stagingMode === 'void') ||
+    [...blocks, ...sceneBlocks].some(
+      (b) => b.croppedPlane === true || b.edgeBleed === true || b.voidStaging === true
+    );
+
+  const violations: string[] = [];
+  if (effectHits > 2) violations.push(`declared effectHits=${effectHits} exceeds budget <=2`);
+  const deadAirCap = 0.2 * runtimeSec;
+  if (deadAirSec > deadAirCap + 1e-9) {
+    violations.push(
+      `declared deadAirSec=${roundN(deadAirSec, 2)} exceeds 20% of runtime (${roundN(deadAirCap, 2)}s)`
+    );
+  }
+  if (holdBudgetSec > 0.5 * runtimeSec + 1e-9) {
+    violations.push(`declared holdBudget=${roundN(holdBudgetSec, 2)}s exceeds 50% of runtime`);
+  }
+  return {
+    effectHits,
+    effectHitBudget: Math.min(2, Math.floor(effectHits)),
+    deadAirSec: roundN(deadAirSec, 3),
+    deadAirAllowanceSec: roundN(Math.min(deadAirSec, deadAirCap), 3),
+    staticEnding,
+    staticEndingSec,
+    holdBudgetSec: roundN(Math.min(holdBudgetSec, 0.5 * runtimeSec), 3),
+    voidStaging,
+    violations,
+  };
+};
+
+/**
+ * Excuse dead-stop runs covered by declared budgets. The trailing run is
+ * excused first when a static ending is declared (black/logo tail), then the
+ * longest runs draw from the deadAir + holdBudget pool. A run only partly
+ * covered stays unexcused if its remainder still exceeds the static-run limit.
+ */
+export const applyMotionBudgetExceptions = (
+  runs: DeadStopRun[],
+  opts: {
+    runtimeSec: number;
+    sampleFps: number;
+    maxStaticRun: number;
+    exceptions: DeclaredExceptions;
+  }
+): {unexcused: DeadStopRun[]; excusedSec: number} => {
+  const {runtimeSec, sampleFps, maxStaticRun, exceptions: ex} = opts;
+  let pool = ex.deadAirAllowanceSec + ex.holdBudgetSec;
+  let trailingAllowance = ex.staticEnding
+    ? ex.staticEndingSec ?? 0.2 * runtimeSec
+    : 0;
+  const limitSec = maxStaticRun / Math.max(1, sampleFps);
+  const ordered = [...runs].sort((a, b) => {
+    const aTrail = a.end_sec >= runtimeSec - limitSec - 0.5 ? 1 : 0;
+    const bTrail = b.end_sec >= runtimeSec - limitSec - 0.5 ? 1 : 0;
+    if (ex.staticEnding && aTrail !== bTrail) return bTrail - aTrail;
+    return b.end_sec - b.start_sec - (a.end_sec - a.start_sec);
+  });
+  const unexcused: DeadStopRun[] = [];
+  let excusedSec = 0;
+  for (const run of ordered) {
+    let remaining = Math.max(0, run.end_sec - run.start_sec);
+    const isTrailing = run.end_sec >= runtimeSec - limitSec - 0.5;
+    if (isTrailing && trailingAllowance > 0) {
+      const take = Math.min(remaining, trailingAllowance);
+      trailingAllowance -= take;
+      remaining -= take;
+      excusedSec += take;
+    }
+    if (remaining > 0 && pool > 0) {
+      const take = Math.min(remaining, pool);
+      pool -= take;
+      remaining -= take;
+      excusedSec += take;
+    }
+    if (remaining > limitSec) unexcused.push(run);
+  }
+  unexcused.sort((a, b) => a.start_sec - b.start_sec);
+  return {unexcused, excusedSec: roundN(excusedSec, 3)};
+};
+
+export type QaScoreInput = {
+  centerStats: MotionStats;
+  unexcusedDeadStops: number;
+  unexcusedBlackFlashes: number;
+  unexcusedEdgeBleeds: number;
+  /** null = no beat/word evidence supplied: beat term is N/A, never free. */
+  beatSyncCorrelation: number | null;
+  avgStd: number;
+  profile: MotionBudgetProfile;
+};
+
+export const computeQaScore = (
+  input: QaScoreInput
+): {score: number; breakdown: QaScoreBreakdown; renormalized: boolean} => {
+  const burst = input.profile === 'burst-hold';
+  // Burst-and-hold pieces are legitimately 50-68% near-static; continuous
+  // pieces are not. Same for jerk: declared cut punctuation spikes it.
+  const centerFlow = roundN(
+    clamp(
+      30 *
+        (1 - clamp(input.centerStats.near_static_pct / (burst ? 70 : 40), 0, 1)) *
+        clamp(input.centerStats.mean_diff / (burst ? 0.9 : 1.4), 0.35, 1),
+      0,
+      30
+    ),
+    1
+  );
+  const jerkRatio = input.centerStats.mean_jerk / Math.max(0.35, input.centerStats.mean_diff);
+  const continuity = roundN(
+    clamp(
+      25 - input.unexcusedDeadStops * 7 - Math.max(0, jerkRatio - (burst ? 2.0 : 1.4)) * 3.5,
+      0,
+      25
+    ),
+    1
+  );
+  const beatSync =
+    input.beatSyncCorrelation !== null
+      ? roundN(clamp(20 * Math.min(1, input.beatSyncCorrelation / 0.55), 0, 20), 1)
+      : 0;
+  const hygiene = roundN(
+    clamp(15 - input.unexcusedBlackFlashes * 8 - input.unexcusedEdgeBleeds * 8, 0, 15),
+    1
+  );
+  const contrast = roundN(clamp((input.avgStd / 28) * 10, 0, 10), 1);
+  const breakdown: QaScoreBreakdown = {
+    center_flow: centerFlow,
+    continuity,
+    beat_sync: beatSync,
+    hygiene,
+    contrast,
+  };
+  const renormalized = input.beatSyncCorrelation === null;
+  const raw = centerFlow + continuity + beatSync + hygiene + contrast;
+  const score = Math.round(clamp(renormalized ? (raw / 80) * 100 : raw, 0, 100));
+  return {score, breakdown, renormalized};
+};
+
+/** Reading-time budget: dwell >= words/3.5s, floor 0.8s, per text scene. */
+export const checkReadability = (
+  storyboard: QaStoryboardLike | null | undefined
+): QaReport['readability'] => {
+  if (!storyboard?.scenes?.length) return null;
+  const fps = storyboard.brief?.fps ?? storyboard.fps ?? 60;
+  const violations: NonNullable<QaReport['readability']>['violations'] = [];
+  let checked = 0;
+  for (const s of storyboard.scenes) {
+    const text = (s?.lyricOrHeadline ?? s?.headline ?? s?.text ?? '').trim();
+    if (!text || !s?.durationInFrames) continue;
+    checked++;
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const dwell = s.durationInFrames / Math.max(1, fps);
+    const required = Math.max(0.8, words / 3.5);
+    if (dwell < required) {
+      violations.push({
+        scene: s.id ?? '(unnamed)',
+        words,
+        dwell_sec: roundN(dwell, 3),
+        required_sec: roundN(required, 3),
+      });
+    }
+  }
+  if (!checked) return null;
+  return {scenes_checked: checked, violations, status: violations.length ? 'fail' : 'pass'};
+};
+
+/** Median sync offset (motion peak minus cue) expressed in frames. */
+export const computeSyncOffset = (
+  cueSec: number[],
+  motionPeaksSec: number[],
+  fps: number,
+  matchWindowSec = 0.35
+): {matched: number; medianOffsetFrames: number | null; medianAbsOffsetFrames: number | null} => {
+  const offsets: number[] = [];
+  for (const cue of cueSec) {
+    let best: number | null = null;
+    for (const peak of motionPeaksSec) {
+      const d = peak - cue;
+      if (best === null || Math.abs(d) < Math.abs(best)) best = d;
+    }
+    if (best !== null && Math.abs(best) <= matchWindowSec) offsets.push(best * fps);
+  }
+  if (!offsets.length) return {matched: 0, medianOffsetFrames: null, medianAbsOffsetFrames: null};
+  const median = (xs: number[]): number => {
+    const s = [...xs].sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  };
+  return {
+    matched: offsets.length,
+    medianOffsetFrames: roundN(median(offsets), 2),
+    medianAbsOffsetFrames: roundN(median(offsets.map(Math.abs)), 2),
+  };
+};
+
+/** Parse ffmpeg loudnorm JSON stats from stderr. */
+export const parseLoudnormJson = (
+  stderr: string
+): {integratedLufs: number; truePeakDbtp: number} | null => {
+  const start = stderr.lastIndexOf('{');
+  const end = stderr.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  try {
+    const o = JSON.parse(stderr.slice(start, end + 1)) as Record<string, string>;
+    const integrated = Number(o.input_i);
+    const truePeak = Number(o.input_tp);
+    if (!Number.isFinite(integrated) || !Number.isFinite(truePeak)) return null;
+    return {integratedLufs: integrated, truePeakDbtp: truePeak};
+  } catch {
+    return null;
+  }
+};
+
+/** Delivery loudness gate: -14±1 LUFS integrated, true peak <= -1 dBTP. */
+export const evaluateLoudness = (integratedLufs: number, truePeakDbtp: number): 'pass' | 'fail' =>
+  Math.abs(integratedLufs + 14) <= 1 && truePeakDbtp <= -1 ? 'pass' : 'fail';
+
+/** Mean absolute luma difference between first and last sampled frame. */
+export const computeLoopSeamDiff = (first: Uint8Array, last: Uint8Array): number => {
+  const n = Math.min(first.length, last.length);
+  if (!n) return 0;
+  let acc = 0;
+  for (let i = 0; i < n; i++) acc += Math.abs(first[i] - last[i]);
+  return roundN(acc / n, 3);
+};
+
+/** Defensive word-cue time extraction (seconds). Numbers are seconds. */
+export const extractCueTimesSec = (raw: unknown, fps: number): number[] => {
+  const list: unknown[] = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object'
+      ? ((raw as Record<string, unknown>).wordCues as unknown[]) ??
+        ((raw as Record<string, unknown>).cues as unknown[]) ??
+        []
+      : [];
+  const out: number[] = [];
+  for (const item of list) {
+    const n = asNumber(item);
+    if (n !== null) {
+      out.push(n);
+      continue;
+    }
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Record<string, unknown>;
+    const sec =
+      asNumber(o.timeSec) ?? asNumber(o.startSec) ?? asNumber(o.t) ?? asNumber(o.start) ?? asNumber(o.time);
+    if (sec !== null) {
+      out.push(sec);
+      continue;
+    }
+    const frame = asNumber(o.frame) ?? asNumber(o.startFrame);
+    if (frame !== null) out.push(frame / Math.max(1, fps));
+  }
+  return out.filter((t) => t >= 0).sort((a, b) => a - b);
+};
+
+const probeStream = (
+  videoPath: string
+): {width: number | null; height: number | null; hasAudio: boolean} => {
+  const res = spawnSync(
+    'ffprobe',
+    ['-v', 'error', '-show_entries', 'stream=codec_type,width,height', '-of', 'json', videoPath],
+    {encoding: 'utf8'}
+  );
+  try {
+    const streams = (JSON.parse(res.stdout ?? '{}').streams ?? []) as Array<Record<string, unknown>>;
+    const v = streams.find((s) => s.codec_type === 'video');
+    return {
+      width: asNumber(v?.width),
+      height: asNumber(v?.height),
+      hasAudio: streams.some((s) => s.codec_type === 'audio'),
+    };
+  } catch {
+    return {width: null, height: null, hasAudio: false};
+  }
+};
+
+const measureLoudness = (
+  videoPath: string
+): {integratedLufs: number; truePeakDbtp: number} | null => {
+  const res = spawnSync(
+    'ffmpeg',
+    ['-i', videoPath, '-vn', '-af', 'loudnorm=print_format=json', '-f', 'null', '-'],
+    {encoding: 'utf8', maxBuffer: 1024 * 1024 * 64}
+  );
+  return parseLoudnormJson(res.stderr ?? '');
+};
+
 export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport => {
   const sampleFps = opts.sampleFps ?? 15;
   const centerRatio = opts.centerRatio ?? 0.5;
   const thresh = opts.thresh ?? 0.15;
   const maxStaticRun = opts.maxStaticRun ?? 6;
   const minScore = opts.minScore ?? 80;
-  const size = 160;
-  const frameBytes = size * size;
+  const notes: string[] = [];
+
+  let storyboard: QaStoryboardLike | null = opts.storyboard ?? null;
+  if (!storyboard && opts.storyboardPath && fs.existsSync(opts.storyboardPath)) {
+    storyboard = JSON.parse(fs.readFileSync(opts.storyboardPath, 'utf8')) as QaStoryboardLike;
+  }
+  const profile = resolveQaProfile(storyboard, opts.profile);
+
+  const probed = probeStream(videoPath);
+  const sample = computeSampleDimensions(probed.width ?? 160, probed.height ?? 160);
+  const W = sample.width;
+  const H = sample.height;
+  const frameBytes = W * H;
 
   const ff = spawnSync(
     'ffmpeg',
-    [
-      '-i',
-      videoPath,
-      '-vf',
-      `fps=${sampleFps},scale=${size}:${size},format=gray`,
-      '-f',
-      'rawvideo',
-      '-',
-    ],
+    ['-i', videoPath, '-vf', `fps=${sampleFps},scale=${W}:${H},format=gray`, '-f', 'rawvideo', '-'],
     {maxBuffer: 1024 * 1024 * 256, stdio: ['ignore', 'pipe', 'pipe']}
   );
   if (ff.status !== 0) {
     throw new Error(`ffmpeg QA decode failed: ${ff.stderr?.toString('utf8') ?? ''}`);
   }
-
   const raw = ff.stdout as Buffer;
   const nFrames = Math.floor(raw.length / frameBytes);
-  if (nFrames < 2) {
-    throw new Error(`Too few frames decoded from ${videoPath}`);
-  }
+  if (nFrames < 2) throw new Error(`Too few frames decoded from ${videoPath}`);
+  const runtimeSec = nFrames / sampleFps;
 
-  const margin = Math.floor((size * (1 - centerRatio)) / 2);
-  const cEnd = size - margin;
-  const cLen = (cEnd - margin) * (cEnd - margin);
+  const marginX = Math.floor((W * (1 - centerRatio)) / 2);
+  const marginY = Math.floor((H * (1 - centerRatio)) / 2);
+  const cEndX = W - marginX;
+  const cEndY = H - marginY;
+  const cLen = Math.max(1, (cEndX - marginX) * (cEndY - marginY));
 
   const fullLuma = new Float64Array(nFrames);
   const ctrLuma = new Float64Array(nFrames);
@@ -124,67 +591,66 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
     let sumFull = 0;
     let sumCtr = 0;
     let sumSq = 0;
-
-    for (let y = 0; y < size; y++) {
-      const rowOff = base + y * size;
-      const inCtrY = y >= margin && y < cEnd;
-      for (let x = 0; x < size; x++) {
+    for (let y = 0; y < H; y++) {
+      const rowOff = base + y * W;
+      const inCtrY = y >= marginY && y < cEndY;
+      for (let x = 0; x < W; x++) {
         const px = raw[rowOff + x];
         sumFull += px;
         sumSq += px * px;
-        if (inCtrY && x >= margin && x < cEnd) sumCtr += px;
+        if (inCtrY && x >= marginX && x < cEndX) sumCtr += px;
       }
     }
     const meanFull = sumFull / frameBytes;
     fullLuma[i] = meanFull;
-    ctrLuma[i] = sumCtr / Math.max(1, cLen);
+    ctrLuma[i] = sumCtr / cLen;
     sumFrameStd += Math.sqrt(Math.max(0, sumSq / frameBytes - meanFull * meanFull));
 
     if (i > 0) {
       const prevBase = (i - 1) * frameBytes;
       let diffFull = 0;
       let diffCtr = 0;
-      for (let y = 0; y < size; y++) {
-        const curOff = base + y * size;
-        const prevOff = prevBase + y * size;
-        const inCtrY = y >= margin && y < cEnd;
-        for (let x = 0; x < size; x++) {
+      for (let y = 0; y < H; y++) {
+        const curOff = base + y * W;
+        const prevOff = prevBase + y * W;
+        const inCtrY = y >= marginY && y < cEndY;
+        for (let x = 0; x < W; x++) {
           const d = Math.abs(raw[curOff + x] - raw[prevOff + x]);
           diffFull += d;
-          if (inCtrY && x >= margin && x < cEnd) diffCtr += d;
+          if (inCtrY && x >= marginX && x < cEndX) diffCtr += d;
         }
       }
       fullDiffs.push(diffFull / frameBytes);
-      ctrDiffs.push(diffCtr / Math.max(1, cLen));
+      ctrDiffs.push(diffCtr / cLen);
     }
 
     if (ctrLuma[i] > 35) {
+      const strip = Math.min(4, Math.floor(Math.min(W, H) / 8) || 1);
       const stripStats = (coords: Array<[number, number]>) => {
         let s = 0;
         let s2 = 0;
         for (const [y, x] of coords) {
-          const v = raw[base + y * size + x];
+          const v = raw[base + y * W + x];
           s += v;
           s2 += v * v;
         }
         const m = s / coords.length;
-        const sd = Math.sqrt(Math.max(0, s2 / coords.length - m * m));
-        return {m, sd};
+        return {m, sd: Math.sqrt(Math.max(0, s2 / coords.length - m * m))};
       };
       const topC: Array<[number, number]> = [];
       const botC: Array<[number, number]> = [];
       const lftC: Array<[number, number]> = [];
       const rgtC: Array<[number, number]> = [];
-      for (let y = 0; y < 4; y++) {
-        for (let x = 0; x < size; x++) {
+      for (let y = 0; y < strip; y++) {
+        for (let x = 0; x < W; x++) {
           topC.push([y, x]);
-          botC.push([size - 4 + y, x]);
+          botC.push([H - strip + y, x]);
         }
       }
-      for (let y = 0; y < size; y++) {
-        for (let x = 0; x < 4; x++) {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < strip; x++) {
           lftC.push([y, x]);
-          rgtC.push([y, size - 4 + x]);
+          rgtC.push([y, W - strip + x]);
         }
       }
       const stats = [stripStats(topC), stripStats(botC), stripStats(lftC), stripStats(rgtC)];
@@ -210,35 +676,28 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
 
   const deadStopRuns: DeadStopRun[] = [];
   let runStart: number | null = null;
-  for (let i = 0; i < ctrDiffs.length; i++) {
-    if (ctrDiffs[i] < thresh) {
-      if (runStart === null) runStart = i;
-    } else if (runStart !== null) {
-      const length = i - runStart;
-      if (length > maxStaticRun) {
-        deadStopRuns.push({
-          start_sample: runStart,
-          end_sample: i,
-          length_samples: length,
-          start_sec: roundN(runStart / sampleFps, 2),
-          end_sec: roundN(i / sampleFps, 2),
-        });
-      }
-      runStart = null;
-    }
-  }
-  if (runStart !== null) {
-    const length = ctrDiffs.length - runStart;
+  const closeRun = (end: number): void => {
+    if (runStart === null) return;
+    const length = end - runStart;
     if (length > maxStaticRun) {
       deadStopRuns.push({
         start_sample: runStart,
-        end_sample: ctrDiffs.length,
+        end_sample: end,
         length_samples: length,
         start_sec: roundN(runStart / sampleFps, 2),
-        end_sec: roundN(ctrDiffs.length / sampleFps, 2),
+        end_sec: roundN(end / sampleFps, 2),
       });
     }
+    runStart = null;
+  };
+  for (let i = 0; i < ctrDiffs.length; i++) {
+    if (ctrDiffs[i] < thresh) {
+      if (runStart === null) runStart = i;
+    } else {
+      closeRun(i);
+    }
   }
+  closeRun(ctrDiffs.length);
 
   const blackFlashes: QaReport['black_flashes'] = [];
   for (let i = 1; i < nFrames - 1; i++) {
@@ -250,76 +709,193 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
         nextMax = Math.max(nextMax, fullLuma[nx]);
       }
       if (prevMax > 40 && nextMax > 40) {
-        blackFlashes.push({
-          sample: i,
-          sec: roundN(i / sampleFps, 2),
-          luma: roundN(fullLuma[i], 2),
-        });
+        blackFlashes.push({sample: i, sec: roundN(i / sampleFps, 2), luma: roundN(fullLuma[i], 2)});
       }
     }
   }
 
-  // Beat-to-Motion correlation against strongBeatFrames (within +/- 0.12s window)
+  // Declared exceptions excuse holds/flashes within budget (never beyond it).
+  const exceptions = extractStoryboardExceptions(storyboard, runtimeSec);
+  const {unexcused: unexcusedDeadStops, excusedSec} = applyMotionBudgetExceptions(deadStopRuns, {
+    runtimeSec,
+    sampleFps,
+    maxStaticRun,
+    exceptions,
+  });
+  const unexcusedBlackFlashes = Math.max(0, blackFlashes.length - exceptions.effectHitBudget);
+  const unexcusedEdgeBleeds = exceptions.voidStaging ? 0 : edgeBleeds.length;
+  if (excusedSec > 0) notes.push(`excused ${excusedSec}s of declared holds/dead-air/static-ending`);
+  if (exceptions.voidStaging && edgeBleeds.length) {
+    notes.push(`edge bleeds excused by declared void/crop staging (${edgeBleeds.length} samples)`);
+  }
+
+  // Motion peaks (shared by beat correlation and sync-offset).
+  const motionPeaksSec: number[] = [];
+  for (let i = 1; i < fullDiffs.length - 1; i++) {
+    const d = fullDiffs[i];
+    const isPeak =
+      d > Math.max(0.25, fullStats.mean_diff * 0.45) && d >= fullDiffs[i - 1] && d >= fullDiffs[i + 1];
+    const isImpulse = Math.abs(fullDiffs[i + 1] - d) > Math.max(0.22, fullStats.mean_diff * 0.24);
+    if (isPeak || isImpulse) motionPeaksSec.push(i / sampleFps);
+  }
+
   let beatSyncCorrelation: number | null = null;
+  let beatCueSec: number[] = [];
+  let beatFileWordCues: unknown = null;
+  let beatFps: number | null = null;
   if (opts.beatSyncPath && fs.existsSync(opts.beatSyncPath)) {
-    const bs = JSON.parse(fs.readFileSync(opts.beatSyncPath, 'utf8')) as BeatSyncReport;
+    const bs = JSON.parse(fs.readFileSync(opts.beatSyncPath, 'utf8')) as BeatSyncReport & {
+      wordCues?: unknown;
+    };
+    beatFps = bs.fps || null;
+    beatFileWordCues = bs.wordCues ?? null;
     const beats = bs.strongBeatFrames?.length ? bs.strongBeatFrames : bs.onsetFrames;
     if (beats && beats.length > 0) {
-      const motionPeaksSec: number[] = [];
-      for (let i = 1; i < fullDiffs.length - 1; i++) {
-        const d = fullDiffs[i];
-        const isPeak = d > Math.max(0.25, fullStats.mean_diff * 0.45) && d >= fullDiffs[i - 1] && d >= fullDiffs[i + 1];
-        const isImpulse = Math.abs(fullDiffs[i + 1] - d) > Math.max(0.22, fullStats.mean_diff * 0.24);
-        if (isPeak || isImpulse) {
-          motionPeaksSec.push(i / sampleFps);
-        }
-      }
-      let hits = 0;
-      for (const bf of beats) {
-        const bSec = bf / Math.max(1, bs.fps || 60);
-        if (motionPeaksSec.some((mp) => Math.abs(mp - bSec) <= 0.15)) {
-          hits++;
-        }
-      }
+      beatCueSec = beats.map((bf) => bf / Math.max(1, bs.fps || 60));
+      const hits = beatCueSec.filter((bSec) =>
+        motionPeaksSec.some((mp) => Math.abs(mp - bSec) <= 0.15)
+      ).length;
       beatSyncCorrelation = roundN(hits / beats.length, 4);
     }
   }
 
-  // Compute transparent 0-100 Open-Mograph Quality Score
-  const centerFlow = roundN(
-    clamp(
-      30 *
-        (1 - clamp(centerStats.near_static_pct / 40, 0, 1)) *
-        clamp(centerStats.mean_diff / 1.4, 0.35, 1),
-      0,
-      30
-    ),
-    1
-  );
-  const jerkRatio = centerStats.mean_jerk / Math.max(0.35, centerStats.mean_diff);
-  const continuity = roundN(
-    clamp(25 - deadStopRuns.length * 7 - Math.max(0, jerkRatio - 1.4) * 3.5, 0, 25),
-    1
-  );
-  const beatSyncScore = roundN(
-    beatSyncCorrelation !== null
-      ? clamp(20 * Math.min(1, beatSyncCorrelation / 0.55), 0, 20)
-      : clamp(14 + 6 * Math.min(1, centerStats.mean_diff / 2.5), 0, 20),
-    1
-  );
-  const hygiene = roundN(
-    clamp(15 - blackFlashes.length * 8 - edgeBleeds.length * 8, 0, 15),
-    1
-  );
-  const avgStd = sumFrameStd / nFrames;
-  const contrast = roundN(clamp((avgStd / 28) * 10, 0, 10), 1);
-  const score = Math.round(clamp(centerFlow + continuity + beatSyncScore + hygiene + contrast, 0, 100));
+  const syncFps = opts.fps ?? storyboard?.brief?.fps ?? storyboard?.fps ?? beatFps ?? 60;
+  let wordCueSec: number[] = [];
+  if (opts.wordCuesPath && fs.existsSync(opts.wordCuesPath)) {
+    wordCueSec = extractCueTimesSec(JSON.parse(fs.readFileSync(opts.wordCuesPath, 'utf8')), syncFps);
+  }
+  if (!wordCueSec.length && storyboard) {
+    wordCueSec = [
+      ...extractCueTimesSec(storyboard.wordCues, syncFps),
+      ...(storyboard.scenes ?? []).flatMap((s) => extractCueTimesSec(s?.wordCues, syncFps)),
+    ].sort((a, b) => a - b);
+  }
+  if (!wordCueSec.length && beatFileWordCues) {
+    wordCueSec = extractCueTimesSec(beatFileWordCues, syncFps);
+  }
+  // Word cues are sync evidence too: no beat file + word cues = measured, not N/A.
+  if (beatSyncCorrelation === null && wordCueSec.length) {
+    const hits = wordCueSec.filter((c) => motionPeaksSec.some((mp) => Math.abs(mp - c) <= 0.15)).length;
+    beatSyncCorrelation = roundN(hits / wordCueSec.length, 4);
+  }
 
-  const passed =
-    deadStopRuns.length === 0 &&
-    blackFlashes.length === 0 &&
-    edgeBleeds.length === 0 &&
-    score >= minScore;
+  let sync: QaReport['sync'] = null;
+  const syncCues = wordCueSec.length ? wordCueSec : beatCueSec;
+  if (syncCues.length) {
+    const r = computeSyncOffset(syncCues, motionPeaksSec, syncFps);
+    const status: 'pass' | 'fail' | 'n/a' =
+      r.matched === 0 && syncCues.length >= 3
+        ? 'fail'
+        : r.matched < 3 || r.medianAbsOffsetFrames === null
+          ? 'n/a'
+          : r.medianAbsOffsetFrames > 3
+            ? 'fail'
+            : 'pass';
+    if (status === 'n/a') notes.push(`sync offset reported only (${r.matched} matched cues, need >=3 to gate)`);
+    sync = {
+      source: wordCueSec.length ? 'word-cues' : 'beats',
+      cues: syncCues.length,
+      matched: r.matched,
+      median_offset_frames: r.medianOffsetFrames,
+      median_abs_offset_frames: r.medianAbsOffsetFrames,
+      status,
+    };
+  }
+
+  let loudness: QaReport['loudness'] = null;
+  if (opts.loudnessCheck !== false && probed.hasAudio) {
+    const m = measureLoudness(videoPath);
+    if (m) {
+      loudness = {
+        integrated_lufs: roundN(m.integratedLufs, 2),
+        true_peak_dbtp: roundN(m.truePeakDbtp, 2),
+        status: evaluateLoudness(m.integratedLufs, m.truePeakDbtp),
+      };
+    } else {
+      notes.push('loudness measurement failed (ffmpeg loudnorm parse); gate skipped');
+    }
+  } else if (!probed.hasAudio) {
+    notes.push('no audio stream: loudness gate N/A');
+  }
+
+  const declaredLoop = opts.loop ?? storyboard?.brief?.loop ?? storyboard?.loop ?? false;
+  const seamDiff = computeLoopSeamDiff(
+    raw.subarray(0, frameBytes),
+    raw.subarray((nFrames - 1) * frameBytes, nFrames * frameBytes)
+  );
+  const loopSeam: QaReport['loop_seam'] = {
+    mean_abs_diff: seamDiff,
+    declared_loop: declaredLoop,
+    status: !declaredLoop ? 'n/a' : seamDiff > 15 ? 'fail' : 'pass',
+  };
+
+  const readability = checkReadability(storyboard);
+  const avgStd = sumFrameStd / nFrames;
+  const {score, breakdown, renormalized} = computeQaScore({
+    centerStats,
+    unexcusedDeadStops: unexcusedDeadStops.length,
+    unexcusedBlackFlashes,
+    unexcusedEdgeBleeds,
+    beatSyncCorrelation,
+    avgStd,
+    profile,
+  });
+  if (renormalized) notes.push('no beat/word evidence: beat term N/A, score renormalized over 80 points');
+
+  const checks: QaCheck[] = [
+    {
+      name: 'score',
+      status: score >= minScore ? 'pass' : 'fail',
+      detail: `${score}/100 (min ${minScore}, profile=${profile}${renormalized ? ', beat N/A renormalized' : ''})`,
+    },
+    {
+      name: 'dead_stops',
+      status: unexcusedDeadStops.length === 0 ? 'pass' : 'fail',
+      detail: `${unexcusedDeadStops.length} unexcused of ${deadStopRuns.length} runs (${excusedSec}s excused by declared budgets)`,
+    },
+    {
+      name: 'black_flashes',
+      status: unexcusedBlackFlashes === 0 ? 'pass' : 'fail',
+      detail: `${unexcusedBlackFlashes} unexcused of ${blackFlashes.length} (effect-hit budget ${exceptions.effectHitBudget})`,
+    },
+    {
+      name: 'edge_bleeds',
+      status: unexcusedEdgeBleeds === 0 ? 'pass' : 'fail',
+      detail: `${unexcusedEdgeBleeds} unexcused of ${edgeBleeds.length} samples`,
+    },
+    {
+      name: 'exception_budgets',
+      status: exceptions.violations.length === 0 ? 'pass' : 'fail',
+      detail: exceptions.violations.join('; ') || 'declared exceptions within budget',
+    },
+    {
+      name: 'loudness',
+      status: loudness ? loudness.status : 'n/a',
+      detail: loudness
+        ? `${loudness.integrated_lufs} LUFS (target -14±1), true peak ${loudness.true_peak_dbtp} dBTP (<= -1)`
+        : 'no audio or check disabled',
+    },
+    {
+      name: 'sync_offset',
+      status: sync ? sync.status : 'n/a',
+      detail: sync
+        ? `median |offset| ${sync.median_abs_offset_frames ?? '—'}f @${syncFps}fps from ${sync.matched}/${sync.cues} ${sync.source} (fail >3f)`
+        : 'no beat/word cues supplied',
+    },
+    {
+      name: 'readability',
+      status: readability ? readability.status : 'n/a',
+      detail: readability
+        ? `${readability.scenes_checked} text scenes, ${readability.violations.length} dwell violations (words/3.5, floor 0.8s)`
+        : 'no storyboard text scenes',
+    },
+    {
+      name: 'loop_seam',
+      status: loopSeam.status,
+      detail: `first-vs-last mean abs diff ${seamDiff}${declaredLoop ? ' (declared loop, fail >15)' : ' (not a declared loop)'}`,
+    },
+  ];
+  const passed = checks.every((c) => c.status !== 'fail');
 
   return {
     video: videoPath,
@@ -327,35 +903,57 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
     samples: nFrames,
     thresh,
     max_static_run: maxStaticRun,
+    profile,
+    source_width: probed.width,
+    source_height: probed.height,
+    sample_width: W,
+    sample_height: H,
     full_frame: fullStats,
     center_crop: centerStats,
     dead_stop_runs: deadStopRuns,
+    unexcused_dead_stop_runs: unexcusedDeadStops,
+    excused_dead_stop_sec: excusedSec,
     black_flashes: blackFlashes,
+    unexcused_black_flashes: unexcusedBlackFlashes,
     edge_bleeds: edgeBleeds,
+    unexcused_edge_bleeds: unexcusedEdgeBleeds,
+    exceptions,
     beat_sync_correlation: beatSyncCorrelation,
+    beat_sync_status: beatSyncCorrelation === null ? 'n/a' : 'measured',
+    score_renormalized: renormalized,
+    loudness,
+    loop_seam: loopSeam,
+    sync,
+    readability,
+    checks,
     score,
-    score_breakdown: {
-      center_flow: centerFlow,
-      continuity,
-      beat_sync: beatSyncScore,
-      hygiene,
-      contrast,
-    },
+    score_breakdown: breakdown,
     status: passed ? 'PASS' : 'FAIL',
+    full_watch_required: true,
+    notes,
   };
 };
 
 export const formatQaReport = (report: QaReport, centerRatio = 0.5): string => {
   const lines = [
-    `=== open-mograph QA Audit [${report.status}] | Score: ${report.score}/100 ===`,
-    `Video: ${report.video} (${report.samples} samples @ ${report.sample_fps} fps)`,
+    `=== open-mograph QA Audit [${report.status}] | Score: ${report.score}/100 | profile=${report.profile} ===`,
+    `Video: ${report.video} (${report.samples} samples @ ${report.sample_fps} fps, sampled ${report.sample_width}x${report.sample_height} aspect-preserved)`,
     `FULL FRAME         : mean_diff=${report.full_frame.mean_diff.toFixed(3)}, near_static=${report.full_frame.near_static_pct.toFixed(2)}%, mean_jerk=${report.full_frame.mean_jerk.toFixed(3)}`,
     `CENTER (${Math.round(centerRatio * 100)}%x${Math.round(centerRatio * 100)}%) : mean_diff=${report.center_crop.mean_diff.toFixed(3)}, near_static=${report.center_crop.near_static_pct.toFixed(2)}%, mean_jerk=${report.center_crop.mean_jerk.toFixed(3)}`,
-    `Dead-stop runs (>${report.max_static_run} samples): ${report.dead_stop_runs.length}`,
-    `Black flashes      : ${report.black_flashes.length}`,
-    `Edge bleeds        : ${report.edge_bleeds.length}`,
-    `Beat-sync corr     : ${report.beat_sync_correlation !== null ? `${Math.round(report.beat_sync_correlation * 100)}%` : 'N/A (no beat-sync file)'}`,
-    `Score breakdown    : flow=${report.score_breakdown.center_flow}/30, continuity=${report.score_breakdown.continuity}/25, beat=${report.score_breakdown.beat_sync}/20, hygiene=${report.score_breakdown.hygiene}/15, contrast=${report.score_breakdown.contrast}/10`,
+    `Dead-stop runs (>${report.max_static_run} samples): ${report.dead_stop_runs.length} (${report.unexcused_dead_stop_runs.length} unexcused, ${report.excused_dead_stop_sec}s excused by declared budgets)`,
+    `Black flashes      : ${report.black_flashes.length} (${report.unexcused_black_flashes} unexcused, effect-hit budget ${report.exceptions.effectHitBudget})`,
+    `Edge bleeds        : ${report.edge_bleeds.length} (${report.unexcused_edge_bleeds} unexcused)`,
+    `Beat-sync corr     : ${report.beat_sync_correlation !== null ? `${Math.round(report.beat_sync_correlation * 100)}%` : 'N/A (no beat/word evidence; score renormalized, no free points)'}`,
+    `Sync offset        : ${report.sync ? `median ${report.sync.median_offset_frames ?? '—'}f, |median| ${report.sync.median_abs_offset_frames ?? '—'}f from ${report.sync.matched}/${report.sync.cues} ${report.sync.source} [${report.sync.status}]` : 'N/A (no cues)'}`,
+    `Loudness           : ${report.loudness ? `${report.loudness.integrated_lufs} LUFS, TP ${report.loudness.true_peak_dbtp} dBTP [${report.loudness.status}] (target -14±1 LUFS, TP <= -1)` : 'N/A (no audio / disabled)'}`,
+    `Loop seam          : mean abs diff ${report.loop_seam.mean_abs_diff} [${report.loop_seam.status}]${report.loop_seam.declared_loop ? ' (declared loop)' : ''}`,
+    `Readability        : ${report.readability ? `${report.readability.scenes_checked} text scenes, ${report.readability.violations.length} dwell violations [${report.readability.status}]` : 'N/A (no storyboard text)'}`,
+    `Score breakdown    : flow=${report.score_breakdown.center_flow}/30, continuity=${report.score_breakdown.continuity}/25, beat=${report.score_breakdown.beat_sync}/20${report.score_renormalized ? ' (N/A)' : ''}, hygiene=${report.score_breakdown.hygiene}/15, contrast=${report.score_breakdown.contrast}/10`,
   ];
+  for (const c of report.checks.filter((x) => x.status === 'fail')) {
+    lines.push(`FAIL ${c.name}: ${c.detail}`);
+  }
+  for (const n of report.notes) lines.push(`note: ${n}`);
+  lines.push('Metrics can fail a video, never pass it alone — full watch required before delivery.');
   return lines.join('\n');
 };

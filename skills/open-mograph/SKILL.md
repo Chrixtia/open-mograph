@@ -5,72 +5,60 @@ description: >-
   (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
   scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
   UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
-  Shorts/Reels, or beat-synced motion with procedural SFX and strict QA gating.
+  Shorts/Reels, or beat-synced motion with anchored SFX and strict QA gating.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
 
 # `open-mograph` v2 — Universal AE Motion Graphics Engine & Skill
 
-`open-mograph` turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade After Effects engine—preventing dead stops, anchor drift, uninstalled font fallbacks, repeated templates, and AI-demo clichés.
+Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
-> **Engine, CLI & MCP Entrypoints**
-> - **Node CLI / Package:** `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · Engine: [`scripts/kit/`](./scripts/kit/index.ts)
-> - **MCP Server (Grok Bot, ChatGPT, Claude, Muse, Cursor):** `npx @open-mograph/mcp` (`stdio` or `--http --port 3333`)
-> - **Core Manuals:** [Anti-AI-Slop Rules](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity Blur & Optics](./references/velocity-blur-and-optics.md) · [Three.js 3D](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md)
-> - **8 Style Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss Grid](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
-
----
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md)
+> **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
 
 ## Core Mandates (Read Before Authoring)
 
-1. **Zero Dead-End Stops (`V ≠ 0`):** Pass scalar motion through `evalTrack` (C¹ splines), `evalSpringTrack`, `evalAnticipation`, or overlapping `evalCameraRig3D` impulses starting at **65%–84%** of prior moves.
-2. **Exponential Locked Optical Zoom:** Accumulate `dLogZoom` and lock off-center focal targets within `< 0.01 px` using `evalLockedOpticalZoom`.
-3. **Bundled Variable Typography + `<AutoFitText>`:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, invoke `useWaitForFonts()`, pair grotesque + italic serif (`<EditorialHeadline>`), drive axes from speed (`<VariableKineticText>`), and prevent tilted overflow via `<AutoFitText>`.
-4. **Anti-AI-Slop, Tall Macro, Rack Focus & Lyric Lock:** Zero debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), zero `DETECTED MEMORY` badges, zero `backdropFilter` inside CSS 3D, and zero `marginTop: auto` flex voids. Lift heroes (`Layer3D z > 0`) above blurred chrome (`filter: blur(2.5–6px)`) and verify lyric viewport bounds (`verifyViewportVisibility`).
-5. **Zero Repeatable Hero Components (1-of-1 Scene Rule):** Every act must introduce a unique `heroSurface` and `interactionMechanic` enforced via `storyboard.json` + `open-mograph validate-storyboard`.
-6. **Procedural SFX + Strict `0–100` QA:** Auto-extract whip `whoosh`, `ui_tap`, `impact`, and `chime` WAVs via `sfx.ts` / `open-mograph sfx`, inspect dual-timestamp `preflight` stills, and pass `open-mograph benchmark --strict` (`Score >= 80/100`).
-7. **Continuous Transform Morphs (Hard Ban on Slide/Carousel Cuts):** Never slide/wipe/hard-cut disjoint screens like PowerPoint slides. Always transform shared physical containers smoothly from Scene A into Scene B (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>` for Pure 2D, or locked optical portals; split `1→N` / merge `N→1`).
-8. **Google-Verified Full-Bleed UI & Macro Follow Camera (`evalFollowCamera2D`):** Always research real current app layouts, SVG/image icons, and colors on Google before building any UI scene. Render apps **full-bleed** edge-to-edge (ban boxed floating cards surrounded by blank pastel margins), stay macro-zoomed (`1.4×–2.6×`) following each active word, chip, reaction, or scrubber via `evalFollowCamera2D`, and use crisp vector/overlay images where authentic.
-9. **Default Canvas `1:1` (`1080×1080`):** Unless the user, platform, or a named template/blueprint specifies otherwise (e.g. `9:16` Shorts/Reels, `16:9` repo launch), author every composition, storyboard, scaffold, and Single-HTML canvas at a square `1:1` aspect ratio, `1080×1080` by default.
+1. **Motion Budget, Holds Legal When Declared:** Default `V ≠ 0` via `evalTrack` (C¹), `evalSpringTrack`, `evalAnticipation`, overlapping impulses at **65%–84%**. Holds/dead-air are legal only when declared in storyboard `exceptions` and inside budget (dead-air ≤20% runtime; reading hold = words÷3.5s, floor 0.8s) — undeclared stillness still fails.
+2. **Exponential Locked Optical Zoom:** Accumulate `dLogZoom`; lock off-center focal targets `< 0.01 px` via `evalLockedOpticalZoom`. One camera rig + one focal length per piece (Phase C).
+3. **Bundled Typography + `<AutoFitText>`:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, `useWaitForFonts()`, grotesque + italic-serif pairing (`<EditorialHeadline>`), speed-driven axes (`<VariableKineticText>`), no tilted overflow. Exception: UI-native type inside authentic app acts (no serif pairing forced into native UI).
+4. **Anti-AI-Slop, Rack Focus & Lyric Lock:** Zero debug HUDs/badges, zero `backdropFilter` in CSS 3D, zero `marginTop:auto` voids; heroes lifted (`Layer3D z > 0`) over blurred chrome (2.5–6px); lyric viewport bounds verified (`verifyViewportVisibility`). Exception: a *declared* cropped lyric plane (line intentionally bleeding both edges, keyword readable, storyboard-flagged) is legal staging, not clipping.
+5. **1-of-1 Heroes, Repetition Legal With New State:** Every act introduces a unique `heroSurface`/`interactionMechanic` (`storyboard.json` + `validate-storyboard`). Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal when each return carries a new state/mechanic — identical re-mounts with swapped text still fail.
+6. **Music-as-Master SFX + Truthful QA:** The track is the master; added SFX are anchored accents only (whoosh peak/impact attack on the cut frame, ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, per-cue seed) — no procedural layer over vocal tracks unless requested. QA runs the profile for the declared motion budget (Phase D); metrics can fail a video, never pass it alone.
+7. **Morph-First, Cut Punctuation ≤2 Effect-Hits:** Transform shared containers (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>`, locked portals; split `1→N`/merge `N→1`); never slide/carousel disjoint screens. On-beat hard cut into mid-action UI, 1f glitch/flash, or whip hiding a flip are legal punctuation, budgeted `exceptions.effectHits ≤ 2`/video.
+8. **References First + Two Staging Modes:** Before storyboard/code, run [online-reference-research.md](./references/online-reference-research.md) for every UI/screen/icon/image/color/motion item (current version, official sources first); no reference, no scene (user refs count; search unavailable → say so, build generic). Staging is full-bleed edge-to-edge macro (`1.4×–2.6×`, `evalFollowCamera2D`) **or** declared void mode (flat void, system-component hero, soft shadow, never-static drift) — boxed cards in pastel margins stay banned. Vectors for icons/UI; embed images/logos only if licensed/user-provided.
+9. **Default Canvas `1:1` (`1080×1080`):** Unless user/platform/named template specifies otherwise (e.g. `9:16` Shorts, `16:9` launch), author composition, storyboard, scaffold, and Single-HTML canvas square `1:1`.
+10. **Reference AE Edit Grammar:** App-hopping lyric edits follow [reference-ae-edit-grammar.md](./references/reference-ae-edit-grammar.md): diegetic lyrics in native containers, word→char→letter escalation, container/aspect morphs + clip-mask reveal, acts ≈4 beats on the eighth-note grid, parameterised exceptions only. Outside those parameters the mandates bind.
 
----
+## Studio Workflow
 
-## 5-Phase Studio Workflow
-
-### Phase A — Scaffold, Storyboard & Beat Mapping
+### Phase 0 — Brief Lock (before anything)
+Lock and record in the storyboard: canvas (default `1:1` 1080×1080), **fps explicit — default 60 final** (30 only if the brief locks it), duration/loop beat-count, `motionBudget: continuous | burst-hold`, register (clean UI | expressive pop). Everything inherits these; no mid-build fps/canvas changes. Drafts are half-scale at **full fps**, never half-fps.
+### Phase A — Reference Research (enforced)
+Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. Video references go through `dissect` (transition timing, act segmentation, camera inventory), not screenshots alone. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
 ```bash
 npx open-mograph init my-video --template commercial   # or os-macro | shorts | dataviz | repo-launch
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 npx open-mograph validate-storyboard storyboard.json
 ```
-
-### Phase B — Select Style Blueprint (`01`–`08`) or Single-HTML Mode
-
-| Use Case | Stack / Blueprint | Reference |
-| :--- | :--- | :--- |
-| **OS / App UI Morph & Macro** | Full-bleed Pure-2D `Stage2D` + `evalFollowCamera2D` *(or `Stage3D`)* | [01-os-bento-ui](./references/styles/01-os-bento-ui.md) |
-| **Kinetic Type & Curved Lyrics** | `<EditorialHeadline>`, `<ScaleSlamText>`, `<OpticsCompensation>` | [02-kinetic-type-lyric](./references/styles/02-kinetic-type-lyric.md) |
-| **3D Commercial Hardware** | `@remotion/three` `ThreeStage`, `StudioEnvironment`, `VelocityShader` | [03-3d-commercial-product](./references/styles/03-3d-commercial-product.md) |
-| **Swiss / Neo-Brutalist Grid** | Hairline splits `[0.48, 0.68]`, hard masks, seamless portal loop | [04-swiss-brutalist-grid](./references/styles/04-swiss-brutalist-grid.md) |
-| **Vox Data-Viz & Maps** | `<AnimatedCounter>`, `<KineticChart>`, `<MorphPath>` | [05-data-viz-vox-maps](./references/styles/05-data-viz-vox-maps.md) |
-| **SaaS & Repo Launch** | Code-traced CLI/IDE 3D dives, interactive cursor drags | [06-saas-repo-launch](./references/styles/06-saas-repo-launch.md) |
-| **`9:16` Shorts & Reels** | `1080×1920` safe zones, `1.5s` hooks, chunked captions | [07-vertical-shorts-reels](./references/styles/07-vertical-shorts-reels.md) |
-| **Collage & 35mm Halation** | `12fps` cutouts over `60fps` camera + `<FilmHalation>` | [08-editorial-collage-halation](./references/styles/08-editorial-collage-halation.md) |
-| **Chat-Only Web AI (No Shell)** | Zero-install Single-HTML Canvas + WebAudio SFX + WebM export | [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md) |
-
-### Phase C — Synthesize Foley & Pre-Flight Viewport Bounds
+### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`08`
+Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
+### Gate 1 — Stills Approval (no render until pass)
+Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
+### Phase C — Author Under House Constants
+Named curves only (≤9 tokens, [motion-physics](./references/motion-physics-and-curves.md)): transitions 200–400ms expo-out, settle 220–500ms, **overshoot ≈4% UI default** (10–15% deliberate pop only; never on opacity/colour; no elastic default), anticipation 2–3f / pre-flash wash 200–300ms before the hit, stagger 40–60ms capped ~400ms, follow-through lag 50–100ms at 30–50% amplitude. One camera rig (target/dolly/orbit/focal) + one focal length (50mm default), depth planes, settle before lyric reads, whip ≤6–10f and ≤1 per 4–5s. **Clean finish default: grain OFF, halation OFF** (opt-in per blueprint/register), glow keyword/credit-only, shadow void-mode only, no chroma except 1f glitch. SFX per Mandate 6, placed after picture lock by anchor frame.
 ```bash
 npx open-mograph sfx src/sfx-cues.json out/sfx.wav --mix-music public/audio.mp3 --out-mixed out/audio-mix.m4a
 npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/preflight
 ```
-Inspect `out/preflight/preflight-grid.png` (early + late frame per act) before full video rendering.
-
-### Phase D — Render (`--gl=auto --chunks=auto`) & Pass Strict Benchmark
+### Gate 2 — Draft Full-Watch (max 3 rounds)
+Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with timestamped notes (fresh critic where possible); motion strips/onion skins across each transition from the rendered file. Fix as a batch, re-check touched beats only. Round 3 still failing → stop, report, don't render final.
+### Phase D — Final Render Once + Truthful QA
+Estimate render cost from preflight timing before committing; render final **once** at locked canvas/fps. QA profile by `motionBudget` honouring declared exceptions; checks: sync offset in frames (median, fail >3f), readability (min size, dwell, contrast), overshoot/settle, accent/colour discipline, loudness **−14±1 LUFS / true peak ≤−1 dBTP**, loop-seam diff, reference fidelity, aspect preserved, **no free beat points** (no beat file = no beat score). Automated metrics fail, never pass alone — full watch required. Detail: [remotion-pitfalls-and-qa.md](./references/remotion-pitfalls-and-qa.md).
 ```bash
 npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto --audio public/audio.mp3 --sfx src/sfx-cues.json
 npx open-mograph benchmark out/final.mp4 --beat-sync src/beat-sync.json --strict
 npx open-mograph sheet out/final.mp4 out/sheet_2fps.png --fps 2
-npx open-mograph gif out/final.mp4 out/preview.gif --width 800 --fps 24 --max-mb 8
 ```
-*(Python fallback available via `python3 scripts/open_mograph_cli.py` for Python-only skill installs.)*
+*(Python fallback: `python3 scripts/open_mograph_cli.py` for Python-only installs.)*

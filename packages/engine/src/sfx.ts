@@ -11,18 +11,203 @@ export type SfxCueType =
 
 export type SfxCue = {
   type: SfxCueType;
-  /** Cue anchor time in seconds */
+  /**
+   * Cue start time in seconds. Ignored for placement when `anchorFrame`
+   * is set (anchor wins); kept required for backward compatibility.
+   */
   timeSec: number;
+  /**
+   * Anchor frame the cue is placed against: whoosh peak, riser end, or
+   * impact/tap/chime attack lands exactly on this frame (see cueStartSec).
+   */
+  anchorFrame?: number;
   /** Effect duration in seconds (default varies by type) */
   durationSec?: number;
   /** Linear gain (0..1.5, default 0.7) */
   gain?: number;
   /** Stereo pan (-1 left .. +1 right, default 0 center) */
   pan?: number;
-  /** Optional base frequency hint in Hz */
+  /** Optional base frequency hint in Hz (wins over `key`) */
   pitchHz?: number;
+  /** Declared musical key for pitched cues, e.g. 'Eb major', 'F#m' (chime root). */
+  key?: string;
+  /** Per-cue seed base; the actual RNG seed is derived per cue (deriveCueSeed). */
+  seed?: number;
   /** Normalized intensity (0..1) */
   intensity?: number;
+};
+
+export type SfxMixMode = 'music-as-master' | 'procedural-layer';
+
+/** Sidechain ducking parameters for the music bed under anchored accents. */
+export const SFX_DUCKING_DEFAULTS = {
+  /** Music reduction while an accent plays, dB (house range -6..-10). */
+  reductionDb: -8,
+  reductionDbRange: [-10, -6] as const,
+  thresholdDb: -18,
+  ratio: 4,
+  attackMs: 5,
+  releaseMs: 180,
+  lookaheadMs: 10,
+} as const;
+
+/** Cut-punctuation cue types subject to the density cap. */
+export const CUT_SFX_TYPES: readonly SfxCueType[] = ['whoosh', 'impact', 'riser'];
+
+/**
+ * House SFX defaults: music is the master. No procedural layer over a
+ * vocal/music track unless explicitly requested; when accents are used
+ * they are anchored to a frame, density-capped, and ducked under the lead.
+ */
+export const SFX_DEFAULTS = {
+  mode: 'music-as-master' as SfxMixMode,
+  musicAsMaster: true,
+  /** Procedural accents only, placed by anchor frame after picture lock. */
+  proceduralAccentsOnly: true,
+  proceduralLayerOptIn: true,
+  /** Accent level under the lead, dB. */
+  gainDbUnderLead: [-10, -6] as const,
+  density: {
+    /** At most one cut SFX per this many seconds (house range 4-5s). */
+    minGapSec: 4.5,
+    minGapSecRange: [4, 5] as const,
+    cutTypes: CUT_SFX_TYPES,
+  },
+  ducking: SFX_DUCKING_DEFAULTS,
+} as const;
+
+/** Default synthesized duration per cue type, seconds. */
+export const defaultSfxDurationSec = (type: SfxCueType): number =>
+  type === 'ui_tap'
+    ? 0.06
+    : type === 'shutter'
+      ? 0.08
+      : type === 'chime'
+        ? 0.45
+        : type === 'impact'
+          ? 0.42
+          : type === 'riser'
+            ? 0.95
+            : type === 'power_down'
+              ? 0.55
+              : 0.36;
+
+export const cueDurationSec = (cue: SfxCue): number =>
+  Math.max(0.02, cue.durationSec ?? defaultSfxDurationSec(cue.type));
+
+/**
+ * Seconds before the anchor frame the cue must start so its defining
+ * moment lands on the anchor: whoosh peak (midpoint), riser end,
+ * everything else attack-on-anchor.
+ */
+export const cueAnchorOffsetSec = (cue: SfxCue): number =>
+  cue.type === 'whoosh' ? cueDurationSec(cue) / 2 : cue.type === 'riser' ? cueDurationSec(cue) : 0;
+
+/** Resolved cue start time in seconds (anchorFrame wins over timeSec). */
+export const cueStartSec = (cue: SfxCue, fps = 60): number =>
+  cue.anchorFrame !== undefined
+    ? Math.max(0, cue.anchorFrame / Math.max(1, fps) - cueAnchorOffsetSec(cue))
+    : Math.max(0, cue.timeSec);
+
+const hashString = (input: string): number => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+};
+
+/**
+ * Per-cue RNG seed: derived from the cue's own content and position (plus
+ * the optional base/cue seed), so two identical whooshes in one render no
+ * longer synthesize identically, while the same cue list stays
+ * deterministic across renders. Replaces the old fixed seed for every cue.
+ */
+export const deriveCueSeed = (cue: SfxCue, cueIndex: number, baseSeed?: number): number =>
+  hashString(
+    JSON.stringify([
+      baseSeed ?? null,
+      cue.seed ?? null,
+      cueIndex,
+      cue.type,
+      cue.anchorFrame ?? null,
+      cue.timeSec,
+      cue.durationSec ?? null,
+      cue.gain ?? null,
+      cue.pan ?? null,
+      cue.pitchHz ?? null,
+      cue.key ?? null,
+      cue.intensity ?? null,
+    ])
+  );
+
+const NOTE_SEMITONES: Record<string, number> = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+
+/**
+ * Chime root frequency from a declared key ('C', 'Eb major', 'F#m', ...),
+ * voiced in octave 6 so key 'C' preserves the legacy C6 = 1046.5Hz.
+ */
+export const chimeFreqForKey = (key: string): number => {
+  const m = /^\s*([A-Ga-g])([#b♯♭]?)\s*(major|minor|min|maj|m)?\s*$/.exec(key);
+  if (!m) throw new RangeError(`Unparseable musical key '${key}'. Expected e.g. 'C', 'Eb major', 'F#m'.`);
+  const accidental = m[2] === '#' || m[2] === '♯' ? 1 : m[2] === 'b' || m[2] === '♭' ? -1 : 0;
+  const midi = 84 + NOTE_SEMITONES[m[1].toUpperCase()] + accidental; // C6 = 84
+  return 440 * Math.pow(2, (midi - 69) / 12);
+};
+
+export type SfxDensityReport = {
+  ok: boolean;
+  minGapSec: number;
+  violations: string[];
+};
+
+/** Check the density cap: at most one cut SFX per `minGapSec` (default 4.5s). */
+export const validateSfxDensity = (
+  cues: SfxCue[],
+  opts: {minGapSec?: number; fps?: number} = {}
+): SfxDensityReport => {
+  const minGapSec = opts.minGapSec ?? SFX_DEFAULTS.density.minGapSec;
+  const fps = opts.fps ?? 60;
+  const cut = cues
+    .filter((c) => CUT_SFX_TYPES.includes(c.type))
+    .map((c) => ({cue: c, at: cueStartSec(c, fps)}))
+    .sort((a, b) => a.at - b.at);
+  const violations: string[] = [];
+  for (let i = 1; i < cut.length; i++) {
+    const gap = cut[i].at - cut[i - 1].at;
+    if (gap < minGapSec) {
+      violations.push(
+        `Cut SFX density violation: '${cut[i - 1].cue.type}' at ${cut[i - 1].at.toFixed(2)}s and '${cut[i].cue.type}' at ${cut[i].at.toFixed(2)}s are ${gap.toFixed(2)}s apart (< ${minGapSec}s; at most 1 cut SFX per 4-5s).`
+      );
+    }
+  }
+  return {ok: violations.length === 0, minGapSec, violations};
+};
+
+/**
+ * Enforce the density cap by dropping cut cues that land within
+ * `minGapSec` of the previous kept cut cue. Non-cut cues pass through.
+ * Returns cues sorted by resolved start time.
+ */
+export const capSfxDensity = (
+  cues: SfxCue[],
+  opts: {minGapSec?: number; fps?: number} = {}
+): SfxCue[] => {
+  const minGapSec = opts.minGapSec ?? SFX_DEFAULTS.density.minGapSec;
+  const fps = opts.fps ?? 60;
+  const sorted = [...cues].sort((a, b) => cueStartSec(a, fps) - cueStartSec(b, fps));
+  const kept: SfxCue[] = [];
+  let lastCutAt = -Infinity;
+  for (const cue of sorted) {
+    const at = cueStartSec(cue, fps);
+    if (CUT_SFX_TYPES.includes(cue.type)) {
+      if (at - lastCutAt < minGapSec) continue;
+      lastCutAt = at;
+    }
+    kept.push(cue);
+  }
+  return kept;
 };
 
 const createMulberry32 = (seed: number): (() => number) => {
@@ -57,7 +242,9 @@ export const extractSfxCuesFromCamera = (
     if (score >= thresh && score >= prevScore && score >= nextScore && cur.frame - lastFrame >= minGap) {
       cues.push({
         type: 'whoosh',
-        timeSec: Math.max(0, cur.frame / fps - 0.14),
+        // Peak lands on the spike frame: start half a duration earlier.
+        timeSec: Math.max(0, cur.frame / fps - 0.17),
+        anchorFrame: cur.frame,
         durationSec: 0.34,
         gain: clamp(gain * Math.min(1.2, score / (thresh * 2)), 0.25, 0.9),
         pan: clamp(-cur.vx / 28, -0.75, 0.75),
@@ -70,42 +257,34 @@ export const extractSfxCuesFromCamera = (
 };
 
 /**
- * Synthesize deterministic 48kHz stereo interleaved Float32 samples for all AE foley cues.
+ * Synthesize deterministic 48kHz stereo interleaved Float32 samples for all
+ * AE foley cues. Each cue gets a derived per-cue seed (no fixed seed), and
+ * cues with `anchorFrame` are placed so their peak/attack/end lands on that
+ * frame at `fps`. Music-as-master is the default mix stance (SFX_DEFAULTS):
+ * callers opt into procedural accents explicitly.
  */
 export const synthesizeSfxBuffer = (
   cues: SfxCue[],
   durationSec: number,
   sampleRate = 48000,
-  seed = 1337
+  seed?: number,
+  fps = 60
 ): Float32Array => {
   const totalFrames = Math.max(1, Math.ceil(durationSec * sampleRate));
   const out = new Float32Array(totalFrames * 2);
-  const rnd = createMulberry32(seed);
 
-  for (const cue of cues) {
+  for (let cueIndex = 0; cueIndex < cues.length; cueIndex++) {
+    const cue = cues[cueIndex];
+    // Per-cue seed variation: identical cues no longer sound identical.
+    const rnd = createMulberry32(deriveCueSeed(cue, cueIndex, seed));
     const gain = clamp(cue.gain ?? 0.7, 0, 1.5);
     const pan = clamp(cue.pan ?? 0, -1, 1);
     const leftGain = gain * Math.cos(((pan + 1) * Math.PI) / 4);
     const rightGain = gain * Math.sin(((pan + 1) * Math.PI) / 4);
     const intensity = clamp01(cue.intensity ?? 0.8);
 
-    const defDur =
-      cue.type === 'ui_tap'
-        ? 0.06
-        : cue.type === 'shutter'
-          ? 0.08
-          : cue.type === 'chime'
-            ? 0.45
-            : cue.type === 'impact'
-              ? 0.42
-              : cue.type === 'riser'
-                ? 0.95
-                : cue.type === 'power_down'
-                  ? 0.55
-                  : 0.36;
-
-    const dur = Math.max(0.02, cue.durationSec ?? defDur);
-    const startIdx = Math.max(0, Math.round(cue.timeSec * sampleRate));
+    const dur = cueDurationSec(cue);
+    const startIdx = Math.max(0, Math.round(cueStartSec(cue, fps) * sampleRate));
     const len = Math.min(totalFrames - startIdx, Math.round(dur * sampleRate));
     if (len <= 0) continue;
 
@@ -144,7 +323,7 @@ export const synthesizeSfxBuffer = (
         const body = Math.sin(2 * Math.PI * 1900 * t);
         mono = (noise * 0.65 + body * 0.35) * (env1 + click2 * 0.85);
       } else if (cue.type === 'chime') {
-        const f0 = cue.pitchHz ?? 1046.5; // C6
+        const f0 = cue.pitchHz ?? (cue.key ? chimeFreqForKey(cue.key) : 1046.5); // declared key root, else C6
         const env = Math.sin(Math.PI * Math.min(1, u * 18)) * Math.exp(-u * 5.2);
         mono =
           (Math.sin(2 * Math.PI * f0 * t) * 0.58 +
