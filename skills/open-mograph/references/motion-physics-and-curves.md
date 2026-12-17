@@ -30,7 +30,7 @@ const cardX = evalTrackWithVelocity(f, [
 ```
 
 - **Interior `'continuous'` knots (default)** compute non-uniform Hermite tangents $m_i = (1 - \tau)\cdot \frac{1}{2}\left(\frac{\Delta y_+}{\Delta t_+} + \frac{\Delta y_-}{\Delta t_-}\right)$, guaranteeing left and right velocities match identically.
-- Use `mode: 'stop'` **only** for intentional dramatic freezes on bass drops or critical small-text readability windows.
+- Use `mode: 'stop'` for intentional freezes: bass drops, readability windows, and declared/budgeted holds (dead-air ≤20% runtime). Undeclared stillness still fails QA. Anticipation (pull-back dip ~4% / pre-flash wash 200–300ms before the hit) is authored explicitly — C¹ splines alone erase it.
 - Use `monotone: true` when you want zero overshoot on numbers, progress bars, or container dimensions.
 
 ### Mode B — AE Speed Graph Influence Solver (`aeSpeedBezier`)
@@ -73,6 +73,52 @@ const vOut = handoffExitVelocity(22, -960, 2.2); // px/frame at cut
 
 | Pattern | Overlap / Flow | Intentional Hold / Slow Drift |
 | :--- | :--- | :--- |
-| **Camera tours & UI pans** | Always overlap 65%–84% | Brief beat freeze on heavy sub-drop (`<= 6` frames at 60 fps) |
+| **Camera tours & UI pans** | Always overlap 65%–84% | Declared hold/dead-air within budget; beat freeze on sub-drop |
 | **Dynamic Island / card morphs** | Overlap scale + radius + content fade | Never stop container & text simultaneously |
 | **Small body copy / HUD stats** | Gentle micro-drift (`0.1–0.25 px/f`) | Do not whip-blur unreadable dense paragraphs |
+
+---
+
+## 5. House Motion Tokens (≤9 named curves — use these, invent none)
+
+Snappiness comes from duration, not bounce: transitions 200–400ms expo-out,
+settle 220–500ms, asymmetric landing influence (75–92%; symmetric F9 33% is the
+amateur tell). Frame counts scale with locked fps (Phase 0; default 60).
+
+| Token | cubic-bezier | Duration | Use |
+| :--- | :--- | :--- | :--- |
+| `snap` | `(0.16, 1, 0.3, 1)` | 200–400ms | UI state change, container morph landing |
+| `whip` | `(0.87, 0, 0.13, 1)` | 200–300ms (6–10f) | Whip-pan, ≤1 per 4–5s, hides flip/swap |
+| `pop` | `(0.22, 1.2, 0.36, 1)` | 220–350ms | Spatial pop, overshoot capped (below) |
+| `exit` | `(0.55, 0.055, 0.675, 0.19)` | 150–250ms | Exits accelerate away, no linger |
+| `emphasizedDecel` | `(0.05, 0.7, 0.1, 1)` | 400ms | Large/emphasized entrances |
+| `emphasizedAccel` | `(0.3, 0, 0.8, 0.15)` | 200ms | Emphasized exits |
+| `standard` | `(0.2, 0, 0, 1)` | 300ms | Default small UI move |
+| `standardDecel` | `(0, 0, 0, 1)` | 250ms | Standard entrance |
+| `standardAccel` | `(0.3, 0, 1, 1)` | 200ms | Standard exit |
+
+**Overshoot ≈4% UI default** (pill/note settle 1.04→1.0); 10–15% only as a
+deliberate pop (pin-drop); **never overshoot opacity/colour** (effects springs
+are critically damped). **No elastic default anywhere.**
+
+### Spring presets by intent (`evalSpringTrack`)
+
+| Preset | Damping ζ | Overshoot | Use |
+| :--- | :--- | :--- | :--- |
+| `settle` (default) | ≈0.71 | ≈4% | UI container/pill/banner landing |
+| `pop` (deliberate) | 0.52–0.60 | 10–15% | Single hero pop per act max |
+| `effects` | ≥1.0 | 0% | Opacity, colour, blur — never bounce |
+
+(ζ≈0.52 ⇒ ~15% overshoot is the old generic-bounce default; it is now `pop`-only.)
+
+### Anticipation, stagger, follow-through
+
+- **Anticipation 2–3f** before a hit: pull-back dip ~4% before push-in climax;
+  accent/pre-flash wash ramps in 200–300ms *before* the state change, exits as wipe.
+- **Stagger 40–60ms** per item (word 40–80ms, char 15–35ms), total capped ~400ms;
+  derive from the beat grid, one reveal family per piece.
+- **Follow-through:** secondary elements lag 50–100ms at 30–50% amplitude.
+- **Micro-events are instant cuts** inside morphing pieces (avatar swap on eighth
+  notes, typing 1 char/100ms, keypress on onset) — do not ease them.
+- **Camera:** one rig + one focal length (50mm default); slow push 1.00→1.06–1.12
+  per lyric line; settle before lyric reads; depth-plane parallax 0.3/1.0/1.15/1.6.

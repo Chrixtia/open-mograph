@@ -16,7 +16,7 @@ Headless Linux VMs and CI containers lack `Inter`, `SF Pro`, or `Helvetica`—si
 ## 2. Dynamic Editorial Typography (No Monotonous All-Caps Sans)
 
 Flat uniform sans-serif fade-ups scream template. Studio AE edits create typographic tension through **contrast and live axis motion**:
-- **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic.
+- **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic. **UI-native type is allowed inside authentic app acts** — hierarchy from the container, no serif-italic pairing forced into native UI; type hierarchy may jump 3–6× between acts.
 - **Velocity-Coupled Axes:** Drive `wght` (`100..1000`), `wdth` (`25..151`), and `slnt` (`-10..0`) directly from whip velocity (`computeVelocityFontAxes` / `<VariableKineticText>`) so headlines physically widen and lean into rapid swings.
 - **Scale-Back Slams & Typing:** Mix exponential `<ScaleSlamText>` (`4.4× → 1.0×` with tracking compression), `<CursorTypewriter>` selection sweeps, and `<StrikeSweep>` redactions—never repeat the exact same reveal across consecutive scenes.
 
@@ -27,7 +27,7 @@ Flat uniform sans-serif fade-ups scream template. Studio AE edits create typogra
 Never put developer debug readouts or generic Tailwind dashboards on screen as ad copy unless the user explicitly asked for a telemetry overlay:
 - **Banned Copy:** `STYLE 01 //`, `DRIFT < 0.000 px`, `3D FRUSTUM PARITY`, `C1 HERMITE SPLINE`, `60 FPS LIVE` pill badges, fake audio equalizer bars.
 - **Banned Palettes:** Generic dark-navy `#0F172A` backgrounds saturated with simultaneous electric cyan `#38BDF8` + neon orange `#F97316` gradients.
-- **Studio Standard:** Anchor every edit on a restrained 3–4 value editorial palette—e.g., **Obsidian `#0A0A0C` + Warm Paper `#F5F2EB` + Pure White `#FFFFFF` + ONE Signal Accent (`#FF3B1D` Vermilion or `#2563EB` Cobalt)**—finished with subtle `<FilmGrain opacity={0.03} />`.
+- **Studio Standard:** Anchor every edit on a restrained 3–4 value editorial palette—e.g., **Obsidian `#0A0A0C` + Warm Paper `#F5F2EB` + Pure White `#FFFFFF` + ONE Signal Accent (`#FF3B1D` Vermilion or `#2563EB` Cobalt)**—finished **clean by default: grain OFF, halation OFF** (opt-in only per blueprint/register, e.g. 08 collage), glow keyword/credit-only, shadow void-mode only, no chroma except a 1f glitch hit.
 
 ---
 
@@ -41,7 +41,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ## 5. Continuous Shared-Element Transform Morphs (Hard Ban on Slide/Carousel Cuts)
 
-- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. `validateStoryboard()` automatically rejects `slide-in`, `slide-out`, `slide-left`, `slide-right`, `carousel`, `push-transition`, `wipe-cut`, and `hard-cut` bridges.
+- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. Slide/carousel/push bridges stay banned; **cut punctuation is legal** as budgeted exception (`exceptions.effectHits ≤ 2`): on-beat hard cut into mid-action UI, 1f glitch/flash, whip hiding a flip (grammar §5). Validator enforces the budget/enums, not banned-word regex.
 - **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
   - **Expand / Compress:** Dynamic Island pill (`210×54, r=27`) stretches & recolors directly into a Notification Card (`760×204, r=36`) → iMessage Window (`790×530, r=40`).
   - **Detach & Retarget:** An active child element (e.g., an outgoing blue speech bubble) detaches and morphs position/width/radius/color (`#007AFF → #FFFFFF`) into the next act's Spotlight Search pill while its parent container compresses into a Smart Stack widget.
@@ -54,7 +54,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
   ]);
   return <Stage2D><MorphBox2D box={heroBox}>...</MorphBox2D></Stage2D>;
   ```
-- **No idle holds `> 0.6s` & Seamless Loops:** Match Frame `0` and the final frame to the identical pill/dot geometry on the identical background color.
+- **Holds legal when declared & budgeted:** undeclared idle stillness fails; declared holds/dead-air inside storyboard `exceptions` (dead-air ≤20% runtime, reading hold = words÷3.5s floor 0.8s, container still while text plays) are beats, not failures. Seamless loops: match Frame `0`/final geometry+background (or mask seam with 1–2f flash, ≤2 effect-hits).
 
 ---
 
@@ -62,7 +62,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 Nothing marks a motion edit as "automated template output" faster than seeing the exact same player card, photo frame, or layout shell appear multiple times in one video with only the photo or text swapped.
 
-- **Hard Ban on Re-Mounting Hero Components:** Every act/scene in a video MUST introduce a **unique hero UI surface, visual motif, and compositional architecture**. Never reuse `<MusicCard>`, `<PhotoFrame>`, or `<MessageCard>` across two scenes of the same edit.
+- **1-of-1 by default, repetition legal with new state:** every act introduces a unique hero surface/motif/mechanic. Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal structure when each return carries a new state/mechanic; identical re-mounts with only photo/text swapped (e.g. `<MusicCard>` twice, same state) still fail.
 - **What MAY Be Shared vs. What MUST Be Unique:**
   - **Shared (Engine & Tiny System Atoms Only):** Low-level motion/typography utilities (`<Stage3D>`, `<Layer3D>`, `<FilmGrain>`, `<EditorialHeadline>`, `<OpticsCompensation>`) and tiny OS system chrome (`StatusBar`, `HomeIndicator`, cursor arrow, small vector icons).
   - **Strictly 1-of-1 Per Scene:** The primary focal container, spatial layout, UI surface, and core interaction mechanic (`Act1`: Lock Screen, `Act2`: Photos Editor, `Act3`: iMessage Thread, `Act4`: System Alert → Fullscreen Live Lyrics, `Act5`: Home Screen Smart Stack Grid + Dock, `Act6`: NameDrop Contact Poster).
@@ -79,7 +79,7 @@ Nothing marks a motion edit as "automated template output" faster than seeing th
 Floating a shrunk `1:1` rounded container card inside empty solid/pastel margins looks like an unpolished wireframe mockup rather than a real AE UI edit.
 
 - **Always Research Real App UIs First:** Look up current screenshots/design specs on Google for every app featured (exact headers, nav bars, icons, reaction trays, typography sizes, and hex codes) and render native vector chrome or clean PNG overlay assets rather than simplified placeholder boxes.
-- **Ban Boxy Floating App Cards (Go Full-Bleed Edge-to-Edge):** Fill `100%` of the frame edge-to-edge with authentic OS/app interfaces (or true `1080×2340` inside a `1680×2940` bleed plane for opt-in 3D macro). Never enclose Instagram, Duolingo, Facebook, Discord, YouTube, or X inside floating rounded containers bordered by blank margins.
+- **Two staging modes, never blended accidentally:** (a) **full-bleed** — app UI fills `100%` edge-to-edge (or `1080×2340` in `1680×2940` bleed plane, opt-in 3D macro); never trap apps in floating rounded containers bordered by blank pastel margins. (b) **void** — declared `stagingMode: void`: one system-component hero (pill/widget/dialog) on flat white/grey/black void, 75–90% negative space, soft shadow, never-static drift (3–5% width, ±10–15% scale per ~1s hold). Void is a legal mode, not the banned boxed card.
 - **Mandatory Macro Zoom & Follow-Through Tracking (`evalFollowCamera2D`):** Never leave a UI parked statically at `1.0×`! Stay zoomed (`1.4×–2.6×`) directly on active UI actions—following words left-to-right, tracking snapped chips/reactions/chat lines, and zooming through portals into the next full-bleed app.
 - **Authentic HIG Contrast & Zero 3D `backdropFilter`:** Support genuine Light/Dark hex contrast, diagonal sunlight glints (`<SpecularSweep>`), and 2D blurred wallpaper layers strictly **behind** `<Stage3D>` when using 3D. See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
 
@@ -114,3 +114,22 @@ An aggressive camera pan can accidentally leave a scene's sung lyric **off-scree
   Verify mathematically that every scene's sung lyric / primary headline stays inside those bounds across **BOTH start and end frames** of its musical phrase!
 - **No Unwanted Filler Telemetry/Badges:** Never invent cheesy synthetic overlay tags like `"DETECTED MEMORY · NAME"` or floating lyric badges when authentic OS UI elements (the message bubble, search query, notification banner, translation card, or Spotify Live Lyrics card) can present the copy cleanly in-world.
 
+---
+
+## 11. Reconciled Exceptions & Clean Finish (summary)
+
+Declared in storyboard `exceptions` up front — never excused after the fact:
+
+| Exception | Legal when | Still fails when |
+| :--- | :--- | :--- |
+| Hold / dead-air | Budgeted, dead-air ≤20%, text/audio carries the beat | Undeclared, container+text both frozen |
+| Void staging | `stagingMode: void`, flat void, system hero, drift | Boxed app card in pastel margins |
+| Cropped lyric plane | Declared, line bleeds both edges by design, keyword readable | Accidental clipping, keyword/hero cut |
+| Repetition / reprise | Same hero, new state/mechanic, exact loop or compressed reprise | Identical re-mount, swapped text only |
+| Cut punctuation | ≤2 effect-hits, on-beat, into mid-action | Slide/carousel decks, unbudgeted cuts |
+
+**Clean finish (default):** grade → keyword/credit-only glow → grain OFF, halation OFF
+(opt-in per blueprint/register) → shadow void-mode only → no chroma except 1f glitch.
+Keyword glow may wash the environment (accent wash ramps 200–300ms *before* the hit);
+never glow every word. One accent colour per act/state; acts may alternate
+luminance/saturation extremes deliberately.

@@ -2,22 +2,38 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   AE_EASE,
+  HOUSE_EASE,
+  HOUSE_EASE_NAMES,
+  HOUSE_MOTION,
+  HOUSE_MOTION_TOKENS,
+  HOUSE_SPRING_PRESETS,
+  easeOvershoot,
   evalAnticipation,
   evalMorphBox,
   evalSpringTrack,
   lerpHexColor,
+  springOvershootForZeta,
+  springZeta,
+  staggerDelayMs,
 } from '../src/math.js';
+import {safeSpringPreset} from '../src/curves.js';
 import {evalCameraRig3D} from '../src/camera3d.js';
 import {resolveBlurFilterMode} from '../src/motion-blur.js';
 import {COLOR_GRADES, getColorGradeStyle} from '../src/ae-fx.js';
 import {computeAutoFitFontSize} from '../src/typography.js';
 import {interpolateSvgPath} from '../src/dataviz.js';
 import {verifySceneTimeline, verifyViewportVisibility} from '../src/verifier.js';
-import {validateStoryboard} from '../src/storyboard.js';
+import {readingTimeSec, validateStoryboard, type StoryboardDoc} from '../src/storyboard.js';
 import {
+  SFX_DEFAULTS,
+  capSfxDensity,
+  chimeFreqForKey,
+  cueStartSec,
+  deriveCueSeed,
   encodeWav16Stereo,
   extractSfxCuesFromCamera,
   synthesizeSfxBuffer,
+  validateSfxDensity,
 } from '../src/sfx.js';
 
 test('Analytical spring solver: hits start & settles cleanly with continuous velocity', () => {
@@ -283,3 +299,273 @@ test('evalFollowCamera2D smoothly follows macro zoomed targets with Pure-2D rx=0
   assert.ok(at40.velocity.speed2D > 0.5, `Expected non-zero follow velocity at frame 40, got ${at40.velocity.speed2D}`);
 });
 
+
+// --- Flow plan 2026-12-17: house tokens, storyboard v2, SFX truth ---
+
+test('House motion tokens: nine named curves with Material durations and ~4% UI overshoot', () => {
+  assert.equal(HOUSE_EASE_NAMES.length, 9);
+  for (const name of ['emphasized', 'emphasizedDecelerate', 'emphasizedAccelerate', 'standard', 'standardDecelerate', 'snap', 'whip', 'pop', 'exit'] as const) {
+    assert.ok(HOUSE_EASE[name], `missing house token ${name}`);
+    assert.equal(HOUSE_EASE[name](0), 0);
+    assert.equal(HOUSE_EASE[name](1), 1);
+  }
+  assert.deepEqual([...HOUSE_MOTION_TOKENS.snap.bezier], [0.16, 1, 0.3, 1]);
+  assert.deepEqual([...HOUSE_MOTION_TOKENS.whip.bezier], [0.87, 0, 0.13, 1]);
+  assert.deepEqual([...HOUSE_MOTION_TOKENS.exit.bezier], [0.55, 0.055, 0.675, 0.19]);
+  assert.deepEqual([...HOUSE_MOTION_TOKENS.emphasizedDecelerate.bezier], [0.05, 0.7, 0.1, 1]);
+  // Material duration tokens: emphasized 500/400/200, standard 300/250/200.
+  assert.equal(HOUSE_MOTION_TOKENS.emphasized.durationMs, 500);
+  assert.equal(HOUSE_MOTION_TOKENS.emphasizedDecelerate.durationMs, 400);
+  assert.equal(HOUSE_MOTION_TOKENS.emphasizedAccelerate.durationMs, 200);
+  assert.equal(HOUSE_MOTION_TOKENS.standard.durationMs, 300);
+  assert.equal(HOUSE_MOTION_TOKENS.standardDecelerate.durationMs, 250);
+  // Expo-out transitions live in the 200-400ms window.
+  assert.ok(HOUSE_MOTION_TOKENS.snap.durationMs >= 200 && HOUSE_MOTION_TOKENS.snap.durationMs <= 400);
+  // Overshoot constants: UI ~4%, deliberate pop 10-15%, never opacity/colour.
+  assert.equal(HOUSE_MOTION.overshoot.ui, 0.04);
+  assert.ok(HOUSE_MOTION.overshoot.popMin >= 0.1 && HOUSE_MOTION.overshoot.popMax <= 0.15);
+  assert.ok(HOUSE_MOTION.overshoot.neverOn.includes('opacity'));
+  assert.equal(easeOvershoot(HOUSE_EASE.emphasizedDecelerate), 0);
+  const popOvershoot = easeOvershoot(HOUSE_EASE.pop);
+  assert.ok(popOvershoot > 0.03 && popOvershoot < 0.09, `pop curve overshoot ${popOvershoot}`);
+  // Anticipation / stagger / follow-through constants.
+  assert.equal(HOUSE_MOTION.anticipation.framesMin, 2);
+  assert.equal(HOUSE_MOTION.anticipation.framesMax, 3);
+  assert.ok(HOUSE_MOTION.anticipation.preFlashMsMin >= 200 && HOUSE_MOTION.anticipation.preFlashMsMax <= 300);
+  assert.equal(staggerDelayMs(0), 0);
+  assert.equal(staggerDelayMs(3), 150);
+  assert.equal(staggerDelayMs(100), 400); // capped
+  assert.ok(HOUSE_MOTION.followThrough.lagMs >= 50 && HOUSE_MOTION.followThrough.lagMs <= 100);
+  assert.equal(HOUSE_MOTION.defaultFps, 60);
+});
+
+test('Spring presets by intent: ui default settles at ~4% overshoot, not ~15%', () => {
+  const ui = HOUSE_SPRING_PRESETS.ui;
+  assert.ok(Math.abs(ui.overshoot - 0.04) < 1e-9);
+  assert.ok(Math.abs(springZeta(ui) - ui.zeta) < 1e-9);
+  assert.ok(Math.abs(springOvershootForZeta(ui.zeta) - 0.04) < 1e-6);
+  assert.ok(HOUSE_SPRING_PRESETS.pop.overshoot >= 0.1 && HOUSE_SPRING_PRESETS.pop.overshoot <= 0.15);
+  assert.ok(HOUSE_SPRING_PRESETS.gentle.overshoot < 0.02);
+
+  // Default evalSpringTrack (no config) now peaks ~4% past target.
+  const track = [
+    {frame: 0, value: 0},
+    {frame: 1, value: 1},
+  ];
+  let peak = 0;
+  for (let f = 0; f <= 240; f++) peak = Math.max(peak, evalSpringTrack(f, track).value);
+  assert.ok(peak > 1.02 && peak < 1.06, `default spring peak ${peak}, expected ~1.04`);
+
+  // safeSpringPreset ui behaves the same way through the Remotion wrapper.
+  let presetPeak = 0;
+  for (let f = 0; f <= 240; f++) presetPeak = Math.max(presetPeak, safeSpringPreset(f, 0, 60, 'ui'));
+  assert.ok(presetPeak > 1.0 && presetPeak < 1.08, `safeSpringPreset ui peak ${presetPeak}`);
+});
+
+const referenceStyleBoard = (): StoryboardDoc => ({
+  title: 'Reference Style AE Edit',
+  fps: 60,
+  width: 1080,
+  height: 1080,
+  durationInFrames: 720,
+  styleId: '01-os-bento-ui',
+  palette: {core: ['#FFFFFF', '#0A0A0C'], accent: '#FF3B1D'},
+  brief: {
+    canvas: '1:1',
+    fps: 60,
+    durationSec: 12,
+    loopBeats: 16,
+    motionBudget: 'burst-hold',
+    register: 'clean-ui',
+  },
+  references: [
+    {id: 'ref-pill', kind: 'video', source: 'reference edit 2'},
+    {id: 'ref-void', kind: 'video', source: 'reference edit 5'},
+  ],
+  scenes: [
+    {
+      id: 's1-pill',
+      startFrame: 0,
+      durationInFrames: 180,
+      heroSurface: 'music-pill',
+      interactionMechanic: 'pill-expand',
+      lyricOrHeadline: 'two words here now',
+      stagingMode: 'fullBleed',
+      semanticMap: {'two words': 'music app pill'},
+      revealLevel: 'word',
+      camera: {subject: 'music-pill', zoomRange: [1.4, 2.6], moveType: 'follow'},
+      easing: 'snap',
+      refs: ['ref-pill'],
+      accentColor: '#FF3B1D',
+      wordCues: [
+        {word: 'two', startSec: 0.1, endSec: 0.35},
+        {word: 'words', startSec: 0.4, endSec: 0.7},
+        {word: 'here', startSec: 0.75, endSec: 1.0},
+        {word: 'now', startSec: 1.05, endSec: 1.35},
+      ],
+      audioCues: [{type: 'ui_tap', anchorFrame: 30}],
+      bridgeOut: 'morph pill into void card',
+    },
+    {
+      id: 's2-void-swap',
+      startFrame: 180,
+      durationInFrames: 180,
+      // Repeated hero, legal: new declared state (void staging + semanticMap).
+      heroSurface: 'music-pill',
+      interactionMechanic: 'swap-series',
+      stagingMode: 'void',
+      semanticMap: {'here now': 'floating void card'},
+      revealLevel: 'swap',
+      easing: 'pop',
+      fx: ['flash'],
+      refs: ['ref-void'],
+      maxHoldFrames: 72,
+      exceptions: {effectHits: 1, deadAirSec: 1.2},
+      wordCues: [{word: 'now', startSec: 0.2, endSec: 0.45}],
+      bridgeOut: 'hard-cut on beat into crash screen',
+    },
+    {
+      id: 's3-crash-hold',
+      startFrame: 360,
+      durationInFrames: 360,
+      heroSurface: 'crash-screen',
+      interactionMechanic: 'counter-hold',
+      stagingMode: 'void',
+      easing: 'standardDecelerate',
+      refs: ['ref-void'],
+      maxHoldFrames: 120,
+      exceptions: {deadAirSec: 1.0, holdBudget: 2, staticEnding: true},
+      bridgeOut: 'loop seam morph back to pill',
+    },
+  ],
+});
+
+test('Storyboard v2: reference-style board (void staging, hard-cut exception, dead-air in budget, refs, wordCues) passes', () => {
+  const res = validateStoryboard(referenceStyleBoard());
+  assert.equal(res.valid, true, res.errors.join('; '));
+});
+
+test('Storyboard v2: over-budget effect-hits and dead-air fail', () => {
+  const hits = referenceStyleBoard();
+  hits.scenes[0].exceptions = {effectHits: 2};
+  hits.scenes[1].exceptions = {effectHits: 1, deadAirSec: 1.2};
+  const hitsRes = validateStoryboard(hits);
+  assert.equal(hitsRes.valid, false);
+  assert.ok(hitsRes.errors.some((e) => e.includes('Effect-hit budget')));
+
+  const dead = referenceStyleBoard();
+  dead.scenes[1].exceptions = {effectHits: 1, deadAirSec: 1.8};
+  dead.scenes[2].exceptions = {deadAirSec: 1.0, holdBudget: 2, staticEnding: true};
+  const deadRes = validateStoryboard(dead); // 2.8s > 20% of 12s
+  assert.equal(deadRes.valid, false);
+  assert.ok(deadRes.errors.some((e) => e.includes('Dead-air budget')));
+});
+
+test('Storyboard v2: reading-time, unknown ref and unknown easing fail', () => {
+  assert.ok(Math.abs(readingTimeSec('one two three four five six seven') - 2) < 1e-9);
+  assert.equal(readingTimeSec('now'), 0.8); // floor
+
+  const rushed = referenceStyleBoard();
+  rushed.scenes[0].lyricOrHeadline = 'one two three four five six seven eight nine ten eleven';
+  rushed.scenes[0].durationInFrames = 90; // 1.5s for 11 words (needs ~3.14s)
+  const rushedRes = validateStoryboard(rushed);
+  assert.equal(rushedRes.valid, false);
+  assert.ok(rushedRes.errors.some((e) => e.includes('Reading-time')));
+
+  const badRef = referenceStyleBoard();
+  badRef.scenes[0].refs = ['ref-does-not-exist'];
+  const badRefRes = validateStoryboard(badRef);
+  assert.equal(badRefRes.valid, false);
+  assert.ok(badRefRes.errors.some((e) => e.includes('Unknown reference id')));
+
+  const badEase = referenceStyleBoard();
+  badEase.scenes[0].easing = 'elastic-bounce' as never;
+  const badEaseRes = validateStoryboard(badEase);
+  assert.equal(badEaseRes.valid, false);
+  assert.ok(badEaseRes.errors.some((e) => e.includes('Unknown easing token')));
+
+  const badCues = referenceStyleBoard();
+  badCues.scenes[0].wordCues = [
+    {word: 'late', startSec: 2.9, endSec: 3.4}, // ends outside the 3s scene
+    {word: 'early', startSec: 0.1, endSec: 0.3}, // out of order
+  ];
+  const badCueRes = validateStoryboard(badCues);
+  assert.equal(badCueRes.valid, false);
+  assert.ok(badCueRes.errors.some((e) => e.includes('wordCue')));
+});
+
+test('Storyboard v2: old-style board still passes, and hard-cut is budgeted not banned', () => {
+  const oldStyle = validateStoryboard({
+    title: 'Legacy Board',
+    fps: 60,
+    width: 1080,
+    height: 1080,
+    durationInFrames: 240,
+    styleId: '01-os-bento-ui',
+    palette: {core: ['#FFFFFF', '#000000'], accent: '#007AFF'},
+    scenes: [
+      {id: 's1', startFrame: 0, durationInFrames: 120, heroSurface: 'lock-screen', interactionMechanic: 'pill-expand', bridgeOut: 'hard-cut on beat to messages'},
+      {id: 's2', startFrame: 120, durationInFrames: 120, heroSurface: 'messages', interactionMechanic: 'tapback-heart', bridgeOut: 'morph pill loop'},
+    ],
+  });
+  assert.equal(oldStyle.valid, true, oldStyle.errors.join('; '));
+  assert.ok(oldStyle.warnings.some((w) => w.includes('effectHits')));
+});
+
+test('SFX truth: per-cue seeds, anchor placement, density cap, chime key, music-as-master', () => {
+  const whoosh = {type: 'whoosh' as const, timeSec: 0, durationSec: 0.34, gain: 0.7};
+  assert.notEqual(deriveCueSeed(whoosh, 0), deriveCueSeed(whoosh, 1));
+  assert.equal(deriveCueSeed(whoosh, 0), deriveCueSeed(whoosh, 0)); // deterministic
+
+  // Identical whooshes at different times no longer synthesize identically.
+  const buf = synthesizeSfxBuffer(
+    [
+      {type: 'whoosh', timeSec: 0, durationSec: 0.3, gain: 0.7, pan: 0},
+      {type: 'whoosh', timeSec: 1, durationSec: 0.3, gain: 0.7, pan: 0},
+    ],
+    2,
+    48000
+  );
+  const seg = (startSec: number) => buf.slice(startSec * 48000 * 2, (startSec + 0.3) * 48000 * 2);
+  assert.notDeepEqual([...seg(0).slice(0, 200)], [...seg(1).slice(0, 200)]);
+  const bufAgain = synthesizeSfxBuffer(
+    [
+      {type: 'whoosh', timeSec: 0, durationSec: 0.3, gain: 0.7, pan: 0},
+      {type: 'whoosh', timeSec: 1, durationSec: 0.3, gain: 0.7, pan: 0},
+    ],
+    2,
+    48000
+  );
+  assert.deepEqual([...bufAgain.slice(0, 200)], [...buf.slice(0, 200)]);
+
+  // Anchor placement: whoosh peak / riser end / impact attack on the frame.
+  assert.ok(Math.abs(cueStartSec({type: 'whoosh', timeSec: 99, anchorFrame: 120, durationSec: 0.34}, 60) - 1.83) < 1e-9);
+  assert.ok(Math.abs(cueStartSec({type: 'riser', timeSec: 99, anchorFrame: 120, durationSec: 0.95}, 60) - 1.05) < 1e-9);
+  assert.equal(cueStartSec({type: 'impact', timeSec: 99, anchorFrame: 120}, 60), 2);
+  assert.equal(cueStartSec({type: 'impact', timeSec: 0.5}, 60), 0.5); // legacy path
+
+  // Density: at most 1 cut SFX per 4-5s; non-cut cues pass through.
+  const dense = [
+    {type: 'whoosh' as const, timeSec: 0},
+    {type: 'whoosh' as const, timeSec: 2},
+    {type: 'ui_tap' as const, timeSec: 2.1},
+    {type: 'impact' as const, timeSec: 5},
+    {type: 'whoosh' as const, timeSec: 9},
+  ];
+  assert.equal(validateSfxDensity(dense).ok, false);
+  const capped = capSfxDensity(dense);
+  assert.deepEqual(capped.map((c) => `${c.type}@${c.timeSec}`), ['whoosh@0', 'ui_tap@2.1', 'impact@5']);
+  assert.equal(validateSfxDensity(capped).ok, true);
+
+  // Chime from declared key; C preserves the legacy C6.
+  assert.ok(Math.abs(chimeFreqForKey('C') - 1046.5) < 0.1);
+  assert.ok(Math.abs(chimeFreqForKey('A minor') - 1760) < 0.1);
+  assert.ok(chimeFreqForKey('Eb major') > chimeFreqForKey('C'));
+  assert.throws(() => chimeFreqForKey('H major'));
+
+  // Music-as-master defaults with ducking parameters exported.
+  assert.equal(SFX_DEFAULTS.musicAsMaster, true);
+  assert.equal(SFX_DEFAULTS.mode, 'music-as-master');
+  assert.ok(SFX_DEFAULTS.ducking.reductionDb >= -10 && SFX_DEFAULTS.ducking.reductionDb <= -6);
+  assert.ok(SFX_DEFAULTS.density.minGapSec >= 4 && SFX_DEFAULTS.density.minGapSec <= 5);
+});

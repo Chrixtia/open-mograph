@@ -4,8 +4,8 @@ export const description = 'Create, validate, render, and QA benchmark studio-gr
 export const steps = [
   '1. Validate or scaffold project via npx open-mograph init <dir> --template <type> or validate-storyboard storyboard.json.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
-  '3. Generate stereo procedural foley via npx open-mograph sfx cues.json out/sfx.wav.',
-  '4. Render preflight stills via npx open-mograph preflight src/index.ts MainComp storyboard.json and inspect grid.',
-  '5. Render chunked H.264 MP4 via npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto.',
-  '6. Run strict benchmark gate via npx open-mograph benchmark out/final.mp4 --strict (Score >= 80/100).',
+  '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
+  '4. Author under house constants; anchored music-as-master SFX via npx open-mograph sfx only where cued.',
+  '5. Gate 2: half-scale full-fps draft, full-watch with notes, max 3 rounds.',
+  '6. Render final once (--gl=auto --chunks=auto); truthful QA by motion-budget profile + full watch (metrics fail, never pass alone).',
 ];

@@ -2,7 +2,7 @@
 
 Inspired by Apple Dynamic Island product films, authentic iOS 17/18 system workflows, and macOS tilted 3D UI edits.
 
-> **1-of-1 OS Surface Rule:** Never reuse the same UI container across two scenes in one edit (e.g., never repeat a Music card in Act 1 and Act 6, or reuse a generic Photo card across multiple acts). Every scene must showcase a **distinct native OS app or system surface**.
+> **1-of-1 OS Surface Rule:** Every scene showcases a **distinct native OS app or system surface**; repeating a hero is legal only as loop/reprise with a **new state/mechanic** (Mandate 5), never an identical re-mount.
 
 ---
 
@@ -12,7 +12,7 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 - **iOS Light Mode Tokens:** Canvas `#FFFFFF` / Grouped `#F2F2F7`, Bubble Grey `#E9E9EB`, System Blue `#007AFF`, Red `#FF3B30`, Green `#34C759`, Orange `#FF9500`.
 - **iOS Dark Mode Tokens:** Canvas `#000000`, Elevated `#1C1C1E` / `#2C2C2E`, System Blue `#0A84FF`, Red `#FF453A`, Photos Dial Yellow `#FFD60A`, Pink Tapback `#FF2D55`, Hairline `1px solid rgba(255,255,255,0.16)`.
-- **Typography:** Bundled `Inter Variable` + `Roboto Flex Variable` (`letter-spacing: -0.025em`) paired with `Instrument Serif` Italic for editorial emphasis (`<CursorTypewriter highlightWord="..." />`).
+- **Typography:** Bundled `Inter Variable` + `Roboto Flex Variable` (`letter-spacing: -0.025em`); **UI-native type inside app acts** (hierarchy from container, no forced serif pairing), `Instrument Serif` Italic only for editorial emphasis outside native UI (`<CursorTypewriter highlightWord="..." />`).
 - **Depth & CPU-Safe Frosted Glass:** Tilt hero 3D planes (`rx: 6–14°`, `ry: -14–16°`) inside `<Stage3D>` with `<SpecularSweep>`. **Crucial VM Performance Rule:** NEVER apply `backdropFilter: blur(...)` inside CSS 3D `preserve-3d`; instead place a 2D blurred wallpaper `<Img>` or animated mesh layer **behind** `<Stage3D>`, and render translucent frosted glass fills (`rgba(..., 0.72–0.88)`) + crisp `1px` specular inner bevels inside the 3D tree.
 
 ---
@@ -22,7 +22,7 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 When creating **Pure 2D** UI or social-app edits without perspective skew, stay **strictly orthographic (`0°` 3D tilt)** while driving full-screen macro camera travel:
 
 1. **Always Google-Verify Real App References First:** Look up exact current layouts, top/bottom nav bars, reaction pills, icons, and brand hex codes (`Instagram`, `Duolingo #131F24/#58CC02`, `Facebook #F0F2F5/#1877F2`, `Discord #313338/#5865F2`, `YouTube #0F0F0F/#FF0000`, `X #000000/#1D9BF0`) before authoring—plus crisp vector SVG icons or overlay PNGs so UIs look native.
-2. **Full-Bleed Native Screens (Ban Floating Boxed Cards):** NEVER trap an app UI inside a rounded `820×820` floating container card floating over blank pastel margins! Every app act MUST fill `100%` of the viewport edge-to-edge (at native mobile/web canvas density) so camera motion glides directly inside the real interface.
+2. **Full-Bleed Native Screens (Ban Floating Boxed Cards):** NEVER trap an app UI inside a rounded `820×820` floating container card floating over blank pastel margins! Every app act MUST fill `100%` of the viewport edge-to-edge (at native mobile/web canvas density) so camera motion glides directly inside the real interface. *(Sole exception: the parameterised floating-on-void staging mode in [reference-ae-edit-grammar](../reference-ae-edit-grammar.md) §2 — flat void, system-component hero, never-static drift.)*
 3. **Mandatory Subject-Follow Macro Camera (`evalFollowCamera2D`):** Never leave the camera parked at static `1.0×`! Stay macro-zoomed (`1.4×–2.6×`) directly on active elements—panning left-to-right across newly typed lyrics or Duolingo chips, diving onto double-tap hearts / Subscribe buttons / Reaction popovers—and zooming (`2.5×–3.0×`) through UI portals cleanly into the next full-bleed app inside `<Stage2D>`.
 4. **Zero Perspective Skew & Zero Slide Cuts:** Zero `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or horizontal slide cuts; use `evalMorphBox` / `lerpHexColor` for sub-element detach/split/merge transitions (`1 → N`, `N → 1`).
 
@@ -84,7 +84,7 @@ When building an OS/app scene, implement genuine platform anatomy—never generi
 ---
 
 ## FX Stack & Anti-Patterns
-- **FX Stack:** 2D blurred wallpaper backdrop + `<TallPhoneCanvas>` inside `<Stage3D velocityBlur>` + raised `<Layer3D>` focal planes + `<SpecularSweep>` + `<CursorTypewriter>` + `<OpticsCompensation>` + `<FilmGrain opacity={0.03} />`.
-- **Avoid:** Shrinking phones into boxed `1:1`/iPad cards inside empty margins, `marginTop: 'auto'` voids on `2340px` flex columns, scrolling hero lyrics off-screen mid-beat, uniform unblurred density across 16 icons/keyboards, `backdropFilter: blur()` inside `preserve-3d`, and dead `> 0.6s` holds.
+- **FX Stack (clean finish default):** 2D blurred wallpaper backdrop + `<TallPhoneCanvas>` inside `<Stage3D velocityBlur>` + raised `<Layer3D>` focal planes + `<SpecularSweep>` + `<CursorTypewriter>` + `<OpticsCompensation>`. **Grain OFF, halation OFF** (opt-in only), glow keyword-only, shadow void-mode only. House constants: ≤9 named curves, ≈4% overshoot, anticipation/stagger per [motion-physics](../motion-physics-and-curves.md); SFX music-as-master, anchored accents only.
+- **Avoid:** Shrinking phones into boxed `1:1`/iPad cards inside empty margins, `marginTop: 'auto'` voids on `2340px` flex columns, scrolling hero lyrics off-screen mid-beat, uniform unblurred density across 16 icons/keyboards, `backdropFilter: blur()` inside `preserve-3d`, undeclared dead holds (declared/budgeted holds and void staging are legal — Mandates 1/8), and grain/halation left on by default.
 
 
