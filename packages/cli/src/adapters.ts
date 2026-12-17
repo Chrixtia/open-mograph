@@ -148,6 +148,7 @@ const AGENT_CORE_DIRECTIVES = `# open-mograph — After Effects Motion Graphics 
 5. **Storyboard IR, Programmatic Verification & Procedural SFX:** Author \`storyboard.json\`, validate with \`open-mograph validate-storyboard\`, verify bounds with \`verifyViewportVisibility\`, add camera-synced stereo foley via \`sfx.ts\` / \`open-mograph sfx\`, run dual-timestamp \`preflight\` stills, and gate every final MP4 on \`open-mograph benchmark --strict\` (Score >= 80/100, 0 dead stops, 0 black flashes, 0 edge bleeds).
 6. **Zero Slide-Cut / Carousel Deck Transitions (Always Morph Smoothly):** NEVER slide scenes off left/right like PowerPoint slides or hard-cut between disjoint \`<Sequence>\` layouts. Transform physical containers smoothly across acts using \`evalMorphBox\` / \`<MorphBox2D>\` / \`<Stage2D>\` (Pure 2D flat HIG) or locked optical portals—expanding, color-morphing, splitting (\`1 -> N\`), and merging (\`N -> 1\`) cleanly into the closing loop.
 7. **Google-Verified Full-Bleed UI & Macro Follow Camera (\`evalFollowCamera2D\`):** Always verify real current app UIs, icons, and brand hex tokens via Google references first. Render apps **full-bleed** edge-to-edge (ban floating boxed mockup cards in pastel margins), stay macro-zoomed (\`1.4x–2.6x\`) tracking active typing, taps, chips, and reactions via \`evalFollowCamera2D\`, and use authentic vector or overlay images.
+8. **Default Canvas \`1:1\` (\`1080x1080\`):** Unless the user, platform, or a named template/blueprint specifies otherwise (e.g. \`9:16\` Shorts/Reels, \`16:9\` repo launch), author every composition, storyboard, scaffold, and Single-HTML canvas square \`1:1\`, \`1080x1080\` by default.
 
 ## Style Blueprints & Skills
 
@@ -331,7 +332,7 @@ You are an After Effects–grade motion graphics director building videos with *
 5. **Bundled Variable Fonts & <AutoFitText>:** Bundle \`@fontsource-variable/*\` + \`@fontsource/instrument-serif\`, call \`useWaitForFonts()\`, pair grotesque + italic serif (\`<EditorialHeadline>\`), and prevent clipping with \`<AutoFitText>\`.
 6. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
 7. **Ban AI-Slop:** No debug HUDs (\`STYLE 01 //\`, \`60 FPS LIVE\`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + \`<FilmGrain />\`. Never put \`backdropFilter\` inside CSS \`preserve-3d\`.
-8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via \`evalFollowCamera2D\` / \`<Stage2D>\` (or \`1080x2340\` \`<Layer3D z > 0>\` for 3D macro).
+8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via \`evalFollowCamera2D\` / \`<Stage2D>\`. Default canvas is **1:1 (1080x1080)** unless the user/platform/template specifies otherwise (9:16 Shorts, 16:9 launch).
 9. **Lyric/Headline Lock & Procedural SFX:** Verify bounds via \`verifyViewportVisibility()\` and add camera-synced \`whoosh\`, \`ui_tap\`, \`impact\`, and \`chime\` SFX (\`sfx.ts\` / \`open-mograph sfx\`).
 10. **Quality Gate:** Run \`open-mograph validate-storyboard\`, \`open-mograph preflight\`, and \`open-mograph benchmark --strict\` (Score >= 80/100, 0 dead stops/flashes/edge bleeds).
 
@@ -384,13 +385,13 @@ Save or render this single-file HTML pattern whenever no Node/Remotion terminal 
 <!doctype html>
 <html>
 <body style="margin:0;background:#0a0a0c;display:grid;place-items:center;height:100vh">
-  <canvas id="c" style="max-width:100%;aspect-ratio:16/9"></canvas>
+  <canvas id="c" style="max-width:100%;aspect-ratio:1/1"></canvas>
   <script src="https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js"></script>
   <script>
     const om = window.OpenMograph;
     om.createMotionStage({
       canvas: document.getElementById('c'),
-      width: 1280, height: 720, fps: 60, durationInFrames: 300,
+      width: 1080, height: 1080, fps: 60, durationInFrames: 300,
       sfxCues: [{frame: 1, type: 'impact'}, {frame: 80, type: 'whoosh'}],
       renderFrame: (ctx, f, {width, height}) => {
         const cam = om.evalCameraRig3D(f, [

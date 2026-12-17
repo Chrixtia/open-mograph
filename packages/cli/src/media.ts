@@ -445,9 +445,9 @@ export const scaffoldProject = (
   }
 
   const isVertical = template === 'shorts';
-  const isSquare = template === 'os-macro';
-  const width = isVertical ? 1080 : isSquare ? 1080 : 1280;
-  const height = isVertical ? 1920 : isSquare ? 1080 : 720;
+  // Default canvas is 1:1 (1080x1080); only the shorts template opts into 9:16.
+  const width = 1080;
+  const height = isVertical ? 1920 : 1080;
 
   const pkg = {
     name: path.basename(abs),

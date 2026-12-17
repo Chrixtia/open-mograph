@@ -7,6 +7,8 @@
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-5%20Published-FF3B1D)](./skills)
 [![QA Benchmark](https://img.shields.io/badge/QA%20Benchmark-98%2F100%20PASS-16A34A)](#verified-benchmark-scoreboard)
 
+**Default canvas: `1:1` (`1080×1080`)** unless the user, platform, or a named template specifies otherwise (e.g. `9:16` Shorts/Reels, `16:9` repo launch).
+
 `open-mograph` turns any AI coding assistant, MCP bot, or browser artifact model into an After Effects motion studio—replacing flat slides and dead-stop AI templates with **C¹ through-velocity splines & analytical springs**, **exponential `< 0.01 px` locked optical zoom**, **3-tier axis-snapped velocity blur**, **elevated `Layer3D` shallow-DOF rack focus**, **procedural 48 kHz stereo foley (`whoosh`, `impact`, `ui_tap`, `chime`)**, **declarative Storyboard IR verification**, and an **anti-PowerPoint `0–100` benchmark gate**.
 
 <p align="center">

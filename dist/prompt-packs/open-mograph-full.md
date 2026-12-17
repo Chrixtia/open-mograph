@@ -10,7 +10,7 @@ You are an After Effects–grade motion graphics director building videos with *
 5. **Bundled Variable Fonts & <AutoFitText>:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, call `useWaitForFonts()`, pair grotesque + italic serif (`<EditorialHeadline>`), and prevent clipping with `<AutoFitText>`.
 6. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
 7. **Ban AI-Slop:** No debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + `<FilmGrain />`. Never put `backdropFilter` inside CSS `preserve-3d`.
-8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via `evalFollowCamera2D` / `<Stage2D>` (or `1080x2340` `<Layer3D z > 0>` for 3D macro).
+8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via `evalFollowCamera2D` / `<Stage2D>`. Default canvas is **1:1 (1080x1080)** unless the user/platform/template specifies otherwise (9:16 Shorts, 16:9 launch).
 9. **Lyric/Headline Lock & Procedural SFX:** Verify bounds via `verifyViewportVisibility()` and add camera-synced `whoosh`, `ui_tap`, `impact`, and `chime` SFX (`sfx.ts` / `open-mograph sfx`).
 10. **Quality Gate:** Run `open-mograph validate-storyboard`, `open-mograph preflight`, and `open-mograph benchmark --strict` (Score >= 80/100, 0 dead stops/flashes/edge bleeds).
 
@@ -68,6 +68,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 6. **Procedural SFX + Strict `0–100` QA:** Auto-extract whip `whoosh`, `ui_tap`, `impact`, and `chime` WAVs via `sfx.ts` / `open-mograph sfx`, inspect dual-timestamp `preflight` stills, and pass `open-mograph benchmark --strict` (`Score >= 80/100`).
 7. **Continuous Transform Morphs (Hard Ban on Slide/Carousel Cuts):** Never slide/wipe/hard-cut disjoint screens like PowerPoint slides. Always transform shared physical containers smoothly from Scene A into Scene B (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>` for Pure 2D, or locked optical portals; split `1→N` / merge `N→1`).
 8. **Google-Verified Full-Bleed UI & Macro Follow Camera (`evalFollowCamera2D`):** Always research real current app layouts, SVG/image icons, and colors on Google before building any UI scene. Render apps **full-bleed** edge-to-edge (ban boxed floating cards surrounded by blank pastel margins), stay macro-zoomed (`1.4×–2.6×`) following each active word, chip, reaction, or scrubber via `evalFollowCamera2D`, and use crisp vector/overlay images where authentic.
+9. **Default Canvas `1:1` (`1080×1080`):** Unless the user, platform, or a named template/blueprint specifies otherwise (e.g. `9:16` Shorts/Reels, `16:9` repo launch), author every composition, storyboard, scaffold, and Single-HTML canvas at a square `1:1` aspect ratio, `1080×1080` by default.
 
 ---
 
@@ -992,13 +993,13 @@ Save or render this single-file HTML pattern whenever no Node/Remotion terminal 
 <!doctype html>
 <html>
 <body style="margin:0;background:#0a0a0c;display:grid;place-items:center;height:100vh">
-  <canvas id="c" style="max-width:100%;aspect-ratio:16/9"></canvas>
+  <canvas id="c" style="max-width:100%;aspect-ratio:1/1"></canvas>
   <script src="https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js"></script>
   <script>
     const om = window.OpenMograph;
     om.createMotionStage({
       canvas: document.getElementById('c'),
-      width: 1280, height: 720, fps: 60, durationInFrames: 300,
+      width: 1080, height: 1080, fps: 60, durationInFrames: 300,
       sfxCues: [{frame: 1, type: 'impact'}, {frame: 80, type: 'whoosh'}],
       renderFrame: (ctx, f, {width, height}) => {
         const cam = om.evalCameraRig3D(f, [
