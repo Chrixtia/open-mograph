@@ -23,12 +23,16 @@ import {
 import {
   computeDirectionalBlurParams,
   evalCameraRig3D,
+  evalFollowCamera2D,
   evalLockedOpticalZoom,
   projectWorldToScreen,
   type CameraState3D,
   type CameraVelocity3D,
+  type FollowTarget2D,
 } from '@open-mograph/engine/camera3d';
 import {verifyViewportVisibility} from '@open-mograph/engine/verifier';
+
+export type {FollowTarget2D};
 
 export {
   AE_EASE,
@@ -53,6 +57,7 @@ export {
   sec,
   computeDirectionalBlurParams,
   evalCameraRig3D,
+  evalFollowCamera2D,
   evalLockedOpticalZoom,
   projectWorldToScreen,
   verifyViewportVisibility,

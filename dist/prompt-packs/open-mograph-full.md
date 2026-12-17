@@ -10,7 +10,7 @@ You are an After Effects–grade motion graphics director building videos with *
 5. **Bundled Variable Fonts & <AutoFitText>:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, call `useWaitForFonts()`, pair grotesque + italic serif (`<EditorialHeadline>`), and prevent clipping with `<AutoFitText>`.
 6. **1-of-1 Scene Uniqueness:** Never reuse the same hero card/container across scenes by swapping photos/text. Give every act a distinct surface & interaction mechanic.
 7. **Ban AI-Slop:** No debug HUDs (`STYLE 01 //`, `60 FPS LIVE`), no dark-navy+cyan+orange palettes. Stick to <= 4 core colors + 1 accent + `<FilmGrain />`. Never put `backdropFilter` inside CSS `preserve-3d`.
-8. **Pure 2D Morph or Opt-In 3D Macro:** Use flat `0°` `<Stage2D>` + `<MorphBox2D>` for crisp 2D OS/UI morphs, or `1080x2340` tall phone `<Layer3D z > 0>` over blurred chrome (`blur(2.5-6px)`) for 3D macro.
+8. **Full-Bleed UI & Macro Follow Camera:** Google-verify real app UIs/icons first; render full-bleed edge-to-edge (ban floating cards on pastel margins) and track actions zoomed (1.4x–2.6x) via `evalFollowCamera2D` / `<Stage2D>` (or `1080x2340` `<Layer3D z > 0>` for 3D macro).
 9. **Lyric/Headline Lock & Procedural SFX:** Verify bounds via `verifyViewportVisibility()` and add camera-synced `whoosh`, `ui_tap`, `impact`, and `chime` SFX (`sfx.ts` / `open-mograph sfx`).
 10. **Quality Gate:** Run `open-mograph validate-storyboard`, `open-mograph preflight`, and `open-mograph benchmark --strict` (Score >= 80/100, 0 dead stops/flashes/edge bleeds).
 
@@ -67,6 +67,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 5. **Zero Repeatable Hero Components (1-of-1 Scene Rule):** Every act must introduce a unique `heroSurface` and `interactionMechanic` enforced via `storyboard.json` + `open-mograph validate-storyboard`.
 6. **Procedural SFX + Strict `0–100` QA:** Auto-extract whip `whoosh`, `ui_tap`, `impact`, and `chime` WAVs via `sfx.ts` / `open-mograph sfx`, inspect dual-timestamp `preflight` stills, and pass `open-mograph benchmark --strict` (`Score >= 80/100`).
 7. **Continuous Transform Morphs (Hard Ban on Slide/Carousel Cuts):** Never slide/wipe/hard-cut disjoint screens like PowerPoint slides. Always transform shared physical containers smoothly from Scene A into Scene B (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>` for Pure 2D, or locked optical portals; split `1→N` / merge `N→1`).
+8. **Google-Verified Full-Bleed UI & Macro Follow Camera (`evalFollowCamera2D`):** Always research real current app layouts, SVG/image icons, and colors on Google before building any UI scene. Render apps **full-bleed** edge-to-edge (ban boxed floating cards surrounded by blank pastel margins), stay macro-zoomed (`1.4×–2.6×`) following each active word, chip, reaction, or scrubber via `evalFollowCamera2D`, and use crisp vector/overlay images where authentic.
 
 ---
 
@@ -83,7 +84,7 @@ npx open-mograph validate-storyboard storyboard.json
 
 | Use Case | Stack / Blueprint | Reference |
 | :--- | :--- | :--- |
-| **OS / iPhone Morph & Macro** | Pure-2D `Stage2D` + `MorphBox2D` *(or opt-in `Stage3D`)* | [01-os-bento-ui](./references/styles/01-os-bento-ui.md) |
+| **OS / App UI Morph & Macro** | Full-bleed Pure-2D `Stage2D` + `evalFollowCamera2D` *(or `Stage3D`)* | [01-os-bento-ui](./references/styles/01-os-bento-ui.md) |
 | **Kinetic Type & Curved Lyrics** | `<EditorialHeadline>`, `<ScaleSlamText>`, `<OpticsCompensation>` | [02-kinetic-type-lyric](./references/styles/02-kinetic-type-lyric.md) |
 | **3D Commercial Hardware** | `@remotion/three` `ThreeStage`, `StudioEnvironment`, `VelocityShader` | [03-3d-commercial-product](./references/styles/03-3d-commercial-product.md) |
 | **Swiss / Neo-Brutalist Grid** | Hairline splits `[0.48, 0.68]`, hard masks, seamless portal loop | [04-swiss-brutalist-grid](./references/styles/04-swiss-brutalist-grid.md) |
@@ -189,13 +190,14 @@ Nothing marks a motion edit as "automated template output" faster than seeing th
 
 ---
 
-## 7. Authentic OS Visual Fidelity, Tall 9:19.5 Macro & Anti-Plainness
+## 7. Authentic Full-Bleed App UIs, Google References & Macro Follow Camera
 
-Floating a shrunk `1:1` or tablet-shaped card inside empty blurred margins reads immediately as a boxy mockup rather than a real AE phone edit.
+Floating a shrunk `1:1` rounded container card inside empty solid/pastel margins looks like an unpolished wireframe mockup rather than a real AE UI edit.
 
-- **Ban Boxy Floating Mobile Cards:** When editing mobile OS / app scenes inside a `1:1` (`1080×1080`) or `16:9` frame, build every screen at **true iPhone `9:19.5` proportions (`1080×2340` centered inside a `1480×2740`–`1680×2940` seamless edge-bleed plane)**. Keep the camera **zoomed in edge-to-edge (`1.04×–1.45×`, tilted `9°–18°`, horizontal padding `84–104px`)** gliding smoothly across active regions without exposing clipped outer columns.
-- **Full-Bleed Layered Depth & CPU-Safe Glass:** Support translucent glass UI with 2D blurred wallpaper meshes (`filter: blur(28px)`) **behind** `<Stage3D>`, diagonal volumetric light beams, `<SpecularSweep>`, and crisp `1px` specular bevel hairlines.
-- **Authentic HIG Visual Contrast:** Match real Light Mode (`#FFFFFF`, `#F2F2F7`, `#E9E9EB`, `#007AFF`) AND Dark Mode (`#000000`, `#1C1C1E`, `#FFD60A`, `#FF453A`) tokens and native anatomy (curved SVG speech tails, QWERTY keyboards, dial rulers, swipe-to-trash buttons). See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
+- **Always Research Real App UIs First:** Look up current screenshots/design specs on Google for every app featured (exact headers, nav bars, icons, reaction trays, typography sizes, and hex codes) and render native vector chrome or clean PNG overlay assets rather than simplified placeholder boxes.
+- **Ban Boxy Floating App Cards (Go Full-Bleed Edge-to-Edge):** Fill `100%` of the frame edge-to-edge with authentic OS/app interfaces (or true `1080×2340` inside a `1680×2940` bleed plane for opt-in 3D macro). Never enclose Instagram, Duolingo, Facebook, Discord, YouTube, or X inside floating rounded containers bordered by blank margins.
+- **Mandatory Macro Zoom & Follow-Through Tracking (`evalFollowCamera2D`):** Never leave a UI parked statically at `1.0×`! Stay zoomed (`1.4×–2.6×`) directly on active UI actions—following words left-to-right, tracking snapped chips/reactions/chat lines, and zooming through portals into the next full-bleed app.
+- **Authentic HIG Contrast & Zero 3D `backdropFilter`:** Support genuine Light/Dark hex contrast, diagonal sunlight glints (`<SpecularSweep>`), and 2D blurred wallpaper layers strictly **behind** `<Stage3D>` when using 3D. See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
 
 ---
 
@@ -399,12 +401,14 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 ---
 
-## Pure 2D Continuous Morph Mode (Flat Apple HIG Standard)
+## Pure 2D Full-Bleed Morph & Macro Follow Mode (Standard)
 
-When the user asks for **Pure 2D** (or whenever building flat UI hero commercials without perspective skew), stay **strictly orthographic (`0°` 3D tilt)**:
+When creating **Pure 2D** UI or social-app edits without perspective skew, stay **strictly orthographic (`0°` 3D tilt)** while driving full-screen macro camera travel:
 
-1. **Zero Perspective / Zero 3D Rotation:** Render inside `<Stage2D>` (NEVER `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or canvas shear transforms).
-2. **Single-Canvas Morph Chains (`evalMorphBox` + `<MorphBox2D>`):** Never mount disjoint `<Sequence>` slides that push left/right. Keep 1–2 primary hero containers alive from Frame `0` to the loop end—expanding Dynamic Island → Notification → iMessage Window, detaching a blue bubble → Spotlight Search bar while morphing Light → Dark `#1C1C20`, splitting `1 → 3` into Control Center tiles, and merging `3 → 1` back into the exact Frame `0` pill.
+1. **Always Google-Verify Real App References First:** Look up exact current layouts, top/bottom nav bars, reaction pills, icons, and brand hex codes (`Instagram`, `Duolingo #131F24/#58CC02`, `Facebook #F0F2F5/#1877F2`, `Discord #313338/#5865F2`, `YouTube #0F0F0F/#FF0000`, `X #000000/#1D9BF0`) before authoring—plus crisp vector SVG icons or overlay PNGs so UIs look native.
+2. **Full-Bleed Native Screens (Ban Floating Boxed Cards):** NEVER trap an app UI inside a rounded `820×820` floating container card floating over blank pastel margins! Every app act MUST fill `100%` of the viewport edge-to-edge (at native mobile/web canvas density) so camera motion glides directly inside the real interface.
+3. **Mandatory Subject-Follow Macro Camera (`evalFollowCamera2D`):** Never leave the camera parked at static `1.0×`! Stay macro-zoomed (`1.4×–2.6×`) directly on active elements—panning left-to-right across newly typed lyrics or Duolingo chips, diving onto double-tap hearts / Subscribe buttons / Reaction popovers—and zooming (`2.5×–3.0×`) through UI portals cleanly into the next full-bleed app inside `<Stage2D>`.
+4. **Zero Perspective Skew & Zero Slide Cuts:** Zero `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or horizontal slide cuts; use `evalMorphBox` / `lerpHexColor` for sub-element detach/split/merge transitions (`1 → N`, `N → 1`).
 
 ---
 
@@ -1015,4 +1019,4 @@ Save or render this single-file HTML pattern whenever no Node/Remotion terminal 
 </html>
 ```
 
-<!-- Bundle size available locally: dist/open-mograph-html.min.js (15371 bytes) -->
+<!-- Bundle size available locally: dist/open-mograph-html.min.js (16574 bytes) -->

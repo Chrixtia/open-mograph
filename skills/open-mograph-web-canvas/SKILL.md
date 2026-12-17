@@ -19,6 +19,7 @@ Produce rich, deterministic 60 fps After Effects motion graphics inside a **sing
 3. **Built-In WebAudio Foley & WebM Export:** Wire `sfxCues` (`whoosh`, `ui_tap`, `chime`, `impact`) plus an interactive scrubber, Mute toggle, and `stage.exportWebM()` download button—see [`playground/index.html`](../../playground/index.html) for the complete reference implementation.
 4. **Apply Full Studio Art Direction:** Keep a `<= 4`-color palette (`#F5F2EB`, `#0A0A0C`, `#FFFFFF`, `#FF3B1D`), contrasting grotesque + italic serif typography, `1-of-1` unique scenes, shallow-DOF blurred background elements behind elevated sharp hero layers, and subtle `computeCanvasBlurFilter(...)` directional motion blur during whip pans.
 5. **Continuous Transform Morphs (Zero Slide Cuts):** Never slide unrelated screens off/on like a presentation deck. Use `om.evalMorphBox(f, knots)` + `om.lerpHexColor(...)` in Pure 2D Canvas so pills expand directly into notification/message cards, split cleanly `1 → N` into modular tiles, and merge back into Frame `0`.
+6. **Google-Verified Full-Bleed UI & Macro Follow Camera:** Verify real app layouts, SVG icons, and hex colors before drawing UIs. Render apps **full-bleed** edge-to-edge (ban floating boxed mockup cards inside empty pastel margins), track active words/taps/reactions zoomed (`1.4×–2.6×`) via `om.evalFollowCamera2D`, and include crisp overlay assets when matching real apps.
 
 ## Minimal Self-Contained Artifact Template
 ```html

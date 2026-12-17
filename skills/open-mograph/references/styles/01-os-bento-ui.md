@@ -17,12 +17,14 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 ---
 
-## Pure 2D Continuous Morph Mode (Flat Apple HIG Standard)
+## Pure 2D Full-Bleed Morph & Macro Follow Mode (Standard)
 
-When the user asks for **Pure 2D** (or whenever building flat UI hero commercials without perspective skew), stay **strictly orthographic (`0°` 3D tilt)**:
+When creating **Pure 2D** UI or social-app edits without perspective skew, stay **strictly orthographic (`0°` 3D tilt)** while driving full-screen macro camera travel:
 
-1. **Zero Perspective / Zero 3D Rotation:** Render inside `<Stage2D>` (NEVER `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or canvas shear transforms).
-2. **Single-Canvas Morph Chains (`evalMorphBox` + `<MorphBox2D>`):** Never mount disjoint `<Sequence>` slides that push left/right. Keep 1–2 primary hero containers alive from Frame `0` to the loop end—expanding Dynamic Island → Notification → iMessage Window, detaching a blue bubble → Spotlight Search bar while morphing Light → Dark `#1C1C20`, splitting `1 → 3` into Control Center tiles, and merging `3 → 1` back into the exact Frame `0` pill.
+1. **Always Google-Verify Real App References First:** Look up exact current layouts, top/bottom nav bars, reaction pills, icons, and brand hex codes (`Instagram`, `Duolingo #131F24/#58CC02`, `Facebook #F0F2F5/#1877F2`, `Discord #313338/#5865F2`, `YouTube #0F0F0F/#FF0000`, `X #000000/#1D9BF0`) before authoring—plus crisp vector SVG icons or overlay PNGs so UIs look native.
+2. **Full-Bleed Native Screens (Ban Floating Boxed Cards):** NEVER trap an app UI inside a rounded `820×820` floating container card floating over blank pastel margins! Every app act MUST fill `100%` of the viewport edge-to-edge (at native mobile/web canvas density) so camera motion glides directly inside the real interface.
+3. **Mandatory Subject-Follow Macro Camera (`evalFollowCamera2D`):** Never leave the camera parked at static `1.0×`! Stay macro-zoomed (`1.4×–2.6×`) directly on active elements—panning left-to-right across newly typed lyrics or Duolingo chips, diving onto double-tap hearts / Subscribe buttons / Reaction popovers—and zooming (`2.5×–3.0×`) through UI portals cleanly into the next full-bleed app inside `<Stage2D>`.
+4. **Zero Perspective Skew & Zero Slide Cuts:** Zero `<Stage3D>`, `perspective`, `rotateX`, `rotateY`, or horizontal slide cuts; use `evalMorphBox` / `lerpHexColor` for sub-element detach/split/merge transitions (`1 → N`, `N → 1`).
 
 ---
 
