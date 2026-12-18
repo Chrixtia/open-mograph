@@ -14,10 +14,22 @@ An open-source motion graphics engine and agent skill toolkit for AI-assisted vi
 Open Mograph helps coding agents, MCP clients, and creative developers build polished motion graphics with [Remotion](https://www.remotion.dev/), Three.js, or a zero-install HTML Canvas runtime.
 
 <p align="center">
-  <img src="./assets/open-mograph-readme-showcase.gif" alt="Open Mograph product showcase with kinetic typography, product motion, data visualization, and five AI agent skills" width="800" />
+  <img src="./assets/open-mograph-preview.gif" alt="A CLI command splits into nine rotating play symbols above the open-mograph wordmark, animated with Remotion and Three.js" width="800" />
 </p>
 
 </div>
+
+## Showcase Gallery
+
+| Tactile UI | 3D Product |
+| :---: | :---: |
+| ![A floral archive splits into specimens and zooms into a blue aster](./assets/samples/01-tactile-ui-morph.gif) | ![A watch dial turns edge-on to reveal a working mechanical movement](./assets/samples/02-3d-product-bridge.gif) |
+| **Microfiche lens rack**<br>Container split and optical zoom | **Watch escapement**<br>2D to 3D edge-on rotation |
+| **Kinetic Swiss Type** | **Interactive Data Visualization** |
+| ![The O in FORM expands into an acid-green ink impression](./assets/samples/03-kinetic-swiss-mask.gif) | ![A cursor scrubs hourly departures and turns the bars into numeric pills](./assets/samples/04-interactive-dataviz-ad.gif) |
+| **Hydraulic letterpress**<br>Letter mask and spring-driven grid reflow | **Airport split-flap board**<br>Cursor scrub, bar-to-pill morph and whip-pan |
+
+[Render the four loops](./showcase/README-showcase.md) · Flight counts are illustrative.
 
 ## What is Open Mograph?
 
@@ -140,7 +152,7 @@ npm --workspace=showcase run typecheck
 npm run sync:check
 ```
 
-See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the README product showcase source and render commands.
+See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the banner and gallery render commands.
 
 ## Contact & Developer
 
