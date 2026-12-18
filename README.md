@@ -7,7 +7,6 @@ An open-source motion graphics engine and agent skill toolkit for AI-assisted vi
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Remotion](https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge)](https://www.remotion.dev/)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge)](./packages/mcp)
-[![License: MIT](https://img.shields.io/badge/License-MIT-E5492D?style=for-the-badge)](./LICENSE)
 
 <br/>
 <br/>
@@ -149,9 +148,9 @@ See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the READM
 
 [![GitHub](https://img.shields.io/badge/GitHub-Chrixtia-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Chrixtia)
 &nbsp;
-[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-5%20Published-FF3B1D?style=for-the-badge)](./skills)
+[![Discord](https://img.shields.io/badge/Discord-Connect-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/users/1443584667235389623)
 &nbsp;
-[![MCP](https://img.shields.io/badge/MCP-Connect-16A34A?style=for-the-badge)](./packages/mcp)
+[![Email](https://img.shields.io/badge/Email-Contact_Me-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:christian.pangan.viente@gmail.com)
 
 </div>
 
@@ -159,4 +158,4 @@ See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the READM
 
 ## License
 
-[MIT](./LICENSE) © 2026 Christian V
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
