@@ -1,5 +1,6 @@
-import React from 'react';
+import {ReadmeBanner, BANNER_FRAMES} from './banner/ReadmeBanner';
 import {ReadmeShowcase} from './ReadmeShowcase';
+import React from 'react';
 import {Composition} from 'remotion';
 import {COMMERCIAL_AD_DURATION, CommercialAd} from './commercial/CommercialAd';
 
@@ -15,15 +16,29 @@ export const RemotionRoot: React.FC = () => {
 
   return (
     <>
-    <Composition id="ReadmeShowcase" component={ReadmeShowcase} durationInFrames={900} fps={60} width={1280} height={720} />
-    <Composition
-      id="CommercialAd"
-      component={CommercialAd}
-      durationInFrames={COMMERCIAL_AD_DURATION}
-      fps={fps}
-      width={ASPECT_PRESETS.readme16x9.width}
-      height={ASPECT_PRESETS.readme16x9.height}
-    />
+      <Composition
+        id="ReadmeBanner"
+        component={ReadmeBanner}
+        durationInFrames={BANNER_FRAMES}
+        fps={fps}
+        {...ASPECT_PRESETS.readme16x9}
+      />
+      <Composition
+        id="ReadmeShowcase"
+        component={ReadmeShowcase}
+        durationInFrames={900}
+        fps={60}
+        width={1280}
+        height={720}
+      />
+      <Composition
+        id="CommercialAd"
+        component={CommercialAd}
+        durationInFrames={COMMERCIAL_AD_DURATION}
+        fps={fps}
+        width={ASPECT_PRESETS.readme16x9.width}
+        height={ASPECT_PRESETS.readme16x9.height}
+      />
     </>
   );
 };

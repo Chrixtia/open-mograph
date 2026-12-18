@@ -1,0 +1,14 @@
+{
+  "title": "open-mograph / optical rack", "width": 1280, "height": 720, "fps": 60,
+  "durationInFrames": 324, "styleId": "00-scratch",
+  "brief": {"canvas":"1280x720","fps":60,"durationSec":5.4,"motionBudget":"burst-hold","register":"clean-ui"},
+  "creativityProfile": {"hookThesis":"A rack of apertures collapses to one play mark.","analogyDomain":"archival microfiche lens rack","tailProbability":0.09,"asymmetryBias":0.43,"blueprintMode":"none","recentMotifs":[]},
+  "palette":{"core":["#101012","#F9F7EF"],"accent":"#FF4820"},
+  "references":[{"id":"repo","path":"references/SOURCES.md"}],
+  "scenes":[
+    {"id":"catch","startFrame":0,"durationInFrames":24,"heroSurface":"stacked apertures","interactionMechanic":"Compress the optical rail","bridgeOut":"Turn the registered silhouette edge-on","refs":["repo"]},
+    {"id":"command","startFrame":24,"durationInFrames":96,"heroSurface":"command field","interactionMechanic":"Unfold the type from the die","bridgeOut":"Split the shared field into nine carriers","refs":["repo"]},
+    {"id":"rack","startFrame":120,"durationInFrames":114,"heroSurface":"rotating dies","interactionMechanic":"Open each carrier into a beveled aperture","bridgeOut":"Align the bores into a play mark","refs":["repo"]},
+    {"id":"lock","startFrame":234,"durationInFrames":90,"heroSurface":"open-mograph lockup","interactionMechanic":"Release the rail after the reading hold","lyricOrHeadline":"open-mograph","maxHoldFrames":48,"exceptions":{"holdBudget":0.8,"deadAirSec":0.4},"bridgeOut":"Fan the dies into opening alignment","refs":["repo"]}
+  ]
+}
