@@ -171,13 +171,17 @@ export const buildAdapters = (opts: {check?: boolean; repoRoot?: string} = {}): 
   const kitDst = path.join(repoRoot, 'skills', 'open-mograph', 'scripts', 'kit');
 
   // 1. Sync packages/engine/src -> skills/open-mograph/scripts/kit (exact parity + remove stale kit files)
-  const expectedKitRel = new Set(ENGINE_KIT_FILES);
+  // The gallery and standalone skill share a kit-only module. Preserve it
+  // when refreshing engine sources without extending the npm engine API.
+  const expectedKitRel = new Set([...ENGINE_KIT_FILES, 'transitions.ts']);
   for (const rel of ENGINE_KIT_FILES) {
     const srcBuf = fs.readFileSync(path.join(engineSrc, rel));
     syncTextOrBuf(
       path.join(kitDst, rel),
       `skills/open-mograph/scripts/kit/${rel}`,
-      srcBuf,
+      rel === 'index.ts'
+        ? Buffer.concat([srcBuf, Buffer.from("export * from './transitions';\n")])
+        : srcBuf,
       checkOnly,
       drifted,
       written
