@@ -1,17 +1,24 @@
+<div align="center">
+
 # Open Mograph
 
-**An open-source motion graphics engine and agent skill toolkit for AI-assisted video creation.**
+An open-source motion graphics engine and agent skill toolkit for AI-assisted video creation.
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Remotion](https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge)](https://www.remotion.dev/)
+[![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge)](./packages/mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-E5492D?style=for-the-badge)](./LICENSE)
+
+<br/>
+<br/>
 
 Open Mograph helps coding agents, MCP clients, and creative developers build polished motion graphics with [Remotion](https://www.remotion.dev/), Three.js, or a zero-install HTML Canvas runtime.
-
-[![CI](https://github.com/Chrixtia/open-mograph/actions/workflows/ci.yml/badge.svg)](https://github.com/Chrixtia/open-mograph/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
-[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-5%20Published-FF3B1D)](./skills)
-[![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A)](./packages/mcp)
 
 <p align="center">
   <img src="./assets/open-mograph-readme-showcase.gif" alt="Open Mograph product showcase with kinetic typography, product motion, data visualization, and five AI agent skills" width="800" />
 </p>
+
+</div>
 
 ## What is Open Mograph?
 
@@ -135,6 +142,20 @@ npm run sync:check
 ```
 
 See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the README product showcase source and render commands.
+
+## Contact & Developer
+
+<div align="center">
+
+[![GitHub](https://img.shields.io/badge/GitHub-Chrixtia-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Chrixtia)
+&nbsp;
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-5%20Published-FF3B1D?style=for-the-badge)](./skills)
+&nbsp;
+[![MCP](https://img.shields.io/badge/MCP-Connect-16A34A?style=for-the-badge)](./packages/mcp)
+
+</div>
+
+---
 
 ## License
 
