@@ -5,13 +5,13 @@
     "url": "https://github.com/Chrixtia/open-mograph"
   },
   "metadata": {
-    "description": "Open-source After Effects–grade motion graphics engine, 5 agent skills, 8 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime."
+    "description": "Open-source After Effects–grade motion graphics engine, 5 agent skills, 14 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime."
   },
   "plugins": [
     {
       "name": "open-mograph",
       "source": "./skills/open-mograph",
-      "description": "Complete After Effects motion engine & 8 style blueprints for Remotion + Three.js"
+      "description": "Complete After Effects motion engine & 14 style blueprints for Remotion + Three.js"
     },
     {
       "name": "open-mograph-repo-launch",

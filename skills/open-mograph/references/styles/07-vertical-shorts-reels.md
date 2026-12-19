@@ -37,3 +37,7 @@ Because `1080×1920` matches mobile phone aspect ratio closely, avoid dead verti
 
 - **SFX Cues:** Frame-1 `impact` sub drop on visual hook, crisp `ui_tap` ticks on staggered caption keyword pops, tight stereo `whoosh` (`durationSec: 0.28`) across every 2.5s visual reset.
 - **Anti-Patterns:** Subtitles placed at `y > 1520px` (hidden behind TikTok/Shorts UI), `6+` word dense paragraph blocks, `> 1.0s` static talking-head holds without cutaways/b-roll motion, or multi-app horizontal desktop dashboards shrunk unreadable to fit `1080px` width.
+
+## Build density inside a locked crop
+
+Mathias Lynge’s hand-drawn crosswalk study uses accumulating traffic in an overhead view. Try a portrait frame with one open lane through the middle. Introduce a single traveller, add opposing streams and clear a path on the payoff. Keep the crossing fixed. Preview with platform controls overlaid to check that the decisive opening stays visible.
