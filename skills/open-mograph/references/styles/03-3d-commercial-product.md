@@ -55,3 +55,7 @@ const cam = evalCameraRig3D(
 
 - **SFX Cues:** Low `riser` (`timeSec: sceneStart`, `durationSec: 0.9`) building tension into camera peak -> heavy sub `impact` (`112 Hz -> 34 Hz`) when hardware locks on-axis -> stereo `whoosh` matching orbital whip angle.
 - **Anti-Patterns:** Missing `<StudioEnvironment />` (makes metallic surfaces look dead black), un-beveled primitive shapes, R3F `useFrame((s, dt) => mesh.rotation.y += dt)` breaking multi-process deterministic chunks, and debug telemetry HUD labels (`3D FRUSTUM PARITY`).
+
+## Connect material to function
+
+The [Glowura serum study by harish.3d](https://www.youtube.com/watch?v=FV6-7cbj_Yc) pairs a dropper macro with the bottle over water. Try following one highlight along a glass edge into a droplet. Use the reflection on the surface below to lead back to the full silhouette. Check that the light direction survives the scale change and the brightest reflection clears the label.

@@ -87,4 +87,6 @@ When building an OS/app scene, implement genuine platform anatomy—never generi
 - **FX Stack (clean finish default):** 2D blurred wallpaper backdrop + `<TallPhoneCanvas>` inside `<Stage3D velocityBlur>` + raised `<Layer3D>` focal planes + `<SpecularSweep>` + `<CursorTypewriter>` + `<OpticsCompensation>`. **Grain OFF, halation OFF** (opt-in only), glow keyword-only, shadow void-mode only. House constants: ≤9 named curves, ≈4% overshoot, anticipation/stagger per [motion-physics](../motion-physics-and-curves.md); SFX music-as-master, anchored accents only.
 - **Avoid:** Shrinking phones into boxed `1:1`/iPad cards inside empty margins, `marginTop: 'auto'` voids on `2340px` flex columns, scrolling hero lyrics off-screen mid-beat, uniform unblurred density across 16 icons/keyboards, `backdropFilter: blur()` inside `preserve-3d`, undeclared dead holds (declared/budgeted holds and void staging are legal — Mandates 1/8), and grain/halation left on by default.
 
+## Keep the active surface in view
 
+Study [Elio Khattar’s Dynamic Island reveal](https://www.youtube.com/watch?v=rMBopDh_Vsw). Try moving from a compact timer to an expanded control. Keep the digits on one baseline while the container grows, reveal controls inside the new bounds, then collapse to the updated time. Scrub backwards to catch a jump between the two layouts.
