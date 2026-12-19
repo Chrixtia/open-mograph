@@ -2,7 +2,12 @@ import type {StoryboardDoc} from './storyboard';
 import type {SfxCue} from './sfx';
 
 export const contacts = ['pop', 'snap', 'glass', 'tick', 'impact', 'chime', 'ui_tap', 'silent'] as const;
+export const transitions = ['morph', 'optical', 'iris', 'split', 'wipe'] as const;
+export type Transition = (typeof transitions)[number];
+
 export type Pose = {
+  /** Incoming move. Omit for the original linear-size morph. */
+  transition?: Transition;
   frame: number;
   duration: number;
   x: number;
@@ -50,6 +55,7 @@ export function motionErrors(plan: MotionPlan, frames: number) {
       typeof k.state !== 'string' ||
       !k.state.trim() ||
       !/^#[0-9a-f]{6}$/i.test(k.fill) ||
+      (k.transition !== undefined && !transitions.includes(k.transition)) ||
       !contacts.includes(k.sound)
     ) {
       errors.push('Invalid or overlapping morph key at frame ' + k?.frame);
@@ -69,6 +75,10 @@ export function MorphSequence(keys: Pose[], f: number) {
   const v = u + 0.45 * u * (1 - u),
     t = v * v * (3 - 2 * v);
   const n = (key: 'x' | 'y' | 'w' | 'h' | 'angle' | 'r') => mix(a[key], b[key], t);
+  // Interpolate scale ratios for macro moves. Preserve authored holds exactly.
+  const transition = b.transition ?? 'morph';
+  const size = (key: 'w' | 'h') =>
+    transition === 'optical' && t > 0 ? a[key] * Math.pow(b[key] / a[key], t) : n(key);
   const fill =
     '#' +
     [1, 3, 5]
@@ -78,7 +88,7 @@ export function MorphSequence(keys: Pose[], f: number) {
           .padStart(2, '0'),
       )
       .join('');
-  return {x: n('x'), y: n('y'), w: n('w'), h: n('h'), angle: n('angle'), r: n('r'), fill, a, b, t};
+  return {x: n('x'), y: n('y'), w: size('w'), h: size('h'), angle: n('angle'), r: n('r'), fill, a, b, t, transition};
 }
 export function compileMotion(doc: StoryboardDoc) {
   const p = doc.motion;

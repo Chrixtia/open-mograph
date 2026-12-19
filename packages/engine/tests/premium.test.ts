@@ -1,7 +1,9 @@
+import {renderToStaticMarkup} from 'react-dom/server';
+import {createElement} from 'react';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {alignMorphBeats, compileMotion, editions, premiumBoard, validateStoryboard} from '../src/storyboard';
-import {MorphShape, SplitMerge} from '../src/premium';
+import {MorphShape, SplitMerge, PremiumStage, revealPath} from '../src/premium';
 import {synthesizeSfxBuffer} from '../src/sfx';
 
 test('all premium timelines land on authored geometry and sync at 24/30/60 fps', () => {
@@ -55,4 +57,44 @@ test('closed silhouettes resample to a stable point count, split rejoins at orig
   );
   assert.ok(SplitMerge(5, 500, 0).every((v) => v === 0));
   assert.deepEqual(SplitMerge(3, 300, 1).map(Math.round), [-100, 0, 100]);
+});
+
+test('incoming optical moves scale by ratio and keep the original clock and cues', () => {
+  const doc = premiumBoard('ProductPulse');
+  const key = doc.motion!.keys.find((k) => k.transition === 'optical')!;
+  const frame = key.frame - key.duration / 2;
+  const optical = compileMotion(doc);
+  const p = optical.at(frame);
+  assert.equal(p.w, p.a.w * (p.b.w / p.a.w) ** p.t);
+  assert.equal(p.h, p.a.h * (p.b.h / p.a.h) ** p.t);
+  assert.equal(optical.at(key.frame - key.duration).w, p.a.w);
+  delete key.transition;
+  const legacy = compileMotion(doc);
+  assert.ok(legacy.at(frame).w > p.w);
+  assert.deepEqual(legacy.cues, optical.cues);
+  Object.assign(key, {transition: 'unknown'});
+  assert.equal(validateStoryboard(doc).valid, false);
+  assert.throws(() => compileMotion(doc));
+});
+
+test('iris, split and wipe clip both faces to complementary paths only during travel', () => {
+  for (const transition of ['iris', 'split', 'wipe'] as const) {
+    const doc = premiumBoard(transition === 'wipe' ? 'Velocity' : 'FluidInterface');
+    const key = doc.motion!.keys.find((k) => k.transition === transition)!;
+    const frame = key.frame - key.duration / 2;
+    const render = (frame: number) => renderToStaticMarkup(createElement(PremiumStage, {doc, frame}));
+    const markup = render(frame);
+    assert.match(markup, /clip-rule="evenodd"/);
+    assert.match(markup, /clip-path="url\(#portal\w+-in\)"/);
+    assert.match(markup, /clip-path="url\(#portal\w+-out\)"/);
+    assert.doesNotMatch(markup, /NaN|Infinity/);
+    assert.doesNotMatch(render(key.frame - key.duration), /-in"/);
+    assert.doesNotMatch(render(key.frame), /-in"/);
+    const pose = {...compileMotion(doc).at(frame), w: 80, h: 60, t: 0.5};
+    assert.equal(revealPath(pose), {
+      iris: 'M-25 0a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z',
+      split: 'M-20 -30h40v60h-40Z',
+      wipe: 'M-40 -30h40v60h-40Z',
+    }[transition]);
+  }
 });
