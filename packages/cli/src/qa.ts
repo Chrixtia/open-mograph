@@ -494,9 +494,19 @@ export const parseLoudnormJson = (
   if (start < 0 || end <= start) return null;
   try {
     const o = JSON.parse(stderr.slice(start, end + 1)) as Record<string, string>;
-    const integrated = Number(o.input_i);
-    const truePeak = Number(o.input_tp);
-    if (!Number.isFinite(integrated) || !Number.isFinite(truePeak)) return null;
+    // Silent audio reports -inf for both values (issue #4). Map each one
+    // independently to a finite floor so the loudness gate FAILS truthfully
+    // instead of being skipped as unparseable. Genuine garbage stays null.
+    const parseValue = (raw: unknown, floor: number): number | null => {
+      if (typeof raw !== 'string' || !raw.trim()) return null;
+      const text = raw.trim().toLowerCase();
+      if (text === '-inf' || text === '-infinity') return floor;
+      const value = Number(text);
+      return Number.isFinite(value) ? value : null;
+    };
+    const integrated = parseValue(o.input_i, -70);
+    const truePeak = parseValue(o.input_tp, -120);
+    if (integrated === null || truePeak === null) return null;
     return {integratedLufs: integrated, truePeakDbtp: truePeak};
   } catch {
     return null;

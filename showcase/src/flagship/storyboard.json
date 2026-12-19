@@ -1,0 +1,504 @@
+{
+  "brief": {
+    "canvas": "1920x1080",
+    "durationSec": 14,
+    "fps": 60,
+    "motionBudget": "continuous",
+    "register": "expressive-pop"
+  },
+  "durationInFrames": 840,
+  "fps": 60,
+  "height": 1080,
+  "maxStaticHoldSec": 0.6,
+  "palette": {
+    "accent": "#FF4820",
+    "core": [
+      "#F4EFE6",
+      "#141312",
+      "#1D1B19",
+      "#E7DFD2"
+    ]
+  },
+  "production": {
+    "assignments": [
+      {
+        "lead": "director",
+        "sceneId": "cold-open-make-it",
+        "support": [
+          "motion-designer",
+          "sound-designer"
+        ]
+      },
+      {
+        "lead": "motion-designer",
+        "sceneId": "split-studio-plates",
+        "support": [
+          "director",
+          "storyboard-artist"
+        ]
+      },
+      {
+        "lead": "editor",
+        "sceneId": "ae-timeline-edit",
+        "support": [
+          "motion-designer",
+          "director"
+        ]
+      },
+      {
+        "lead": "motion-designer",
+        "sceneId": "kinetic-motion-type",
+        "support": [
+          "director"
+        ]
+      },
+      {
+        "lead": "3d-artist",
+        "sceneId": "threejs-orbit",
+        "support": [
+          "director",
+          "editor"
+        ]
+      },
+      {
+        "lead": "sound-designer",
+        "sceneId": "picture-sound-lock",
+        "support": [
+          "editor",
+          "qa"
+        ]
+      },
+      {
+        "lead": "producer",
+        "sceneId": "merge-resolve-wordmark",
+        "support": [
+          "director",
+          "editor",
+          "qa"
+        ]
+      }
+    ],
+    "audience": "Coding-agent users and motion designers evaluating open-mograph on GitHub",
+    "audio": {
+      "cuesPath": "showcase/src/flagship/sfx-cues.json",
+      "loudnessLufs": -14,
+      "mode": "music+sfx",
+      "musicPath": "showcase/out/flagship-music.wav",
+      "truePeakDbtp": -1
+    },
+    "deliverables": [
+      {
+        "kind": "master",
+        "path": "showcase/out/one-shape-every-studio.mp4"
+      },
+      {
+        "kind": "preview",
+        "path": "showcase/out/one-shape-every-studio.gif"
+      },
+      {
+        "kind": "stills",
+        "path": "showcase/out/flagship-stills/contact-sheet.png"
+      }
+    ],
+    "gates": [
+      {
+        "approvedBy": "director",
+        "evidence": "showcase/out/flagship-stills/ contact stills at final framing",
+        "id": "gate-1-stills",
+        "status": "approved"
+      },
+      {
+        "id": "gate-2-draft",
+        "status": "approved",
+        "approvedBy": "director",
+        "evidence": "showcase/out/flagship-draft.mp4 half-scale full-fps draft, contact sheet inspected, QA PASS 95/100"
+      },
+      {
+        "id": "final-qa",
+        "status": "approved",
+        "approvedBy": "qa",
+        "evidence": "showcase/out/one-shape-every-studio.mp4 1920x1080 60fps 840 frames, QA PASS 95/100, loudness -14.52 LUFS TP -1.66 dBTP"
+      }
+    ],
+    "message": "One shape, every studio: the motion studio in your agent",
+    "objective": "Prove open-mograph can direct, design, animate, score, and ship an After Effects-grade flagship film with a full production team",
+    "team": [
+      {
+        "note": "Objective, deliverables, ship verdict",
+        "owner": "producer hat",
+        "role": "producer"
+      },
+      {
+        "note": "Hero continuity and Gate 1 verdict",
+        "owner": "director hat",
+        "role": "director"
+      },
+      {
+        "note": "This board and its assignments",
+        "owner": "storyboard hat",
+        "role": "storyboard-artist"
+      },
+      {
+        "note": "2D acts, timeline, kinetic type",
+        "owner": "motion hat",
+        "role": "motion-designer"
+      },
+      {
+        "note": "Three.js orbit act",
+        "owner": "3D hat",
+        "role": "3d-artist"
+      },
+      {
+        "note": "120 BPM score, anchored cues, loudness master",
+        "owner": "sound hat",
+        "role": "sound-designer"
+      },
+      {
+        "note": "Assembly, draft, final render, mux",
+        "owner": "editor hat",
+        "role": "editor"
+      },
+      {
+        "note": "Metrics plus full watch, separate verdict",
+        "owner": "QA hat",
+        "role": "qa"
+      }
+    ],
+    "version": 1
+  },
+  "references": [
+    {
+      "id": "ref-aperture",
+      "kind": "internal",
+      "path": "showcase/src/banner/ReadmeBanner.tsx",
+      "title": "ReadmeBanner vermilion play-aperture"
+    },
+    {
+      "id": "ref-ae-timeline",
+      "kind": "interface",
+      "source": "Adobe After Effects UI conventions",
+      "title": "After Effects timeline, layer bars, keyframes and graph editor grammar"
+    },
+    {
+      "id": "ref-studio-light",
+      "kind": "internal",
+      "path": "packages/engine/src/three/ThreeStage.tsx",
+      "title": "Engine ThreeStage studio lighting and environment"
+    }
+  ],
+  "scenes": [
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 30,
+          "gainDb": -8,
+          "seed": 11,
+          "type": "pop"
+        },
+        {
+          "anchorFrame": 90,
+          "gainDb": -8,
+          "seed": 12,
+          "type": "snap"
+        }
+      ],
+      "bridgeOut": "aperture splits one into nine studio plates by shared-element morph",
+      "camera": {
+        "moveType": "push-in",
+        "subject": "play-aperture",
+        "zoomRange": [
+          1,
+          1.15
+        ]
+      },
+      "durationInFrames": 96,
+      "easing": "pop",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 0
+      },
+      "heroSurface": "vermilion-play-aperture-cold-open",
+      "id": "cold-open-make-it",
+      "interactionMechanic": "aperture pop overshoot over staggered MAKE IT grotesque and serif italic",
+      "lyricOrHeadline": "MAKE IT",
+      "maxHoldFrames": 30,
+      "refs": [
+        "ref-aperture"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "void",
+      "startFrame": 0
+    },
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 150,
+          "gainDb": -8,
+          "seed": 21,
+          "type": "whoosh"
+        }
+      ],
+      "bridgeOut": "plates converge and morph into the After Effects timeline panel",
+      "camera": {
+        "moveType": "push-in",
+        "subject": "plate-grid",
+        "zoomRange": [
+          1,
+          1.08
+        ]
+      },
+      "durationInFrames": 108,
+      "easing": "snap",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 0
+      },
+      "heroSurface": "nine-studio-plates-grid",
+      "id": "split-studio-plates",
+      "interactionMechanic": "single aperture plate splits 1 to 9, five plates labeled DIRECT DESIGN ANIMATE SCORE SHIP",
+      "lyricOrHeadline": "DIRECT DESIGN ANIMATE SCORE SHIP",
+      "maxHoldFrames": 30,
+      "refs": [
+        "ref-aperture"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "void",
+      "startFrame": 96
+    },
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 210,
+          "gainDb": -9,
+          "seed": 31,
+          "type": "ui_tap"
+        },
+        {
+          "anchorFrame": 270,
+          "gainDb": -9,
+          "seed": 32,
+          "type": "glass"
+        },
+        {
+          "anchorFrame": 330,
+          "gainDb": -8,
+          "seed": 33,
+          "type": "pop"
+        }
+      ],
+      "bridgeOut": "timeline panel scales through its aperture into kinetic type",
+      "camera": {
+        "moveType": "push-in",
+        "subject": "timeline-panel",
+        "zoomRange": [
+          1,
+          1.06
+        ]
+      },
+      "durationInFrames": 144,
+      "easing": "emphasized",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 0
+      },
+      "heroSurface": "ae-timeline-layer-bars-graph-editor",
+      "id": "ae-timeline-edit",
+      "interactionMechanic": "playhead sweeps five layer bars while cursor drags a keyframe along the speed spline",
+      "lyricOrHeadline": "Edit like After Effects",
+      "maxHoldFrames": 30,
+      "refs": [
+        "ref-ae-timeline"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "fullBleed",
+      "startFrame": 204
+    },
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 390,
+          "gainDb": -10,
+          "seed": 41,
+          "type": "tick"
+        },
+        {
+          "anchorFrame": 450,
+          "gainDb": -8,
+          "seed": 42,
+          "type": "impact"
+        }
+      ],
+      "bridgeOut": "aperture letter extrudes into the real Three.js hero",
+      "camera": {
+        "moveType": "follow",
+        "subject": "kinetic-type",
+        "zoomRange": [
+          1,
+          1.1
+        ]
+      },
+      "durationInFrames": 144,
+      "easing": "emphasized",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 0
+      },
+      "heroSurface": "kinetic-motion-move-morph-type",
+      "id": "kinetic-motion-type",
+      "interactionMechanic": "MOTION letters stagger with aperture as the O, MOVE and serif italic morph collide",
+      "lyricOrHeadline": "MOTION MOVE MORPH meaning",
+      "maxHoldFrames": 30,
+      "refs": [
+        "ref-aperture"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "fullBleed",
+      "startFrame": 348
+    },
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 510,
+          "gainDb": -9,
+          "seed": 51,
+          "type": "ui_tap"
+        },
+        {
+          "anchorFrame": 570,
+          "gainDb": -8,
+          "seed": 52,
+          "type": "snap"
+        },
+        {
+          "anchorFrame": 630,
+          "gainDb": -9,
+          "seed": 53,
+          "type": "glass"
+        }
+      ],
+      "bridgeOut": "orbiting plates flatten into the EQ waveform field",
+      "camera": {
+        "moveType": "orbit",
+        "subject": "threejs-aperture",
+        "zoomRange": [
+          1,
+          1.18
+        ]
+      },
+      "durationInFrames": 144,
+      "easing": "emphasized",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 0
+      },
+      "heroSurface": "threejs-orbiting-aperture-plates",
+      "id": "threejs-orbit",
+      "interactionMechanic": "extruded aperture hero with nine orbiting plates, studio lighting, reflective floor, camera orbit",
+      "lyricOrHeadline": "Real depth. Real light.",
+      "maxHoldFrames": 30,
+      "refs": [
+        "ref-studio-light",
+        "ref-aperture"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "fullBleed",
+      "startFrame": 492
+    },
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 720,
+          "gainDb": -9,
+          "seed": 61,
+          "type": "reverse"
+        },
+        {
+          "anchorFrame": 720,
+          "gainDb": -7,
+          "seed": 62,
+          "type": "impact"
+        },
+        {
+          "anchorFrame": 720,
+          "gainDb": -9,
+          "seed": 63,
+          "type": "chime"
+        }
+      ],
+      "bridgeOut": "waveform bars merge nine into one aperture resolve",
+      "camera": {
+        "moveType": "push-in",
+        "subject": "waveform-aperture",
+        "zoomRange": [
+          1,
+          1.08
+        ]
+      },
+      "durationInFrames": 108,
+      "easing": "pop",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 1
+      },
+      "heroSurface": "eq-waveform-lock-stamps",
+      "id": "picture-sound-lock",
+      "interactionMechanic": "waveform bars pulse on the 120 BPM grid while PICTURE LOCK and SOUND LOCK stamps land",
+      "lyricOrHeadline": "PICTURE LOCK SOUND LOCK",
+      "maxHoldFrames": 30,
+      "refs": [
+        "ref-aperture"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "void",
+      "startFrame": 636
+    },
+    {
+      "accentColor": "#FF4820",
+      "audioCues": [
+        {
+          "anchorFrame": 780,
+          "gainDb": -9,
+          "seed": 71,
+          "type": "glass"
+        }
+      ],
+      "bridgeOut": "held wordmark resolve, breathing aperture, end card",
+      "camera": {
+        "moveType": "push-in",
+        "subject": "wordmark-aperture",
+        "zoomRange": [
+          1,
+          1.05
+        ]
+      },
+      "durationInFrames": 96,
+      "easing": "emphasizedDecelerate",
+      "exceptions": {
+        "deadAirSec": 0,
+        "effectHits": 0,
+        "holdBudget": 1.2,
+        "staticEnding": true
+      },
+      "heroSurface": "merged-aperture-wordmark-resolve",
+      "id": "merge-resolve-wordmark",
+      "interactionMechanic": "nine apertures merge 9 to 1 into the hero over the open-mograph wordmark and install command",
+      "lyricOrHeadline": "open-mograph.",
+      "maxHoldFrames": 60,
+      "refs": [
+        "ref-aperture"
+      ],
+      "revealLevel": "word",
+      "stagingMode": "void",
+      "startFrame": 744
+    }
+  ],
+  "styleId": "hybrid",
+  "title": "ONE SHAPE. EVERY STUDIO. \u2014 open-mograph flagship",
+  "width": 1920
+}
