@@ -446,6 +446,14 @@
                 "type": "string",
                 "minLength": 1
               },
+              "peakAt": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 1
+              },
+              "syncPoint": {
+                "enum": ["landing", "peak"]
+              },
               "transition": {
                 "enum": ["morph", "optical", "iris", "split", "wipe"]
               },
