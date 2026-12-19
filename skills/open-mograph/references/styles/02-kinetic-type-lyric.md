@@ -55,3 +55,7 @@ Couple camera velocity straight to live typography axes and chromatic dispersion
   - `<StrikeSweep>` / whip-pan impulse -> anchored `whoosh` (peak on cut)
   - Hero accent word pop -> `ui_tap`/`chime` only if it earns its anchor
 - **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, undeclared dead `V = 0` holds (declared reading holds legal), elastic bounce (house tokens, ≈4% overshoot — [motion-physics](../motion-physics-and-curves.md)), grain/halation on by default, or `backdropFilter` inside CSS 3D walls.
+
+## Make a noun do the transition
+
+In [McKenna Capener’s Espresso](https://www.youtube.com/watch?v=nZ_nkOKEWk4), illustrated objects alternate with words on flat colour fields. Pick one concrete noun in the lyric. Turn its round letter into the rim of an object, let the rim fill the frame and open the next line inside it. Check that the word reads before its counter changes shape.

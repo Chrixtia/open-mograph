@@ -95,6 +95,12 @@ export type QaReport = {
   sample_width: number;
   sample_height: number;
   full_frame: MotionStats;
+  visual_contrast?: {
+    mean_global_std: number;
+    mean_peak_tile_std: number;
+    local_detail_samples: number;
+    weak_samples: number;
+  };
   center_crop: MotionStats;
   dead_stop_runs: DeadStopRun[];
   unexcused_dead_stop_runs: DeadStopRun[];
@@ -332,6 +338,36 @@ export const applyMotionBudgetExceptions = (
   return {unexcused, excusedSec: roundN(excusedSec, 3)};
 };
 
+// A small, high-contrast subject can sit anywhere against a large flat field.
+// Cap evidence per frame so a bright title cannot pay for a washed-out sequence.
+export function frameContrast(gray: Uint8Array, width: number, height: number) {
+  if (width * height !== gray.length || !Number.isInteger(width) || !Number.isInteger(height)
+      || width < 4 || height < 4) throw Error('Expected a grayscale frame at least 4x4');
+  let total = 0, squares = 0, peak = 0;
+  for (let row = 0; row < 4; row++) {
+    const top = Math.ceil(row * height / 4), bottom = Math.ceil((row + 1) * height / 4);
+    for (let col = 0; col < 4; col++) {
+      const left = Math.ceil(col * width / 4), right = Math.ceil((col + 1) * width / 4);
+      let sum = 0, sq = 0;
+      for (let y = top; y < bottom; y++) {
+        for (let i = y * width + left; i < y * width + right; i++) {
+          const v = gray[i];
+          sum += v;
+          sq += v * v;
+        }
+      }
+      total += sum;
+      squares += sq;
+      const n = (right - left) * (bottom - top);
+      peak = Math.max(peak, Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)));
+    }
+  }
+  const mean = total / gray.length;
+  const global = Math.sqrt(Math.max(0, squares / gray.length - mean ** 2));
+  const evidence = Math.max(global, peak);
+  return {mean, global, peak, points: 10 * Math.min(1, evidence / 28)};
+}
+
 export type QaScoreInput = {
   centerStats: MotionStats;
   unexcusedDeadStops: number;
@@ -340,6 +376,8 @@ export type QaScoreInput = {
   /** null = no beat/word evidence supplied: beat term is N/A, never free. */
   beatSyncCorrelation: number | null;
   avgStd: number;
+  /** Mean of capped frame scores. Older callers can still supply avgStd alone. */
+  contrastPoints?: number;
   profile: MotionBudgetProfile;
 };
 
@@ -376,7 +414,7 @@ export const computeQaScore = (
     clamp(15 - input.unexcusedBlackFlashes * 8 - input.unexcusedEdgeBleeds * 8, 0, 15),
     1
   );
-  const contrast = roundN(clamp((input.avgStd / 28) * 10, 0, 10), 1);
+  const contrast = roundN(clamp(input.contrastPoints ?? (input.avgStd / 28) * 10, 0, 10), 1);
   const breakdown: QaScoreBreakdown = {
     center_flow: centerFlow,
     continuity,
@@ -542,7 +580,7 @@ const measureLoudness = (
 
 export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport => {
   const sampleFps = opts.sampleFps ?? 15;
-  const centerRatio = opts.centerRatio ?? 0.5;
+  const centerRatio = clamp(opts.centerRatio ?? 0.5, 0, 1);
   const thresh = opts.thresh ?? 0.15;
   const maxStaticRun = opts.maxStaticRun ?? 6;
   const minScore = opts.minScore ?? 80;
@@ -584,27 +622,22 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
   const fullDiffs: number[] = [];
   const ctrDiffs: number[] = [];
   const edgeBleeds: QaReport['edge_bleeds'] = [];
-  let sumFrameStd = 0;
+  let sumFrameStd = 0, sumPeak = 0, sumPoints = 0, localDetail = 0, weak = 0;
 
   for (let i = 0; i < nFrames; i++) {
     const base = i * frameBytes;
-    let sumFull = 0;
+    const visual = frameContrast(raw.subarray(base, base + frameBytes), W, H);
     let sumCtr = 0;
-    let sumSq = 0;
-    for (let y = 0; y < H; y++) {
-      const rowOff = base + y * W;
-      const inCtrY = y >= marginY && y < cEndY;
-      for (let x = 0; x < W; x++) {
-        const px = raw[rowOff + x];
-        sumFull += px;
-        sumSq += px * px;
-        if (inCtrY && x >= marginX && x < cEndX) sumCtr += px;
-      }
+    for (let y = marginY; y < cEndY; y++) {
+      for (let x = marginX; x < cEndX; x++) sumCtr += raw[base + y * W + x];
     }
-    const meanFull = sumFull / frameBytes;
-    fullLuma[i] = meanFull;
+    fullLuma[i] = visual.mean;
     ctrLuma[i] = sumCtr / cLen;
-    sumFrameStd += Math.sqrt(Math.max(0, sumSq / frameBytes - meanFull * meanFull));
+    sumFrameStd += visual.global;
+    sumPeak += visual.peak;
+    sumPoints += visual.points;
+    if (visual.global < 28 && visual.peak >= 28) localDetail++;
+    if (Math.max(visual.global, visual.peak) < 12) weak++;
 
     if (i > 0) {
       const prevBase = (i - 1) * frameBytes;
@@ -838,6 +871,7 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
     unexcusedEdgeBleeds,
     beatSyncCorrelation,
     avgStd,
+    contrastPoints: sumPoints / nFrames,
     profile,
   });
   if (renormalized) notes.push('no beat/word evidence: beat term N/A, score renormalized over 80 points');
@@ -909,6 +943,12 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
     sample_width: W,
     sample_height: H,
     full_frame: fullStats,
+    visual_contrast: {
+      mean_global_std: roundN(avgStd, 2),
+      mean_peak_tile_std: roundN(sumPeak / nFrames, 2),
+      local_detail_samples: localDetail,
+      weak_samples: weak,
+    },
     center_crop: centerStats,
     dead_stop_runs: deadStopRuns,
     unexcused_dead_stop_runs: unexcusedDeadStops,
@@ -948,6 +988,9 @@ export const formatQaReport = (report: QaReport, centerRatio = 0.5): string => {
     `Loudness           : ${report.loudness ? `${report.loudness.integrated_lufs} LUFS, TP ${report.loudness.true_peak_dbtp} dBTP [${report.loudness.status}] (target -14±1 LUFS, TP <= -1)` : 'N/A (no audio / disabled)'}`,
     `Loop seam          : mean abs diff ${report.loop_seam.mean_abs_diff} [${report.loop_seam.status}]${report.loop_seam.declared_loop ? ' (declared loop)' : ''}`,
     `Readability        : ${report.readability ? `${report.readability.scenes_checked} text scenes, ${report.readability.violations.length} dwell violations [${report.readability.status}]` : 'N/A (no storyboard text)'}`,
+    ...(report.visual_contrast ? [
+      `Visual contrast    : global SD ${report.visual_contrast.mean_global_std}, peak tile SD ${report.visual_contrast.mean_peak_tile_std}, local detail ${report.visual_contrast.local_detail_samples}/${report.samples}, weak ${report.visual_contrast.weak_samples}/${report.samples}`,
+    ] : []),
     `Score breakdown    : flow=${report.score_breakdown.center_flow}/30, continuity=${report.score_breakdown.continuity}/25, beat=${report.score_breakdown.beat_sync}/20${report.score_renormalized ? ' (N/A)' : ''}, hygiene=${report.score_breakdown.hygiene}/15, contrast=${report.score_breakdown.contrast}/10`,
   ];
   for (const c of report.checks.filter((x) => x.status === 'fail')) {

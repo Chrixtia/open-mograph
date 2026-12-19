@@ -69,6 +69,21 @@ export function KineticTypeMorph({word, width, progress}: {word: string; width: 
 }
 export type PremiumGeometry = ReturnType<typeof MorphSequence>;
 const transform = (p: PremiumGeometry) => TransitionCamera(p.x, p.y, 1) + ' rotate(' + p.angle + ')';
+// Both faces use the same moving boundary in the shared element's local space.
+// The outer rounded clip still owns the silhouette.
+export function revealPath({transition, w, h, t}: PremiumGeometry): string | null {
+  if (t <= 0 || t >= 1) return null;
+  if (transition === 'iris') {
+    const r = Math.hypot(w, h) * t / 2;
+    return `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  }
+  if (transition === 'split' || transition === 'wipe') {
+    const left = transition === 'split' ? -w * t / 2 : -w / 2;
+    return `M${left} ${-h / 2}h${w * t}v${h}h${-w * t}Z`;
+  }
+  return null;
+}
+
 export function SharedElement({pose: p, children}: {pose: PremiumGeometry; children: React.ReactNode}) {
   return <g transform={transform(p)}>{children}</g>;
 }
@@ -103,7 +118,7 @@ export function PremiumStage({
     accent = doc.palette.accent;
   const end = clip(((frame - keys[keys.length - 1].frame) / doc.fps) * 3);
   const id = 'portal' + plan.sharedElement.replace(/[^a-z0-9]/gi, '');
-  const speed = Math.sin(pi * t),
+  const speed = p.speed,
     zoom = 1 + 0.025 * Math.sin(sec * 3) + 0.035 * speed;
   const label = (word: string, size: number, y = 0, color = ink, x = 0) => (
     <text
@@ -259,7 +274,7 @@ export function PremiumStage({
         <g fill={ink}>
           <KineticTypeMorph
             word={s}
-            progress={k === a ? 1 : clip((t - 0.32) * 1.6)}
+            progress={k === a || reveal ? 1 : clip((t - 0.32) * 1.6)}
             width={Math.min(w * 0.86, h * s.length * 0.85)}
           />
         </g>
@@ -273,6 +288,7 @@ export function PremiumStage({
     <rect x={-q.w / 2} y={-q.h / 2} width={q.w} height={q.h} rx={q.r} fill={q.fill} />
   );
   const same = a.state === b.state;
+  const reveal = same ? null : revealPath(p);
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -283,6 +299,14 @@ export function PremiumStage({
     >
       <defs>
         <MaskPortal id={id} w={w} h={h} r={r} />
+        {reveal && (
+          <>
+            <clipPath id={id + '-in'}><path d={reveal} /></clipPath>
+            <clipPath id={id + '-out'}>
+              <path clipRule="evenodd" d={`M${-w / 2} ${-h / 2}h${w}v${h}h${-w}Z${reveal}`} />
+            </clipPath>
+          </>
+        )}
         <linearGradient id="steel" x2="1" y2=".45">
           {['#525252', '#fff', '#8d8c8a', '#d2d2ce', '#515153', '#fff', '#686867'].map((c, i) => (
             <stop key={i} offset={i / 6} stopColor={c} />
@@ -375,8 +399,23 @@ export function PremiumStage({
               shape(p)
             )}
             <g clipPath={'url(#' + id + ')'}>
-              <g opacity={same ? 1 : clip(1 - t * 2)}>{face(a)}</g>
-              {!same && t > 0.35 && <g opacity={clip((t - 0.35) / 0.65)}>{face(b)}</g>}
+              {reveal ? (
+                <>
+                  <g clipPath={`url(#${id}-out)`}>
+                    <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={a.fill} />
+                    {face(a)}
+                  </g>
+                  <g clipPath={`url(#${id}-in)`}>
+                    <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={b.fill} />
+                    {face(b)}
+                  </g>
+                </>
+              ) : (
+                <>
+                  <g opacity={same ? 1 : clip(1 - t * 2)}>{face(a)}</g>
+                  {!same && t > 0.35 && <g opacity={clip((t - 0.35) / 0.65)}>{face(b)}</g>}
+                </>
+              )}
             </g>
             {metal && (
               <g clipPath={'url(#' + id + ')'}>

@@ -161,7 +161,7 @@ Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills a
 ## Style Blueprints & Skills
 
 - **Core Skill:** [\`skills/open-mograph/SKILL.md\`](./skills/open-mograph/SKILL.md)
-- **Blueprints (\`01\`–\`08\`):** \`skills/open-mograph/references/styles/\` (OS/Bento/Pure-2D Morph & iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation)
+- **Blueprints (\`01\`–\`14\`):** \`skills/open-mograph/references/styles/\` (OS/Bento/Pure-2D Morph & iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation, Lyric UI edits, Logo animation, Seamless loops, Anime music video edits, Sports broadcast packages, Isometric explainers)
 - **Specialized Companion Skills:** \`open-mograph-repo-launch\`, \`open-mograph-shorts\`, \`open-mograph-dataviz\`, \`open-mograph-web-canvas\`
 - **Zero-Install Web Canvas Runtime:** Load \`dist/open-mograph-html.min.js\` or inspect \`playground/index.html\`
 `;
@@ -244,10 +244,10 @@ ${AGENT_CORE_DIRECTIVES}`;
       },
       metadata: {
         description:
-          'Open-source After Effects–grade motion graphics engine, 5 agent skills, 8 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime.',
+          'Open-source After Effects–grade motion graphics engine, 5 agent skills, 14 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime.',
       },
       plugins: [
-        {name: 'open-mograph', source: './skills/open-mograph', description: 'Complete After Effects motion engine & 8 style blueprints for Remotion + Three.js'},
+        {name: 'open-mograph', source: './skills/open-mograph', description: 'Complete After Effects motion engine & 14 style blueprints for Remotion + Three.js'},
         {name: 'open-mograph-repo-launch', source: './skills/open-mograph-repo-launch', description: '15-30s SaaS & GitHub repo launch video workflow'},
         {name: 'open-mograph-shorts', source: './skills/open-mograph-shorts', description: '9:16 vertical TikTok/Reels/Shorts kinetic & OS macro edit workflow'},
         {name: 'open-mograph-dataviz', source: './skills/open-mograph-dataviz', description: 'Animated charts, counters, and Vox-style map explainer workflow'},
@@ -289,7 +289,7 @@ export const steps = [
 
   // 3. Build llms.txt & llms-full.txt (fetchable by Muse, ChatGPT, Grok, Gemini, Perplexity)
   const llmsTxt = `# open-mograph
-> Open-source After Effects-grade motion graphics engine, 5 agent skills, 8 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
+> Open-source After Effects-grade motion graphics engine, 5 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
 - Core Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/SKILL.md
@@ -299,7 +299,7 @@ export const steps = [
 - Three.js 3D Pipeline: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/threejs-3d-pipeline.md
 - Remotion Pitfalls & QA: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/remotion-pitfalls-and-qa.md
 
-## 8 Studio Style Blueprints
+## 14 Studio Style Blueprints
 - 01 OS / Bento / iPhone Macro UI: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/01-os-bento-ui.md
 - 02 Kinetic Typography & Lyric Flow: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/02-kinetic-type-lyric.md
 - 03 3D Commercial & Studio Product: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/03-3d-commercial-product.md
@@ -308,6 +308,12 @@ export const steps = [
 - 06 SaaS & Open-Source Repo Launch: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/06-saas-repo-launch.md
 - 07 Vertical 9:16 Shorts / Reels / TikTok: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/07-vertical-shorts-reels.md
 - 08 Editorial Collage & 35mm Halation: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/08-editorial-collage-halation.md
+- 09 Lyric UI edits: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md
+- 10 Logo animation: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/10-logo-animation.md
+- 11 Seamless loops: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/11-loop-gif-mograph.md
+- 12 Anime music video edits: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/12-anime-amv-edit.md
+- 13 Sports broadcast packages: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/13-sports-broadcast-package.md
+- 14 Isometric explainers: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/14-explainer-isometric.md
 
 ## Prompt Packs & Single-HTML Browser Runtime
 - Lite Prompt Pack (<= 7.5k chars): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/prompt-packs/open-mograph-lite.md
@@ -360,6 +366,12 @@ Flow: Phase 0 brief lock (canvas default 1:1 1080x1080, fps explicit default 60 
 - **06 Repo/SaaS:** claims traced to real code, terminal macro, cursor actor.
 - **07 9:16 Shorts:** bottom 320px/right 160px safe zones, 1.5s hook, captions.
 - **08 Collage/Halation:** 12fps cutouts over 60fps camera; halation opt-in here.
+- **09 Lyric UI edits:** Map each phrase to an action and carry its mask into the next app.
+- **10 Logo animation:** Derive the reveal and its applications from one feature of the mark.
+- **11 Seamless loops:** Close every motion track at the virtual endpoint and omit the duplicate frame.
+- **12 Anime music video edits:** Match action across shots and reserve type for a vocal accent.
+- **13 Sports broadcast packages:** Reuse a team motif across opener, player ID, score and replay.
+- **14 Isometric explainers:** Follow one item through a fixed network and show its changed state.
 
 ## Chat-Only Fallback (No Node/Remotion)
 One self-contained HTML5 canvas: evalTrack/evalMorphBox/evalCameraRig3D, anchored WebAudio SFX, 60fps rAF + MediaRecorder WebM (cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js or inline helpers). Still lock brief, references, Gate 1 stills first.
