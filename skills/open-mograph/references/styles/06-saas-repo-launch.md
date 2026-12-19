@@ -40,3 +40,7 @@ const cam = evalCameraRig3D(f, [
 
 - **SFX Cues:** Rapid subtle `ui_tap` keystrokes during `<CursorTypewriter>`, punchy `impact` on install completion / test `PASS` badge, stereo `whoosh` matching optical zoom dives into dark code panels, and clean `chime` on CTA lockup.
 - **Anti-Patterns:** Developer debug labels pretending to be UI copy (`60 FPS LIVE`, `STYLE 01 //`), generic SaaS bento blobs with illegible `9px` filler text, idle cursor holds `> 0.6s`, or crossfade black flashes between light/dark acts.
+
+## Prove a change inside the product
+
+Study the close views of working screens in [Introducing the new Linear](https://www.youtube.com/watch?v=cqUgMrqNsog). For a triage feature, start on a real unassigned issue, follow the pointer into the owner picker and return to the same row with its new owner. Keep the issue title visible across the move. Remove the headline for one review pass and check the benefit is still visible.
