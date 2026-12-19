@@ -2,7 +2,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {createElement} from 'react';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alignMorphBeats, compileMotion, editions, premiumBoard, validateStoryboard} from '../src/storyboard';
+import {alignMorphBeats, burstTiming, compileMotion, motionAnchor, editions, premiumBoard, validateStoryboard} from '../src/storyboard';
 import {MorphShape, SplitMerge, PremiumStage, revealPath} from '../src/premium';
 import {synthesizeSfxBuffer} from '../src/sfx';
 
@@ -97,4 +97,74 @@ test('iris, split and wipe clip both faces to complementary paths only during tr
       wipe: 'M-40 -30h40v60h-40Z',
     }[transition]);
   }
+});
+
+test('asymmetric travel peaks at the requested fraction and stops at both ends', () => {
+  const doc = premiumBoard('FluidInterface');
+  const k = doc.motion!.keys[1];
+  Object.assign(k, {frame: 24, duration: 20});
+  for (const peakAt of [0.25, 0.5, 0.75]) {
+    k.peakAt = peakAt;
+    const {at} = compileMotion(doc);
+    const peak = 4 + 20 * peakAt;
+    assert.equal(at(4).speed, 0);
+    assert.equal(at(peak).speed, 1);
+    assert.equal(at(peak).t, peakAt);
+    assert.equal(at(24).speed, 0);
+    const left = (at(peak).t - at(peak - 0.001).t) * 1000;
+    const right = (at(peak + 0.001).t - at(peak).t) * 1000;
+    assert.ok(Math.abs(left - right) < 0.0001);
+    for (let f = 4; f < 24; f++) assert.ok(at(f).t <= (f === 23 ? 1 : at(f + 1).t));
+  }
+  for (const bad of [0, 1, NaN, Infinity, -1]) {
+    k.peakAt = bad;
+    assert.throws(() => compileMotion(doc));
+  }
+  Object.assign(k, {peakAt: 0.5, syncPoint: 'invalid'});
+  assert.equal(validateStoryboard(doc).valid, false);
+});
+
+test('peak sync retimes the whole move to an onset while landing sync preserves contact', () => {
+  for (const fps of [24, 30, 60]) {
+    const doc = premiumBoard('FluidInterface', fps);
+    const k = doc.motion!.keys[1];
+    Object.assign(k, {sound: 'impact', peakAt: 0.4, syncPoint: 'peak'});
+    const original = k.frame;
+    const target = motionAnchor(k) + 1;
+    const aligned = alignMorphBeats(doc, {fps, strongBeatFrames: [target - 1], onsetFrames: [target]});
+    const moved = aligned.motion!.keys[1];
+    assert.equal(moved.frame, original + 1);
+    assert.equal(k.frame, original);
+    assert.equal(motionAnchor(moved), target);
+    const {cues, at} = compileMotion(aligned);
+    assert.equal(at(moved.frame).x, moved.x);
+    for (const type of ['impact', 'resonance', 'air']) {
+      const cue = cues.find(c => c.type === type);
+      assert.equal(cue?.anchorFrame, target);
+      assert.equal(cue?.timeSec, target / fps);
+    }
+    k.syncPoint = 'landing';
+    assert.equal(motionAnchor(k), original);
+    assert.equal(compileMotion(doc).cues.find(c => c.type === 'impact')?.anchorFrame, original);
+  }
+});
+
+test('peak alignment respects the 50ms window and cannot overlap adjacent keys', () => {
+  const doc = premiumBoard('FluidInterface', 60);
+  const k = doc.motion!.keys[1];
+  k.syncPoint = 'peak';
+  k.duration = k.frame;
+  const f = motionAnchor(k);
+  const moved = alignMorphBeats(doc, {fps: 60, strongBeatFrames: [f - 1, f + 4]});
+  assert.equal(moved.motion!.keys[1].frame, k.frame);
+  assert.equal(motionAnchor(alignMorphBeats(doc, {fps: 60, strongBeatFrames: [f + 2]}).motion!.keys[1]), f + 2);
+});
+
+test('short-form timing scales to the project fps and fits inside the gap', () => {
+  assert.deepEqual(burstTiming(24, 20), {duration: 9, peakAt: 0.5});
+  assert.deepEqual(burstTiming(30, 12, 'quick', 'late'), {duration: 8, peakAt: 0.563});
+  assert.deepEqual(burstTiming(60, 40, 'extended', 'early'), {duration: 35, peakAt: 0.417});
+  assert.equal(burstTiming(60, 7).duration, 7);
+  assert.throws(() => burstTiming(30, 0));
+  assert.throws(() => burstTiming(NaN, 10));
 });
