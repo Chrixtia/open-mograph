@@ -1,3 +1,5 @@
+export * from './director';
+import {motionErrors, type MotionPlan} from './director';
 import {HOUSE_EASE_NAMES, isHouseEaseName, type HouseEaseName} from './math';
 
 export type StagingMode = 'fullBleed' | 'void';
@@ -120,6 +122,7 @@ export type StoryboardReference = {
 };
 
 export type StoryboardDoc = {
+  motion?: MotionPlan;
   title: string;
   fps: number;
   width: number;
@@ -198,6 +201,7 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
   if (!doc || typeof doc !== 'object') {
     return {valid: false, errors: ['Storyboard must be a JSON object.'], warnings};
   }
+  if (doc.motion !== undefined) errors.push(...motionErrors(doc.motion, doc.durationInFrames));
   if (!doc.title || typeof doc.title !== 'string') {
     errors.push('Missing required string field: title.');
   }
@@ -597,3 +601,4 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
     warnings,
   };
 };
+export * from './presets';

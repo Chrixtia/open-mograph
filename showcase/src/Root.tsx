@@ -1,3 +1,4 @@
+import {PremiumReels} from './premium/Root';
 import {ReadmeBanner, BANNER_FRAMES} from './banner/ReadmeBanner';
 import {ReadmeShowcase} from './ReadmeShowcase';
 import React from 'react';
@@ -16,6 +17,7 @@ export const RemotionRoot: React.FC = () => {
 
   return (
     <>
+      <PremiumReels/>
       <Composition
         id="ReadmeBanner"
         component={ReadmeBanner}
