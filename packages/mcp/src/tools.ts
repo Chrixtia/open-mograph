@@ -30,6 +30,12 @@ const BLUEPRINT_FILES: Record<string, string> = {
   '06': '06-saas-repo-launch.md',
   '07': '07-vertical-shorts-reels.md',
   '08': '08-editorial-collage-halation.md',
+  '09': '09-ae-lyric-ui-edit.md',
+  '10': '10-logo-animation.md',
+  '11': '11-loop-gif-mograph.md',
+  '12': '12-anime-amv-edit.md',
+  '13': '13-sports-broadcast-package.md',
+  '14': '14-explainer-isometric.md',
 };
 
 const readRepoText = (repoRoot: string, relPath: string): string => {
@@ -45,7 +51,7 @@ export const createOpenMographMcpServer = (
     version: '2.0.0',
   });
 
-  // --- Resources (9): core skill, 8 blueprints, storyboard schema ---
+  // --- Resources: core skill, style blueprints, storyboard schema ---
   server.registerResource(
     'core-skill',
     'open-mograph://skill/core',
@@ -106,9 +112,9 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'get_style_blueprint',
     {
-      description: 'Fetch one of the 8 studio style blueprints ("01".."08") or the Zero-Install HTML Canvas skill guide ("html-canvas").',
+      description: 'Fetch one of the 14 studio style blueprints ("01".."14") or the Zero-Install HTML Canvas skill guide ("html-canvas").',
       inputSchema: {
-        styleId: z.enum(['01', '02', '03', '04', '05', '06', '07', '08', 'html-canvas']),
+        styleId: z.enum(['html-canvas', ...Object.keys(BLUEPRINT_FILES)]),
       },
     },
     async ({styleId}) => {
