@@ -118,7 +118,7 @@ export function PremiumStage({
     accent = doc.palette.accent;
   const end = clip(((frame - keys[keys.length - 1].frame) / doc.fps) * 3);
   const id = 'portal' + plan.sharedElement.replace(/[^a-z0-9]/gi, '');
-  const speed = Math.sin(pi * t),
+  const speed = p.speed,
     zoom = 1 + 0.025 * Math.sin(sec * 3) + 0.035 * speed;
   const label = (word: string, size: number, y = 0, color = ink, x = 0) => (
     <text

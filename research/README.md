@@ -39,3 +39,22 @@ The 408 JPEGs use several grid layouts. Split in reading order, remove gutters a
 - Record mean channel range as chroma. Measure edge density as the fraction of interior pixels with forward gradient magnitude at least 20. Weight the normalized edge centroid by gradient magnitude. Exclude pairs from tracking if either cell has no edge mass or peak SD below 12. A large change means mean absolute RGB difference of at least 30. Stability uses Euclidean distance in unit-width and unit-height coordinates. These are descriptive thresholds.
 - The sheet CSV identifies the largest change by the one-based cell preceding it. The cell CSV gives one-based row/column and peak tile coordinates, with change and drift relative to the preceding cell. Missing drift indicates insufficient evidence or a first cell.
 - Contact sheets cannot establish audio sync, frame timing, actual gaze or readability. Captions, timestamps, letterboxing and noise can all affect local contrast. Review rendered motion in context before approval.
+
+## Motion and audio study
+
+Run `python research/video_timing.py clips/*.mp4 > timing.jsonl` with FFmpeg, ffprobe, OpenCV, NumPy and SciPy. Supply local clips with both audio and video. Each JSON line contains frame counts, presentation duration, movement intervals in seconds with normalized peak position, visual accent times, nearest audio onset offsets in seconds and a time-shifted control count. Positive offsets mean the visual change followed the audio transient.
+
+The available sample covered 20 vertical references and 9 lyric UI references (19 TikTok and 10 Facebook links). YouTube was inaccessible. This study covers 16,040 frames over 608.28 seconds. It is separate from the contact sheet study. No media is distributed.
+
+| Measurement | Lower quartile | Median | Upper quartile |
+|---|---:|---:|---:|
+| Motion burst duration | 267 ms | 375 ms | 575 ms |
+| Time of peak speed as a share of burst duration | 41.7% | 50% | 56.3% |
+
+**Easing and travel.** Track up to 90 corners between consecutive frames with pyramidal Lucas–Kanade flow at a 256-pixel long edge. Reject large tracking errors and round trips exceeding one pixel. Use the 85th percentile speed of surviving features, smooth over three intervals, then measure the width of distinct peaks at 80% of prominence down from the top. Assign each speed to the midpoint of its frame pair. Reject intervals with strong discontinuities, missing interior tracks or too few frames. Two clips yielded no qualifying burst. The 351 retained bursts from 27 clips are pooled, so busy clips contribute more. Camera motion, recorded screens and layered motion can all affect this estimate. These are apparent speed envelopes, not recovered authoring curves.
+
+The optional `burstTiming` helper uses the two rows independently. A continuous velocity curve accelerates to the selected peak and brakes to rest. The same normalized speed controls blur and trails. Existing boards keep their original timing.
+
+**Audio.** Compare prominent frame differences with positive spectral changes in mono audio using a 32 ms window and 10 ms hop. Respect stream start times. Of 561 visual accents, 244 (43.5%) landed within 50 ms of a detected onset. Shifting the audio events circularly by 39 evenly spaced offsets yielded a mean of 233.8 (41.7%). Dense audio can produce chance matches. Visual changes can be cuts, and onsets can be voice, percussion or other sounds. This small difference does not establish a universal offset or an editor's intent.
+
+Keep landing sync for contacts. For an explicitly selected passing accent, `syncPoint: "peak"` uses a 50 ms retiming limit and the engine's onset report. The controller moves the full interval, preserves its duration, and checks both neighbours. The offline spectral detector and the engine's existing beat detector are separate.
