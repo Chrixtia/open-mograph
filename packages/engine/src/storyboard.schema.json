@@ -361,6 +361,12 @@
         "06-saas-repo-launch",
         "07-vertical-shorts-reels",
         "08-editorial-collage-halation",
+        "09-ae-lyric-ui-edit",
+        "10-logo-animation",
+        "11-loop-gif-mograph",
+        "12-anime-amv-edit",
+        "13-sports-broadcast-package",
+        "14-explainer-isometric",
         "hybrid"
       ],
       "type": "string"

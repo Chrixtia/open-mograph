@@ -52,3 +52,7 @@ const cardTilt = evalSpringTrack(f12, [
 2. **Depth-Parallax Cutouts:** Place 2–3 layered paper notes, tape strips, and monochrome portrait stamps across `z: -30`, `z: +15`, and `z: +56` so gentle `CameraRig3D` pans unlock natural parallax without heavy WebGL geometry.
 3. **SFX Pairing:** Mechanical film/camera `shutter` snaps (`timeSec: sceneStart`, every major `12 fps` cutout stamp reveal), warm soft `whoosh` on long 60 fps camera drifts, and gentle `riser -> impact` on dramatic redactions.
 - **Anti-Patterns:** Stepping the *entire* composition to `12 fps` (can trigger choppy frame-diff variance penalties—always keep the 60 fps camera moving continuously!), flat sharp digital vectors lacking borders/shadows, or neon cyberpunk gradients that clash with warm archival collage aesthetics.
+
+## Register the cutout to the paper
+
+In Jeff MB’s collage exercise, a counting hand changes poses against creased paper. Try pinning a cutout at the wrist, swapping the finger poses on stepped frames and carrying the same torn edge and contact shadow through each swap. Inspect the wrist at full resolution. Accidental shifts there make a deliberate pose change look like a registration error.

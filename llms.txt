@@ -1,5 +1,5 @@
 # open-mograph
-> Open-source After Effects-grade motion graphics engine, 5 agent skills, 8 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
+> Open-source After Effects-grade motion graphics engine, 5 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
 - Core Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/SKILL.md
@@ -9,7 +9,7 @@
 - Three.js 3D Pipeline: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/threejs-3d-pipeline.md
 - Remotion Pitfalls & QA: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/remotion-pitfalls-and-qa.md
 
-## 8 Studio Style Blueprints
+## 14 Studio Style Blueprints
 - 01 OS / Bento / iPhone Macro UI: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/01-os-bento-ui.md
 - 02 Kinetic Typography & Lyric Flow: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/02-kinetic-type-lyric.md
 - 03 3D Commercial & Studio Product: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/03-3d-commercial-product.md
@@ -18,6 +18,12 @@
 - 06 SaaS & Open-Source Repo Launch: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/06-saas-repo-launch.md
 - 07 Vertical 9:16 Shorts / Reels / TikTok: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/07-vertical-shorts-reels.md
 - 08 Editorial Collage & 35mm Halation: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/08-editorial-collage-halation.md
+- 09 Lyric UI edits: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md
+- 10 Logo animation: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/10-logo-animation.md
+- 11 Seamless loops: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/11-loop-gif-mograph.md
+- 12 Anime music video edits: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/12-anime-amv-edit.md
+- 13 Sports broadcast packages: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/13-sports-broadcast-package.md
+- 14 Isometric explainers: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/styles/14-explainer-isometric.md
 
 ## Prompt Packs & Single-HTML Browser Runtime
 - Lite Prompt Pack (<= 7.5k chars): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/prompt-packs/open-mograph-lite.md

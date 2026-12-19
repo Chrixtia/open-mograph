@@ -26,6 +26,12 @@ Flow: Phase 0 brief lock (canvas default 1:1 1080x1080, fps explicit default 60 
 - **06 Repo/SaaS:** claims traced to real code, terminal macro, cursor actor.
 - **07 9:16 Shorts:** bottom 320px/right 160px safe zones, 1.5s hook, captions.
 - **08 Collage/Halation:** 12fps cutouts over 60fps camera; halation opt-in here.
+- **09 Lyric UI edits:** Map each phrase to an action and carry its mask into the next app.
+- **10 Logo animation:** Derive the reveal and its applications from one feature of the mark.
+- **11 Seamless loops:** Close every motion track at the virtual endpoint and omit the duplicate frame.
+- **12 Anime music video edits:** Match action across shots and reserve type for a vocal accent.
+- **13 Sports broadcast packages:** Reuse a team motif across opener, player ID, score and replay.
+- **14 Isometric explainers:** Follow one item through a fixed network and show its changed state.
 
 ## Chat-Only Fallback (No Node/Remotion)
 One self-contained HTML5 canvas: evalTrack/evalMorphBox/evalCameraRig3D, anchored WebAudio SFX, 60fps rAF + MediaRecorder WebM (cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js or inline helpers). Still lock brief, references, Gate 1 stills first.
