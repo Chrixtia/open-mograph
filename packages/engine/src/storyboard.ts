@@ -121,6 +121,72 @@ export type StoryboardReference = {
   url?: string;
 };
 
+/** Production-team roles. Exactly these eight, once each, when declared. */
+export const PRODUCTION_ROLES = [
+  'producer',
+  'director',
+  'storyboard-artist',
+  'motion-designer',
+  '3d-artist',
+  'sound-designer',
+  'editor',
+  'qa',
+] as const;
+export type ProductionRole = (typeof PRODUCTION_ROLES)[number];
+
+/** Production gates, in the only legal approval order. */
+export const PRODUCTION_GATE_IDS = ['gate-1-stills', 'gate-2-draft', 'final-qa'] as const;
+export type ProductionGateId = (typeof PRODUCTION_GATE_IDS)[number];
+export type ProductionGateStatus = 'pending' | 'approved' | 'changes-requested';
+export const PRODUCTION_GATE_STATUSES: readonly ProductionGateStatus[] = [
+  'pending',
+  'approved',
+  'changes-requested',
+];
+
+export const PRODUCTION_AUDIO_MODES = [
+  'silent',
+  'music',
+  'music+sfx',
+  'sfx-only',
+  'voice+music',
+] as const;
+export type ProductionAudioMode = (typeof PRODUCTION_AUDIO_MODES)[number];
+
+/**
+ * Optional production-team contract. Boards without it validate exactly as
+ * before. When present it is strict: a named team, one assignment per scene,
+ * gates approved in order with evidence, and relative deliverable paths.
+ */
+export type StoryboardProduction = {
+  version: 1;
+  objective: string;
+  audience: string;
+  message: string;
+  team: Array<{role: ProductionRole; owner?: string; note?: string}>;
+  assignments: Array<{
+    sceneId: string;
+    lead: ProductionRole;
+    support?: ProductionRole[];
+  }>;
+  gates: Array<{
+    id: ProductionGateId;
+    status: ProductionGateStatus;
+    /** Required when status is approved: stills, draft, or QA report path/note. */
+    evidence?: string;
+    approvedBy?: ProductionRole;
+    note?: string;
+  }>;
+  deliverables: Array<{path: string; kind?: string}>;
+  audio: {
+    mode: ProductionAudioMode;
+    musicPath?: string;
+    cuesPath?: string;
+    loudnessLufs?: number;
+    truePeakDbtp?: number;
+  };
+};
+
 export type StoryboardDoc = {
   motion?: MotionPlan;
   title: string;
@@ -138,6 +204,7 @@ export type StoryboardDoc = {
   // --- v2 optional top-level blocks ---
   brief?: StoryboardBrief;
   references?: StoryboardReference[];
+  production?: StoryboardProduction;
 };
 
 export type StoryboardValidationResult = {
@@ -179,6 +246,194 @@ const stateSignature = (s: StoryboardScene): string =>
     s.camera?.subject ?? null,
     s.accentColor ?? null,
   ]);
+
+const isRelativeDeliverablePath = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  value.trim().length > 0 &&
+  !value.startsWith('/') &&
+  !value.startsWith('\\') &&
+  !/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value) &&
+  !value.split(/[\\/]/).includes('..');
+
+/** Strict checks for the optional production block; absent block = no-op. */
+const validateProduction = (doc: StoryboardDoc, errors: string[]): void => {
+  const prod = doc.production;
+  if (prod === undefined) return;
+  if (!isRecord(prod)) {
+    errors.push('production must be an object.');
+    return;
+  }
+  if (prod.version !== 1) {
+    errors.push(`production.version must be 1 (got ${JSON.stringify(prod.version)}).`);
+  }
+  for (const field of ['objective', 'audience', 'message'] as const) {
+    if (typeof prod[field] !== 'string' || !prod[field].trim()) {
+      errors.push(`production.${field} must be a non-empty string.`);
+    }
+  }
+
+  // Team: exactly the eight roles, once each.
+  if (!Array.isArray(prod.team)) {
+    errors.push('production.team must be an array with exactly the 8 production roles.');
+  } else {
+    const roles = prod.team.map((member) => (isRecord(member) ? member.role : undefined));
+    for (const role of roles) {
+      if (!PRODUCTION_ROLES.includes(role as ProductionRole)) {
+        errors.push(
+          `production.team has unknown role '${String(role)}'. Expected: ${PRODUCTION_ROLES.join(', ')}.`
+        );
+      }
+    }
+    for (const role of PRODUCTION_ROLES) {
+      const count = roles.filter((r) => r === role).length;
+      if (count !== 1) {
+        errors.push(`production.team must include role '${role}' exactly once (got ${count}).`);
+      }
+    }
+    if (prod.team.length !== PRODUCTION_ROLES.length) {
+      errors.push(
+        `production.team must have exactly ${PRODUCTION_ROLES.length} members (got ${prod.team.length}).`
+      );
+    }
+  }
+
+  // Assignments: every scene exactly once, lead not repeated in support.
+  const sceneIds = Array.isArray(doc.scenes)
+    ? doc.scenes.map((scene) => scene?.id).filter((id): id is string => typeof id === 'string')
+    : [];
+  if (!Array.isArray(prod.assignments)) {
+    errors.push('production.assignments must be an array covering every scene exactly once.');
+  } else {
+    const assigned = new Map<string, number>();
+    for (const assignment of prod.assignments) {
+      if (!isRecord(assignment) || typeof assignment.sceneId !== 'string' || !assignment.sceneId) {
+        errors.push('Every production.assignments entry must declare a sceneId.');
+        continue;
+      }
+      assigned.set(assignment.sceneId, (assigned.get(assignment.sceneId) ?? 0) + 1);
+      if (!sceneIds.includes(assignment.sceneId)) {
+        errors.push(`production.assignments cites unknown scene '${assignment.sceneId}'.`);
+      }
+      if (!PRODUCTION_ROLES.includes(assignment.lead as ProductionRole)) {
+        errors.push(
+          `production.assignments for '${assignment.sceneId}' has unknown lead role '${String(assignment.lead)}'.`
+        );
+      }
+      const support = assignment.support ?? [];
+      if (!Array.isArray(support)) {
+        errors.push(`production.assignments support for '${assignment.sceneId}' must be an array of roles.`);
+      } else {
+        for (const role of support) {
+          if (!PRODUCTION_ROLES.includes(role as ProductionRole)) {
+            errors.push(
+              `production.assignments for '${assignment.sceneId}' has unknown support role '${String(role)}'.`
+            );
+          }
+        }
+        if (new Set(support).size !== support.length) {
+          errors.push(`production.assignments support for '${assignment.sceneId}' repeats a role.`);
+        }
+        if (support.includes(assignment.lead as ProductionRole)) {
+          errors.push(
+            `production.assignments lead '${String(assignment.lead)}' for '${assignment.sceneId}' must not also appear in support.`
+          );
+        }
+      }
+    }
+    for (const sceneId of sceneIds) {
+      const count = assigned.get(sceneId) ?? 0;
+      if (count !== 1) {
+        errors.push(
+          `production.assignments must cover scene '${sceneId}' exactly once (got ${count}).`
+        );
+      }
+    }
+  }
+
+  // Gates: exact ids in order; approval is a prefix and needs evidence.
+  if (!Array.isArray(prod.gates)) {
+    errors.push(`production.gates must list ${PRODUCTION_GATE_IDS.join(', ')} in order.`);
+  } else {
+    const ids = prod.gates.map((gate) => (isRecord(gate) ? gate.id : undefined));
+    if (JSON.stringify(ids) !== JSON.stringify([...PRODUCTION_GATE_IDS])) {
+      errors.push(
+        `production.gates must be exactly ${PRODUCTION_GATE_IDS.join(', ')} in order (got ${ids.map(String).join(', ') || 'none'}).`
+      );
+    }
+    let seenUnapproved = false;
+    for (const gate of prod.gates) {
+      if (!isRecord(gate)) continue;
+      if (!PRODUCTION_GATE_STATUSES.includes(gate.status as ProductionGateStatus)) {
+        errors.push(
+          `production gate '${String(gate.id)}' has invalid status '${String(gate.status)}'. Expected: ${PRODUCTION_GATE_STATUSES.join(', ')}.`
+        );
+        continue;
+      }
+      if (gate.approvedBy !== undefined && !PRODUCTION_ROLES.includes(gate.approvedBy as ProductionRole)) {
+        errors.push(`production gate '${String(gate.id)}' has unknown approvedBy role '${String(gate.approvedBy)}'.`);
+      }
+      if (gate.status === 'approved') {
+        if (seenUnapproved) {
+          errors.push(
+            `production gate '${String(gate.id)}' is approved out of order: earlier gates must be approved first.`
+          );
+        }
+        if (typeof gate.evidence !== 'string' || !gate.evidence.trim()) {
+          errors.push(`production gate '${String(gate.id)}' is approved but declares no evidence.`);
+        }
+      } else {
+        seenUnapproved = true;
+      }
+    }
+  }
+
+  // Deliverables: relative paths, at least one MP4 master.
+  if (!Array.isArray(prod.deliverables) || prod.deliverables.length === 0) {
+    errors.push('production.deliverables must declare at least one deliverable, including an .mp4 master.');
+  } else {
+    let hasMp4 = false;
+    for (const deliverable of prod.deliverables) {
+      const deliverablePath = isRecord(deliverable) ? deliverable.path : undefined;
+      if (!isRelativeDeliverablePath(deliverablePath)) {
+        errors.push(
+          `production.deliverables path '${String(deliverablePath)}' must be a relative path inside the project (no absolute paths, URLs, or '..').`
+        );
+      } else if (/\.mp4$/i.test(deliverablePath.trim())) {
+        hasMp4 = true;
+      }
+    }
+    if (!hasMp4) {
+      errors.push('production.deliverables must include at least one .mp4 deliverable.');
+    }
+  }
+
+  // Audio plan: mode enum; silent boards may not carry cues or music.
+  if (!isRecord(prod.audio)) {
+    errors.push(`production.audio must be an object with a mode (${PRODUCTION_AUDIO_MODES.join(', ')}).`);
+  } else {
+    if (!PRODUCTION_AUDIO_MODES.includes(prod.audio.mode as ProductionAudioMode)) {
+      errors.push(
+        `Invalid production.audio.mode='${String(prod.audio.mode)}'. Expected one of: ${PRODUCTION_AUDIO_MODES.join(', ')}.`
+      );
+    }
+    for (const field of ['musicPath', 'cuesPath'] as const) {
+      const value = prod.audio[field];
+      if (value !== undefined && !isRelativeDeliverablePath(value)) {
+        errors.push(`production.audio.${field} must be a relative path inside the project.`);
+      }
+    }
+    if (prod.audio.mode === 'silent') {
+      const sceneCues = Array.isArray(doc.scenes)
+        ? doc.scenes.some((scene) => Array.isArray(scene?.audioCues) && scene.audioCues.length > 0)
+        : false;
+      if (sceneCues || prod.audio.musicPath || prod.audio.cuesPath) {
+        errors.push(
+          'production.audio.mode is silent but the storyboard declares audio cues or music/cue paths; remove them or choose a non-silent mode.'
+        );
+      }
+    }
+  }
+};
 
 /**
  * Deterministic Storyboard IR validator (v2). Enforces:
@@ -321,6 +576,8 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
       }
     }
   }
+
+  validateProduction(doc, errors);
 
   if (!Array.isArray(doc.scenes) || doc.scenes.length === 0) {
     errors.push('Storyboard must declare at least 1 scene.');

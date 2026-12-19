@@ -4,6 +4,12 @@ import {ReadmeShowcase} from './ReadmeShowcase';
 import React from 'react';
 import {Composition} from 'remotion';
 import {COMMERCIAL_AD_DURATION, CommercialAd} from './commercial/CommercialAd';
+import {
+  FLAGSHIP_FRAMES,
+  FLAGSHIP_HEIGHT,
+  FLAGSHIP_WIDTH,
+  OneShapeEveryStudio,
+} from './flagship/OneShapeEveryStudio';
 
 export const ASPECT_PRESETS = {
   square: {width: 1080, height: 1080},
@@ -32,6 +38,14 @@ export const RemotionRoot: React.FC = () => {
         fps={60}
         width={1280}
         height={720}
+      />
+      <Composition
+        id="OneShapeEveryStudio"
+        component={OneShapeEveryStudio}
+        durationInFrames={FLAGSHIP_FRAMES}
+        fps={fps}
+        width={FLAGSHIP_WIDTH}
+        height={FLAGSHIP_HEIGHT}
       />
       <Composition
         id="CommercialAd"
