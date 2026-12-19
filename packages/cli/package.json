@@ -15,9 +15,11 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.chmodSync('dist/cli.js', 0o755)\""
+    "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.chmodSync('dist/cli.js', 0o755)\" && node standalone.mjs"
   },
   "dependencies": {
     "@open-mograph/engine": "*"

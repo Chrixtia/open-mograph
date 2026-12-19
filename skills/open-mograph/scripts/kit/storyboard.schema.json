@@ -372,6 +372,110 @@
     "width": {
       "minimum": 320,
       "type": "integer"
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "const": "premium-morph"
+        },
+        "sharedElement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "finish": {
+          "enum": [
+            "clean",
+            "expressive",
+            "cinematic"
+          ]
+        },
+        "sound": {
+          "enum": [
+            "tactile",
+            "accents",
+            "off"
+          ]
+        },
+        "keys": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "angle": {
+                "type": "number"
+              },
+              "w": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "h": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "r": {
+                "type": "number",
+                "minimum": 0
+              },
+              "frame": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "duration": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fill": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sound": {
+                "enum": [
+                  "pop",
+                  "snap",
+                  "glass",
+                  "tick",
+                  "impact",
+                  "chime",
+                  "ui_tap",
+                  "silent"
+                ]
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "angle",
+              "w",
+              "h",
+              "r",
+              "frame",
+              "duration",
+              "fill",
+              "state",
+              "sound"
+            ]
+          }
+        }
+      },
+      "required": [
+        "profile",
+        "sharedElement",
+        "finish",
+        "sound",
+        "keys"
+      ]
     }
   },
   "required": [

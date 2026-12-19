@@ -3,11 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  encodeWav16Stereo,
+  encodeWav16Stereo, cueDurationSec, cueStartSec,
   synthesizeSfxBuffer,
   type SfxCue,
 } from '@open-mograph/engine/sfx';
-import type {StoryboardDoc} from '@open-mograph/engine/storyboard';
+import {compileMotion, premiumBoard, validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
 import {runQaAudit} from './qa.js';
 
@@ -19,18 +19,67 @@ export type SfxCliResult = {
   bytes: number;
 };
 
+export function designSfx(boardPath: string, outPath: string) {
+  const board: StoryboardDoc = JSON.parse(fs.readFileSync(boardPath, 'utf8'));
+  const report = validateStoryboard(board);
+  if (!report.valid) throw Error(report.errors.join('\n'));
+  const {cues} = compileMotion(board);
+  fs.mkdirSync(path.dirname(outPath), {recursive: true});
+  fs.writeFileSync(outPath, JSON.stringify(cues, null, 2));
+  return {fps: board.fps, cues: cues.length, outPath};
+}
+
 export const generateSfxFile = (
   cuesPath: string,
   outWavPath: string,
-  opts: {durationSec?: number; mixMusicPath?: string; outMixedPath?: string} = {}
+  opts: {fps?: number; durationSec?: number; mixMusicPath?: string; outMixedPath?: string} = {},
 ): SfxCliResult => {
   const cues = JSON.parse(fs.readFileSync(cuesPath, 'utf8')) as SfxCue[];
-  const maxCueEnd = cues.reduce(
-    (m, c) => Math.max(m, c.timeSec + (c.durationSec ?? 0.6)),
-    1
-  );
+  const fps = opts.fps ?? 60;
+  if (!Number.isFinite(fps) || fps <= 0) throw Error('Invalid SFX fps');
+  const maxCueEnd = cues.reduce((m, c) => Math.max(m, cueStartSec(c, fps) + cueDurationSec(c)), 1);
   const durationSec = Math.max(opts.durationSec ?? maxCueEnd + 0.25, 0.5);
-  const stereo = synthesizeSfxBuffer(cues, durationSec, 48000);
+  const stereo = synthesizeSfxBuffer(
+    cues.filter((c) => !c.samplePath),
+    durationSec,
+    48000,
+    undefined,
+    fps,
+  );
+  for (const cue of cues) {
+    if (!cue.samplePath) continue;
+    const file = path.resolve(path.dirname(cuesPath), cue.samplePath);
+    if (!fs.statSync(file).isFile()) throw Error('Expected a local audio sample');
+    const decoded = spawnSync(
+      'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-protocol_whitelist',
+        'file,pipe',
+        '-i',
+        file,
+        '-t',
+        String(cueDurationSec(cue)),
+        '-ar',
+        '48000',
+        '-ac',
+        '2',
+        '-f',
+        'f32le',
+        'pipe:1',
+      ],
+      {maxBuffer: 64 * 1024 * 1024},
+    );
+    if (decoded.status !== 0) throw Error('Cannot decode sample ' + file);
+    const start = Math.round(cueStartSec(cue, fps) * 48000) * 2;
+    for (let i = 0; i < decoded.stdout.length / 4 && start + i < stereo.length; i++) {
+      const pan = (cue.pan ?? 0) * (i % 2 ? 1 : -1);
+      stereo[start + i] = Math.tanh(
+        stereo[start + i] + decoded.stdout.readFloatLE(i * 4) * (cue.gain ?? 0.7) * Math.min(1, 1 + pan),
+      );
+    }
+  }
   const wav = encodeWav16Stereo(stereo, 48000);
 
   fs.mkdirSync(path.dirname(path.resolve(outWavPath)), {recursive: true});
@@ -38,9 +87,7 @@ export const generateSfxFile = (
 
   let mixedPath: string | undefined;
   if (opts.mixMusicPath) {
-    mixedPath =
-      opts.outMixedPath ??
-      outWavPath.replace(/\.wav$/i, '-mixed.m4a');
+    mixedPath = opts.outMixedPath ?? outWavPath.replace(/\.wav$/i, '-mixed.m4a');
     fs.mkdirSync(path.dirname(path.resolve(mixedPath)), {recursive: true});
     const mix = spawnSync(
       'ffmpeg',
@@ -62,7 +109,7 @@ export const generateSfxFile = (
         '192k',
         mixedPath,
       ],
-      {stdio: 'pipe'}
+      {stdio: 'pipe'},
     );
     if (mix.status !== 0) {
       throw new Error(`ffmpeg audio+SFX mix failed: ${mix.stderr?.toString('utf8') ?? ''}`);
@@ -78,7 +125,9 @@ export const generateSfxFile = (
   };
 };
 
-export const muxAudio = (videoIn: string, audioIn: string, outMp4: string): void => {
+export const TACTILE_MASTER='acompressor=threshold=0.045:ratio=6:attack=1:release=100:makeup=4,loudnorm=I=-14:TP=-2:LRA=7,aresample=48000';
+
+export const muxAudio = (videoIn: string, audioIn: string, outMp4: string, master=false): void => {
   fs.mkdirSync(path.dirname(path.resolve(outMp4)), {recursive: true});
   const res = spawnSync(
     'ffmpeg',
@@ -98,6 +147,7 @@ export const muxAudio = (videoIn: string, audioIn: string, outMp4: string): void
       'aac',
       '-b:a',
       '192k',
+      ...(master?['-af',TACTILE_MASTER]:[]),
       '-shortest',
       outMp4,
     ],
@@ -193,26 +243,25 @@ export const detectBestGlBackend = (): 'vulkan' | 'angle' | 'swangle' => {
 export const probeCompositionDuration = (
   entry: string,
   compId: string,
-  cwd = process.cwd()
-): {durationInFrames: number; fps: number} => {
-  const res = spawnSync(
-    'npx',
-    ['remotion', 'compositions', entry, '--quiet'],
-    {cwd, encoding: 'utf8', maxBuffer: 1024 * 1024 * 16}
-  );
+  cwd = process.cwd(),
+): {durationInFrames: number; fps: number; width: number; height: number} => {
+  const res = spawnSync('npx', ['remotion', 'compositions', entry], {
+    cwd,
+    encoding: 'utf8',
+    maxBuffer: 1024 * 1024 * 16,
+  });
   const out = `${res.stdout ?? ''}\n${res.stderr ?? ''}`;
   for (const line of out.split(/\r?\n/)) {
-    if (line.includes(compId)) {
-      const m = line.match(/(\d+)\s*fps.*?(\d+)\s*frames|(\d+)\s+(\d+)\s+(\d+)x(\d+)/);
-      if (m) {
-        const nums = line.match(/\b\d+\b/g)?.map(Number) ?? [];
-        const fps = nums.find((n) => n === 24 || n === 30 || n === 60) ?? 60;
-        const frames = nums.find((n) => n >= 30 && n !== fps && n !== 1080 && n !== 1280 && n !== 1920 && n !== 720) ?? 300;
-        return {durationInFrames: frames, fps};
-      }
-    }
+    const cols = line.trim().split(/\s+/);
+    if (cols[0] === compId && /^\d+x\d+$/.test(cols[2]) && +cols[1] > 0 && +cols[3] > 0)
+      return {
+        durationInFrames: +cols[3],
+        fps: +cols[1],
+        width: Number(cols[2].split('x')[0]),
+        height: Number(cols[2].split('x')[1]),
+      };
   }
-  return {durationInFrames: 300, fps: 60};
+  throw Error('Unable to probe composition ' + compId + ': ' + out.slice(-500));
 };
 
 /**
@@ -283,6 +332,7 @@ export type SmartRenderOptions = {
   totalFrames?: number;
   audioPath?: string;
   sfxCuesPath?: string;
+  masterSfx?: boolean;
 };
 
 /**
@@ -315,10 +365,10 @@ export const renderVideoSmart = (
     1,
     Math.min(4, opts.concurrency ?? Math.min(2, os.cpus().length))
   );
-  const probed = opts.totalFrames
-    ? {durationInFrames: opts.totalFrames, fps: 60}
-    : probeCompositionDuration(entry, compId, cwd);
-  const totalFrames = probed.durationInFrames;
+  const probed = probeCompositionDuration(entry, compId, cwd);
+  const totalFrames = opts.totalFrames ?? probed.durationInFrames;
+  if (!Number.isInteger(totalFrames) || totalFrames < 1 || totalFrames > probed.durationInFrames)
+    throw Error('Frame count must be within the composition');
   const chunkSize = opts.chunkSize ?? 360;
 
   let chunkCount = 1;
@@ -328,7 +378,7 @@ export const renderVideoSmart = (
     chunkCount = opts.chunks;
   }
 
-  const estimate = estimateRenderCost({durationInFrames: totalFrames, draft: opts.draft});
+  const estimate = estimateRenderCost({width:probed.width,height:probed.height,durationInFrames: totalFrames, draft: opts.draft});
   console.log(
     `[open-mograph] render estimate: ${totalFrames} frames @${estimate.width}x${estimate.height}` +
       `${opts.draft ? ' (draft half-scale, full fps)' : ''} ≈ ${estimate.estMinutes} min (${estimate.basis})`
@@ -346,7 +396,7 @@ export const renderVideoSmart = (
   if (chunkCount <= 1) {
     const r = spawnSync(
       'npx',
-      ['remotion', 'render', entry, compId, rawSilentMp4, ...commonFlags],
+      ['remotion', 'render', entry, compId, rawSilentMp4, ...commonFlags,...(opts.totalFrames?['--frames=0-'+(totalFrames-1)]:[])],
       {cwd, stdio: 'inherit'}
     );
     if (r.status !== 0) {
@@ -400,7 +450,7 @@ export const renderVideoSmart = (
 
     if (absSfxCues && absAudio) {
       generateSfxFile(absSfxCues, sfxWav, {
-        durationSec: totalFrames / Math.max(1, probed.fps),
+        fps: probed.fps, durationSec: totalFrames / Math.max(1, probed.fps),
         mixMusicPath: absAudio,
         outMixedPath: mixedAudio,
       });
@@ -410,9 +460,9 @@ export const renderVideoSmart = (
       fs.rmSync(rawSilentMp4, {force: true});
     } else if (absSfxCues) {
       generateSfxFile(absSfxCues, sfxWav, {
-        durationSec: totalFrames / Math.max(1, probed.fps),
+        fps: probed.fps, durationSec: totalFrames / Math.max(1, probed.fps),
       });
-      muxAudio(rawSilentMp4, sfxWav, absOut);
+      muxAudio(rawSilentMp4, sfxWav, absOut,opts.masterSfx);
       fs.rmSync(sfxWav, {force: true});
       fs.rmSync(rawSilentMp4, {force: true});
     } else if (absAudio) {
@@ -553,10 +603,11 @@ export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record
   return summary;
 };
 
-export type ScaffoldTemplate = 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
+export type ScaffoldTemplate = 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
 
 /** Correct blueprint per template (os-macro/commercial were wrongly 02). */
 export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
+  'premium-morph':'01-os-bento-ui',
   commercial: '03-3d-commercial-product',
   'os-macro': '01-os-bento-ui',
   shorts: '07-vertical-shorts-reels',
@@ -575,6 +626,7 @@ type TemplateBrief = {
 };
 
 export const TEMPLATE_BRIEF: Record<ScaffoldTemplate, TemplateBrief> = {
+  'premium-morph': {motionBudget:'continuous',register:'clean-ui',stagingMode:'fullBleed',revealLevel:'word',lyricish:false,scenes:[]},
   commercial: {
     motionBudget: 'continuous',
     register: 'clean-ui',
@@ -637,16 +689,19 @@ export const scaffoldProject = (
   template: ScaffoldTemplate = 'commercial',
   repoRoot = path.resolve(import.meta.dirname, '../../..')
 ): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
+  if(!Object.hasOwn(TEMPLATE_STYLE_ID,template))throw Error('Unknown template: '+template);
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
   fs.mkdirSync(kitDst, {recursive: true});
 
-  const kitSrc = path.join(repoRoot, 'skills', 'open-mograph', 'scripts', 'kit');
+  const workspaceKit = path.join(repoRoot, 'skills', 'open-mograph', 'scripts', 'kit');
+  const kitSrc = fs.existsSync(workspaceKit)?workspaceKit:path.join(import.meta.dirname,'kit');
   if (fs.existsSync(kitSrc)) {
     fs.cpSync(kitSrc, kitDst, {recursive: true});
   }
 
+  const premium= ['premium-morph','commercial','shorts','repo-launch'].includes(template);
   const isVertical = template === 'shorts';
   // Default canvas is 1:1 (1080x1080); only the shorts template opts into 9:16.
   const width = 1080;
@@ -675,6 +730,20 @@ export const scaffoldProject = (
     },
   };
 
+  const hasKit = fs.existsSync(path.join(kitDst, 'premium.tsx'));
+  if (premium && !hasKit) Object.assign(pkg.dependencies, {'@open-mograph/engine': '^2.0.0'});
+  if (premium)
+    pkg.scripts.render =
+      'open-mograph design-sfx storyboard.json --out src/sfx-cues.json && ' +
+      pkg.scripts.render +
+      ' --sfx src/sfx-cues.json --master-sfx';
+  const cliBundle = path.join(import.meta.dirname, 'open-mograph.mjs');
+  const portable = premium && fs.existsSync(cliBundle);
+  if (portable) {
+    fs.copyFileSync(cliBundle, path.join(abs, 'open-mograph.mjs'));
+    pkg.scripts.render = pkg.scripts.render.replaceAll('open-mograph ', 'node open-mograph.mjs ');
+    pkg.scripts.qa = 'node open-mograph.mjs qa out/final.mp4 --storyboard storyboard.json --strict';
+  }
   const indexTs = `import '@fontsource-variable/roboto-flex/full.css';
 import '@fontsource-variable/inter/index.css';
 import '@fontsource/instrument-serif/400.css';
@@ -687,6 +756,7 @@ registerRoot(RemotionRoot);
 `;
 
   const rootTsx = `import React from 'react';
+${premium?"import board from '../storyboard.json';":''}
 import {Composition} from 'remotion';
 import {MainComp} from './MainComp';
 
@@ -694,15 +764,21 @@ export const RemotionRoot: React.FC = () => (
   <Composition
     id="MainComp"
     component={MainComp}
-    durationInFrames={360}
-    fps={60}
-    width={${width}}
-    height={${height}}
+    durationInFrames={${premium?'board.durationInFrames':360}}
+    fps={${premium?'board.fps':60}}
+    width={${premium?'board.width':width}}
+    height={${premium?'board.height':height}}
   />
 );
 `;
 
-  const mainTsx = `import React from 'react';
+  const mainTsx = premium ? `import React from 'react';
+import {useCurrentFrame} from 'remotion';
+import {PremiumStage} from '${hasKit?'./kit/premium':'@open-mograph/engine'}';
+import type {StoryboardDoc} from '${hasKit?'./kit/storyboard':'@open-mograph/engine/storyboard'}';
+import board from '../storyboard.json';
+export const MainComp = () => <PremiumStage frame={useCurrentFrame()} doc={board as StoryboardDoc}/>;
+` : `import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {AE_EASE, EditorialHeadline, Layer3D, Stage3D, evalCameraRig3D, useWaitForFonts} from './kit';
 // Clean finish by default: grain/halation OFF (opt in per blueprint, not here).
@@ -826,6 +902,43 @@ Notes: light+dark pair where the real UI has both; state coverage
     'src/kit/*',
   ];
   fs.mkdirSync(path.join(abs, 'references'), {recursive: true});
+  if (portable) files.push('open-mograph.mjs');
+  if (premium) {
+    const doc = premiumBoard(
+      isVertical ? 'Velocity' : template === 'commercial' ? 'ProductPulse' : 'FluidInterface',
+    );
+    Object.assign(storyboardJson, {
+      motion: doc.motion,
+      palette: doc.palette,
+      scenes: doc.scenes,
+      durationInFrames: doc.durationInFrames,
+    });
+    Object.assign(storyboardJson.brief.audio, {mode: 'procedural-layer', sfx: 'tactile'});
+    Object.assign(tokensJson, {
+      audio: storyboardJson.brief.audio,
+      colors: {ink: doc.palette.core[0], background: doc.palette.core[1], accent: doc.palette.accent},
+    });
+    fs.writeFileSync(path.join(srcDir, 'sfx-cues.json'), JSON.stringify(compileMotion(doc).cues, null, 2));
+    const config = {
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'bundler',
+        jsx: 'react-jsx',
+        resolveJsonModule: true,
+        esModuleInterop: true,
+        strict: true,
+        skipLibCheck: true,
+        noEmit: true,
+      },
+      include: ['src/index.ts'],
+    };
+    fs.writeFileSync(path.join(abs, 'tsconfig.json'), JSON.stringify(config, null, 2));
+    Object.assign(pkg, {
+      devDependencies: {typescript: '^5.8.2', '@types/react': '^19', '@types/react-dom': '^19'},
+    });
+    files.push('src/sfx-cues.json', 'tsconfig.json');
+  }
   fs.writeFileSync(path.join(abs, 'package.json'), JSON.stringify(pkg, null, 2), 'utf8');
   fs.writeFileSync(path.join(srcDir, 'index.ts'), indexTs, 'utf8');
   fs.writeFileSync(path.join(srcDir, 'Root.tsx'), rootTsx, 'utf8');
@@ -856,6 +969,6 @@ Notes: light+dark pair where the real UI has both; state coverage
     dir: abs,
     template,
     files,
-    estimate: estimateRenderCost({durationInFrames: 360, width, height}),
+    estimate: estimateRenderCost({durationInFrames: storyboardJson.durationInFrames, width, height}),
   };
 };
