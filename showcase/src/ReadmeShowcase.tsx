@@ -21,7 +21,7 @@ export const ReadmeShowcase: React.FC = () => {
     <div style={{position:'absolute',inset:'38px 54px',borderTop:'1px solid #B8B5AE',borderBottom:'1px solid #B8B5AE'}} />
     <div style={{position:'absolute',top:54,left:56,...label}}>open-mograph <span style={{color:red}}> / </span> motion toolkit</div>
     <div style={{position:'absolute',top:54,right:56,...label}}>Code → Motion</div>
-    <div style={{position:'absolute',bottom:53,left:56,fontSize:18}}>An engine. Five skills. Your creative direction.</div>
+    <div style={{position:'absolute',bottom:53,left:56,fontSize:18}}>An engine. Six skills. Your creative direction.</div>
     <div style={{position:'absolute',bottom:53,right:56,fontSize:18}}>OPEN SOURCE / MIT</div>
     <AbsoluteFill style={{opacity:intro,justifyContent:'center',padding:70}}>
       <div style={{fontSize:24,color:red,marginBottom:20}}>THE MOTION STUDIO IN YOUR AGENT</div>
@@ -48,8 +48,8 @@ export const ReadmeShowcase: React.FC = () => {
       </div>
     </AbsoluteFill>
     <AbsoluteFill style={{opacity:skills,padding:'142px 70px'}}>
-      <div style={{fontSize:72,fontWeight:600,letterSpacing:-4}}>One toolkit. <span style={{color:red,fontFamily:'Instrument Serif',fontStyle:'italic'}}>Five skills.</span></div>
-      <div style={{display:'flex',marginTop:40,gap:14}}>{['Core','Repo Launch','Shorts','Data Viz','Web Canvas'].map((s,i)=><div key={s} style={{flex:1,borderTop:`3px solid ${i===0?red:ink}`,paddingTop:22,transform:`translateY(${(1-ramp(f,675+i*3,700+i*3))*35}px)`}}><div style={{fontFamily:'Instrument Serif',fontSize:56,color:red}}>0{i+1}</div><div style={{fontSize:25,fontWeight:600,marginTop:16}}>{s}</div></div>)}</div>
+      <div style={{fontSize:72,fontWeight:600,letterSpacing:-4}}>One toolkit. <span style={{color:red,fontFamily:'Instrument Serif',fontStyle:'italic'}}>Six skills.</span></div>
+      <div style={{display:'flex',marginTop:40,gap:14}}>{['Core','Production Team','Repo Launch','Shorts','Data Viz','Web Canvas'].map((s,i)=><div key={s} style={{flex:1,borderTop:`3px solid ${i===0?red:ink}`,paddingTop:22,transform:`translateY(${(1-ramp(f,675+i*3,700+i*3))*35}px)`}}><div style={{fontFamily:'Instrument Serif',fontSize:56,color:red}}>0{i+1}</div><div style={{fontSize:25,fontWeight:600,marginTop:16}}>{s}</div></div>)}</div>
       <div style={{fontSize:24,marginTop:40}}>Remotion · HTML Canvas · CLI · MCP</div>
     </AbsoluteFill>
   </AbsoluteFill>;
