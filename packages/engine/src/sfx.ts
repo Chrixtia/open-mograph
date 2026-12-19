@@ -1,6 +1,13 @@
 import {clamp, clamp01} from './math';
 
 export type SfxCueType =
+  | 'resonance'
+  | 'air'
+  | 'reverse'
+  | 'pop'
+  | 'snap'
+  | 'glass'
+  | 'tick'
   | 'whoosh'
   | 'ui_tap'
   | 'chime'
@@ -11,6 +18,8 @@ export type SfxCueType =
 
 export type SfxCue = {
   type: SfxCueType;
+  /** Optional licensed local sample relative to cue sheet (CLI mixer). */
+  samplePath?: string;
   /**
    * Cue start time in seconds. Ignored for placement when `anchorFrame`
    * is set (anchor wins); kept required for backward compatibility.
@@ -101,7 +110,7 @@ export const cueDurationSec = (cue: SfxCue): number =>
  * everything else attack-on-anchor.
  */
 export const cueAnchorOffsetSec = (cue: SfxCue): number =>
-  cue.type === 'whoosh' ? cueDurationSec(cue) / 2 : cue.type === 'riser' ? cueDurationSec(cue) : 0;
+  (cue.type === 'air'||cue.type === 'whoosh') ? cueDurationSec(cue) / 2 : (cue.type === 'reverse'||cue.type === 'riser') ? cueDurationSec(cue) : 0;
 
 /** Resolved cue start time in seconds (anchorFrame wins over timeSec). */
 export const cueStartSec = (cue: SfxCue, fps = 60): number =>
@@ -285,19 +294,44 @@ export const synthesizeSfxBuffer = (
 
     const dur = cueDurationSec(cue);
     const startIdx = Math.max(0, Math.round(cueStartSec(cue, fps) * sampleRate));
-    const len = Math.min(totalFrames - startIdx, Math.round(dur * sampleRate));
+    const len = Math.round(dur * sampleRate);
     if (len <= 0) continue;
 
     // Stateful 1-pole filter variables for air/whoosh shaping
     let lp = 0;
+    let airBody=0;
     let prevX = 0;
 
-    for (let i = 0; i < len; i++) {
+    for (let i = 0; i < len && startIdx+i<totalFrames; i++) {
       const t = i / sampleRate;
       const u = i / len;
       let mono = 0;
 
-      if (cue.type === 'whoosh') {
+      if (cue.type === 'resonance') {
+        const phase = 2 * Math.PI * (cue.pitchHz ?? 110) * t;
+        const envelope = (1 - Math.exp(-55 * t)) * Math.exp(-4 * u) * (1 - u * u);
+        mono =
+          (0.65 * Math.sin(phase) + 0.24 * Math.sin(phase * 2.004) + 0.11 * Math.sin(phase * 3.01)) * envelope;
+      } else if (cue.type === 'air' || cue.type === 'reverse') {
+        const sweep = 0.025 + (0.04 + 0.11 * intensity) * Math.sin(Math.PI * u);
+        lp += sweep * (rnd() * 2 - 1 - lp);
+        airBody += sweep * (lp - airBody);
+        mono = airBody * (cue.type === 'reverse' ? u * u * Math.min(1, (1 - u) * 20) : Math.sin(Math.PI * u) ** 2);
+      } else if (cue.type === 'glass' || cue.type === 'pop') {
+        const phase = 2 * Math.PI * (cue.pitchHz ?? 440) * t;
+        mono =
+          cue.type === 'pop'
+            ? Math.sin(phase * (1 + 0.85 * Math.exp(-10 * u))) * Math.exp(-7 * u)
+            : (0.64 * Math.sin(phase) + 0.23 * Math.sin(phase * 2.01) + 0.13 * Math.sin(phase * 3.98)) *
+              Math.exp(-6 * u) *
+              Math.min(1, t * 450);
+      } else if (cue.type === 'tick' || cue.type === 'snap') {
+        mono =
+          (rnd() * 2 - 1) * 0.55 * Math.exp(-45 * u) +
+          0.45 *
+            Math.sin(2 * Math.PI * (cue.pitchHz ?? 630) * t * (cue.type === 'tick' ? 3 : 1)) *
+            Math.exp(-13 * u);
+      } else if (cue.type === 'whoosh') {
         const white = rnd() * 2 - 1;
         const env = Math.sin(Math.PI * u) * Math.sin(Math.PI * u);
         // Band-swept cutoff rising through whip midpoint then falling
@@ -312,10 +346,7 @@ export const synthesizeSfxBuffer = (
         const f0 = cue.pitchHz ?? 880;
         const env = Math.exp(-u * 14);
         const f = f0 * Math.exp(-u * 1.8);
-        mono =
-          (Math.sin(2 * Math.PI * f * t) * 0.7 +
-            (rnd() * 2 - 1) * 0.25 * Math.exp(-u * 28)) *
-          env;
+        mono = (Math.sin(2 * Math.PI * f * t) * 0.7 + (rnd() * 2 - 1) * 0.25 * Math.exp(-u * 28)) * env;
       } else if (cue.type === 'shutter') {
         const env1 = Math.exp(-u * 35);
         const click2 = u > 0.35 ? Math.exp(-(u - 0.35) * 40) : 0;
