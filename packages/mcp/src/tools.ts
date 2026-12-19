@@ -13,7 +13,7 @@ import {
   analyzeAudioBeats,
   exportGif,
   formatQaReport,
-  generateSfxFile,
+  generateSfxFile, designSfx,
   renderPreflightStills,
   renderVideoSmart,
   runQaAudit,
@@ -205,7 +205,7 @@ export const createOpenMographMcpServer = (
       description: 'Scaffold a ready-to-render Remotion 4 + bundled variable-font project wired cleanly to the open-mograph kit.',
       inputSchema: {
         targetDir: z.string(),
-        template: z.enum(['commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
+        template: z.enum(['premium-morph','commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
       },
     },
     async ({targetDir, template}) => {
@@ -250,25 +250,39 @@ export const createOpenMographMcpServer = (
   );
 
   server.registerTool(
+    'design_sfx',
+    {
+      description: 'Compile frame-anchored accents from a premium morph storyboard.',
+      inputSchema: {storyboardPath: z.string(), outPath: z.string()},
+    },
+    async ({storyboardPath, outPath}) => ({
+      content: [{type: 'text', text: JSON.stringify(designSfx(storyboardPath, outPath))}],
+    }),
+  );
+
+  server.registerTool(
     'generate_sfx_track',
     {
-      description: 'Synthesize deterministic 48kHz stereo AE procedural foley SFX (whoosh, ui_tap, chime, shutter, riser, impact, power_down) from a cues JSON file, optionally mixing with background music.',
+      description:
+        'Synthesize deterministic 48kHz stereo AE procedural foley SFX (whoosh, ui_tap, chime, shutter, riser, impact, power_down) from a cues JSON file, optionally mixing with background music.',
       inputSchema: {
         cuesJsonPath: z.string(),
+        fps: z.number().positive().optional(),
         outWavPath: z.string(),
         durationSec: z.number().positive().optional(),
         mixMusicPath: z.string().optional(),
         outMixedPath: z.string().optional(),
       },
     },
-    async ({cuesJsonPath, outWavPath, durationSec, mixMusicPath, outMixedPath}) => {
+    async ({cuesJsonPath, outWavPath, fps, durationSec, mixMusicPath, outMixedPath}) => {
       const res = generateSfxFile(cuesJsonPath, outWavPath, {
+        fps,
         durationSec,
         mixMusicPath,
         outMixedPath,
       });
       return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
-    }
+    },
   );
 
   server.registerTool(
@@ -303,9 +317,10 @@ export const createOpenMographMcpServer = (
         resume: z.boolean().default(true),
         audioPath: z.string().optional(),
         sfxCuesPath: z.string().optional(),
+        masterSfx:z.boolean().optional(),
       },
     },
-    async ({entry, compId, outMp4, cwd, gl, draft, resume, audioPath, sfxCuesPath}) => {
+    async ({entry, compId, outMp4, cwd, gl, draft, resume, audioPath, sfxCuesPath, masterSfx}) => {
       const res = renderVideoSmart(entry, compId, outMp4, {
         cwd,
         gl,
@@ -313,7 +328,7 @@ export const createOpenMographMcpServer = (
         draft,
         resume,
         audioPath,
-        sfxCuesPath,
+        sfxCuesPath, masterSfx,
       });
       return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
     }
