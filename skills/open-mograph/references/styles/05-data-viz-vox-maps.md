@@ -61,3 +61,7 @@ const cam = evalCameraRig3D(f, [
 
 - **SFX Cues:** Subtle staggered `ui_tap` ticks on bar springs (`stagger: 9f -> every 0.15s`), warm `chime` when the hero highlighted stat peaks, and soft `whoosh` on map-camera hops.
 - **Anti-Patterns:** Missing `tabular-nums` (causing twitching width), simultaneous flat `opacity: 0 -> 1` chart fades without geometric growth, unreadable tiny `< 13px` axis labels, or raw rainbow multi-hue bars lacking one focal highlight.
+
+## Keep the unit visible
+
+Study the unit grids in [Vox’s wealth inequality explainer](https://www.youtube.com/watch?v=6Xa9T2OMzmw). For a part-to-whole comparison, establish the value of one tile before multiplying it into a labelled grid. Move those same tiles into groups and retain the denominator. Reconcile the group totals with the source and disclose any rounding before highlighting the takeaway.

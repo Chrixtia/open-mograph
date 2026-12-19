@@ -53,3 +53,7 @@ const portalProg = evalSpringTrack(f, [
 
 - **SFX Cues:** Crisp mechanical `ui_tap` ticks staggered cleanly on hairline expansions, tactile `shutter` click on hard mask locks, and smooth `chime` + `impact` on final portal closure.
 - **Anti-Patterns:** Narrowing text columns `< 45%` width (clips headlines), mixing 3+ saturated neon colors, putting placeholder telemetry labels (`GRID RATIO 0.58`), or fading lines passively in-place without masked kinetic travel.
+
+## Use the grid as a transition
+
+In [SOLACE Studio’s Bauhaus](https://www.youtube.com/watch?v=tZb0Cd7Ivuc), rules organise the field before repeated tiles take over. Start with one intersection, grow a disc from it and repeat that cell across the page. Zoom into one cell until its edge becomes the next column rule. Check the intersection stays registered when the pattern changes density.

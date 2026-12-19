@@ -143,6 +143,12 @@ The included blueprints cover common motion design formats:
 6. [SaaS and open-source repo launches](./skills/open-mograph/references/styles/06-saas-repo-launch.md)
 7. [Vertical Shorts and Reels](./skills/open-mograph/references/styles/07-vertical-shorts-reels.md)
 8. [Editorial collage and halation](./skills/open-mograph/references/styles/08-editorial-collage-halation.md)
+9. [Lyric UI edits](./skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md)
+10. [Logo animation](./skills/open-mograph/references/styles/10-logo-animation.md)
+11. [Seamless loops](./skills/open-mograph/references/styles/11-loop-gif-mograph.md)
+12. [Anime music video edits](./skills/open-mograph/references/styles/12-anime-amv-edit.md)
+13. [Sports broadcast packages](./skills/open-mograph/references/styles/13-sports-broadcast-package.md)
+14. [Isometric explainers](./skills/open-mograph/references/styles/14-explainer-isometric.md)
 
 ## Packages and runtimes
 
