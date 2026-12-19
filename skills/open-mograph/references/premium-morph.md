@@ -8,6 +8,19 @@ Write a one-sentence promise and choose a shape the viewer can follow. For a rec
 
 Before drawing, lock canvas, fps, duration, intended platform, focal object, visual references, type hierarchy, materials, palette, lighting direction, sonic palette and the final message. Use the supplied product and licensed art. For an original concept, design an original silhouette. Research real UI states when depicting an existing product. Build a board of hero, midpoint, contact, readable settle and closing frames.
 
+## Choose the incoming transition
+
+Set `transition` on the destination key in `motion.keys`. The key's `frame` remains the landing and sound contact. Travel starts at `frame - duration`. Leave the property out for the original `morph`.
+
+| Preset | Best use | Midpoint check |
+| --- | --- | --- |
+| `optical` | Product detail or macro enlargement | Width and height follow scale ratios. Keep x and y unchanged to hold the centre. |
+| `iris` | Icon to artwork | A circle expands from the shared centre until the corners clear. |
+| `split` | Artwork to player or a central label | A vertical opening expands both ways from the middle. |
+| `wipe` | Directional handoff inside a moving object | The opening follows the local x axis as the object rotates. |
+
+The last three presets reveal a different state inside the same silhouette in `PremiumStage`. Each face carries its own fill to protect contrast. Keep critical labels away from the moving boundary at the reading beat. Reuse the same state for uninterrupted motion without a face swap.
+
 ## Choreograph the handoffs
 
 For every change, write down the outgoing shape, retained landmark, incoming shape, point of maximum speed, contact frame, secondary action and sound. Build one continuous coordinate system. Move the mask with its contents. Let the outgoing stroke become the next outline. Use negative space to direct attention. A hard cut works when the subject is already in motion and matches across the cut.

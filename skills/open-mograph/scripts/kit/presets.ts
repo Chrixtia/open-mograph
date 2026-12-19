@@ -26,10 +26,12 @@ export function premiumBoard(
     x = 0,
     y = 0,
     angle = 0,
+    transition?: Pose['transition'],
   ) {
     const f = frame(beat);
     keys.push({
       frame: f,
+      ...(transition && {transition}),
       state,
       w,
       h,
@@ -48,7 +50,7 @@ export function premiumBoard(
     key(0, 'dot', 105, 105, 60, black, 'silent', -290, 335);
     key(0.7, 'bar', 170, 720, 90, black, 'pop', 0, 0, 32);
     key(1.6, 'bars', 720, 720, 0, red, 'snap');
-    key(2.6, 'MOVE', 830, 380, 0, paper, 'impact', 0, 0, -9);
+    key(2.6, 'MOVE', 830, 380, 0, paper, 'impact', 0, 0, -9, 'wipe');
     key(3.7, 'stripe', 820, 90, 50, black, 'tick', 0, 160, -9);
     key(4.5, 'dot', 630, 630, 315, black, 'pop');
     key(5.6, 'target', 780, 780, 390, black, 'glass');
@@ -63,7 +65,7 @@ export function premiumBoard(
   } else if (metal) {
     key(0, 'glint', 30, 560, 16, '#a8a8a8', 'silent', -200, 0, 35);
     key(0.65, 'disc', 660, 660, 330, black, 'snap');
-    key(1.4, 'dial', 970, 970, 490, black, 'glass', 140, 150);
+    key(1.4, 'dial', 970, 970, 490, black, 'glass', 140, 150, 0, 'optical');
     key(2.4, 'dial', 550, 550, 275, black, 'tick', 0, 0, -60);
     key(3.3, 'shell', 570, 800, 285, '#bbbcbf', 'impact');
     key(4.2, 'shell', 500, 730, 250, '#bbbcbf', 'tick', 0, 0, 18);
@@ -82,8 +84,8 @@ export function premiumBoard(
     key(1.3, 'plus', 190, 190, 95, black, 'pop');
     key(2.3, 'Search', 770, 154, 77, '#ffffff', 'snap');
     key(3.4, 'Orbit', 770, 154, 77, '#ffffff', 'tick');
-    key(4.4, 'album', 650, 650, 68, green, 'impact');
-    key(5.5, 'player', 760, 320, 68, black, 'pop');
+    key(4.4, 'album', 650, 650, 68, green, 'impact', 0, 0, 0, 'iris');
+    key(5.5, 'player', 760, 320, 68, black, 'pop', 0, 0, 0, 'split');
     key(6.6, 'wave', 820, 230, 115, black, 'snap');
     key(7.5, 'wave', 540, 530, 90, black, 'tick');
     key(8.6, 'equalizer', 820, 590, 60, black, 'glass');
