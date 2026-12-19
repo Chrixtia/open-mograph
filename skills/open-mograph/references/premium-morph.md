@@ -10,7 +10,7 @@ Before drawing, lock canvas, fps, duration, intended platform, focal object, vis
 
 ## Choose the incoming transition
 
-Set `transition` on the destination key in `motion.keys`. The key's `frame` remains the landing and sound contact. Travel starts at `frame - duration`. Leave the property out for the original `morph`.
+Set `transition` on the destination key in `motion.keys`. The key's `frame` remains the landing and default sound contact. Travel starts at `frame - duration`. Leave the property out for the original `morph`.
 
 | Preset | Best use | Midpoint check |
 | --- | --- | --- |
@@ -20,6 +20,23 @@ Set `transition` on the destination key in `motion.keys`. The key's `frame` rema
 | `wipe` | Directional handoff inside a moving object | The opening follows the local x axis as the object rotates. |
 
 The last three presets reveal a different state inside the same silhouette in `PremiumStage`. Each face carries its own fill to protect contrast. Keep critical labels away from the moving boundary at the reading beat. Reuse the same state for uninterrupted motion without a face swap.
+
+## Time a short-form accent
+
+For a short or lyric UI sequence, choose the arrival first. Use `burstTiming` from `kit/storyboard` on an incoming key. The example below fits travel between the first two keys and puts a sound on peak motion.
+
+```ts
+const [previous, incoming] = board.motion.keys;
+Object.assign(incoming, burstTiming(board.fps, incoming.frame - previous.frame, 'quick', 'early'));
+incoming.syncPoint = 'peak';
+const aligned = alignMorphBeats(board, report);
+const {at, cues} = compileMotion(aligned);
+```
+
+- Choose `quick` (267 ms), `regular` (375 ms) or `extended` (575 ms). The helper rounds to frames and caps duration at the available gap. These are starting points from 351 tracked bursts across a short-form study. For a tight gap, check that the action still reads.
+- Choose `early`, `middle` or `late` independently. The engine accelerates up to `peakAt` (0.417, 0.5 or 0.563 of travel time) and brakes to rest. Set a number strictly between 0 and 1 for custom timing. This controls progress velocity. Screen velocity can differ during zoom or rotation.
+- Keep `syncPoint: "landing"` for physical contact. Choose `"peak"` for a passing accent. Peak mode defaults to a centred peak and aligns to an audio onset within 50 ms, falling back to strong beats when onset data is absent. The entire move shifts together. A missing match leaves the authored timing intact. Use the returned board for both render and sound.
+- Omit both fields for the original easing and sound behaviour. Do not infer a universal lead or delay from the reference clips.
 
 ## Choreograph the handoffs
 
