@@ -29,6 +29,6 @@ Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills a
 ## Style Blueprints & Skills
 
 - **Core Skill:** [`skills/open-mograph/SKILL.md`](./skills/open-mograph/SKILL.md)
-- **Blueprints (`01`–`08`):** `skills/open-mograph/references/styles/` (OS/Bento/Pure-2D Morph & iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation)
+- **Blueprints (`01`–`14`):** `skills/open-mograph/references/styles/` (OS/Bento/Pure-2D Morph & iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation, Lyric UI edits, Logo animation, Seamless loops, Anime music video edits, Sports broadcast packages, Isometric explainers)
 - **Specialized Companion Skills:** `open-mograph-repo-launch`, `open-mograph-shorts`, `open-mograph-dataviz`, `open-mograph-web-canvas`
 - **Zero-Install Web Canvas Runtime:** Load `dist/open-mograph-html.min.js` or inspect `playground/index.html`
