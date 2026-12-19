@@ -31,6 +31,22 @@ Open Mograph helps coding agents, MCP clients, and creative developers build pol
 
 [Render the four loops](./showcase/README-showcase.md) · Flight counts are illustrative.
 
+## Fast morphs and tactile sound
+
+[Read the direction guide](./skills/open-mograph/references/premium-morph.md) or [open the implementation plan](./OPEN-MOGRAPH-3.0-IMPLEMENTATION-PLAN.md). With workspace dependencies installed, create an editable example.
+
+```sh
+npm run build
+npm run sync
+node packages/cli/dist/cli.js init spot --template premium-morph
+cd spot
+npm install
+npm run render
+npm run qa
+```
+
+Choose `commercial` for the speaker reveal or `shorts` for kinetic type. The storyboard drives the picture and sound. Edit the keys, then regenerate both with `npm run render`. Use `motion.sound` set to `accents` with music or `off` for a silent edit.
+
 ## What is Open Mograph?
 
 Open Mograph is a motion graphics toolkit for creating product launches, UI animations, data visualizations, kinetic typography, and social video with code.

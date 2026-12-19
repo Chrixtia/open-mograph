@@ -7,7 +7,7 @@ import {
   dissectVideo,
   exportGif,
   generateContactSheet,
-  generateSfxFile,
+  generateSfxFile, designSfx,
   muxAudio,
   renderPreflightStills,
   renderVideoSmart,
@@ -33,7 +33,7 @@ const positionals = (): string[] => {
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
     if (a.startsWith('--')) {
-      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['strict', 'json', 'draft', 'resume', 'check', 'loop', 'no-loudness'].includes(a.slice(2))) {
+      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['master-sfx', 'strict', 'json', 'draft', 'resume', 'check', 'loop', 'no-loudness'].includes(a.slice(2))) {
         i++;
       }
       continue;
@@ -47,12 +47,13 @@ const usage = (): void => {
   console.log(`open-mograph CLI v2.0.0
 
 Commands:
-  init <dir> [--template commercial|os-macro|shorts|dataviz|repo-launch]
+  init <dir> [--template premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
   validate-storyboard <storyboard.json> [--json]
   audio <in> <out.mp3> <beat-sync.json> [--fps 60] [--word-cues word-cues.json]
-  sfx <cues.json> <out.wav> [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
+  design-sfx <storyboard.json> --out <cues.json>
+  sfx <cues.json> <out.wav> [--fps 60] [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
   preflight <entry> <compId> <storyboard.json> [--out-dir out/preflight] [--cwd DIR]
-  render <entry> <compId> <out.mp4> [--cwd DIR] [--gl auto|vulkan|angle|swangle] [--chunks auto|N] [--frames N] [--draft half-scale FULL-fps] [--resume] [--audio track.mp3] [--sfx cues.json]
+  render <entry> <compId> <out.mp4> [--cwd DIR] [--gl auto|vulkan|angle|swangle] [--chunks auto|N] [--frames N] [--draft half-scale FULL-fps] [--resume] [--audio track.mp3] [--sfx cues.json] [--master-sfx]
   qa <video.mp4> [--fps 15] [--center 0.5] [--max-static-run 6] [--beat-sync beat-sync.json] [--storyboard storyboard.json] [--profile continuous|burst-hold] [--word-cues word-cues.json] [--loop] [--no-loudness] [--min-score 80] [--strict] [--json]
   benchmark <video.mp4> [...] (alias for qa with 0-100 score breakdown)
   sheet <video.mp4> <out.png> [--fps 2] [--cols 8] [--rows 6]
@@ -97,9 +98,13 @@ try {
     console.log(
       `Saved beat-sync JSON: ${pos[2]} (BPM=${r.bpm}, confidence=${r.bpmConfidence}, beatPhase=${r.beatPhaseFrames}f, onsets=${r.onsetFrames.length}, strong=${r.strongBeatFrames.length}, wordCues=${r.wordCues.length})`
     );
+  } else if(cmd==='design-sfx'){
+    if(!pos[0]||!getFlag('out'))throw Error('Usage: design-sfx storyboard.json --out cues.json');
+    console.log(designSfx(pos[0],getFlag('out')!));
   } else if (cmd === 'sfx') {
     if (pos.length < 2) throw new Error('Usage: open-mograph sfx <cues.json> <out.wav> [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]');
     const r = generateSfxFile(pos[0], pos[1], {
+      fps:Number(getFlag('fps','60')),
       durationSec: getFlag('duration') ? Number(getFlag('duration')) : undefined,
       mixMusicPath: getFlag('mix-music'),
       outMixedPath: getFlag('out-mixed'),
@@ -126,6 +131,7 @@ try {
       totalFrames: getFlag('frames') ? Number(getFlag('frames')) : undefined,
       audioPath: getFlag('audio'),
       sfxCuesPath: getFlag('sfx'),
+      masterSfx: hasFlag('master-sfx'),
     });
     console.log(`Rendered ${r.outMp4} (gl=${r.gl}, chunks=${r.chunks}, frames=${r.durationInFrames})`);
   } else if (cmd === 'qa' || cmd === 'benchmark') {

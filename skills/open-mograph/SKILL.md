@@ -1,7 +1,7 @@
 ---
 name: open-mograph
 description: >-
-  Universal After Effects motion graphics engine and playbook for Remotion
+  After Effects style editor for fast object morphs, tactile sound design, premium product promos, UI motion and reels in Remotion
   (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
   scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
   UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
@@ -10,13 +10,24 @@ license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
 
-# `open-mograph` v2 — Universal AE Motion Graphics Engine & Skill
+# Open Mograph · Motion design and sound
 
 Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
-> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
+
+The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs` from the extracted skill in place of `npx open-mograph`. Inside generated premium projects use `node open-mograph.mjs`. This keeps the project on the same engine as the skill.
+
+## Direct the edit before animating
+
+For promos, launches, UI showcases and reels, start with [Premium morph direction](./references/premium-morph.md). Follow its timing, typography, finishing and sound choices where they differ from the general defaults below. For explainers, charts and restrained briefs, choose a pace that protects comprehension.
+
+1. Decide what visual property survives each transformation. Show cause and effect through one continuous object. Sketch the most difficult midpoint before polishing endpoints.
+2. Choose one dominant material, one accent, a legible type hierarchy and a sonic signature. Use the product's own typography when available. Keep a focal point through every move.
+3. Build an original sequence from the brief. Use the included examples for timing and technique. Replace all demo branding, artwork and placeholder copy. Plan interaction, travel, contact and the final read on a single timeline.
+4. Render the motion and generate sound from that timeline. Review the full edit with and without audio. Fix weak handoffs before adding polish.
 
 ## Core Mandates (Read Before Authoring)
 
@@ -38,7 +49,9 @@ Lock and record in the storyboard: canvas (default `1:1` 1080×1080), **fps expl
 ### Phase A — Reference Research (enforced)
 Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. Video references go through `dissect` (transition timing, act segmentation, camera inventory), not screenshots alone. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
 ```bash
-npx open-mograph init my-video --template commercial   # or os-macro | shorts | dataviz | repo-launch
+npx open-mograph init my-video --template premium-morph   # or commercial | os-macro | shorts | dataviz | repo-launch
+cd my-video
+# Only with supplied music
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 npx open-mograph validate-storyboard storyboard.json
 ```
@@ -49,6 +62,7 @@ Render **4–8 key stills** at final framing — hero (≥⅓ frame height), tra
 ### Phase C — Author Under House Constants
 Named curves only (≤9 tokens, [motion-physics](./references/motion-physics-and-curves.md)): transitions 200–400ms expo-out, settle 220–500ms, **overshoot ≈4% UI default** (10–15% deliberate pop only; never on opacity/colour; no elastic default), anticipation 2–3f / pre-flash wash 200–300ms before the hit, stagger 40–60ms capped ~400ms, follow-through lag 50–100ms at 30–50% amplitude. One camera rig (target/dolly/orbit/focal) + one focal length (50mm default), depth planes, settle before lyric reads, whip ≤6–10f and ≤1 per 4–5s. **Clean finish default: grain OFF, halation OFF** (opt-in per blueprint/register), glow keyword/credit-only, shadow void-mode only, no chroma except 1f glitch. SFX per Mandate 6, placed after picture lock by anchor frame.
 ```bash
+npx open-mograph design-sfx storyboard.json --out src/sfx-cues.json  # motion boards only
 npx open-mograph sfx src/sfx-cues.json out/sfx.wav --mix-music public/audio.mp3 --out-mixed out/audio-mix.m4a
 npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/preflight
 ```
