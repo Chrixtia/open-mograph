@@ -30,6 +30,10 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
 
     const resources = await client.listResources();
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/core'));
+    assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/production-team'));
+    const teamSkill = await client.readResource({uri: 'open-mograph://skill/production-team'});
+    assert.ok((teamSkill.contents[0].text as string).includes('open-mograph-production-team'));
+    assert.ok((teamSkill.contents[0].text as string).includes('gate-1-stills'));
     const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, 'packages/engine/src/storyboard.schema.json'), 'utf8'));
     const styles = path.join(repoRoot, 'skills/open-mograph/references/styles');
     const files = fs.readdirSync(styles).filter((file) => /^\d{2}-.*\.md$/.test(file)).sort();

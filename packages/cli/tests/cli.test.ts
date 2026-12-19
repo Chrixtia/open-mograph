@@ -249,6 +249,24 @@ test('QA helpers: aspect sampling, loudness, loop seam, sync offset, readability
   assert.equal(evaluateLoudness(-11, -1.3), 'fail');
   assert.equal(evaluateLoudness(-14, -0.2), 'fail');
   assert.equal(parseLoudnormJson('no json here'), null);
+  // Issue #4: silent audio reports -inf; map each value to its floor so the
+  // loudness gate fails instead of being skipped. Garbage still parses null.
+  assert.deepEqual(
+    parseLoudnormJson('{"input_i" : "-inf", "input_tp" : "-inf"}'),
+    {integratedLufs: -70, truePeakDbtp: -120}
+  );
+  assert.deepEqual(
+    parseLoudnormJson('{"input_i" : "-inf", "input_tp" : "-3.10"}'),
+    {integratedLufs: -70, truePeakDbtp: -3.1}
+  );
+  assert.deepEqual(
+    parseLoudnormJson('{"input_i" : "-14.00", "input_tp" : "-inf"}'),
+    {integratedLufs: -14, truePeakDbtp: -120}
+  );
+  assert.equal(evaluateLoudness(-70, -120), 'fail');
+  assert.equal(parseLoudnormJson('{"input_i" : "loud", "input_tp" : "-1.0"}'), null);
+  assert.equal(parseLoudnormJson('{"input_i" : "", "input_tp" : "-1.0"}'), null);
+  assert.equal(parseLoudnormJson('{"input_i" : "inf", "input_tp" : "-1.0"}'), null);
 
   assert.equal(computeLoopSeamDiff(new Uint8Array([10, 20]), new Uint8Array([10, 20])), 0);
   assert.ok(computeLoopSeamDiff(new Uint8Array([0, 0]), new Uint8Array([255, 255])) > 15);
@@ -406,6 +424,32 @@ test('video QA caps contrast per sample instead of averaging away flat frames', 
     assert.equal(report.visual_contrast?.weak_samples, 5);
     assert.equal(report.score_breakdown.contrast, 5);
     assert.match(formatQaReport(report), /weak 5\/10/);
+  } finally {
+    fs.rmSync(tmp, {recursive: true, force: true});
+  }
+});
+
+test('QA: silent AAC track fails loudness and overall QA (issue #4)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-silent-qa-'));
+  try {
+    const pathOut = path.join(tmp, 'silent.mp4');
+    // Moving checkerboard picture + a genuinely silent AAC stream.
+    const result = spawnSync(
+      'ffmpeg',
+      [
+        '-v', 'error',
+        '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=30:duration=2',
+        '-f', 'lavfi', '-i', 'anullsrc=channel_layout=stereo:sample_rate=48000',
+        '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', pathOut,
+      ],
+      {encoding: 'utf8'}
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const report = runQaAudit(pathOut, {sampleFps: 10});
+    assert.equal(report.loudness?.status, 'fail');
+    assert.ok((report.loudness?.integrated_lufs ?? 0) <= -70 + 1);
+    assert.equal(report.checks.find((c) => c.name === 'loudness')?.status, 'fail');
+    assert.equal(report.status, 'FAIL');
   } finally {
     fs.rmSync(tmp, {recursive: true, force: true});
   }
