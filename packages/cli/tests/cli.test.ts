@@ -24,6 +24,9 @@ import {
   computeSampleDimensions,
   computeSyncOffset,
   evaluateLoudness,
+  frameContrast,
+  runQaAudit,
+  formatQaReport,
   extractStoryboardExceptions,
   parseLoudnormJson,
   resolveQaProfile,
@@ -377,4 +380,33 @@ test('word cues validate/normalize and beat phase/confidence are sane', () => {
   assert.ok(grid.bpmConfidence > 0.9);
   const sparse = estimateBeatPhaseConfidence([10], 120, 60);
   assert.equal(sparse.bpmConfidence, 0);
+});
+
+test('localized contrast survives negative space and odd frame sizes', () => {
+  const frame = new Uint8Array(161 * 91).fill(80);
+  assert.equal(frameContrast(frame, 161, 91).points, 0);
+  frame.fill(220, frame.length - 80);
+  const result = frameContrast(frame, 161, 91);
+  assert.ok(result.global < 28 && result.peak >= 28);
+  assert.equal(result.points, 10);
+  assert.throws(() => frameContrast(frame, 160, 91));
+});
+
+test('video QA caps contrast per sample instead of averaging away flat frames', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-contrast-'));
+  try {
+    const pathOut = path.join(tmp, 'sample.mkv');
+    const raw = Buffer.alloc(16 * 16 * 10, 100);
+    for (let i = 0; i < raw.length / 2; i++) raw[i] = i % 2 ? 255 : 0;
+    const result = spawnSync('ffmpeg', ['-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'gray',
+      '-s', '16x16', '-r', '10', '-i', '-', '-c:v', 'ffv1', pathOut], {input: raw});
+    assert.equal(result.status, 0, result.stderr.toString());
+    const report = runQaAudit(pathOut, {sampleFps: 10});
+    assert.equal(report.samples, 10);
+    assert.equal(report.visual_contrast?.weak_samples, 5);
+    assert.equal(report.score_breakdown.contrast, 5);
+    assert.match(formatQaReport(report), /weak 5\/10/);
+  } finally {
+    fs.rmSync(tmp, {recursive: true, force: true});
+  }
 });

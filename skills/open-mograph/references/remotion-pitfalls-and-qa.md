@@ -92,3 +92,7 @@ QA honours storyboard-declared exceptions — it must not veto the target style
   `benchmark --strict`) are a floor check — PASS also requires the Gate 2 /
   final **full watch** with timestamped notes and reference-fidelity check
   against the board (`refs[]` ids resolve; tokens match `tokens.json`).
+
+### Reading visual contrast
+
+QA compares full-frame luma variation with the strongest region in a 4×4 grid at each sample. A small mark on a plain field can carry a shot. Each sample contributes at most ten points before averaging, so occasional high contrast cannot offset long flat stretches. Inspect `visual_contrast.local_detail_samples` for sparse layouts and `weak_samples` for possible washout or intentional fades. A timestamp, noisy patch or bright border can also raise the score. Verify actual text contrast and legibility at delivery size.

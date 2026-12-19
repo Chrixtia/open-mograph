@@ -30,7 +30,19 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
 
     const resources = await client.listResources();
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/core'));
-    assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://blueprints/01'));
+    const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, 'packages/engine/src/storyboard.schema.json'), 'utf8'));
+    const styles = path.join(repoRoot, 'skills/open-mograph/references/styles');
+    const files = fs.readdirSync(styles).filter((file) => /^\d{2}-.*\.md$/.test(file)).sort();
+    assert.deepEqual(schema.properties.styleId.enum, [...files.map((file) => file.slice(0, -3)), 'hybrid']);
+    for (const file of files) {
+      const styleId = file.slice(0, 2);
+      const uri = 'open-mograph://blueprints/' + styleId;
+      assert.ok(resources.resources.some((r) => r.uri === uri), uri);
+      const expected = fs.readFileSync(path.join(styles, file), 'utf8');
+      const result = await client.callTool({name: 'get_style_blueprint', arguments: {styleId}});
+      assert.equal((result.content[0] as {text: string}).text, expected);
+      assert.equal((await client.readResource({uri})).contents[0].text, expected);
+    }
 
     const sbCall = await client.callTool({
       name: 'validate_storyboard',

@@ -7,7 +7,7 @@ description: >-
   (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
   scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
   UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
-  Shorts/Reels, or beat-synced motion with anchored SFX and strict QA gating.
+  Shorts/Reels, lyric UI, logo animation, seamless loops, AMVs, sports graphics, isometric explainers, or beat-synced motion with anchored SFX and strict QA gating.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
@@ -18,7 +18,8 @@ Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE e
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md)
-> **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
+> **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
+> [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
 
 The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs` from the extracted skill in place of `npx open-mograph`. Inside generated premium projects use `node open-mograph.mjs`. This keeps the project on the same engine as the skill.
 
@@ -57,7 +58,12 @@ cd my-video
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 npx open-mograph validate-storyboard storyboard.json
 ```
-### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`08`
+### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
+
+Choose by what drives the edit. For example, use 02 when words carry the action, 09 when an interface performs the lyric, and 12 when footage leads. Use 07 for vertical staging alongside the primary style. Pass the two-digit ID to MCP and the full filename stem as storyboard `styleId` (or `hybrid` for a blend).
+
+Compare the opening, a transition midpoint and the landing in a reference strip. Record what stays fixed, what changes and where the eye lands in `SOURCES.md`. Contact sheets establish composition and sequence. Verify timing, easing and audio against playable media before claiming a match. Treat blueprint studies as starting points for original work.
+
 Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
 ### Gate 1 — Stills Approval (no render until pass)
 Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
@@ -460,6 +466,36 @@ Write a one-sentence promise and choose a shape the viewer can follow. For a rec
 
 Before drawing, lock canvas, fps, duration, intended platform, focal object, visual references, type hierarchy, materials, palette, lighting direction, sonic palette and the final message. Use the supplied product and licensed art. For an original concept, design an original silhouette. Research real UI states when depicting an existing product. Build a board of hero, midpoint, contact, readable settle and closing frames.
 
+## Choose the incoming transition
+
+Set `transition` on the destination key in `motion.keys`. The key's `frame` remains the landing and default sound contact. Travel starts at `frame - duration`. Leave the property out for the original `morph`.
+
+| Preset | Best use | Midpoint check |
+| --- | --- | --- |
+| `optical` | Product detail or macro enlargement | Width and height follow scale ratios. Keep x and y unchanged to hold the centre. |
+| `iris` | Icon to artwork | A circle expands from the shared centre until the corners clear. |
+| `split` | Artwork to player or a central label | A vertical opening expands both ways from the middle. |
+| `wipe` | Directional handoff inside a moving object | The opening follows the local x axis as the object rotates. |
+
+The last three presets reveal a different state inside the same silhouette in `PremiumStage`. Each face carries its own fill to protect contrast. Keep critical labels away from the moving boundary at the reading beat. Reuse the same state for uninterrupted motion without a face swap.
+
+## Time a short-form accent
+
+For a short or lyric UI sequence, choose the arrival first. Use `burstTiming` from `kit/storyboard` on an incoming key. The example below fits travel between the first two keys and puts a sound on peak motion.
+
+```ts
+const [previous, incoming] = board.motion.keys;
+Object.assign(incoming, burstTiming(board.fps, incoming.frame - previous.frame, 'quick', 'early'));
+incoming.syncPoint = 'peak';
+const aligned = alignMorphBeats(board, report);
+const {at, cues} = compileMotion(aligned);
+```
+
+- Choose `quick` (267 ms), `regular` (375 ms) or `extended` (575 ms). The helper rounds to frames and caps duration at the available gap. These are starting points from 351 tracked bursts across a short-form study. For a tight gap, check that the action still reads.
+- Choose `early`, `middle` or `late` independently. The engine accelerates up to `peakAt` (0.417, 0.5 or 0.563 of travel time) and brakes to rest. Set a number strictly between 0 and 1 for custom timing. This controls progress velocity. Screen velocity can differ during zoom or rotation.
+- Keep `syncPoint: "landing"` for physical contact. Choose `"peak"` for a passing accent. Peak mode defaults to a centred peak and aligns to an audio onset within 50 ms, falling back to strong beats when onset data is absent. The entire move shifts together. A missing match leaves the authored timing intact. Use the returned board for both render and sound.
+- Omit both fields for the original easing and sound behaviour. Do not infer a universal lead or delay from the reference clips.
+
 ## Choreograph the handoffs
 
 For every change, write down the outgoing shape, retained landmark, incoming shape, point of maximum speed, contact frame, secondary action and sound. Build one continuous coordinate system. Move the mask with its contents. Let the outgoing stroke become the next outline. Use negative space to direct attention. A hard cut works when the subject is already in motion and matches across the cut.
@@ -768,6 +804,10 @@ QA honours storyboard-declared exceptions — it must not veto the target style
   final **full watch** with timestamped notes and reference-fidelity check
   against the board (`refs[]` ids resolve; tokens match `tokens.json`).
 
+### Reading visual contrast
+
+QA compares full-frame luma variation with the strongest region in a 4×4 grid at each sample. A small mark on a plain field can carry a shot. Each sample contributes at most ten points before averaging, so occasional high contrast cannot offset long flat stretches. Inspect `visual_contrast.local_detail_samples` for sparse layouts and `weak_samples` for possible washout or intentional fades. A timestamp, noisy patch or bright border can also raise the score. Verify actual text contrast and legibility at delivery size.
+
 ---
 
 <!-- SOURCE: skills/open-mograph/references/styles/01-os-bento-ui.md -->
@@ -861,6 +901,10 @@ When building an OS/app scene, implement genuine platform anatomy—never generi
 - **FX Stack (clean finish default):** 2D blurred wallpaper backdrop + `<TallPhoneCanvas>` inside `<Stage3D velocityBlur>` + raised `<Layer3D>` focal planes + `<SpecularSweep>` + `<CursorTypewriter>` + `<OpticsCompensation>`. **Grain OFF, halation OFF** (opt-in only), glow keyword-only, shadow void-mode only. House constants: ≤9 named curves, ≈4% overshoot, anticipation/stagger per [motion-physics](../motion-physics-and-curves.md); SFX music-as-master, anchored accents only.
 - **Avoid:** Shrinking phones into boxed `1:1`/iPad cards inside empty margins, `marginTop: 'auto'` voids on `2340px` flex columns, scrolling hero lyrics off-screen mid-beat, uniform unblurred density across 16 icons/keyboards, `backdropFilter: blur()` inside `preserve-3d`, undeclared dead holds (declared/budgeted holds and void staging are legal — Mandates 1/8), and grain/halation left on by default.
 
+## Keep the active surface in view
+
+Study [Elio Khattar’s Dynamic Island reveal](https://www.youtube.com/watch?v=rMBopDh_Vsw). Try moving from a compact timer to an expanded control. Keep the digits on one baseline while the container grows, reveal controls inside the new bounds, then collapse to the updated time. Scrub backwards to catch a jump between the two layouts.
+
 ---
 
 <!-- SOURCE: skills/open-mograph/references/styles/02-kinetic-type-lyric.md -->
@@ -922,6 +966,10 @@ Couple camera velocity straight to live typography axes and chromatic dispersion
   - `<StrikeSweep>` / whip-pan impulse -> anchored `whoosh` (peak on cut)
   - Hero accent word pop -> `ui_tap`/`chime` only if it earns its anchor
 - **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, undeclared dead `V = 0` holds (declared reading holds legal), elastic bounce (house tokens, ≈4% overshoot — [motion-physics](../motion-physics-and-curves.md)), grain/halation on by default, or `backdropFilter` inside CSS 3D walls.
+
+## Make a noun do the transition
+
+In [McKenna Capener’s Espresso](https://www.youtube.com/watch?v=nZ_nkOKEWk4), illustrated objects alternate with words on flat colour fields. Pick one concrete noun in the lyric. Turn its round letter into the rim of an object, let the rim fill the frame and open the next line inside it. Check that the word reads before its counter changes shape.
 
 ---
 
@@ -985,6 +1033,10 @@ const cam = evalCameraRig3D(
 - **SFX Cues:** Low `riser` (`timeSec: sceneStart`, `durationSec: 0.9`) building tension into camera peak -> heavy sub `impact` (`112 Hz -> 34 Hz`) when hardware locks on-axis -> stereo `whoosh` matching orbital whip angle.
 - **Anti-Patterns:** Missing `<StudioEnvironment />` (makes metallic surfaces look dead black), un-beveled primitive shapes, R3F `useFrame((s, dt) => mesh.rotation.y += dt)` breaking multi-process deterministic chunks, and debug telemetry HUD labels (`3D FRUSTUM PARITY`).
 
+## Connect material to function
+
+The [Glowura serum study by harish.3d](https://www.youtube.com/watch?v=FV6-7cbj_Yc) pairs a dropper macro with the bottle over water. Try following one highlight along a glass edge into a droplet. Use the reflection on the surface below to lead back to the full silhouette. Check that the light direction survives the scale change and the brightest reflection clears the label.
+
 ---
 
 <!-- SOURCE: skills/open-mograph/references/styles/04-swiss-brutalist-grid.md -->
@@ -1044,6 +1096,10 @@ const portalProg = evalSpringTrack(f, [
 
 - **SFX Cues:** Crisp mechanical `ui_tap` ticks staggered cleanly on hairline expansions, tactile `shutter` click on hard mask locks, and smooth `chime` + `impact` on final portal closure.
 - **Anti-Patterns:** Narrowing text columns `< 45%` width (clips headlines), mixing 3+ saturated neon colors, putting placeholder telemetry labels (`GRID RATIO 0.58`), or fading lines passively in-place without masked kinetic travel.
+
+## Use the grid as a transition
+
+In [SOLACE Studio’s Bauhaus](https://www.youtube.com/watch?v=tZb0Cd7Ivuc), rules organise the field before repeated tiles take over. Start with one intersection, grow a disc from it and repeat that cell across the page. Zoom into one cell until its edge becomes the next column rule. Check the intersection stays registered when the pattern changes density.
 
 ---
 
@@ -1113,6 +1169,10 @@ const cam = evalCameraRig3D(f, [
 - **SFX Cues:** Subtle staggered `ui_tap` ticks on bar springs (`stagger: 9f -> every 0.15s`), warm `chime` when the hero highlighted stat peaks, and soft `whoosh` on map-camera hops.
 - **Anti-Patterns:** Missing `tabular-nums` (causing twitching width), simultaneous flat `opacity: 0 -> 1` chart fades without geometric growth, unreadable tiny `< 13px` axis labels, or raw rainbow multi-hue bars lacking one focal highlight.
 
+## Keep the unit visible
+
+Study the unit grids in [Vox’s wealth inequality explainer](https://www.youtube.com/watch?v=6Xa9T2OMzmw). For a part-to-whole comparison, establish the value of one tile before multiplying it into a labelled grid. Move those same tiles into groups and retain the denominator. Reconcile the group totals with the source and disclose any rounding before highlighting the takeaway.
+
 ---
 
 <!-- SOURCE: skills/open-mograph/references/styles/06-saas-repo-launch.md -->
@@ -1160,6 +1220,10 @@ const cam = evalCameraRig3D(f, [
 - **SFX Cues:** Rapid subtle `ui_tap` keystrokes during `<CursorTypewriter>`, punchy `impact` on install completion / test `PASS` badge, stereo `whoosh` matching optical zoom dives into dark code panels, and clean `chime` on CTA lockup.
 - **Anti-Patterns:** Developer debug labels pretending to be UI copy (`60 FPS LIVE`, `STYLE 01 //`), generic SaaS bento blobs with illegible `9px` filler text, idle cursor holds `> 0.6s`, or crossfade black flashes between light/dark acts.
 
+## Prove a change inside the product
+
+Study the close views of working screens in [Introducing the new Linear](https://www.youtube.com/watch?v=cqUgMrqNsog). For a triage feature, start on a real unassigned issue, follow the pointer into the owner picker and return to the same row with its new owner. Keep the issue title visible across the move. Remove the headline for one review pass and check the benefit is still visible.
+
 ---
 
 <!-- SOURCE: skills/open-mograph/references/styles/07-vertical-shorts-reels.md -->
@@ -1203,6 +1267,10 @@ Because `1080×1920` matches mobile phone aspect ratio closely, avoid dead verti
 
 - **SFX Cues:** Frame-1 `impact` sub drop on visual hook, crisp `ui_tap` ticks on staggered caption keyword pops, tight stereo `whoosh` (`durationSec: 0.28`) across every 2.5s visual reset.
 - **Anti-Patterns:** Subtitles placed at `y > 1520px` (hidden behind TikTok/Shorts UI), `6+` word dense paragraph blocks, `> 1.0s` static talking-head holds without cutaways/b-roll motion, or multi-app horizontal desktop dashboards shrunk unreadable to fit `1080px` width.
+
+## Build density inside a locked crop
+
+Mathias Lynge’s hand-drawn crosswalk study uses accumulating traffic in an overhead view. Try a portrait frame with one open lane through the middle. Introduce a single traveller, add opposing streams and clear a path on the payoff. Keep the crossing fixed. Preview with platform controls overlaid to check that the decisive opening stays visible.
 
 ---
 
@@ -1262,6 +1330,140 @@ const cardTilt = evalSpringTrack(f12, [
 2. **Depth-Parallax Cutouts:** Place 2–3 layered paper notes, tape strips, and monochrome portrait stamps across `z: -30`, `z: +15`, and `z: +56` so gentle `CameraRig3D` pans unlock natural parallax without heavy WebGL geometry.
 3. **SFX Pairing:** Mechanical film/camera `shutter` snaps (`timeSec: sceneStart`, every major `12 fps` cutout stamp reveal), warm soft `whoosh` on long 60 fps camera drifts, and gentle `riser -> impact` on dramatic redactions.
 - **Anti-Patterns:** Stepping the *entire* composition to `12 fps` (can trigger choppy frame-diff variance penalties—always keep the 60 fps camera moving continuously!), flat sharp digital vectors lacking borders/shadows, or neon cyberpunk gradients that clash with warm archival collage aesthetics.
+
+## Register the cutout to the paper
+
+In Jeff MB’s collage exercise, a counting hand changes poses against creased paper. Try pinning a cutout at the wrist, swapping the finger poses on stepped frames and carrying the same torn edge and contact shadow through each swap. Inspect the wrist at full resolution. Accidental shifts there make a deliberate pose change look like a registration error.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md -->
+
+# Style Blueprint 09 — Lyric UI edits
+
+Choose this when the words cause plausible actions inside an interface. Read the [AE edit grammar](../reference-ae-edit-grammar.md) for beat structure, reveal levels and exceptions. For a product walkthrough use 01.
+
+**Study** — In [wanezv’s Cupid](https://www.youtube.com/watch?v=kiVGOS7-n_o), the opening doorway frames type. Later, a stack of messages gives way to one readable card. Both compositions direct attention by narrowing the visible area.
+
+## Board a phrase
+
+Try an original line such as “I kept your voice.” Mark the actual vocal onsets first. Use the following as a semantic map.
+
+| Cue | Visible action | Continuity |
+| --- | --- | --- |
+| I | Focus the sender in an existing thread | Keep the avatar centre fixed |
+| kept | Activate save and resolve its icon | Expand the saved row beneath the same finger |
+| your | Isolate the attachment in the row | Carry the row radius into the player mask |
+| voice | Start playback and reveal the word | Put the first waveform peak on the vowel |
+
+Clip both scenes to one moving boundary. At the midpoint, keep the sender or waveform visible while secondary chrome changes. Give the lyric one location at a time. For bilingual copy, keep the translation on a quieter baseline and test the longest line.
+
+**Review** — Scrub the last frame before the switch, the midpoint and the first readable frame. Check for doubled text, a detached pointer and an impossible control state. Watch with sound to check the stressed syllable against its cue.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/styles/10-logo-animation.md -->
+
+# Style Blueprint 10 — Logo animation
+
+Use for a standalone ident or a demonstration of a visual identity. Start with the approved vector lockup, clear space and minimum size. If the brief supplies only a raster, preserve the original for the final frame.
+
+**Study** — [Pentagram’s Prime Video identity](https://www.youtube.com/watch?v=k0pNpL8f7P8) carries a characteristic curve across lettering, icons and campaign layouts. [OpenAI Refreshed](https://www.youtube.com/watch?v=k3d_xeVxEOE) moves between a dot, a field and type specimens. Pick one construction rule from the actual brief.
+
+## Work backwards from the lockup
+
+1. Find a distinctive counter, notch or terminal. Mark its centre and tangent on the final artwork. Use that coordinate as the pivot throughout.
+2. For a circular counter, start with a solid disc. Open its centre, extend one tangent into a stroke and uncover the remaining silhouette through a mask. Keep the original paths underneath so the endpoint stays exact.
+3. For a short sting, settle directly into the lockup. For a system film, reuse the arc as the corner of an image window, then as the crop of an icon grid. Return through the same arc to the full mark.
+4. Put any sound accent on recognition. Leave the wordmark clear through the read and declare a static ending if needed.
+
+**Review** — Overlay the final frame on the source at matching scale. Inspect counters, spacing, alignment and clear space. Test at the smallest delivery size and in the approved single-colour version. If the symbol reads only after a glow appears, fix the silhouette.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/styles/11-loop-gif-mograph.md -->
+
+# Style Blueprint 11 — Seamless loops
+
+Use for repeating geometry, ambient GIFs or a cyclic product demonstration. Pick one period and decide which elements must return to their starting positions. Identical elements may exchange places if their lighting, depth and velocities also match.
+
+**Study** — [Dan Stein’s Geometry Loop #9](https://www.youtube.com/watch?v=JDfHPgSzSfI) cycles through a row, winding path, stepped mass, nested shapes and tunnel before the row returns. The repeated arrangement hides the join. Borrow the principle by designing the return move first.
+
+## Author one period
+
+For a five-second cycle at 60 fps, render frames 0 through 299. Frame 300 is the virtual start of the next pass. For a travelling wave of dots, sample each dot from the same clock.
+
+```ts
+const period = 300;
+const phase = 2 * Math.PI * (frame / period - index / count);
+const x = originX + index * spacing;
+const y = baseline + amplitude * Math.sin(phase);
+```
+
+For a staged loop, bend the row into an arc, close the arc into a ring, then unfold the far side into the original row. Match the incoming and outgoing tangents. Use integer cycles for secondary rotation and wrap noise, camera and masks on the same period.
+
+**Review** — Compare 0 with the virtual endpoint for equality. Compare the displacements 298→299, 299→0 and 0→1 for a speed spike or pause. Play the exported file three times. For GIF, check the encoded frame delays and palette flicker. A 25 fps export allows exact 40 ms delays.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/styles/12-anime-amv-edit.md -->
+
+# Style Blueprint 12 — Anime music video edits
+
+Use when the footage carries the emotional arc and type punctuates it. Work with original or cleared footage. Log each shot’s usable frames, gaze, movement direction, subject position and space for type.
+
+**Study** — [Kerayy’s 8 Letters edit](https://www.youtube.com/watch?v=BaHoZZd_9fI) alternates a recurring hand gesture, handwritten phrases and a large isolated word. The return of the gesture gives the viewer a way back into the story.
+
+## Cut around a gesture
+
+- **Setup.** Establish two subjects in a wide shot. Pick a detail such as a sleeve crossing the lower third. Keep a quiet patch beside the gaze for the first phrase.
+- **Build.** Track the sleeve into a closer crop. Let its edge occlude the outgoing image and reveal a second shot with the same travel direction. Match position and speed at the handoff.
+- **Accent.** On the strongest vocal onset, reveal a single word behind the foreground silhouette. Use a tracked matte and keep eyes and mouth unobstructed. Count any flash or hard impact against the effect budget.
+- **Release.** Return to the wider framing with the gesture completed. Let the source motion continue while the viewer reads.
+
+**Review** — Mute the track and follow the gesture through the cut. Then listen at full speed and check word onsets. Step through the matte around hair and fingers. Preserve intentional held drawings when retiming and check for interpolated double contours.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/styles/13-sports-broadcast-package.md -->
+
+# Style Blueprint 13 — Sports broadcast packages
+
+Use for a coordinated set of openers, player IDs, scores and replay transitions. Confirm output sizes, safe areas, team assets and data fields first. Separate editorial hype from live information.
+
+**Study** — [BallerFX’s Detroit postseason package](https://www.youtube.com/watch?v=VaArq0NZN7I) pairs huge rally phrases with a low skyline strip. [Suky’s F1 titles](https://www.youtube.com/watch?v=aTcTexr3U7g) use small names against cinematic imagery. Choose scale according to what the audience needs to read.
+
+## Build a family from one edge
+
+| Deliverable | Shared move | What stays readable |
+| --- | --- | --- |
+| Opener | Extend a stripe from the team mark into a full-frame wipe | One rally phrase |
+| Player ID | Stop the stripe at a portrait edge and unmask the name | Surname and number |
+| Score graphic | Reduce the stripe to the possession indicator | Both teams, score and clock |
+| Replay | Sweep the stripe across the crop and switch footage at full coverage | Replay label on return |
+
+Build enter, live and exit states independently. Reserve fixed-width tabular digits and measure names using the delivery font. Keep the clock running through score changes. Animate only the changed digit group. For stadium ribbons, recompose the stripe along the physical display and check joins.
+
+**Review** — Test the longest roster name, tied scores, 99→100, overtime and missing portraits. Simulate a second update mid-animation. Verify the newest value wins, the clock stays visible and team identity survives greyscale.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/styles/14-explainer-isometric.md -->
+
+# Style Blueprint 14 — Isometric explainers
+
+Use when the viewer needs to understand a route or dependency. For quantitative comparisons use 05. For a product workflow inside a screen use 06.
+
+**Study** — [KrishaStudio’s SafeLiShare explainer](https://www.youtube.com/watch?v=Q5AF9ZhvQpI) keeps a funnel, pipes and destinations in view as risk labels and controls appear. The same structure explains both the problem and its resolution.
+
+## Follow one item
+
+1. Draw a small network in world coordinates. For a parcel sorter, place intake, scanner and two exits on one grid. Use a consistent orthographic view. A true isometric projection with vertical height z is `screenX = (x-y) * cos(π/6)`, `screenY = (x+y) * 0.5 - z` before scale and translation.
+2. Establish the route in a wide view. Follow one marked parcel to the scanner. Sample position by distance along the path so short segments take less time.
+3. Show the failure at its cause. Stop the parcel at an unreadable label. Attach a short callout to the scanner and keep its text upright in screen space.
+4. Correct the label, open the appropriate gate and follow the same parcel to its destination. Pull back to reveal the whole route with the delivered item visible.
+
+**Review** — At each crossing, verify which object occludes the other. Offset a label or change the route if the parcel vanishes at a decision point. With narration muted, ask where the item entered, what changed and which exit it took.
 
 ---
 
