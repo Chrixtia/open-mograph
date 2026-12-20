@@ -31,7 +31,13 @@ From the repository root:
 node packages/cli/dist/cli.js gif showcase/out/readme-showcase.mp4 showcase/out/readme-showcase.gif --width 800 --fps 20 --max-mb 8
 ```
 
-The browser path is environment-specific. The original CommercialAd composition remains separately available.
+The browser path is environment-specific. Keep this earlier film's exports in `showcase/out/`. The README uses the banner and four gallery samples above.
+
+## Commercial demo audio
+
+`CommercialAd` uses 33 beat positions at 60 fps. You can preview and render it without generating audio. From the repository root, run `npm --workspace=showcase run render` followed by `npm --workspace=showcase run mux` for the scored version.
+
+The mux step uses Python 3, NumPy and FFmpeg. It creates `showcase/public/demo-beat.mp3` if missing and preserves an existing track. Run `npm --workspace=showcase run beat` to replace the score and regenerate its full analysis. Git ignores both outputs. If you change the music, review `strongBeatFrames` in `showcase/out/beat-sync.json` and align `DEMO_BEAT_FRAMES` in [Pure2DMorphShow](./src/commercial/Pure2DMorphShow.tsx).
 
 ## Flagship: ONE SHAPE. EVERY STUDIO.
 
