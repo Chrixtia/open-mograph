@@ -1,0 +1,48 @@
+{
+  "commit": "8728a3884c0410bdd1361740270ae63db5bd7c4f",
+  "cliSha256": "85c28368b0fc598e8204c34cd6316c32ccd45438f64dfaa15acd9a33dd5c5655",
+  "templates": {
+    "commercial": {
+      "styleId": "03-3d-commercial-product",
+      "width": 1080,
+      "height": 1080,
+      "fps": 60,
+      "durationInFrames": 900
+    },
+    "dataviz": {
+      "styleId": "05-data-viz-vox-maps",
+      "width": 1080,
+      "height": 1080,
+      "fps": 60,
+      "durationInFrames": 360
+    },
+    "os-macro": {
+      "styleId": "01-os-bento-ui",
+      "width": 1080,
+      "height": 1080,
+      "fps": 60,
+      "durationInFrames": 360
+    },
+    "premium-morph": {
+      "styleId": "01-os-bento-ui",
+      "width": 1080,
+      "height": 1080,
+      "fps": 60,
+      "durationInFrames": 720
+    },
+    "repo-launch": {
+      "styleId": "06-saas-repo-launch",
+      "width": 1080,
+      "height": 1080,
+      "fps": 60,
+      "durationInFrames": 720
+    },
+    "shorts": {
+      "styleId": "07-vertical-shorts-reels",
+      "width": 1080,
+      "height": 1920,
+      "fps": 60,
+      "durationInFrames": 600
+    }
+  }
+}

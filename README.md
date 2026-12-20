@@ -1,23 +1,16 @@
-<div align="center">
-
-# Open Mograph
-
-An open-source motion graphics engine and agent skill toolkit for AI-assisted video creation.
-
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Remotion](https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge)](https://www.remotion.dev/)
-[![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge)](./packages/mcp)
-
-<br/>
-<br/>
-
-Open Mograph helps coding agents, MCP clients, and creative developers build polished motion graphics with [Remotion](https://www.remotion.dev/), Three.js, or a zero-install HTML Canvas runtime.
+<h1 align="center">
+  <img src="./assets/open-mograph-banner.svg" alt="Open Mograph" width="100%" />
+</h1>
 
 <p align="center">
-  <img src="./assets/open-mograph-preview.gif" alt="A CLI command splits into nine rotating play symbols above the open-mograph wordmark, animated with Remotion and Three.js" width="800" />
+  <strong>Open Mograph</strong> pairs an open-source motion graphics engine with six agent skills. Turn a brief into a storyboard, then animate it with Remotion, Three.js, or HTML Canvas.
 </p>
 
-</div>
+<p align="center">
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" alt="TypeScript 5.8+" /></a>
+  <a href="https://www.remotion.dev/"><img src="https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge" alt="Remotion 4.0+" /></a>
+  <a href="./packages/mcp"><img src="https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge" alt="MCP stdio + HTTP" /></a>
+</p>
 
 ## Showcase
 
@@ -31,11 +24,11 @@ Each six-second GIF loops through three scenes. Select a style to see its Remoti
 | <img src="./assets/samples/03-glassmorphism.gif" alt="A frosted play button stretches into a waveform and folds into a sleeve with a spinning record" width="420" /> | <img src="./assets/samples/04-ios.gif" alt="A Lock Screen notification opens a Messages conversation and the attached sunset photo fills the screen" width="420" /> |
 | Play button → Waveform → Record sleeve | Lock Screen → Messages → Photo viewer |
 
-[Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json)
+[Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
 
 ## Fast morphs and tactile sound
 
-[Read the direction guide](./skills/open-mograph/references/premium-morph.md) or [open the implementation plan](./OPEN-MOGRAPH-3.0-IMPLEMENTATION-PLAN.md). With workspace dependencies installed, create an editable example.
+[Read the direction guide](./skills/open-mograph/references/premium-morph.md). With workspace dependencies installed, create an editable example.
 
 ```sh
 npm run build
@@ -63,22 +56,37 @@ It gives an AI agent a structured workflow for:
 
 The default canvas is `1080×1080` at 60 fps. Templates can use other formats such as `16:9` launch videos or `9:16` Shorts and Reels.
 
+Browse the [motion reference catalog](./CATALOG.md) or [search by style and technique](./skills/open-mograph/references/second-brain/README.md).
+
+## Try a brief
+
+```sh
+node skills/open-mograph/scripts/brief.mjs 'A restrained 12s launch Reel for our CLI at 30fps, no audio, plus the editable project'
+node skills/open-mograph/scripts/lookup.mjs 06,07 cursor progress
+```
+
+These offline helpers propose technical settings and retrieve cited motion cues. Review [how the skill interprets a request](./skills/open-mograph/references/intent.md) before using the proposed storyboard fields. The helpers need only Node 22+ and read no video.
+
+Run `npm run eval:brief` for 64 prompt-to-spec regression cases. The [evaluation guide](./research/mograph/eval/README.md) explains the scoring rubric, the original template comparison and how to add a case.
+
 ## Why use it?
 
 - **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
 - **Professional direction:** reusable style blueprints, reference-first planning, typography rules, camera guidance, and anti-slop art direction.
-- **AI-native workflows:** five installable Agent Skills, an MCP server, prompt packs, and synchronized instructions for major coding agents.
+- **AI-native workflows:** six installable Agent Skills, an MCP server, prompt packs, and synchronized instructions for major coding agents.
 - **Audio tools:** procedural 48 kHz stereo foley with `whoosh`, `impact`, `ui_tap`, and `chime` cues.
 - **Flexible output:** Remotion video, optional Three.js scenes, single-file HTML Canvas, MP4, GIF, and WebM workflows.
 - **Quality gates:** Storyboard validation, viewport checks, preflight stills, render QA, benchmark scoring, and adapter drift checks.
 
 ## Install the skills
 
-Install all five skills for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, OpenCode, or another compatible agent:
+Install all six skills for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, OpenCode, or another compatible agent:
 
 ```bash
 npx skills add Chrixtia/open-mograph
 ```
+
+For a portable install, run `npm ci`, `npm run build` and `npm run sync`. This builds `dist/open-mograph.skill` locally with the text index and CLI. Git tracks its SHA-256 digest so a clean checkout can verify the build without storing the archive. Run `npm run sync:check` to check the digest and any local package.
 
 The repository also includes synchronized instruction files:
 
@@ -87,11 +95,12 @@ The repository also includes synchronized instruction files:
 - [`GEMINI.md`](./GEMINI.md)
 - [`.github/copilot-instructions.md`](./.github/copilot-instructions.md)
 
-## The five skills
+## The six skills
 
 | Skill | Best for |
 | --- | --- |
 | [`open-mograph`](./skills/open-mograph/SKILL.md) | Motion physics, 3D camera work, storyboards, SFX, rendering, and QA |
+| [`open-mograph-production-team`](./skills/open-mograph-production-team/SKILL.md) | Studio team workflow: producer, director, storyboard, motion, 3D, sound, editor, and QA gates |
 | [`open-mograph-repo-launch`](./skills/open-mograph-repo-launch/SKILL.md) | GitHub, SaaS, CLI, and open-source product launch videos |
 | [`open-mograph-shorts`](./skills/open-mograph-shorts/SKILL.md) | YouTube Shorts, Reels, TikTok, and other vertical videos |
 | [`open-mograph-dataviz`](./skills/open-mograph-dataviz/SKILL.md) | Animated charts, counters, maps, and data-driven explainers |
@@ -176,7 +185,7 @@ npm --workspace=showcase run typecheck
 npm run sync:check
 ```
 
-See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the banner and showcase render commands.
+See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the GIF timing notes and Remotion render commands.
 
 ## Contact & Developer
 

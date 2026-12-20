@@ -1,0 +1,146 @@
+[
+  {
+    "type": "pop",
+    "timeSec": 0.5,
+    "anchorFrame": 30,
+    "durationSec": 0.22,
+    "gain": 0.58,
+    "pan": 0,
+    "seed": 101,
+    "key": "A minor"
+  },
+  {
+    "type": "snap",
+    "timeSec": 1.5,
+    "anchorFrame": 90,
+    "durationSec": 0.16,
+    "gain": 0.56,
+    "pan": -0.18,
+    "seed": 108
+  },
+  {
+    "type": "whoosh",
+    "timeSec": 2.5,
+    "anchorFrame": 150,
+    "durationSec": 0.42,
+    "gain": 0.62,
+    "pan": 0.22,
+    "seed": 115,
+    "intensity": 0.9
+  },
+  {
+    "type": "ui_tap",
+    "timeSec": 3.5,
+    "anchorFrame": 210,
+    "durationSec": 0.09,
+    "gain": 0.5,
+    "pan": -0.25,
+    "seed": 122,
+    "key": "A minor"
+  },
+  {
+    "type": "glass",
+    "timeSec": 4.5,
+    "anchorFrame": 270,
+    "durationSec": 0.34,
+    "gain": 0.5,
+    "pan": 0.28,
+    "seed": 129,
+    "key": "A minor"
+  },
+  {
+    "type": "pop",
+    "timeSec": 5.5,
+    "anchorFrame": 330,
+    "durationSec": 0.22,
+    "gain": 0.58,
+    "pan": 0,
+    "seed": 136,
+    "key": "A minor"
+  },
+  {
+    "type": "tick",
+    "timeSec": 6.5,
+    "anchorFrame": 390,
+    "durationSec": 0.07,
+    "gain": 0.44,
+    "pan": -0.2,
+    "seed": 143
+  },
+  {
+    "type": "impact",
+    "timeSec": 7.5,
+    "anchorFrame": 450,
+    "durationSec": 0.42,
+    "gain": 0.68,
+    "pan": 0,
+    "seed": 150
+  },
+  {
+    "type": "ui_tap",
+    "timeSec": 8.5,
+    "anchorFrame": 510,
+    "durationSec": 0.09,
+    "gain": 0.5,
+    "pan": 0.24,
+    "seed": 157,
+    "key": "A minor"
+  },
+  {
+    "type": "snap",
+    "timeSec": 9.5,
+    "anchorFrame": 570,
+    "durationSec": 0.16,
+    "gain": 0.56,
+    "pan": -0.24,
+    "seed": 164
+  },
+  {
+    "type": "glass",
+    "timeSec": 10.5,
+    "anchorFrame": 630,
+    "durationSec": 0.34,
+    "gain": 0.5,
+    "pan": 0.26,
+    "seed": 171,
+    "key": "A minor"
+  },
+  {
+    "type": "reverse",
+    "timeSec": 12.0,
+    "anchorFrame": 720,
+    "durationSec": 0.55,
+    "gain": 0.52,
+    "pan": -0.12,
+    "seed": 178
+  },
+  {
+    "type": "impact",
+    "timeSec": 12.0,
+    "anchorFrame": 720,
+    "durationSec": 0.42,
+    "gain": 0.68,
+    "pan": 0,
+    "seed": 185
+  },
+  {
+    "type": "chime",
+    "timeSec": 12.0,
+    "anchorFrame": 720,
+    "durationSec": 0.55,
+    "gain": 0.5,
+    "pan": 0.12,
+    "seed": 192,
+    "key": "A minor"
+  },
+  {
+    "type": "glass",
+    "timeSec": 13.0,
+    "anchorFrame": 780,
+    "durationSec": 0.34,
+    "gain": 0.5,
+    "pan": 0,
+    "seed": 199,
+    "key": "A minor"
+  }
+]
