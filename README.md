@@ -16,13 +16,21 @@
 
 Each six-second GIF loops through three scenes. Select a style to see its Remotion source.
 
-| [Pixel art](./showcase/src/gallery/Coast.tsx) | [3D&nbsp;animation](./showcase/src/gallery/Twist.tsx) |
-| :---: | :---: |
-| <img src="./assets/samples/01-pixel-art.gif" alt="A striped lighthouse overlooks a bright sea, a sunset and a moonlit coast swept by its beam" width="420" /> | <img src="./assets/samples/02-3d.gif" alt="Blue plates unwind from a twisted ring into a helix and form a ribbed sphere" width="420" /> |
-| Daylight → Sunset → Night beacon | Twisted ring → Helix → Sphere |
-| **[Glassmorphism](./showcase/src/gallery/Glass.tsx)** | **[iOS&nbsp;Messages](./showcase/src/gallery/Ios.tsx)** |
-| <img src="./assets/samples/03-glassmorphism.gif" alt="A frosted play button stretches into a waveform and folds into a sleeve with a spinning record" width="420" /> | <img src="./assets/samples/04-ios.gif" alt="A Lock Screen notification opens a Messages conversation and the attached sunset photo fills the screen" width="420" /> |
-| Play button → Waveform → Record sleeve | Lock Screen → Messages → Photo viewer |
+<p align="center">
+  <a href="./showcase/src/gallery/Coast.tsx"><img src="./assets/samples/01-pixel-art.gif" alt="A striped lighthouse overlooks a bright sea, a sunset and a moonlit coast swept by its beam" width="49%" /></a>
+  <a href="./showcase/src/gallery/Twist.tsx"><img src="./assets/samples/02-3d.gif" alt="Blue plates unwind from a twisted ring into a helix and form a ribbed sphere" width="49%" /></a>
+</p>
+
+**[Pixel art](./showcase/src/gallery/Coast.tsx)** — Daylight → Sunset → Night beacon<br />
+**[3D animation](./showcase/src/gallery/Twist.tsx)** — Twisted ring → Helix → Sphere
+
+<p align="center">
+  <a href="./showcase/src/gallery/Glass.tsx"><img src="./assets/samples/03-glassmorphism.gif" alt="A frosted play button stretches into a waveform and folds into a sleeve with a spinning record" width="49%" /></a>
+  <a href="./showcase/src/gallery/Ios.tsx"><img src="./assets/samples/04-ios.gif" alt="A Lock Screen notification opens a Messages conversation and the attached sunset photo fills the screen" width="49%" /></a>
+</p>
+
+**[Glassmorphism](./showcase/src/gallery/Glass.tsx)** — Play button → Waveform → Record sleeve<br />
+**[iOS Messages](./showcase/src/gallery/Ios.tsx)** — Lock Screen → Messages → Photo viewer
 
 [Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
 
