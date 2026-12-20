@@ -63,6 +63,15 @@ The default canvas is `1080×1080` at 60 fps. Templates can use other formats su
 
 Browse the [motion reference catalog](./CATALOG.md) or [search by style and technique](./skills/open-mograph/references/second-brain/README.md).
 
+## Try a brief
+
+```sh
+node skills/open-mograph/scripts/brief.mjs 'A restrained 12s launch Reel for our CLI at 30fps, no audio, plus the editable project'
+node skills/open-mograph/scripts/lookup.mjs 06,07 cursor progress
+```
+
+These offline helpers propose technical settings and retrieve cited motion cues. Review [how the skill interprets a request](./skills/open-mograph/references/intent.md) before using the proposed storyboard fields. The helpers need only Node 22+ and read no video.
+
 ## Why use it?
 
 - **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
