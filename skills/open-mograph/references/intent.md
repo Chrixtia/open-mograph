@@ -54,6 +54,7 @@ node scripts/lookup.mjs 04 grid wipe
 The helper is a deterministic English-language aid. Review its result against the whole conversation, especially corrections, uncommon units, negations, attachment availability, numeric copy, per-cut timing, and competing styles. It cannot inspect attachments, test rights or judge the artwork. Respond in the user's language even when the helper cannot parse it.
 
 - `sources` separates explicit fields from inferences and defaults. `avoid`, `palette`, `aesthetic`, `audio`, `outputs` and `notices` belong in the brief. Preserve any details the script missed.
+- `references` reserves one slot for the primary style. A notice identifies a style-only example if the terms miss that shard. Use it for the general mechanism and keep searching for subject-specific evidence. Direct `lookup.mjs` searches only return matches when given terms.
 - `status: clarify` means review `questions` against available context. There are no `locks` in that state. Resolve true blockers, then run again on a consolidated request.
 - `status: proposed` yields a partial storyboard lock per canvas. Copy only the validated storyboard fields. Supply the actual title, scenes, palette, references and exceptions separately. Keep composition, scaffold, audio clock and draft aligned, including when a starter uses different defaults.
 - Summarize the proposed action, delivery specs and assumptions in a few lines. A proposed spec grants no approval to render. For a brief or storyboard-only request, stop at the requested artifact.

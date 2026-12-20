@@ -7,6 +7,7 @@ export function parseTime(input, {primary, vertical, loop}, {ask, sources, notic
     .replace(/\b(\d+(?:\.\d+)?)\s*(?:or|and|\/)\s*(\d+(?:\.\d+)?)\s*fps\b/g, '$1 fps $2 fps')
     .replace(/\b(\d+(?:\.\d+)?)\s*(?:or|\/)\s*(\d+(?:\.\d+)?)\s*(s|sec(?:ond)?s?|minutes?|min)\b/g, '$1 $3 or $2 $3')
     .replace(/\b(?:19)?[5-9]0s(?=[- ](?:style|aesthetic|inspired|throwback|retro|look|vibe)\b)/g, ' ')
+    .replace(/\b\d+(?:\.\d+)?\s*[:x]\s*\d+(?:\.\d+)?\s+frame\b/g, ' ')
     .replace(/\b\d+[ -]*(?:f|frames?)(?=\s+(?:hit|impact|cut|wipe|flash|hold|fade|transition|glitch|gap|lag|offset)\b)/g, ' ')
     .replace(/\b(2[345]|30|50|60)p\b/g, '$1fps')
     // Explicit prefix notation, e.g. “fps: 24”, and standalone @30.
@@ -32,7 +33,8 @@ export function parseTime(input, {primary, vertical, loop}, {ask, sources, notic
   }).replace(/\b(\d+(?:\.\d+)?)[ -]*(?:m|min(?:ute)?s?)\s*(?:and\s+)?(\d+(?:\.\d+)?)[ -]*(?:s|sec(?:ond)?s?)\b/g,
     (_, mins, secs) => { durations.push(+mins * 60 + +secs); return ' '; });
   for (const m of remaining.matchAll(/(?<![\w.])(-?(?:\d+(?:\.\d+)?|\.\d+))[ -]*(ms|s|secs?|seconds?|m|mins?|minutes?)\b/g)) {
-    const part = /^\s+(?:hook|intro|outro|transition|hold|fade|end card|opening)\b/.test(remaining.slice(m.index + m[0].length));
+    const part = /^\s+(?:hook|intro|outro|transition|hold|fade|end card|opening)\b/.test(remaining.slice(m.index + m[0].length)) ||
+      /\b(?:hook|intro|outro|transition|hold|fade|end card|opening)\s+(?:(?:for|lasts?|takes?)\s+)?$/.test(remaining.slice(0, m.index));
     (part ? segments : durations).push(Number(m[1]) * (m[2] === 'ms' ? 0.001 : m[2].startsWith('m') ? 60 : 1));
   }
   for (const m of remaining.matchAll(/\b(\d{1,2}):([0-5]\d)\b/g)) {
