@@ -1,0 +1,187 @@
+{
+  "title": "README showcase",
+  "styleId": "hybrid",
+  "width": 720,
+  "height": 720,
+  "fps": 60,
+  "durationInFrames": 1440,
+  "brief": {
+    "canvas": "720x720",
+    "fps": 60,
+    "motionBudget": "continuous",
+    "register": "expressive-pop"
+  },
+  "palette": {
+    "core": [
+      "#080923",
+      "#FFFFFF",
+      "#471370",
+      "#428FE4"
+    ],
+    "accent": "#FF9063"
+  },
+  "references": [
+    {
+      "id": "coast",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "twist",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "glass",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "ios",
+      "path": "references/SOURCES.md"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "day",
+      "startFrame": 0,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "coast"
+      ],
+      "heroSurface": "Daylight coast",
+      "interactionMechanic": "Drift clouds behind the striped tower",
+      "bridgeOut": "Lower the sun to the waterline"
+    },
+    {
+      "id": "sunset",
+      "startFrame": 120,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "coast"
+      ],
+      "heroSurface": "Sunset reflection",
+      "interactionMechanic": "Extend the gold reflection across the sea",
+      "bridgeOut": "Dim the sky around the sun"
+    },
+    {
+      "id": "night",
+      "startFrame": 240,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "coast"
+      ],
+      "heroSurface": "Night beacon",
+      "interactionMechanic": "Sweep the beam beneath the moon",
+      "bridgeOut": "Restore daylight behind the tower"
+    },
+    {
+      "id": "ring",
+      "startFrame": 360,
+      "durationInFrames": 120,
+      "stagingMode": "void",
+      "refs": [
+        "twist"
+      ],
+      "heroSurface": "Twisted ring",
+      "interactionMechanic": "Roll bevels around a closed path",
+      "bridgeOut": "Unwind the plates along a vertical axis"
+    },
+    {
+      "id": "helix",
+      "startFrame": 480,
+      "durationInFrames": 120,
+      "stagingMode": "void",
+      "refs": [
+        "twist"
+      ],
+      "heroSurface": "Double helix",
+      "interactionMechanic": "Turn a stack of plates around its spine",
+      "bridgeOut": "Round the plates into slices"
+    },
+    {
+      "id": "sphere",
+      "startFrame": 600,
+      "durationInFrames": 120,
+      "stagingMode": "void",
+      "refs": [
+        "twist"
+      ],
+      "heroSurface": "Ribbed sphere",
+      "interactionMechanic": "Tilt concentric latitudes",
+      "bridgeOut": "Spread the slices around the ring"
+    },
+    {
+      "id": "play",
+      "startFrame": 720,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "glass"
+      ],
+      "heroSurface": "Glass play button",
+      "interactionMechanic": "Float a play symbol over coloured orbs",
+      "bridgeOut": "Stretch the glass into a pill"
+    },
+    {
+      "id": "wave",
+      "startFrame": 840,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "glass"
+      ],
+      "heroSurface": "Audio waveform",
+      "interactionMechanic": "Pulse the equalizer bars",
+      "bridgeOut": "Fold the controls into a sleeve"
+    },
+    {
+      "id": "vinyl",
+      "startFrame": 960,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "glass"
+      ],
+      "heroSurface": "Record sleeve",
+      "interactionMechanic": "Spin the exposed record",
+      "bridgeOut": "Retract the disc into the button"
+    },
+    {
+      "id": "lock",
+      "startFrame": 1080,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "ios"
+      ],
+      "heroSurface": "Lock Screen",
+      "interactionMechanic": "Reveal a message notification",
+      "bridgeOut": "Expand the notification into the thread"
+    },
+    {
+      "id": "chat",
+      "startFrame": 1200,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "ios"
+      ],
+      "heroSurface": "Messages",
+      "interactionMechanic": "Reveal a photo and a heart reaction",
+      "bridgeOut": "Open the attached landscape"
+    },
+    {
+      "id": "photo",
+      "startFrame": 1320,
+      "durationInFrames": 120,
+      "stagingMode": "fullBleed",
+      "refs": [
+        "ios"
+      ],
+      "heroSurface": "Photo viewer",
+      "interactionMechanic": "Magnify the sunset",
+      "bridgeOut": "Return the sky to the wallpaper"
+    }
+  ]
+}

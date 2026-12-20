@@ -2,16 +2,27 @@
 
 The [hero composition](./src/banner/ReadmeBanner.tsx) uses a 60 fps master. Follow the [banner export instructions](./src/banner/references/SOURCES.md) to regenerate its 25 fps GIF.
 
-## Gallery
+## Showcase
 
-The [gallery entry](./src/gallery/index.tsx) registers a four-panel proof and four 720×720 sequences. Each sequence includes 96 playback frames at 24 fps and one additional endpoint for seam comparison. The GIF export discards the endpoint. The botanical illustrations and the 30-tooth escapement are procedural. The hourly departures are illustrative.
+The [Remotion entry](./src/gallery/index.tsx) renders four independent six-second loops. Each row follows three two-second scenes in the [storyboard](./src/gallery/storyboard.json).
 
-After installing the workspace dependencies, run from the repository root. The browser executable flag is optional on machines with a Remotion browser installed.
+| Source | 0–2 s | 2–4 s | 4–6 s |
+| --- | --- | --- | --- |
+| [Pixel art](./src/gallery/Coast.tsx) | Daylight | Sunset | Lighthouse beam |
+| [3D](./src/gallery/Twist.tsx) | Twisted ring | Helix | Sphere |
+| [Glassmorphism](./src/gallery/Glass.tsx) | Play button | Waveform | Record sleeve |
+| [iOS](./src/gallery/Ios.tsx) | Lock Screen | Messages | Photo viewer |
+
+The [design notes](./src/gallery/references/SOURCES.md) cover the references and original artwork. The iOS example uses a fictional conversation and an illustrated landscape.
+
+Install the workspace dependencies and FFmpeg. Run these commands from the repository root. Omit the browser flag if Remotion already has a browser installed.
 
 ```sh
-(cd showcase && npx remotion still src/gallery/index.tsx Proof out/proof.png --frame=48 --gl=swangle)
+(cd showcase && npx remotion render src/gallery/index.tsx Proof out/proof --sequence --frames=48,180,288 --image-format=png --gl=swangle --browser-executable=/usr/bin/chromium)
 bash showcase/scripts/gallery.sh --browser-executable=/usr/bin/chromium
 ```
+
+`Proof` shows all four animations together. `Gallery` renders the 720×720 master at 60 fps. The script uses `Gif` to sample the same timeline at 25 fps for an exact 40 ms per frame. It checks each loop against an extra endpoint, excludes that frame from playback and writes 150 frames per GIF to [assets/samples](../assets/samples). To repeat just the encoding step, run `GALLERY_FRAMES=out/gallery bash showcase/scripts/gallery.sh`.
 
 ## Earlier product film
 
