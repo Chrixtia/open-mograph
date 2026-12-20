@@ -2,9 +2,9 @@
 
 ## README loops
 
-The [banner and gallery](../README.md) are five independent SVGs. Open any source file in a browser to preview it. Edit its shapes and CSS keyframes directly. The drawings have no runtime dependencies, external fonts, scripts or audio. A reader who prefers reduced motion gets a still illustration.
+The [banner and gallery](../README.md) use looping GIFs so playback works in viewers that show only the first frame of an animated SVG. The editable SVGs below use CSS keyframes and respect reduced motion in supporting browsers. GIF playback depends on the viewer’s animation settings.
 
-Each loop lasts four seconds. The [brief guide](../skills/open-mograph/references/intent.md) informed the choice of one primary style per piece. The links below lead to internal reference notes about the techniques. All artwork and timing here are original.
+Ripple loops every two seconds. The other four loops last four seconds. The [brief guide](../skills/open-mograph/references/intent.md) informed the choice of one primary style per piece. The links below lead to internal reference notes about the techniques. All artwork and timing here are original.
 
 | Source | Motion study | What to check when editing |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Each loop lasts four seconds. The [brief guide](../skills/open-mograph/reference
 | [Alpine pass](../assets/showcase/pass.svg) | [Layered loop](../skills/open-mograph/references/second-brain/clips/11.jsonl#L8) | The two cars follow different cable slopes. Each advances exactly one spacing. Check the foreground tree line across the join. |
 | [Ripple](../assets/showcase/wave.svg) | [Isometric motion](../skills/open-mograph/references/second-brain/clips/14.jsonl#L9) | Each impact starts a two-second wave. The 49 keys respond by distance from the center. The shadow follows the struck key. |
 
-The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. For a 60 fps preview, compare frame 0 with the virtual endpoint at 240 and play only frames 0–239.
+The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. For the GIFs, capture the banner at 960 × 360 and each study at 480 × 480. Sample every 40 ms. Check that the endpoint matches the opening frame, then omit the endpoint. Export 50 frames for Ripple and 100 for each other GIF at 25 fps with infinite looping.
 
 ## Earlier Remotion banner
 
