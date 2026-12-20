@@ -7,6 +7,8 @@ Default promos and reels to premium-morph. Read skills/open-mograph/references/p
 
 Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (default `1:1` `1080x1080`), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, `motionBudget: continuous|burst-hold`, register.
 
+Before scaffolding, read skills/open-mograph/references/intent.md or run node skills/open-mograph/scripts/brief.mjs with the brief on stdin. Preserve explicit final settings and exclusions. Separate source properties from deliverables. Ask only for unresolved essentials. Use skills/open-mograph/references/second-brain/README.md for one primary style and an optional companion. Cite note IDs for observations and mark guesses [unverified-meta].
+
 ## Non-Negotiable Motion & Art Direction Laws (mirror SKILL.md mandates 1-10)
 
 1. **Motion Budget, Holds Legal When Declared:** Default `V != 0` via `evalTrack` (C1), `evalSpringTrack`, `evalAnticipation`, overlapping impulses at 65%–84%. Holds/dead-air legal only when declared in storyboard `exceptions` within budget (dead-air <=20% runtime; reading hold = words/3.5s, floor 0.8s).
