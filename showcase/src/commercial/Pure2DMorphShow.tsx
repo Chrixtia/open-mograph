@@ -19,9 +19,15 @@ import {
   type CamMove3D,
   type MorphBoxKeyframe,
 } from '@open-mograph';
-import beatSync from '../beat-sync.json';
 
 export const PURE_2D_DURATION = 900;
+
+// The 60 fps strongBeatFrames from the demo score. Keep the composition usable without audio tools.
+const DEMO_BEAT_FRAMES = [
+  1, 28, 57, 84, 113, 140, 169, 197, 225, 253, 281,
+  309, 337, 365, 394, 421, 450, 477, 506, 534, 562, 590,
+  618, 646, 675, 702, 731, 758, 787, 814, 843, 871, 899,
+] as const;
 
 /** Smooth dual-edge opacity window inside a continuous morph plateau */
 const phaseAlpha = (f: number, fadeInStart: number, fullStart: number, fullEnd: number, fadeOutEnd: number): number => {
@@ -36,7 +42,7 @@ const evalBeatPulse = (f: number): number => {
   const loopMask = clamp01(f / 5) * clamp01((PURE_2D_DURATION - 1 - f) / 5);
   if (loopMask <= 0) return 0;
   let peak = 0;
-  for (const bf of beatSync.strongBeatFrames) {
+  for (const bf of DEMO_BEAT_FRAMES) {
     const dt = f - bf;
     if (dt >= 0 && dt < 16) {
       const env = Math.sin(clamp01(dt / 2.2) * Math.PI * 0.5) * Math.exp(-dt * 0.23);
