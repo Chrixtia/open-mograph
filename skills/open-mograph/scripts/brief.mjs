@@ -63,7 +63,7 @@ function delivery(text, {ask, notices, sources}, avoid, gifRates) {
   return {outputs, alpha, audio, gifFps: gifRates[0] ?? null};
 }
 
-function route(text, vertical, {ask, sources}) {
+function route(text, vertical, {ask, sources, notices}) {
   const words = phrases(text);
   const matches = routes.map(({styleId, signals}) => {
     const hits = signals.filter(s => words.includes(' ' + s + ' '));
@@ -112,7 +112,13 @@ function route(text, vertical, {ask, sources}) {
   for (const [re, tag] of aliases) if (re.test(words)) terms.push(tag);
   // Give subject words a chance to outrank a generic mechanism inside the same style.
   const subjects = words.match(/\b(?:river|watch|bottle|headphones?|sneaker|phone|perfume|speaker|calendar|terminal|keyboard|pin|maps?|menu|station|score|coffee|search|chart|city|waveform|player|paper|rings?|dots?|cards?|stadium)\b/g) ?? [];
-  const references = styles.length ? lookup(styles, [...terms, ...subjects]) : [];
+  const query = [...terms, ...subjects];
+  const references = styles.length ? lookup(styles, query, {includePrimary: true}) : [];
+  const lead = references[0];
+  if (lead && query.length && !query.some(term => lead.tags.includes(term) ||
+      (lead.name + ' ' + lead.cue).toLowerCase().includes(term))) {
+    notices.push('The first citation is a style example only. No primary clip matched the search terms.');
+  }
   const shards = ['style-archetypes.md', 'pacing-timing.md'];
   if (typeLed || /\b(?:font|words?|title|captions?|type|text|lyrics?)\b/.test(text)) shards.push('typography.md');
   if (!typeLed || /\b(?:camera|zoom|transition|wipe|orbit|morph)\b/.test(text)) shards.push('camera-transitions.md');
