@@ -1,7 +1,7 @@
 ---
 name: open-mograph
 description: >-
-  After Effects style editor for fast object morphs, tactile sound design, premium product promos, UI motion and reels in Remotion
+  Turn rough motion briefs into timed specs, storyboards and After Effects style edits for product promos, UI motion and reels in Remotion
   (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
   scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
   UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
@@ -46,9 +46,13 @@ For promos, launches, UI showcases and reels, start with [Premium morph directio
 ## Studio Workflow
 
 ### Phase 0 — Brief Lock (before anything)
-Lock and record in the storyboard: canvas (default `1:1` 1080×1080), **fps explicit — default 60 final** (30 only if the brief locks it), duration/loop beat-count, `motionBudget: continuous | burst-hold`, register (clean UI | expressive pop). Everything inherits these; no mid-build fps/canvas changes. Drafts are half-scale at **full fps**, never half-fps.
+Read [brief interpretation](./references/intent.md). Identify what the viewer should see change. Preserve requested copy, assets, exclusions, aesthetic, audio and every deliverable. Separate source footage, props and shot timings from final output settings.
+1. Use explicit finals, then platform/template conventions, then stated defaults. Propose square 1080×1080, 60 fps and MP4 where unspecified. Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Propose runtime by purpose from the guide.
+2. With Node, run `node scripts/brief.mjs 'request'` from this skill or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
+3. Choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
+4. State the proposed action, canvas per version, fps, duration/frames, loop, register, `motionBudget`, output formats and assumptions. Copy resolved locks to storyboard v2 only. Keep camera, audio, template and composition aligned. Draft at half scale and full fps.
 ### Phase A — Reference Research (enforced)
-Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. Video references go through `dissect` (transition timing, act segmentation, camera inventory), not screenshots alone. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
+Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. For authorized playable video, use `dissect` for timing, acts and camera. The text index never substitutes for playback or permission. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
 ```bash
 npx open-mograph init my-video --template premium-morph   # or commercial | os-macro | shorts | dataviz | repo-launch
 cd my-video
