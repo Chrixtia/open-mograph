@@ -150,7 +150,7 @@ export const createOpenMographMcpServer = (
     {
       description: 'Validate a declarative Storyboard IR JSON against 1-of-1 scene uniqueness, <=0.6s hold cap, palette restraint, and timeline continuity.',
       inputSchema: {
-        storyboard: z.record(z.unknown()),
+        storyboard: z.record(z.string(), z.unknown()),
       },
     },
     async ({storyboard}) => {
@@ -170,7 +170,7 @@ export const createOpenMographMcpServer = (
         viewportWidth: z.number().int().positive(),
         viewportHeight: z.number().int().positive(),
         safeMarginPx: z.number().nonnegative().default(32),
-        base: z.record(z.number()).default({}),
+        base: z.record(z.string(), z.number()).default({}),
         moves: z.array(
           z.object({
             s: z.number(),
