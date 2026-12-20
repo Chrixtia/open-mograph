@@ -35,7 +35,7 @@
 
 ## Fast morphs and tactile sound
 
-[Read the direction guide](./skills/open-mograph/references/premium-morph.md) or [open the implementation plan](./OPEN-MOGRAPH-3.0-IMPLEMENTATION-PLAN.md). With workspace dependencies installed, create an editable example.
+[Read the direction guide](./skills/open-mograph/references/premium-morph.md). With workspace dependencies installed, create an editable example.
 
 ```sh
 npm run build
