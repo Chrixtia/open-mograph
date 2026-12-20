@@ -70,6 +70,25 @@ export const createOpenMographMcpServer = (
     })
   );
 
+  server.registerResource(
+    'production-team-skill',
+    'open-mograph://skill/production-team',
+    {
+      description:
+        'Production team SKILL.md: producer, director, storyboard, motion, 3D, sound, editor, and QA roles with ordered gate verdicts',
+      mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: readRepoText(repoRoot, 'skills/open-mograph-production-team/SKILL.md'),
+          mimeType: 'text/markdown',
+        },
+      ],
+    })
+  );
+
   for (const [id, file] of Object.entries(BLUEPRINT_FILES)) {
     server.registerResource(
       `blueprint-${id}`,
@@ -131,7 +150,7 @@ export const createOpenMographMcpServer = (
     {
       description: 'Validate a declarative Storyboard IR JSON against 1-of-1 scene uniqueness, <=0.6s hold cap, palette restraint, and timeline continuity.',
       inputSchema: {
-        storyboard: z.record(z.unknown()),
+        storyboard: z.record(z.string(), z.unknown()),
       },
     },
     async ({storyboard}) => {
@@ -151,7 +170,7 @@ export const createOpenMographMcpServer = (
         viewportWidth: z.number().int().positive(),
         viewportHeight: z.number().int().positive(),
         safeMarginPx: z.number().nonnegative().default(32),
-        base: z.record(z.number()).default({}),
+        base: z.record(z.string(), z.number()).default({}),
         moves: z.array(
           z.object({
             s: z.number(),

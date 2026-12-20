@@ -1,7 +1,7 @@
 {
   "$id": "https://github.com/Chrixtia/open-mograph/packages/engine/src/storyboard.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Storyboard IR v2. All v2 blocks (brief, references, per-scene staging/camera/easing/fx/audioCues/refs/exceptions/wordCues) are optional and backward-compatible. Budgets (effectHits <= 2, deadAirSec <= 20% runtime), reading-time holds, ref-id existence and easing-token validity are enforced by validateStoryboard in storyboard.ts, not by this schema alone.",
+  "description": "Storyboard IR v2. All v2 blocks (brief, references, production, per-scene staging/camera/easing/fx/audioCues/refs/exceptions/wordCues) are optional and backward-compatible. Budgets (effectHits <= 2, deadAirSec <= 20% runtime), reading-time holds, ref-id existence and easing-token validity are enforced by validateStoryboard in storyboard.ts, not by this schema alone.",
   "properties": {
     "brief": {
       "description": "Phase-0 brief lock. fps defaults to 60 (final) when omitted; declared values must match the storyboard canvas/fps/runtime.",
@@ -104,6 +104,218 @@
       ],
       "type": "object"
     },
+      "production": {
+        "description": "Optional production-team contract v1. Strict rules (8 roles once, assignments cover scenes once, gates in order with approved evidence, relative deliverables with an .mp4, silent boards carry no cues) are enforced by validateStoryboard.",
+        "properties": {
+          "assignments": {
+            "items": {
+              "properties": {
+                "lead": {
+                  "enum": [
+                    "producer",
+                    "director",
+                    "storyboard-artist",
+                    "motion-designer",
+                    "3d-artist",
+                    "sound-designer",
+                    "editor",
+                    "qa"
+                  ],
+                  "type": "string"
+                },
+                "sceneId": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "support": {
+                  "items": {
+                    "enum": [
+                      "producer",
+                      "director",
+                      "storyboard-artist",
+                      "motion-designer",
+                      "3d-artist",
+                      "sound-designer",
+                      "editor",
+                      "qa"
+                    ],
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "sceneId",
+                "lead"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "audience": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "audio": {
+            "properties": {
+              "cuesPath": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "loudnessLufs": {
+                "type": "number"
+              },
+              "mode": {
+                "enum": [
+                  "silent",
+                  "music",
+                  "music+sfx",
+                  "sfx-only",
+                  "voice+music"
+                ],
+                "type": "string"
+              },
+              "musicPath": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "truePeakDbtp": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "type": "object"
+          },
+          "deliverables": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "path": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "gates": {
+            "items": {
+              "properties": {
+                "approvedBy": {
+                  "enum": [
+                    "producer",
+                    "director",
+                    "storyboard-artist",
+                    "motion-designer",
+                    "3d-artist",
+                    "sound-designer",
+                    "editor",
+                    "qa"
+                  ],
+                  "type": "string"
+                },
+                "evidence": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "id": {
+                  "enum": [
+                    "gate-1-stills",
+                    "gate-2-draft",
+                    "final-qa"
+                  ],
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "changes-requested"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "message": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "objective": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "team": {
+            "items": {
+              "properties": {
+                "note": {
+                  "type": "string"
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "role": {
+                  "enum": [
+                    "producer",
+                    "director",
+                    "storyboard-artist",
+                    "motion-designer",
+                    "3d-artist",
+                    "sound-designer",
+                    "editor",
+                    "qa"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 8,
+            "type": "array"
+          },
+          "version": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "objective",
+          "audience",
+          "message",
+          "team",
+          "assignments",
+          "gates",
+          "deliverables",
+          "audio"
+        ],
+        "type": "object"
+      },
     "references": {
       "description": "Reference registry; scenes cite entries by id in refs[].",
       "items": {
