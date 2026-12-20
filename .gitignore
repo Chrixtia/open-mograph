@@ -8,3 +8,44 @@ showcase/public/generated/
 .DS_Store
 *.log
 .env
+.env.*
+!.env.example
+
+# Local Drive checkpoints and raw reference exports
+.mograph-drive/
+**/mograph-checkpoints/
+**/Mograph References/
+**/references/raw/
+**/references/downloads/
+
+# Raw media and archives (including mixed-case extensions)
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[mM][kK][vV]
+*.[wW][eE][bB][mM]
+*.[aA][vV][iI]
+*.[mM][pP][gG]
+*.[mM][pP][eE][gG]
+*.[fF][lL][vV]
+*.[wW][mM][vV]
+*.[mM][xX][fF]
+*.[oO][gG][vV]
+*.[mM][pP]3
+*.[mM]4[aA]
+*.[wW][aA][vV]
+*.[fF][lL][aA][cC]
+*.[aA][aA][cC]
+*.[gG][iI][fF]
+*.[zZ][iI][pP]
+*.[rR][aA][rR]
+*.7[zZ]
+*.[tT][aA][rR]
+*.[tT][gG][zZ]
+*.[gG][zZ]
+*.[bB][zZ]2
+*.[xX][zZ]
+**/references/**/*.[pP][nN][gG]
+**/references/**/*.[jJ][pP][gG]
+**/references/**/*.[jJ][pP][eE][gG]
+**/references/**/*.[wW][eE][bB][pP]
