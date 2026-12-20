@@ -72,6 +72,8 @@ node skills/open-mograph/scripts/lookup.mjs 06,07 cursor progress
 
 These offline helpers propose technical settings and retrieve cited motion cues. Review [how the skill interprets a request](./skills/open-mograph/references/intent.md) before using the proposed storyboard fields. The helpers need only Node 22+ and read no video.
 
+Run `npm run eval:brief` for 64 prompt-to-spec regression cases. The [evaluation guide](./research/mograph/eval/README.md) explains the scoring rubric, the original template comparison and how to add a case.
+
 ## Why use it?
 
 - **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
