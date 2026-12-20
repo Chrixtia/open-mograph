@@ -2,6 +2,8 @@
 > Open-source After Effects-grade motion graphics engine, 6 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
+- Interpret a brief: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/intent.md
+- Search motion references: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/second-brain/README.md
 - Core Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/SKILL.md
 - Production Team Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph-production-team/SKILL.md
 - Production Team Manual: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/production-team.md
