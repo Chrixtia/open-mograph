@@ -1,50 +1,62 @@
 import '../fonts';
 import React from 'react';
-import {Composition, registerRoot, useCurrentFrame} from 'remotion';
+import {Composition, registerRoot, useCurrentFrame, useVideoConfig} from 'remotion';
 import {useWaitForFonts} from '../../../skills/open-mograph/scripts/kit/fonts';
-import {Archive} from './Archive';
-import {Product} from './Product';
-import {Press} from './Press';
-import {Departures} from './Departures';
+import {Ios} from './Ios';
+import {Coast} from './Coast';
+import {Glass} from './Glass';
+import {Twist} from './Twist';
+import {width, height, fps, period} from './shared';
 
-const shots = [Archive, Product, Press, Departures];
+const shots = [Coast, Twist, Glass, Ios];
 const Proof = () => {
   const frame = useCurrentFrame();
   useWaitForFonts();
   return (
-    <div style={{display: 'grid', gridTemplateColumns: '720px 720px'}}>
+    <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr'}}>
       {shots.map((Shot, i) => (
-        <div key={i} style={{position: 'relative', width: 720, height: 720, overflow: 'hidden'}}>
+        <div key={i} style={{position: 'relative', width, height, overflow: 'hidden'}}>
           <Shot f={frame} />
         </div>
       ))}
     </div>
   );
 };
-// A separate endpoint frame in each segment is for comparing the seam only.
+// Sample the master at the output clock. Include a virtual endpoint for the seam test.
+const gifFps = 25;
+const segment = (rate: number) => (period * rate) / fps + 1;
 const Gallery = () => {
   const frame = useCurrentFrame();
+  const {fps: rate} = useVideoConfig();
   useWaitForFonts();
-  const Shot = shots[Math.floor(frame / 97)];
-  return <Shot f={(frame % 97) % 96} />;
+  const Shot = shots[Math.floor(frame / segment(rate))];
+  return <Shot f={((frame % segment(rate)) * fps) / rate} />;
 };
 registerRoot(() => (
   <>
     <Composition
       id="Proof"
       component={Proof}
-      width={1440}
-      height={1440}
-      durationInFrames={96}
-      fps={24}
+      width={2 * width}
+      height={2 * height}
+      durationInFrames={period + 1}
+      fps={fps}
+    />
+    <Composition
+      id="Gif"
+      component={Gallery}
+      width={width}
+      height={height}
+      durationInFrames={shots.length * segment(gifFps)}
+      fps={gifFps}
     />
     <Composition
       id="Gallery"
       component={Gallery}
-      width={720}
-      height={720}
-      durationInFrames={388}
-      fps={24}
+      width={width}
+      height={height}
+      durationInFrames={shots.length * segment(fps)}
+      fps={fps}
     />
   </>
 ));

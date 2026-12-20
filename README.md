@@ -12,32 +12,19 @@
   <a href="./packages/mcp"><img src="https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge" alt="MCP stdio + HTTP" /></a>
 </p>
 
-## Showcase Gallery
+## Showcase
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./assets/showcase/gain.gif" width="100%" alt="A cursor turns a gain knob while a vermilion arc tracks its angle." />
-      <br /><strong>Gain</strong><br />Interface motion
-    </td>
-    <td width="50%" align="center">
-      <img src="./assets/showcase/shift.gif" width="100%" alt="A lime wireframe ball rolls behind SHIFT as outlined rows move in opposite directions." />
-      <br /><strong>Shift</strong><br />Kinetic type
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="./assets/showcase/pass.gif" width="100%" alt="Two red gondolas cross a sunset ridge above layers of moving pine trees." />
-      <br /><strong>Alpine pass</strong><br />Parallax
-    </td>
-    <td width="50%" align="center">
-      <img src="./assets/showcase/wave.gif" width="100%" alt="A mirrored ball strikes a yellow key and sends a ripple across a mint grid." />
-      <br /><strong>Ripple</strong><br />Isometric grid
-    </td>
-  </tr>
-</table>
+Each six-second GIF loops through three scenes. Select a style to see its Remotion source.
 
-[Explore the artwork and timing](./showcase/README-showcase.md#readme-loops) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
+| [Pixel art](./showcase/src/gallery/Coast.tsx) | [3D&nbsp;animation](./showcase/src/gallery/Twist.tsx) |
+| :---: | :---: |
+| <img src="./assets/samples/01-pixel-art.gif" alt="A striped lighthouse overlooks a bright sea, a sunset and a moonlit coast swept by its beam" width="420" /> | <img src="./assets/samples/02-3d.gif" alt="Blue plates unwind from a twisted ring into a helix and form a ribbed sphere" width="420" /> |
+| Daylight → Sunset → Night beacon | Twisted ring → Helix → Sphere |
+| **[Glassmorphism](./showcase/src/gallery/Glass.tsx)** | **[iOS&nbsp;Messages](./showcase/src/gallery/Ios.tsx)** |
+| <img src="./assets/samples/03-glassmorphism.gif" alt="A frosted play button stretches into a waveform and folds into a sleeve with a spinning record" width="420" /> | <img src="./assets/samples/04-ios.gif" alt="A Lock Screen notification opens a Messages conversation and the attached sunset photo fills the screen" width="420" /> |
+| Play button → Waveform → Record sleeve | Lock Screen → Messages → Photo viewer |
+
+[Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
 
 ## Fast morphs and tactile sound
 
