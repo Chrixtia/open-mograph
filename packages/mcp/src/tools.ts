@@ -70,6 +70,25 @@ export const createOpenMographMcpServer = (
     })
   );
 
+  server.registerResource(
+    'production-team-skill',
+    'open-mograph://skill/production-team',
+    {
+      description:
+        'Production team SKILL.md: producer, director, storyboard, motion, 3D, sound, editor, and QA roles with ordered gate verdicts',
+      mimeType: 'text/markdown',
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          text: readRepoText(repoRoot, 'skills/open-mograph-production-team/SKILL.md'),
+          mimeType: 'text/markdown',
+        },
+      ],
+    })
+  );
+
   for (const [id, file] of Object.entries(BLUEPRINT_FILES)) {
     server.registerResource(
       `blueprint-${id}`,

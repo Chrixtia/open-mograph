@@ -3,6 +3,7 @@
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Default promos and reels to premium-morph. Compile tactile cues via design-sfx, keep vocals clear and use the same fps for picture and sound.
 Flow: Phase 0 brief lock (canvas default 1:1 1080x1080, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
+Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdicts; production gates approve in order with evidence.
 
 ## Interpret the brief
 Identify the subject, what changes, copy, aesthetic, exclusions, audio and requested outputs. Separate final settings from example footage and individual shots. Use explicit finals first, then platform/template, then stated defaults (square, 60 fps, MP4). Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Suggest 4s for loops, 3s for logos, 20s for software launches, 15s for vertical/product/data/isometric pieces and 12s otherwise. Respect timed tracks and allow reading time. Round seconds × fps once. Check conflicts, missing assets and unsupported exports before locking. Storyboard v2 accepts 24/30/60 fps, sides >=320 px and >=30 frames. Ask only essential questions.
@@ -64,7 +65,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
-> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md)
+> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
 > [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
 
@@ -100,6 +101,7 @@ Read [brief interpretation](./references/intent.md). Identify what the viewer sh
 2. With Node, run `node scripts/brief.mjs 'request'` from this skill or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
 3. Choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
 4. State the proposed action, canvas per version, fps, duration/frames, loop, register, `motionBudget`, output formats and assumptions. Copy resolved locks to storyboard v2 only. Keep camera, audio, template and composition aligned. Draft at half scale and full fps.
+5. Follow the [production team workflow](./references/production-team.md). Each of the eight roles gives a separate verdict. A single agent takes the roles in sequence. Record verdicts in the storyboard `production` block when the project requires formal gates.
 ### Phase A — Reference Research (enforced)
 Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. For authorized playable video, use `dissect` for timing, acts and camera. The text index never substitutes for playback or permission. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
 ```bash
@@ -668,6 +670,124 @@ Choose two or three related materials. For a metal control use a dry tick, dampe
 ## Review
 
 Check the first frame, fastest midpoint and landing of every move. Look for inverted silhouettes, missing landmarks, mask leaks, accidental crops and blurred copy. Review at phone size. Listen with eyes closed for repetitive sweeps, harsh clicks or a buried voice. Watch the complete edit in real time with sound, then muted. Verify visible contacts against transients within one frame. Measure the encoded file at −14 ±1 LUFS and at most −1 dBTP for standard promos. Report unverified checks explicitly.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/production-team.md -->
+
+# Production Team — One Shape, Every Studio
+
+A motion piece ships like a studio job, not a prompt. Eight roles own eight
+different verdicts. One agent may wear every hat, but never two hats in the
+same breath: each gate is judged from a named role, with evidence, before the
+next phase spends render time.
+
+The storyboard carries the contract in its optional `production` block
+(`version: 1`). `validate-storyboard` enforces it: exactly the eight roles
+once, one assignment per scene, gates approved in order with evidence,
+relative deliverables with at least one `.mp4`, and a silent audio plan with
+no cues. Boards without the block validate exactly as before.
+
+## The eight roles
+
+| Role | Owns | Inputs | Outputs | Hands off to |
+| --- | --- | --- | --- | --- |
+| `producer` | Objective, audience, message, schedule, deliverables, ship/no-ship | Brief, constraints, deadline | `production` block, gate calendar, final verdict | Director at brief lock; everyone at ship |
+| `director` | Story, staging, hero continuity, taste | Objective, references | Scene intent, hero/mechanic per act, Gate 1 verdict | Storyboard artist, motion designer |
+| `storyboard-artist` | Board accuracy: scenes, timing, bridges, exceptions | Director intent, references | `storyboard.json` that validates | Motion designer, 3D artist, sound designer |
+| `motion-designer` | 2D animation, typography, morphs, curves | Approved stills, board | Remotion scenes, transition midpoints | Editor |
+| `3d-artist` | Three.js scenes, lighting, materials, camera | Approved stills, board | Real 3D acts (`@remotion/three` / `ThreeStage`) | Editor |
+| `sound-designer` | Music plan, SFX cues, mix, loudness | Picture lock frames, audio mode | Music, `sfx-cues.json`, mastered mix at −14±1 LUFS, TP ≤ −1 dBTP | Editor, QA |
+| `editor` | Assembly, pacing, render, mux, deliverable files | Picture, sound, board | Draft, final render once, deliverables on disk | QA, producer |
+| `qa` | Truth: metrics, full watch, defect list | Draft/final file, board, cues | QA report, pass/fail with timestamps | Producer (ship verdict), owners (fixes) |
+
+Rules that keep the team honest:
+
+- Every scene has one `lead` role in `production.assignments`; `support`
+  lists helpers and never repeats the lead.
+- The person who made a thing does not approve it. Director approves
+  stills, QA approves the file, producer approves shipping. Three separate
+  verdicts, recorded separately.
+- A verdict without evidence is an opinion. Approved gates name the stills
+  grid, draft file, or QA report that earned approval.
+- Fixes go back to the owning role. QA reports defects; QA does not quietly
+  patch picture or sound and then pass its own patch.
+
+## Gates
+
+Gates approve in one order only. The validator rejects out-of-order approval.
+
+1. **`gate-1-stills`** — 4–8 key stills at final framing (hero, transition
+   midpoint, settle, ending) against the reference board. Director verdict.
+   No motion code or render before this passes; animating an unapproved
+   look is the most expensive mistake in the pipeline.
+2. **`gate-2-draft`** — half-scale, full-fps draft watched in full, with
+   timestamped notes. Editor assembles, sound designer lays the anchored
+   cue plan, director judges story and pacing. Maximum three rounds; a
+   third failure stops the job for a producer decision.
+3. **`final-qa`** — final rendered once at locked canvas/fps, mastered
+   audio muxed, `qa`/`benchmark` run, and a full watch with and without
+   sound. QA verdict first, then the producer ship verdict. Metrics can
+   fail a video; they never pass one alone.
+
+Gate states are `pending`, `approved`, or `changes-requested`. Approval is
+a prefix: `final-qa` cannot be approved while `gate-2-draft` is pending.
+
+## Single-agent hat protocol
+
+Most open-mograph runs are one agent. Wear the hats in sequence and say so:
+
+1. **Announce the hat.** Start each phase by naming the role and its one
+   question. Producer: "Is the objective locked?" Director: "Does the
+   still earn the next 1.6 seconds?" QA: "What does the file actually do?"
+2. **Write the artifact before judging it.** Board, stills, draft, and QA
+   report are files. A hat change means reading the previous hat's file
+   cold, not remembering intentions.
+3. **Judge against the contract, not the effort.** Compare stills to the
+   reference board, draft to the storyboard, final to the deliverables
+   list. Effort spent is not evidence.
+4. **Record the verdict in the board.** Update `production.gates` with
+   status, evidence path, and `approvedBy` role before moving on. Re-run
+   `validate-storyboard` after every gate change.
+5. **Batch fixes by owner.** Collect all notes from a gate, fix them under
+   the owning hats, then re-judge only the touched beats.
+
+With real subagents, give each role its own brief, the board, and its
+inputs from the table above. The producer integrates; roles do not edit
+each other's artifacts without a handoff note.
+
+## Flagship workflow
+
+The reference production is `ONE SHAPE. EVERY STUDIO.`
+(`showcase/src/flagship/`): a 14s, 1920×1080, 60fps film where one vermilion
+play-aperture is directed, split into nine studio plates, edited on an
+After Effects-style timeline, set as kinetic type, rebuilt in real Three.js,
+scored, and merged back into the wordmark.
+
+Run any flagship-class piece the same way:
+
+1. Producer locks objective/audience/message and the deliverables list.
+2. Director picks one hero shape that survives every transformation.
+3. Storyboard artist boards every act with lead/support assignments and
+   anchored audio cues; the board validates before code.
+4. Gate 1 stills prove composition and type at final framing.
+5. Motion designer and 3D artist build their acts against the same hero
+   geometry; editor assembles; sound designer anchors cues to cut frames.
+6. Gate 2 draft is watched in full; notes are batched by owner.
+7. Final renders once, audio masters to −14 LUFS, QA audits the file, and
+   producer ships only on QA pass plus full watch.
+
+## Audio and deliverables
+
+- `production.audio.mode` is one of `silent`, `music`, `music+sfx`,
+  `sfx-only`, `voice+music`. Silent means silent: no scene `audioCues`, no
+  music or cue paths. The validator enforces it.
+- Music is the master. SFX are anchored accents on cut frames, ducked
+  under the lead, density-capped. A silent AAC track is a failed mix, not
+  a pass: QA loudness fails it.
+- Deliverable paths are relative to the project. Absolute paths, URLs, and
+  `..` escapes fail validation. At least one deliverable is the `.mp4`
+  master; GIFs, stills, and cue sheets ride along as extra entries.
 
 ---
 
