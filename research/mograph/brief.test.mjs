@@ -179,3 +179,17 @@ test('excluded defaults, shared time units and separate previews stay actionable
   const source = parseBrief('The source clip is 20 seconds. Export a 6 second logo at 24fps.');
   assert.equal(source.durationInFrames, 144);
 });
+
+test('a frame shape or a named segment does not override the total frame budget', () => {
+  const lyrics = parseBrief('Kinetic lyrics in a 4:3 frame for 120 frames at 24 fps.');
+  assert.deepEqual([lyrics.durationSec, lyrics.durationInFrames], [5, 120]);
+  const demo = parseBrief('Make a 15s product demo at 30fps. Give the hook 2s and the end card 3s.');
+  assert.deepEqual([demo.durationSec, demo.durationInFrames], [15, 450]);
+});
+
+test('a secondary shard cannot displace every primary example', () => {
+  const result = parseBrief('Use blueprint 01 for a calendar control on a 720p vertical master, 4s @30.');
+  assert.ok(result.references.some(clip => clip.style === '01'));
+  assert.ok(result.references.some(clip => clip.style === '07'));
+  assert.ok(result.notices.some(s => s.includes('style example')));
+});
