@@ -5,6 +5,7 @@ tight transient clap, 16th-note pulse, warm sub chord) via pure NumPy + FFmpeg,
 and extract 60 fps beat-sync JSON via open_mograph_cli.py.
 """
 
+import argparse
 import os
 import subprocess
 import sys
@@ -107,9 +108,14 @@ def synthesize_beat(out_mp3: str, duration_sec: float = 15.5, bpm: float = 128.0
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--if-missing", action="store_true", help="Keep an existing soundtrack.")
+    args = parser.parse_args()
     showcase_dir = Path(__file__).resolve().parent.parent
     out_mp3 = showcase_dir / "public" / "demo-beat.mp3"
-    out_json = showcase_dir / "src" / "beat-sync.json"
+    if args.if_missing and out_mp3.is_file():
+        return
+    out_json = showcase_dir / "out" / "beat-sync.json"
     cli_path = showcase_dir.parent / "skills" / "open-mograph" / "scripts" / "open_mograph_cli.py"
 
     synthesize_beat(str(out_mp3), duration_sec=15.5, bpm=128.0)
