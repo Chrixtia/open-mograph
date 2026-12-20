@@ -19,17 +19,19 @@ Open Mograph helps coding agents, MCP clients, and creative developers build pol
 
 </div>
 
-## Showcase Gallery
+## Showcase
 
-| Tactile UI | 3D Product |
+Each six-second GIF loops through three scenes. Select a style to see its Remotion source.
+
+| [Pixel art](./showcase/src/gallery/Coast.tsx) | [3D&nbsp;animation](./showcase/src/gallery/Twist.tsx) |
 | :---: | :---: |
-| ![A floral archive splits into specimens and zooms into a blue aster](./assets/samples/01-tactile-ui-morph.gif) | ![A watch dial turns edge-on to reveal a working mechanical movement](./assets/samples/02-3d-product-bridge.gif) |
-| **Microfiche lens rack**<br>Container split and optical zoom | **Watch escapement**<br>2D to 3D edge-on rotation |
-| **Kinetic Swiss Type** | **Interactive Data Visualization** |
-| ![The O in FORM expands into an acid-green ink impression](./assets/samples/03-kinetic-swiss-mask.gif) | ![A cursor scrubs hourly departures and turns the bars into numeric pills](./assets/samples/04-interactive-dataviz-ad.gif) |
-| **Hydraulic letterpress**<br>Letter mask and spring-driven grid reflow | **Airport split-flap board**<br>Cursor scrub, bar-to-pill morph and whip-pan |
+| <img src="./assets/samples/01-pixel-art.gif" alt="A striped lighthouse overlooks a bright sea, a sunset and a moonlit coast swept by its beam" width="420" /> | <img src="./assets/samples/02-3d.gif" alt="Blue plates unwind from a twisted ring into a helix and form a ribbed sphere" width="420" /> |
+| Daylight → Sunset → Night beacon | Twisted ring → Helix → Sphere |
+| **[Glassmorphism](./showcase/src/gallery/Glass.tsx)** | **[iOS&nbsp;Messages](./showcase/src/gallery/Ios.tsx)** |
+| <img src="./assets/samples/03-glassmorphism.gif" alt="A frosted play button stretches into a waveform and folds into a sleeve with a spinning record" width="420" /> | <img src="./assets/samples/04-ios.gif" alt="A Lock Screen notification opens a Messages conversation and the attached sunset photo fills the screen" width="420" /> |
+| Play button → Waveform → Record sleeve | Lock Screen → Messages → Photo viewer |
 
-[Render the four loops](./showcase/README-showcase.md) · Flight counts are illustrative.
+[Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json)
 
 ## Fast morphs and tactile sound
 
@@ -174,7 +176,7 @@ npm --workspace=showcase run typecheck
 npm run sync:check
 ```
 
-See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the banner and gallery render commands.
+See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the banner and showcase render commands.
 
 ## Contact & Developer
 
