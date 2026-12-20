@@ -61,6 +61,8 @@ It gives an AI agent a structured workflow for:
 
 The default canvas is `1080×1080` at 60 fps. Templates can use other formats such as `16:9` launch videos or `9:16` Shorts and Reels.
 
+Browse the [motion reference catalog](./CATALOG.md) for the text-only Drive inventory, provenance and validation commands.
+
 ## Why use it?
 
 - **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
