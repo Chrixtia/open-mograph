@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -450,7 +451,9 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
   );
 
   // 6. Deterministic .skill ZIP archive of skills/open-mograph/
-  const skillFiles = walkSorted(skillDir).map((full) => ({
+  // Only distribute the source kit and its text references. An ignored local
+  // video or export inside the skill must never become part of the bundle.
+  const skillFiles = walkSorted(skillDir).filter(full => /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full)).map((full) => ({
     archivePath: `open-mograph/${path.relative(skillDir, full).replace(/\\/g, '/')}`,
     data: fs.readFileSync(full),
   }));
@@ -459,14 +462,21 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
     skillFiles.push({archivePath: 'open-mograph/scripts/open-mograph.mjs', data: fs.readFileSync(bundledCli)});
   }
   const zipBuf = createDeterministicZip(skillFiles);
+  const archive = 'dist/open-mograph.skill';
+  const digest = createHash('sha256').update(zipBuf).digest('hex');
   syncTextOrBuf(
-    path.join(repoRoot, 'dist', 'open-mograph.skill'),
-    'dist/open-mograph.skill',
-    zipBuf,
+    path.join(repoRoot, archive + '.sha256'),
+    archive + '.sha256',
+    digest + '  ' + archive + '\n',
     checkOnly,
     drifted,
     written
   );
+  // A clean checkout contains only the digest. Still detect stale local builds.
+  const output = path.join(repoRoot, archive);
+  if (!checkOnly || fs.existsSync(output)) {
+    syncTextOrBuf(output, archive, zipBuf, checkOnly, drifted, written);
+  }
 
   return {
     checked: checkOnly,

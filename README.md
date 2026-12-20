@@ -61,7 +61,7 @@ It gives an AI agent a structured workflow for:
 
 The default canvas is `1080×1080` at 60 fps. Templates can use other formats such as `16:9` launch videos or `9:16` Shorts and Reels.
 
-Browse the [motion reference catalog](./CATALOG.md) for the text-only Drive inventory, provenance and validation commands.
+Browse the [motion reference catalog](./CATALOG.md) or [search by style and technique](./skills/open-mograph/references/second-brain/README.md).
 
 ## Why use it?
 
@@ -79,6 +79,8 @@ Install all five skills for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, Op
 ```bash
 npx skills add Chrixtia/open-mograph
 ```
+
+For a portable install, run `npm ci`, `npm run build` and `npm run sync`. This builds `dist/open-mograph.skill` locally with the text index and CLI. Git tracks its SHA-256 digest so a clean checkout can verify the build without storing the archive. Run `npm run sync:check` to check the digest and any local package.
 
 The repository also includes synchronized instruction files:
 
