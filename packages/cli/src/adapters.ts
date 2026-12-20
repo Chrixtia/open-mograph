@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -145,13 +146,15 @@ Default promos and reels to premium-morph. Read skills/open-mograph/references/p
 
 Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (default \`1:1\` \`1080x1080\`), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
 
+Before scaffolding, read skills/open-mograph/references/intent.md or run node skills/open-mograph/scripts/brief.mjs with the brief on stdin. Preserve explicit final settings and exclusions. Separate source properties from deliverables. Ask only for unresolved essentials. Use skills/open-mograph/references/second-brain/README.md for one primary style and an optional companion. Cite note IDs for observations and mark guesses [unverified-meta].
+
 ## Non-Negotiable Motion & Art Direction Laws (mirror SKILL.md mandates 1-10)
 
 1. **Motion Budget, Holds Legal When Declared:** Default \`V != 0\` via \`evalTrack\` (C1), \`evalSpringTrack\`, \`evalAnticipation\`, overlapping impulses at 65%–84%. Holds/dead-air legal only when declared in storyboard \`exceptions\` within budget (dead-air <=20% runtime; reading hold = words/3.5s, floor 0.8s).
 2. **Exponential Locked Optical Zoom:** Accumulate \`dLogZoom\`, lock off-center focal targets within \`< 0.01 px\` via \`evalLockedOpticalZoom\`; one camera rig + one focal length per piece.
 3. **Bundled Typography + AutoFit:** Bundle \`@fontsource-variable/*\` + \`@fontsource/instrument-serif\`, \`useWaitForFonts()\`, grotesque + italic-serif pairing, speed-driven axes, \`<AutoFitText>\`. UI-native type allowed inside authentic app acts.
 4. **Anti-AI-Slop, Rack Focus & Lyric Lock:** Zero debug HUDs/badges, zero generic dark-navy+cyan+orange gradients, zero \`backdropFilter\` inside CSS 3D \`preserve-3d\`, zero \`marginTop:auto\` voids; hero \`Layer3D z > 0\` over \`filter: blur(2.5–6px)\` chrome; lyric viewport lock verified. Declared cropped lyric plane (bleeds both edges, keyword readable) is legal staging, not clipping.
-5. **1-of-1 Heroes, Repetition Legal With New State:** Unique \`heroSurface\`/\`interactionMechanic\` per act via \`storyboard.json\` + \`validate-storyboard\`; loop x2 / reprise / same hero in new state legal, identical re-mounts fail. Storyboard v2 optional blocks: \`stagingMode\`, \`semanticMap\`, \`revealLevel\`, \`camera\`, \`easing\`, \`fx\`, \`audioCues\`, \`refs[]\`, \`accentColor\`, \`exceptions\`.
+5. **1-of-1 Heroes, Repetition Legal With New State:** Unique \`heroSurface\`/\`interactionMechanic\` per act via \`storyboard.json\` + \`validate-storyboard\`; loop x2 / reprise / same hero in new state legal, identical re-mounts fail. Storyboard v2 optional blocks: \`stagingMode\`, \`semanticMap\`, \`revealLevel\`, \`camera\`, \`easing\`, \`fx\`, \`audioCues\`, \`refs[]\`, \`accentColor\`, \`exceptions\`, plus optional \`production\` team contract (8 roles, scene assignments, ordered gates with evidence).
 6. **Music-as-Master SFX + Truthful QA:** Track is master; SFX are anchored accents only (peak/attack on cut frame, <=1 cut SFX per 4–5s, -6..-10dB under lead, ducked, per-cue seed), no procedural layer over vocals unless requested. QA profile by motion budget honouring declared exceptions: sync offset frames (fail >3f), readability, -14±1 LUFS / TP <=-1dBTP, loop seam, no free beat points. Metrics can fail, never pass alone; full watch required.
 7. **Morph-First, Cut Punctuation <=2 Effect-Hits:** Transform shared containers (\`evalMorphBox\` / \`<MorphBox2D>\` / \`<Stage2D>\` / locked portals, split \`1 -> N\` / merge \`N -> 1\`); never slide/carousel disjoint screens. On-beat hard cut into mid-action, 1f glitch/flash, whip hiding a flip legal within \`exceptions.effectHits <= 2\`.
 8. **References First + Two Staging Modes:** Before storyboard/code, search online for every UI/screen/icon/image/color/motion item (current version, official sources first) per \`skills/open-mograph/references/online-reference-research.md\`; scaffold \`references/\` + \`SOURCES.md\` + \`tokens.json\` imported not retyped, video refs via \`dissect\`, storyboard \`refs[]\` ids validated (unknown ref fails). No reference, no scene. Full-bleed macro (\`1.4x–2.6x\`, \`evalFollowCamera2D\`) OR declared void mode (flat void, system hero, drift); boxed cards in pastel margins banned. Vectors for icons/UI; embed images/logos only if licensed/user-provided.
@@ -162,7 +165,7 @@ Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills a
 
 - **Core Skill:** [\`skills/open-mograph/SKILL.md\`](./skills/open-mograph/SKILL.md)
 - **Blueprints (\`01\`–\`14\`):** \`skills/open-mograph/references/styles/\` (OS/Bento/Pure-2D Morph & iPhone Macro, Kinetic Type, 3D Three.js Product, Swiss Grid, Data-Viz & Vox Maps, SaaS/Repo Launch, 9:16 Vertical Shorts, Editorial Collage & Halation, Lyric UI edits, Logo animation, Seamless loops, Anime music video edits, Sports broadcast packages, Isometric explainers)
-- **Specialized Companion Skills:** \`open-mograph-repo-launch\`, \`open-mograph-shorts\`, \`open-mograph-dataviz\`, \`open-mograph-web-canvas\`
+- **Specialized Companion Skills:** \`open-mograph-production-team\`, \`open-mograph-repo-launch\`, \`open-mograph-shorts\`, \`open-mograph-dataviz\`, \`open-mograph-web-canvas\`
 - **Zero-Install Web Canvas Runtime:** Load \`dist/open-mograph-html.min.js\` or inspect \`playground/index.html\`
 `;
 
@@ -244,10 +247,11 @@ ${AGENT_CORE_DIRECTIVES}`;
       },
       metadata: {
         description:
-          'Open-source After Effects–grade motion graphics engine, 5 agent skills, 14 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime.',
+          'Open-source After Effects–grade motion graphics engine, 6 agent skills, 14 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime.',
       },
       plugins: [
         {name: 'open-mograph', source: './skills/open-mograph', description: 'Complete After Effects motion engine & 14 style blueprints for Remotion + Three.js'},
+        {name: 'open-mograph-production-team', source: './skills/open-mograph-production-team', description: 'Studio production team workflow: producer, director, storyboard, motion, 3D, sound, editor, QA gates'},
         {name: 'open-mograph-repo-launch', source: './skills/open-mograph-repo-launch', description: '15-30s SaaS & GitHub repo launch video workflow'},
         {name: 'open-mograph-shorts', source: './skills/open-mograph-shorts', description: '9:16 vertical TikTok/Reels/Shorts kinetic & OS macro edit workflow'},
         {name: 'open-mograph-dataviz', source: './skills/open-mograph-dataviz', description: 'Animated charts, counters, and Vox-style map explainer workflow'},
@@ -270,6 +274,7 @@ ${AGENT_CORE_DIRECTIVES}`;
 export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
+  '0. Read skills/open-mograph/references/intent.md. Resolve output constraints and retrieve relevant notes from the second-brain index.',
   '1. Validate or scaffold project via npx open-mograph init <dir> --template <type> or validate-storyboard storyboard.json.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
   '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
@@ -289,10 +294,14 @@ export const steps = [
 
   // 3. Build llms.txt & llms-full.txt (fetchable by Muse, ChatGPT, Grok, Gemini, Perplexity)
   const llmsTxt = `# open-mograph
-> Open-source After Effects-grade motion graphics engine, 5 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
+> Open-source After Effects-grade motion graphics engine, 6 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
+- Interpret a brief: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/intent.md
+- Search motion references: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/second-brain/README.md
 - Core Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/SKILL.md
+- Production Team Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph-production-team/SKILL.md
+- Production Team Manual: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/production-team.md
 - Anti-AI-Slop Rules: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/anti-ai-slop-art-direction.md
 - Motion Physics & Curves: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-physics-and-curves.md
 - Velocity Blur & Optics: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/velocity-blur-and-optics.md
@@ -343,6 +352,11 @@ export const steps = [
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Default promos and reels to premium-morph. Compile tactile cues via design-sfx, keep vocals clear and use the same fps for picture and sound.
 Flow: Phase 0 brief lock (canvas default 1:1 1080x1080, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
+Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdicts; production gates approve in order with evidence.
+
+## Interpret the brief
+Identify the subject, what changes, copy, aesthetic, exclusions, audio and requested outputs. Separate final settings from example footage and individual shots. Use explicit finals first, then platform/template, then stated defaults (square, 60 fps, MP4). Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Suggest 4s for loops, 3s for logos, 20s for software launches, 15s for vertical/product/data/isometric pieces and 12s otherwise. Respect timed tracks and allow reading time. Round seconds × fps once. Check conflicts, missing assets and unsupported exports before locking. Storyboard v2 accepts 24/30/60 fps, sides >=320 px and >=30 frames. Ask only essential questions.
+Choose the action-led style below and optionally one companion. With the skill, read references/intent.md and references/second-brain/README.md. Retrieve up to three cues. Cite internal notes by ID and label guesses [unverified-meta]. Verify media claims separately.
 
 ## 10 Studio Rules (mirror SKILL.md mandates)
 1. **Motion budget:** V != 0 default (C1 \`evalTrack\`, springs, impulses overlapping 65%–84%); holds/dead-air legal only declared in storyboard exceptions (dead-air <=20%, reading hold words/3.5s floor 0.8s).
@@ -450,7 +464,9 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
   );
 
   // 6. Deterministic .skill ZIP archive of skills/open-mograph/
-  const skillFiles = walkSorted(skillDir).map((full) => ({
+  // Only distribute the source kit and its text references. An ignored local
+  // video or export inside the skill must never become part of the bundle.
+  const skillFiles = walkSorted(skillDir).filter(full => /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full)).map((full) => ({
     archivePath: `open-mograph/${path.relative(skillDir, full).replace(/\\/g, '/')}`,
     data: fs.readFileSync(full),
   }));
@@ -459,14 +475,21 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
     skillFiles.push({archivePath: 'open-mograph/scripts/open-mograph.mjs', data: fs.readFileSync(bundledCli)});
   }
   const zipBuf = createDeterministicZip(skillFiles);
+  const archive = 'dist/open-mograph.skill';
+  const digest = createHash('sha256').update(zipBuf).digest('hex');
   syncTextOrBuf(
-    path.join(repoRoot, 'dist', 'open-mograph.skill'),
-    'dist/open-mograph.skill',
-    zipBuf,
+    path.join(repoRoot, archive + '.sha256'),
+    archive + '.sha256',
+    digest + '  ' + archive + '\n',
     checkOnly,
     drifted,
     written
   );
+  // A clean checkout contains only the digest. Still detect stale local builds.
+  const output = path.join(repoRoot, archive);
+  if (!checkOnly || fs.existsSync(output)) {
+    syncTextOrBuf(output, archive, zipBuf, checkOnly, drifted, written);
+  }
 
   return {
     checked: checkOnly,

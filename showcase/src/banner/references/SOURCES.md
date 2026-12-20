@@ -13,5 +13,5 @@ Frame 324 is the periodic endpoint, excluded from playback. The one-frame timest
 npx remotion render src/index.ts ReadmeBanner out/banner --sequence --image-format=png --gl=swangle
 filter="setpts=PTS+1,fps=25:round=near,scale=1280:-2:flags=lanczos"
 ffmpeg -y -framerate 60 -i out/banner/element-%03d.png -vf "$filter,palettegen=stats_mode=diff:reserve_transparent=1" -frames:v 1 out/palette.png
-ffmpeg -y -framerate 60 -i out/banner/element-%03d.png -i out/palette.png -filter_complex "[0:v]$filter[f];[f][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle" -loop 0 ../assets/open-mograph-preview.gif
+ffmpeg -y -framerate 60 -i out/banner/element-%03d.png -i out/palette.png -filter_complex "[0:v]$filter[f];[f][1:v]paletteuse=dither=sierra2_4a:diff_mode=rectangle" -loop 0 out/open-mograph-preview.gif
 ```
