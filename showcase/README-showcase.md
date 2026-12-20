@@ -17,7 +17,7 @@ bash showcase/scripts/gallery.sh --browser-executable=/usr/bin/chromium
 
 Original editorial composition: 15 seconds, 1280×720, 60 fps. Silent GIF delivery at 800×450, 20 fps. Ivory, ink and vermilion; bundled Inter, Instrument Serif and JetBrains Mono.
 
-Sequence: brand (0–3s), installation (3–6s), original typography/product/chart demonstrations (6–11s), five-skill catalog and brand return (11–15s). Chart values are illustrative, not benchmarks. Product copy and installation command are grounded in the repository README and skill catalog. No external imagery is used.
+Sequence: brand (0–3s), installation (3–6s), original typography/product/chart demonstrations (6–11s), six-skill catalog and brand return (11–15s). Chart values are illustrative, not benchmarks. Product copy and installation command are grounded in the repository README and skill catalog. No external imagery is used.
 
 From `showcase/`:
 
@@ -32,3 +32,31 @@ node packages/cli/dist/cli.js gif showcase/out/readme-showcase.mp4 showcase/out/
 ```
 
 The browser path is environment-specific. The original CommercialAd composition remains separately available.
+
+## Flagship: ONE SHAPE. EVERY STUDIO.
+
+The production-team flagship (`src/flagship/OneShapeEveryStudio.tsx`):
+14 seconds, 1920×1080, 60 fps. One vermilion play-aperture is directed,
+split into nine studio plates, edited on an After Effects-style timeline
+with keyframes and a graph-editor spline, set as kinetic type, rebuilt in
+real Three.js (`@remotion/three` via the engine `ThreeStage`), scored, and
+merged back into the wordmark. Its storyboard
+(`src/flagship/storyboard.json`) carries the full `production` team block;
+the score is an original 120 BPM A-minor generator
+(`scripts/gen_flagship_music.py`, no samples) and SFX are anchored in
+`src/flagship/sfx-cues.json`. Generated audio/video land in `showcase/out/`
+and are not committed.
+
+From the repository root, after `npm run build`:
+
+```sh
+bash showcase/scripts/flagship.sh stills   # Gate 1 stills, final framing
+bash showcase/scripts/flagship.sh draft    # Gate 2 half-scale full-fps draft + mastered sound
+bash showcase/scripts/flagship.sh audio    # music + SFX mix, loudnorm master to -14 LUFS
+bash showcase/scripts/flagship.sh final    # final render once + mux + QA + sheet + GIF
+bash showcase/scripts/flagship.sh qa       # validate storyboard, benchmark final, contact sheet
+```
+
+Set `REMOTION_BROWSER_EXECUTABLE=/usr/bin/chromium` if Remotion has no
+browser installed. The same steps are `npm --workspace=showcase run
+flagship:stills|flagship:draft|flagship:audio|flagship:final|flagship:qa`.

@@ -60,13 +60,13 @@ jobs:
             exit 1
           fi
 
-      - name: Validate agentskills.io skill discovery (5 skills)
+      - name: Validate agentskills.io skill discovery (6 skills)
         run: |
           out=$(NO_COLOR=1 npx --yes skills add . --list)
           echo "$out"
           clean=$(printf '%s\n' "$out" | sed -E $'s/\x1B\\[[0-9;?]*[A-Za-z]//g')
-          echo "$clean" | grep -q "Found 5 skills"
-          for s in open-mograph open-mograph-dataviz open-mograph-repo-launch open-mograph-shorts open-mograph-web-canvas; do
+          echo "$clean" | grep -q "Found 6 skills"
+          for s in open-mograph open-mograph-dataviz open-mograph-production-team open-mograph-repo-launch open-mograph-shorts open-mograph-web-canvas; do
             echo "$clean" | grep -qw "$s"
           done
 
