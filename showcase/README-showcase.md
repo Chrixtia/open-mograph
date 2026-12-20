@@ -1,5 +1,7 @@
 # Motion samples
 
+Install dependencies with `npm ci` from the repository root. The root lockfile covers the showcase workspace.
+
 ## README loops
 
 The [banner and gallery](../README.md) use looping GIFs so playback works in viewers that show only the first frame of an animated SVG. The editable SVGs below use CSS keyframes and respect reduced motion in supporting browsers. GIF playback depends on the viewer’s animation settings.
@@ -18,11 +20,11 @@ The banner uses the [project palette](./src/banner/references/tokens.json) and l
 
 ## Earlier Remotion banner
 
-The [optical rack composition](./src/banner/ReadmeBanner.tsx) uses a 60 fps master. Follow the [banner export instructions](./src/banner/references/SOURCES.md) to regenerate its 25 fps GIF.
+The [optical rack composition](./src/banner/ReadmeBanner.tsx) uses a 60 fps master. Follow the [banner export instructions](./src/banner/references/SOURCES.md) to regenerate its 25 fps GIF at `showcase/out/open-mograph-preview.gif`.
 
 ## Earlier Remotion gallery
 
-The [gallery entry](./src/gallery/index.tsx) registers a four-panel proof and four 720×720 sequences. Each sequence includes 96 playback frames at 24 fps and one additional endpoint for seam comparison. The GIF export discards the endpoint. The botanical illustrations and the 30-tooth escapement are procedural. The hourly departures are illustrative.
+The [gallery entry](./src/gallery/index.tsx) registers a four-panel proof and four 720×720 sequences. Each sequence includes 96 playback frames at 24 fps and one additional endpoint for seam comparison. The GIF export discards the endpoint and writes each loop once to `showcase/out/gallery/`. The botanical illustrations and the 30-tooth escapement are procedural. The hourly departures are illustrative.
 
 After installing the workspace dependencies, run from the repository root. The browser executable flag is optional on machines with a Remotion browser installed.
 
