@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="720" height="720" role="img" aria-labelledby="title">
+  <title id="title">Ripple · a mirrored ball sends a wave through a field of keys</title>
+  <style>
+@media (prefers-reduced-motion: no-preference) {
+  .lift { animation: lift 2s cubic-bezier(.42,0,.24,1) infinite }
+  /* Radial delay is 160 ms per key. Negative offsets start the next cycle in phase. */
+  .r1_0 { animation-delay: -1.84s }
+  .r1_41 { animation-delay: -1.77s }
+  .r2_0 { animation-delay: -1.68s }
+  .r2_24 { animation-delay: -1.64s }
+  .r2_83 { animation-delay: -1.55s }
+  .r3_0 { animation-delay: -1.52s }
+  .r3_16 { animation-delay: -1.49s }
+  .r3_61 { animation-delay: -1.42s }
+  .r4_24 { animation-delay: -1.32s }
+  .bounce { animation: impact 2s infinite }
+  .spot { animation: shadow 2s infinite }
+  @keyframes lift {
+    0%, 70%, 100% { transform: translateY(0) }
+    10% { transform: translateY(42px) }
+    28% { transform: translateY(-38px) }
+    48% { transform: translateY(9px) }
+  }
+  @keyframes impact {
+    0%,100% { transform: translateY(-78px); animation-timing-function: cubic-bezier(.42,0,.24,1) }
+    10% { transform: translateY(-36px); animation-timing-function: cubic-bezier(.42,0,.24,1) }
+    28% { transform: translateY(-116px); animation-timing-function: cubic-bezier(.22,.54,.39,1) }
+    60% { transform: translateY(-180px); animation-timing-function: cubic-bezier(.5,0,.8,.5) }
+  }
+  @keyframes shadow {
+    0%,100% { transform: translateY(0); animation-timing-function: cubic-bezier(.42,0,.24,1) }
+    10% { transform: translateY(42px); animation-timing-function: cubic-bezier(.42,0,.24,1) }
+    28% { transform: translateY(-38px); animation-timing-function: cubic-bezier(.42,0,.24,1) }
+    48% { transform: translateY(9px); opacity: .2 }
+    70% { transform: translateY(0); opacity: .16 }
+  }
+}
+</style>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.0" stop-color="#dcfbe7"/>
+      <stop offset="0.5" stop-color="#aedccb"/>
+      <stop offset="1.0" stop-color="#81bbaf"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.0" stop-color="#ecffea"/>
+      <stop offset="0.5" stop-color="#a6ffda"/>
+      <stop offset="1.0" stop-color="#50eab4"/>
+    </linearGradient>
+    <linearGradient id="left" x1="0" x2=".1" y1="0" y2="1">
+      <stop offset="0.0" stop-color="#24b18e"/>
+      <stop offset="0.5" stop-color="#117961"/>
+      <stop offset="1.0" stop-color="#003732"/>
+    </linearGradient>
+    <linearGradient id="right" x1="0" x2=".1" y1="0" y2="1">
+      <stop offset="0.0" stop-color="#115356"/>
+      <stop offset="0.5" stop-color="#06242c"/>
+      <stop offset="1.0" stop-color="#051a2a"/>
+    </linearGradient>
+    <radialGradient id="globe" cx=".36" cy=".28" r=".74">
+      <stop offset="0.0" stop-color="#fff"/>
+      <stop offset="0.167" stop-color="#effffe"/>
+      <stop offset="0.333" stop-color="#b3f4f1"/>
+      <stop offset="0.5" stop-color="#659696"/>
+      <stop offset="0.667" stop-color="#143c48"/>
+      <stop offset="0.833" stop-color="#07222d"/>
+      <stop offset="1.0" stop-color="#cdfaf1"/>
+    </radialGradient>
+    <linearGradient id="metal" x1=".32" y1="0" x2=".63" y2="1">
+      <stop offset="0.0" stop-color="#e0ffff"/>
+      <stop offset="0.125" stop-color="#86afab"/>
+      <stop offset="0.25" stop-color="#4c8582"/>
+      <stop offset="0.375" stop-color="#153641"/>
+      <stop offset="0.5" stop-color="#061823"/>
+      <stop offset="0.625" stop-color="#81e3bf"/>
+      <stop offset="0.75" stop-color="#f0ffeb"/>
+      <stop offset="0.875" stop-color="#69aa95"/>
+      <stop offset="1.0" stop-color="#101d23"/>
+    </linearGradient>
+    <filter id="cast" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="contact" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <g id="pad">
+      <path fill="url(#left)" d="M-48 0L0 23L2 170L-44 146Q-48 144 -48 140Z"/>
+      <path fill="url(#right)" d="M48 0L0 23L0 169Q2 169 6 167L44 146Q48 144 48 140Z"/>
+      <path d="M-48 0L0 26L48 0V10L0 37L-48 10Z" fill="#041919"/>
+      <path d="M-48 -4L0 20L48 -4V7L0 33L-48 7Z" fill="#12d5a2"/>
+      <path fill="url(#top)" stroke="#e6fff0" stroke-width="2" d="M-45 -8L-6 -29Q0 -32 6 -29L45 -8Q51 -4 45 0L6 22Q0 25 -6 22L-45 0Q-51 -4 -45 -8Z"/>
+      <path stroke="#a0edc8" d="M0 28V32M0 42V154" opacity=".4"/>
+    </g>
+    <g id="cap">
+      <use href="#pad"/>
+      <path fill="#edff40" stroke="#fcffad" stroke-width="2" d="M-45 -8L-6 -29Q0 -32 6 -29L45 -8Q51 -4 45 0L6 22Q0 25 -6 22L-45 0Q-51 -4 -45 -8Z"/>
+    </g>
+  </defs>
+  <path fill="url(#field)" d="M0 0H720V720H0Z"/>
+  <path fill="#00382f" d="M30 400L387 194L730 395L387 650Z" opacity=".56" filter="url(#cast)"/>
+  <g transform="translate(360 139)">
+    <use href="#pad" class="lift r4_24"/>
+  </g>
+  <g transform="translate(310 144)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(410 144)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(260 183)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(360 202)">
+    <use href="#pad" class="lift r2_83"/>
+  </g>
+  <g transform="translate(460 183)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(210 220)">
+    <use href="#pad" class="lift r3_0"/>
+  </g>
+  <g transform="translate(310 268)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(410 268)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(510 220)">
+    <use href="#pad" class="lift r3_0"/>
+  </g>
+  <g transform="translate(160 239)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(260 305)">
+    <use href="#pad" class="lift r2_0"/>
+  </g>
+  <g transform="translate(360 299)">
+    <use href="#pad" class="lift r1_41"/>
+  </g>
+  <g transform="translate(460 305)">
+    <use href="#pad" class="lift r2_0"/>
+  </g>
+  <g transform="translate(560 239)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(110 256)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(210 324)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(310 303)">
+    <use href="#pad" class="lift r1_0"/>
+  </g>
+  <g transform="translate(410 303)">
+    <use href="#pad" class="lift r1_0"/>
+  </g>
+  <g transform="translate(510 324)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(610 256)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(60 307)">
+    <use href="#pad" class="lift r4_24"/>
+  </g>
+  <g transform="translate(160 314)">
+    <use href="#pad" class="lift r2_83"/>
+  </g>
+  <g transform="translate(260 355)">
+    <use href="#pad" class="lift r1_41"/>
+  </g>
+  <g transform="translate(360 284)">
+    <use href="#cap" class="lift r0_0"/>
+  </g>
+  <g transform="translate(460 355)">
+    <use href="#pad" class="lift r1_41"/>
+  </g>
+  <g transform="translate(560 314)">
+    <use href="#pad" class="lift r2_83"/>
+  </g>
+  <g transform="translate(660 307)">
+    <use href="#pad" class="lift r4_24"/>
+  </g>
+  <g transform="translate(110 312)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(210 380)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(310 359)">
+    <use href="#pad" class="lift r1_0"/>
+  </g>
+  <g transform="translate(410 359)">
+    <use href="#pad" class="lift r1_0"/>
+  </g>
+  <g transform="translate(510 380)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(610 312)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(160 351)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(260 417)">
+    <use href="#pad" class="lift r2_0"/>
+  </g>
+  <g transform="translate(360 411)">
+    <use href="#pad" class="lift r1_41"/>
+  </g>
+  <g transform="translate(460 417)">
+    <use href="#pad" class="lift r2_0"/>
+  </g>
+  <g transform="translate(560 351)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(210 388)">
+    <use href="#pad" class="lift r3_0"/>
+  </g>
+  <g transform="translate(310 436)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(410 436)">
+    <use href="#pad" class="lift r2_24"/>
+  </g>
+  <g transform="translate(510 388)">
+    <use href="#pad" class="lift r3_0"/>
+  </g>
+  <g transform="translate(260 407)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(360 426)">
+    <use href="#pad" class="lift r2_83"/>
+  </g>
+  <g transform="translate(460 407)">
+    <use href="#pad" class="lift r3_16"/>
+  </g>
+  <g transform="translate(310 424)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(410 424)">
+    <use href="#pad" class="lift r3_61"/>
+  </g>
+  <g transform="translate(360 475)">
+    <use href="#pad" class="lift r4_24"/>
+  </g>
+  <g transform="translate(360 280)">
+    <ellipse class="spot" fill="#37421a" filter="url(#contact)" cy="3" rx="34" ry="13" opacity=".66"/>
+    <g class="bounce" transform="translate(0 -78)">
+      <circle r="80" fill="url(#metal)" stroke="#f4fff8"/>
+      <circle r="80" fill="url(#globe)" opacity=".33"/>
+      <path d="M-70 -27Q-54 -67 -12 -72Q-47 -54 -44 -20Z" fill="white" opacity=".9"/>
+      <path d="M-72 23Q-18 -11 75 20Q26 -11 -14 -9Q-51 -3 -72 23Z" fill="#041d2c" opacity=".84"/>
+      <path d="M-54 40Q3 23 64 39Q2 8 -54 40Z" fill="#ddff6d" opacity=".79"/>
+      <path d="M20 -67Q63 -49 65 -7L51 -15Q48 -42 20 -67Z" fill="#fff" opacity=".7"/>
+    </g>
+  </g>
+</svg>

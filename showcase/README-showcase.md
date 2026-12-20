@@ -1,8 +1,26 @@
-# README motion samples
+# Motion samples
 
-The [hero composition](./src/banner/ReadmeBanner.tsx) uses a 60 fps master. Follow the [banner export instructions](./src/banner/references/SOURCES.md) to regenerate its 25 fps GIF.
+## README loops
 
-## Gallery
+The [banner and gallery](../README.md) are five independent SVGs. Open any source file in a browser to preview it. Edit its shapes and CSS keyframes directly. The drawings have no runtime dependencies, external fonts, scripts or audio. A reader who prefers reduced motion gets a still illustration.
+
+Each loop lasts four seconds. The [brief guide](../skills/open-mograph/references/intent.md) informed the choice of one primary style per piece. The links below lead to internal reference notes about the techniques. All artwork and timing here are original.
+
+| Source | Motion study | What to check when editing |
+| --- | --- | --- |
+| [Banner](../assets/showcase/fan.svg) | [Identity](../skills/open-mograph/references/second-brain/clips/10.jsonl#L15) | The 28 blades turn through seven positions in four seconds. The upper overlap closes the ring. Keep the play mark clear at maximum fold. |
+| [Gain](../assets/showcase/gain.svg) | [Interface](../skills/open-mograph/references/second-brain/clips/01.jsonl#L23) | The pointer grips the knob, reverses at 1.48 seconds and reaches the high stop at 2.6 seconds. Match the arc length to the needle angle. |
+| [Shift](../assets/showcase/shift.svg) | [Kinetic type](../skills/open-mograph/references/second-brain/clips/02.jsonl#L56) | Outline rows travel one word width. Keep the solid word readable as the ball passes behind it. |
+| [Alpine pass](../assets/showcase/pass.svg) | [Layered loop](../skills/open-mograph/references/second-brain/clips/11.jsonl#L8) | The two cars follow different cable slopes. Each advances exactly one spacing. Check the foreground tree line across the join. |
+| [Ripple](../assets/showcase/wave.svg) | [Isometric motion](../skills/open-mograph/references/second-brain/clips/14.jsonl#L9) | Each impact starts a two-second wave. The 49 keys respond by distance from the center. The shadow follows the struck key. |
+
+The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. For a 60 fps preview, compare frame 0 with the virtual endpoint at 240 and play only frames 0–239.
+
+## Earlier Remotion banner
+
+The [optical rack composition](./src/banner/ReadmeBanner.tsx) uses a 60 fps master. Follow the [banner export instructions](./src/banner/references/SOURCES.md) to regenerate its 25 fps GIF.
+
+## Earlier Remotion gallery
 
 The [gallery entry](./src/gallery/index.tsx) registers a four-panel proof and four 720×720 sequences. Each sequence includes 96 playback frames at 24 fps and one additional endpoint for seam comparison. The GIF export discards the endpoint. The botanical illustrations and the 30-tooth escapement are procedural. The hourly departures are illustrative.
 
