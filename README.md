@@ -1,35 +1,37 @@
-<div align="center">
+# ![Open Mograph](./assets/showcase/fan.svg)
 
-# Open Mograph
-
-An open-source motion graphics engine and agent skill toolkit for AI-assisted video creation.
+**Open Mograph** pairs an open-source motion graphics engine with six agent skills. Turn a brief into a storyboard, then animate it with Remotion, Three.js, or HTML Canvas.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Remotion](https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge)](https://www.remotion.dev/)
 [![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge)](./packages/mcp)
 
-<br/>
-<br/>
-
-Open Mograph helps coding agents, MCP clients, and creative developers build polished motion graphics with [Remotion](https://www.remotion.dev/), Three.js, or a zero-install HTML Canvas runtime.
-
-<p align="center">
-  <img src="./assets/open-mograph-preview.gif" alt="A CLI command splits into nine rotating play symbols above the open-mograph wordmark, animated with Remotion and Three.js" width="800" />
-</p>
-
-</div>
-
 ## Showcase Gallery
 
-| Tactile UI | 3D Product |
-| :---: | :---: |
-| ![A floral archive splits into specimens and zooms into a blue aster](./assets/samples/01-tactile-ui-morph.gif) | ![A watch dial turns edge-on to reveal a working mechanical movement](./assets/samples/02-3d-product-bridge.gif) |
-| **Microfiche lens rack**<br>Container split and optical zoom | **Watch escapement**<br>2D to 3D edge-on rotation |
-| **Kinetic Swiss Type** | **Interactive Data Visualization** |
-| ![The O in FORM expands into an acid-green ink impression](./assets/samples/03-kinetic-swiss-mask.gif) | ![A cursor scrubs hourly departures and turns the bars into numeric pills](./assets/samples/04-interactive-dataviz-ad.gif) |
-| **Hydraulic letterpress**<br>Letter mask and spring-driven grid reflow | **Airport split-flap board**<br>Cursor scrub, bar-to-pill morph and whip-pan |
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/showcase/gain.svg" width="100%" alt="A cursor turns a gain knob while a vermilion arc tracks its angle." />
+      <br /><strong>Gain</strong><br />Interface motion
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/showcase/shift.svg" width="100%" alt="A lime wireframe ball rolls behind SHIFT as outlined rows move in opposite directions." />
+      <br /><strong>Shift</strong><br />Kinetic type
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./assets/showcase/pass.svg" width="100%" alt="Two red gondolas cross a sunset ridge above layers of moving pine trees." />
+      <br /><strong>Alpine pass</strong><br />Parallax
+    </td>
+    <td width="50%" align="center">
+      <img src="./assets/showcase/wave.svg" width="100%" alt="A mirrored ball strikes a yellow key and sends a ripple across a mint grid." />
+      <br /><strong>Ripple</strong><br />Isometric grid
+    </td>
+  </tr>
+</table>
 
-[Render the four loops](./showcase/README-showcase.md) · Flight counts are illustrative.
+[Explore the artwork and timing](./showcase/README-showcase.md#readme-loops) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
 
 ## Fast morphs and tactile sound
 
@@ -188,7 +190,7 @@ npm --workspace=showcase run typecheck
 npm run sync:check
 ```
 
-See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the banner and gallery render commands.
+See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the SVG timing notes and Remotion render commands.
 
 ## Contact & Developer
 
