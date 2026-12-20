@@ -1,6 +1,6 @@
 # Contact sheet study
 
-Run `python research/contact_sheets.py INPUT.zip sheets.csv` with Python 3, NumPy and Pillow. The script reads the original archive in place, writes per-sheet and per-cell CSVs and prints group totals. The archive and identifiable file lists stay outside the repository.
+Run `python research/contact_sheets.py INPUT.zip sheets.csv` with Python 3, NumPy and Pillow. The script reads the original archive in place, writes per-sheet and per-cell CSVs and prints group totals. Keep the archive and sheet CSVs outside the repository. The [Drive catalog](../CATALOG.md) inventories a separate snapshot of folder entries.
 
 ## What changed
 
