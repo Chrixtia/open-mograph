@@ -146,6 +146,8 @@ Default promos and reels to premium-morph. Read skills/open-mograph/references/p
 
 Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (default \`1:1\` \`1080x1080\`), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
 
+Before scaffolding, read skills/open-mograph/references/intent.md or run node skills/open-mograph/scripts/brief.mjs with the brief on stdin. Preserve explicit final settings and exclusions. Separate source properties from deliverables. Ask only for unresolved essentials. Use skills/open-mograph/references/second-brain/README.md for one primary style and an optional companion. Cite note IDs for observations and mark guesses [unverified-meta].
+
 ## Non-Negotiable Motion & Art Direction Laws (mirror SKILL.md mandates 1-10)
 
 1. **Motion Budget, Holds Legal When Declared:** Default \`V != 0\` via \`evalTrack\` (C1), \`evalSpringTrack\`, \`evalAnticipation\`, overlapping impulses at 65%–84%. Holds/dead-air legal only when declared in storyboard \`exceptions\` within budget (dead-air <=20% runtime; reading hold = words/3.5s, floor 0.8s).
@@ -271,6 +273,7 @@ ${AGENT_CORE_DIRECTIVES}`;
 export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
+  '0. Read skills/open-mograph/references/intent.md. Resolve output constraints and retrieve relevant notes from the second-brain index.',
   '1. Validate or scaffold project via npx open-mograph init <dir> --template <type> or validate-storyboard storyboard.json.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
   '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
@@ -293,6 +296,8 @@ export const steps = [
 > Open-source After Effects-grade motion graphics engine, 5 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
+- Interpret a brief: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/intent.md
+- Search motion references: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/second-brain/README.md
 - Core Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/SKILL.md
 - Anti-AI-Slop Rules: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/anti-ai-slop-art-direction.md
 - Motion Physics & Curves: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-physics-and-curves.md
@@ -344,6 +349,10 @@ export const steps = [
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Default promos and reels to premium-morph. Compile tactile cues via design-sfx, keep vocals clear and use the same fps for picture and sound.
 Flow: Phase 0 brief lock (canvas default 1:1 1080x1080, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
+
+## Interpret the brief
+Identify the subject, what changes, copy, aesthetic, exclusions, audio and requested outputs. Separate final settings from example footage and individual shots. Use explicit finals first, then platform/template, then stated defaults (square, 60 fps, MP4). Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Suggest 4s for loops, 3s for logos, 20s for software launches, 15s for vertical/product/data/isometric pieces and 12s otherwise. Respect timed tracks and allow reading time. Round seconds × fps once. Check conflicts, missing assets and unsupported exports before locking. Storyboard v2 accepts 24/30/60 fps, sides >=320 px and >=30 frames. Ask only essential questions.
+Choose the action-led style below and optionally one companion. With the skill, read references/intent.md and references/second-brain/README.md. Retrieve up to three cues. Cite internal notes by ID and label guesses [unverified-meta]. Verify media claims separately.
 
 ## 10 Studio Rules (mirror SKILL.md mandates)
 1. **Motion budget:** V != 0 default (C1 \`evalTrack\`, springs, impulses overlapping 65%–84%); holds/dead-air legal only declared in storyboard exceptions (dead-air <=20%, reading hold words/3.5s floor 0.8s).
