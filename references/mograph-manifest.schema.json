@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "One Google Drive item in the Mograph References snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "parentId", "name", "path", "mimeType", "createdTime", "modifiedTime", "sizeBytes"],
+  "properties": {
+    "id": {"$ref": "#/$defs/driveId"},
+    "parentId": {"$ref": "#/$defs/driveId"},
+    "name": {"type": "string", "minLength": 1, "pattern": "^[^/\\\\\\u0000-\\u001f]+$", "not": {"enum": [".", ".."]}},
+    "path": {"type": "string", "pattern": "^MyDrive/Mograph References/.+$"},
+    "mimeType": {"enum": ["application/vnd.google-apps.folder", "text/markdown", "application/json", "video/mp4", "application/zip"]},
+    "createdTime": {"type": "string", "format": "date-time"},
+    "modifiedTime": {"type": "string", "format": "date-time"},
+    "sizeBytes": {"type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Drive-reported checksum for an equal-size video candidate."}
+  },
+  "if": {"properties": {"mimeType": {"const": "application/vnd.google-apps.folder"}}},
+  "then": {"properties": {"sizeBytes": {"type": "null"}}},
+  "else": {"properties": {"sizeBytes": {"type": "integer"}}},
+  "$defs": {
+    "driveId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{10,128}$"}
+  }
+}
