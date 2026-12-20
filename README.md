@@ -1,10 +1,16 @@
-# ![Open Mograph](./assets/showcase/fan.gif)
+<h1 align="center">
+  <img src="./assets/open-mograph-banner.svg" alt="Open Mograph" width="100%" />
+</h1>
 
-**Open Mograph** pairs an open-source motion graphics engine with six agent skills. Turn a brief into a storyboard, then animate it with Remotion, Three.js, or HTML Canvas.
+<p align="center">
+  <strong>Open Mograph</strong> pairs an open-source motion graphics engine with six agent skills. Turn a brief into a storyboard, then animate it with Remotion, Three.js, or HTML Canvas.
+</p>
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Remotion](https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge)](https://www.remotion.dev/)
-[![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge)](./packages/mcp)
+<p align="center">
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" alt="TypeScript 5.8+" /></a>
+  <a href="https://www.remotion.dev/"><img src="https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge" alt="Remotion 4.0+" /></a>
+  <a href="./packages/mcp"><img src="https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge" alt="MCP stdio + HTTP" /></a>
+</p>
 
 ## Showcase Gallery
 
