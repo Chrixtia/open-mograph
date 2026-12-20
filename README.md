@@ -76,14 +76,14 @@ These offline helpers propose technical settings and retrieve cited motion cues.
 
 - **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
 - **Professional direction:** reusable style blueprints, reference-first planning, typography rules, camera guidance, and anti-slop art direction.
-- **AI-native workflows:** five installable Agent Skills, an MCP server, prompt packs, and synchronized instructions for major coding agents.
+- **AI-native workflows:** six installable Agent Skills, an MCP server, prompt packs, and synchronized instructions for major coding agents.
 - **Audio tools:** procedural 48 kHz stereo foley with `whoosh`, `impact`, `ui_tap`, and `chime` cues.
 - **Flexible output:** Remotion video, optional Three.js scenes, single-file HTML Canvas, MP4, GIF, and WebM workflows.
 - **Quality gates:** Storyboard validation, viewport checks, preflight stills, render QA, benchmark scoring, and adapter drift checks.
 
 ## Install the skills
 
-Install all five skills for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, OpenCode, or another compatible agent:
+Install all six skills for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, OpenCode, or another compatible agent:
 
 ```bash
 npx skills add Chrixtia/open-mograph
@@ -98,11 +98,12 @@ The repository also includes synchronized instruction files:
 - [`GEMINI.md`](./GEMINI.md)
 - [`.github/copilot-instructions.md`](./.github/copilot-instructions.md)
 
-## The five skills
+## The six skills
 
 | Skill | Best for |
 | --- | --- |
 | [`open-mograph`](./skills/open-mograph/SKILL.md) | Motion physics, 3D camera work, storyboards, SFX, rendering, and QA |
+| [`open-mograph-production-team`](./skills/open-mograph-production-team/SKILL.md) | Studio team workflow: producer, director, storyboard, motion, 3D, sound, editor, and QA gates |
 | [`open-mograph-repo-launch`](./skills/open-mograph-repo-launch/SKILL.md) | GitHub, SaaS, CLI, and open-source product launch videos |
 | [`open-mograph-shorts`](./skills/open-mograph-shorts/SKILL.md) | YouTube Shorts, Reels, TikTok, and other vertical videos |
 | [`open-mograph-dataviz`](./skills/open-mograph-dataviz/SKILL.md) | Animated charts, counters, maps, and data-driven explainers |

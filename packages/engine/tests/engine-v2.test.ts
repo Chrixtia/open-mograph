@@ -569,3 +569,100 @@ test('SFX truth: per-cue seeds, anchor placement, density cap, chime key, music-
   assert.ok(SFX_DEFAULTS.ducking.reductionDb >= -10 && SFX_DEFAULTS.ducking.reductionDb <= -6);
   assert.ok(SFX_DEFAULTS.density.minGapSec >= 4 && SFX_DEFAULTS.density.minGapSec <= 5);
 });
+
+const productionBoard = (): StoryboardDoc => {
+  const board = referenceStyleBoard();
+  board.production = {
+    version: 1,
+    objective: 'Prove the team workflow ships a launch film',
+    audience: 'Coding-agent users',
+    message: 'One shape, every studio',
+    team: [
+      {role: 'producer', owner: 'producer hat'},
+      {role: 'director'},
+      {role: 'storyboard-artist'},
+      {role: 'motion-designer'},
+      {role: '3d-artist'},
+      {role: 'sound-designer'},
+      {role: 'editor'},
+      {role: 'qa'},
+    ],
+    assignments: [
+      {sceneId: 's1-pill', lead: 'motion-designer', support: ['director', 'sound-designer']},
+      {sceneId: 's2-void-swap', lead: '3d-artist', support: ['editor']},
+      {sceneId: 's3-crash-hold', lead: 'editor', support: ['qa', 'producer']},
+    ],
+    gates: [
+      {id: 'gate-1-stills', status: 'approved', evidence: 'out/preflight/grid.png', approvedBy: 'director'},
+      {id: 'gate-2-draft', status: 'pending'},
+      {id: 'final-qa', status: 'pending'},
+    ],
+    deliverables: [
+      {path: 'out/final.mp4', kind: 'master'},
+      {path: 'out/final.gif', kind: 'preview'},
+    ],
+    audio: {mode: 'music+sfx', musicPath: 'out/music.wav', cuesPath: 'src/sfx-cues.json', loudnessLufs: -14, truePeakDbtp: -1},
+  };
+  return board;
+};
+
+test('Storyboard production: valid team board passes, absent block unchanged', () => {
+  const res = validateStoryboard(productionBoard());
+  assert.equal(res.valid, true, res.errors.join('; '));
+  const bare = referenceStyleBoard();
+  assert.equal(validateStoryboard(bare).valid, true);
+});
+
+test('Storyboard production: team, assignment, gate, deliverable and audio rules fail loudly', () => {
+  const missingRole = productionBoard();
+  missingRole.production!.team = missingRole.production!.team.filter((m) => m.role !== 'qa');
+  assert.ok(validateStoryboard(missingRole).errors.some((e) => e.includes("role 'qa' exactly once")));
+
+  const dupRole = productionBoard();
+  dupRole.production!.team[7] = {role: 'producer'};
+  assert.ok(validateStoryboard(dupRole).errors.some((e) => e.includes("role 'producer' exactly once")));
+
+  const uncovered = productionBoard();
+  uncovered.production!.assignments = uncovered.production!.assignments.slice(0, 2);
+  assert.ok(validateStoryboard(uncovered).errors.some((e) => e.includes("cover scene 's3-crash-hold' exactly once")));
+
+  const leadInSupport = productionBoard();
+  leadInSupport.production!.assignments[0].support = ['motion-designer'];
+  assert.ok(validateStoryboard(leadInSupport).errors.some((e) => e.includes('must not also appear in support')));
+
+  const gateOrder = productionBoard();
+  gateOrder.production!.gates = [
+    {id: 'gate-1-stills', status: 'pending'},
+    {id: 'gate-2-draft', status: 'approved', evidence: 'out/draft.mp4'},
+    {id: 'final-qa', status: 'pending'},
+  ];
+  assert.ok(validateStoryboard(gateOrder).errors.some((e) => e.includes('approved out of order')));
+
+  const gateIds = productionBoard();
+  gateIds.production!.gates = [...gateIds.production!.gates].reverse();
+  assert.ok(validateStoryboard(gateIds).errors.some((e) => e.includes('gates must be exactly')));
+
+  const noEvidence = productionBoard();
+  delete noEvidence.production!.gates[0].evidence;
+  assert.ok(validateStoryboard(noEvidence).errors.some((e) => e.includes('declares no evidence')));
+
+  const badDeliverable = productionBoard();
+  badDeliverable.production!.deliverables = [{path: '/tmp/final.mp4'}];
+  const badRes = validateStoryboard(badDeliverable);
+  assert.ok(badRes.errors.some((e) => e.includes('relative path')));
+  const noMp4 = productionBoard();
+  noMp4.production!.deliverables = [{path: 'out/final.gif'}];
+  assert.ok(validateStoryboard(noMp4).errors.some((e) => e.includes('at least one .mp4')));
+
+  const silent = productionBoard();
+  silent.production!.audio = {mode: 'silent'};
+  assert.ok(validateStoryboard(silent).errors.some((e) => e.includes('mode is silent')));
+
+  const badMode = productionBoard();
+  badMode.production!.audio = {mode: 'loud' as never};
+  assert.ok(validateStoryboard(badMode).errors.some((e) => e.includes('production.audio.mode')));
+
+  const badVersion = productionBoard();
+  badVersion.production!.version = 2 as never;
+  assert.ok(validateStoryboard(badVersion).errors.some((e) => e.includes('production.version must be 1')));
+});
