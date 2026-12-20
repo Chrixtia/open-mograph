@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="720" height="720" role="img" aria-labelledby="title">
+  <title id="title">Gain · turn the dial</title>
+  <style>
+@media (prefers-reduced-motion: no-preference) {
+  .needle, .meter, .cursor, .glint { animation: turn 4s cubic-bezier(.55,.06,.22,1) infinite }
+  .meter { animation-name: progress }
+  .cursor { animation-name: drag }
+  .glint { animation-name: light }
+  @keyframes turn {
+    0%, 13%, 80%, 100% { transform: rotate(54deg) }
+    37%, 43% { transform: rotate(-78deg) }
+    65% { transform: rotate(104deg) }
+  }
+  /* The lit length is 210 times the angle from the lower left stop in radians. */
+  @keyframes progress {
+    0%, 13%, 80%, 100% { stroke-dasharray: 693 1320 }
+    37%, 43% { stroke-dasharray: 209 1320 }
+    65% { stroke-dasharray: 876 1320 }
+  }
+  @keyframes drag {
+    0%, 100% { transform: rotate(54deg) translate(82px,-108px) rotate(-54deg) scale(1) }
+    10%, 83% { transform: rotate(54deg) translate(0,-111px) rotate(-54deg) scale(1) }
+    13%, 80% { transform: rotate(54deg) translate(0,-111px) rotate(-54deg) scale(.82) }
+    37%, 43% { transform: rotate(-78deg) translate(0,-111px) rotate(78deg) scale(.82) }
+    65% { transform: rotate(104deg) translate(0,-111px) rotate(-104deg) scale(.82) }
+  }
+  @keyframes light {
+    0%, 13%, 80%, 100% { transform: rotate(0deg) }
+    37%, 43% { transform: rotate(-46deg) }
+    65% { transform: rotate(20deg) }
+  }
+}
+</style>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.0" stop-color="#fdfef8"/>
+      <stop offset="0.2" stop-color="#999996"/>
+      <stop offset="0.4" stop-color="#f6f6f3"/>
+      <stop offset="0.6" stop-color="#9b9995"/>
+      <stop offset="0.8" stop-color="#fff"/>
+      <stop offset="1.0" stop-color="#989793"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.0" stop-color="#27292c"/>
+      <stop offset="0.25" stop-color="#71757b"/>
+      <stop offset="0.5" stop-color="#0d0e12"/>
+      <stop offset="0.75" stop-color="#3d4144"/>
+      <stop offset="1.0" stop-color="#0b0c0e"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.0" stop-color="#525358"/>
+      <stop offset="0.333" stop-color="#2a2b2e"/>
+      <stop offset="0.667" stop-color="#141416"/>
+      <stop offset="1.0" stop-color="#09090a"/>
+    </linearGradient>
+    <linearGradient id="dial" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0.0" stop-color="#ebebe8"/>
+      <stop offset="0.333" stop-color="#b2b1ad"/>
+      <stop offset="0.667" stop-color="#eeefec"/>
+      <stop offset="1.0" stop-color="#c8c7c4"/>
+    </linearGradient>
+    <filter id="shadow" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <linearGradient id="sheen" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".52" stop-color="#fff" stop-opacity=".17"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="coin">
+      <circle r="181"/>
+    </clipPath>
+    <g id="knurl" stroke="#060609" stroke-width="4">
+      <path transform="rotate(0.00)" d="M0 -197v14"/>
+      <path transform="rotate(2.86)" d="M0 -197v14"/>
+      <path transform="rotate(5.71)" d="M0 -197v14"/>
+      <path transform="rotate(8.57)" d="M0 -197v14"/>
+      <path transform="rotate(11.43)" d="M0 -197v14"/>
+      <path transform="rotate(14.29)" d="M0 -197v14"/>
+      <path transform="rotate(17.14)" d="M0 -197v14"/>
+      <path transform="rotate(20.00)" d="M0 -197v14"/>
+      <path transform="rotate(22.86)" d="M0 -197v14"/>
+    </g>
+  </defs>
+  <path fill="#edece6" d="M0 0H720V720H0Z"/>
+  <g transform="translate(360 352)">
+    <circle r="225" fill="#6c6458" opacity=".35" filter="url(#shadow)" cy="25"/>
+    <circle r="233" fill="url(#rim)"/>
+    <circle r="227" fill="#111214"/>
+    <circle r="218" fill="#050507"/>
+    <path transform="rotate(-135.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(-130.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-126.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-121.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-117.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-112.5)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(-108.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-103.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-99.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-94.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-90.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(-85.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-81.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-76.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-72.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-67.5)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(-63.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-58.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-54.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-49.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-45.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(-40.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-36.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-31.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-27.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-22.5)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(-18.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-13.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-9.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(-4.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(0.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(4.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(9.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(13.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(18.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(22.5)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(27.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(31.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(36.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(40.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(45.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(49.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(54.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(58.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(63.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(67.5)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(72.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(76.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(81.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(85.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(90.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(94.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(99.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(103.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(108.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(112.5)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <path transform="rotate(117.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(121.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(126.0)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(130.5)" d="M0 -265v-14" stroke="#222325" stroke-width="3"/>
+    <path transform="rotate(135.0)" d="M0 -265v-30" stroke="#222325" stroke-width="6"/>
+    <g fill="#101012">
+      <path d="M-41.7 305.4Q-46 305.4 -49.3 303.5Q-52.5 301.6 -54.4 298.1Q-56.2 294.6 -56.2 289.8Q-56.2 284.8 -54.3 281.3Q-52.4 277.8 -49.1 275.9Q-45.8 274 -41.8 274Q-39.2 274 -36.9 274.8Q-34.7 275.5 -32.9 276.9Q-31.1 278.3 -30 280.2Q-28.9 282.1 -28.6 284.4H-35.6Q-35.9 283.4 -36.4 282.6Q-36.9 281.8 -37.7 281.2Q-38.5 280.6 -39.5 280.4Q-40.5 280.1 -41.7 280.1Q-43.9 280.1 -45.6 281.2Q-47.4 282.3 -48.3 284.5Q-49.2 286.6 -49.2 289.7Q-49.2 292.8 -48.3 294.9Q-47.4 297.1 -45.7 298.2Q-44 299.4 -41.6 299.4Q-39.5 299.4 -38 298.6Q-36.5 297.9 -35.7 296.6Q-35 295.2 -35 293.4L-33.6 293.6H-41.3V288.5H-28.3V292.4Q-28.3 296.5 -30 299.4Q-31.8 302.3 -34.8 303.9Q-37.8 305.4 -41.7 305.4ZM-23.5 305 -13.2 274.4H-4.1L6.5 305H-1.1L-5.6 291.1Q-6.6 287.9 -7.5 284.3Q-8.5 280.7 -9.5 276.7H-8Q-8.9 280.7 -9.8 284.4Q-10.6 288 -11.5 291.1L-15.9 305ZM-16.7 298.3V293H-0.2V298.3ZM18.9 274.4V305H12V274.4ZM25.9 305V274.4H33.5L42.5 288.9Q43.3 290.2 44.1 291.6Q44.8 293.1 45.6 294.8Q46.4 296.6 47.2 298.8H46.5Q46.4 297.1 46.3 295.1Q46.1 293.1 46.1 291.3Q46 289.4 46 288.1V274.4H53V305H45.4L37.2 291.8Q36.2 290.1 35.3 288.6Q34.5 287.1 33.6 285.2Q32.8 283.4 31.6 281H32.4Q32.5 283.1 32.7 285.2Q32.8 287.3 32.9 289Q33 290.7 33 291.8V305Z"/>
+    </g>
+    <path stroke="#181918" stroke-width="7" d="M-169 234h28M141 234h28M155 220v28"/>
+    <circle r="210" fill="none" stroke="#343438" stroke-width="8"/>
+    <circle class="meter" r="210" fill="none" stroke="#FF4820" stroke-linecap="round" stroke-width="9" stroke-dasharray="693 1320" transform="rotate(135)"/>
+    <circle r="197" cy="6" fill="url(#wall)"/>
+    <use href="#knurl" transform="rotate(0.00)"/>
+    <use href="#knurl" transform="rotate(25.71)"/>
+    <use href="#knurl" transform="rotate(51.43)"/>
+    <use href="#knurl" transform="rotate(77.14)"/>
+    <use href="#knurl" transform="rotate(102.86)"/>
+    <use href="#knurl" transform="rotate(128.57)"/>
+    <use href="#knurl" transform="rotate(154.29)"/>
+    <use href="#knurl" transform="rotate(180.00)"/>
+    <use href="#knurl" transform="rotate(205.71)"/>
+    <use href="#knurl" transform="rotate(231.43)"/>
+    <use href="#knurl" transform="rotate(257.14)"/>
+    <use href="#knurl" transform="rotate(282.86)"/>
+    <use href="#knurl" transform="rotate(308.57)"/>
+    <use href="#knurl" transform="rotate(334.29)"/>
+    <circle r="189" stroke="#141519" stroke-width="3" fill="url(#wall)"/>
+    <circle r="182" stroke="#77797a" stroke-width="2" fill="url(#face)"/>
+    <g stroke="#050508" fill="none" opacity=".36">
+      <circle r="18"/>
+      <circle r="22"/>
+      <circle r="26"/>
+      <circle r="30"/>
+      <circle r="34"/>
+      <circle r="38"/>
+      <circle r="42"/>
+      <circle r="46"/>
+      <circle r="50"/>
+      <circle r="54"/>
+      <circle r="58"/>
+      <circle r="62"/>
+      <circle r="66"/>
+      <circle r="70"/>
+      <circle r="74"/>
+      <circle r="78"/>
+      <circle r="82"/>
+      <circle r="86"/>
+      <circle r="90"/>
+      <circle r="94"/>
+      <circle r="98"/>
+      <circle r="102"/>
+      <circle r="106"/>
+      <circle r="110"/>
+      <circle r="114"/>
+      <circle r="118"/>
+      <circle r="122"/>
+      <circle r="126"/>
+      <circle r="130"/>
+      <circle r="134"/>
+      <circle r="138"/>
+      <circle r="142"/>
+      <circle r="146"/>
+      <circle r="150"/>
+      <circle r="154"/>
+      <circle r="158"/>
+      <circle r="162"/>
+      <circle r="166"/>
+      <circle r="170"/>
+      <circle r="174"/>
+      <circle r="178"/>
+    </g>
+    <g clip-path="url(#coin)">
+      <g class="glint">
+        <path fill="url(#sheen)" d="M-135 -180H-26L135 180H26Z"/>
+      </g>
+    </g>
+    <g class="needle" transform="rotate(54)">
+      <path d="M0 -162v49" stroke="#080807" stroke-linecap="round" stroke-width="26"/>
+      <path d="M0 -162v49" stroke="#FF4820" stroke-linecap="round" stroke-width="19"/>
+    </g>
+    <circle r="9" stroke="#494a4d" fill="#080808" stroke-width="3"/>
+    <g class="cursor" transform="translate(136 3)">
+      <path d="M4 10L19 119L45 94L67 141L94 128L72 82L108 78Z" opacity=".7" filter="url(#shadow)"/>
+      <path fill="#fff" stroke="#101012" stroke-width="6" stroke-linejoin="round" d="M0 0L15 109L41 84L63 131L90 118L68 72L104 68Z"/>
+    </g>
+  </g>
+</svg>
