@@ -1,4 +1,4 @@
-# ![Open Mograph](./assets/showcase/fan.svg)
+# ![Open Mograph](./assets/showcase/fan.gif)
 
 **Open Mograph** pairs an open-source motion graphics engine with six agent skills. Turn a brief into a storyboard, then animate it with Remotion, Three.js, or HTML Canvas.
 
@@ -11,21 +11,21 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="./assets/showcase/gain.svg" width="100%" alt="A cursor turns a gain knob while a vermilion arc tracks its angle." />
+      <img src="./assets/showcase/gain.gif" width="100%" alt="A cursor turns a gain knob while a vermilion arc tracks its angle." />
       <br /><strong>Gain</strong><br />Interface motion
     </td>
     <td width="50%" align="center">
-      <img src="./assets/showcase/shift.svg" width="100%" alt="A lime wireframe ball rolls behind SHIFT as outlined rows move in opposite directions." />
+      <img src="./assets/showcase/shift.gif" width="100%" alt="A lime wireframe ball rolls behind SHIFT as outlined rows move in opposite directions." />
       <br /><strong>Shift</strong><br />Kinetic type
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="./assets/showcase/pass.svg" width="100%" alt="Two red gondolas cross a sunset ridge above layers of moving pine trees." />
+      <img src="./assets/showcase/pass.gif" width="100%" alt="Two red gondolas cross a sunset ridge above layers of moving pine trees." />
       <br /><strong>Alpine pass</strong><br />Parallax
     </td>
     <td width="50%" align="center">
-      <img src="./assets/showcase/wave.svg" width="100%" alt="A mirrored ball strikes a yellow key and sends a ripple across a mint grid." />
+      <img src="./assets/showcase/wave.gif" width="100%" alt="A mirrored ball strikes a yellow key and sends a ripple across a mint grid." />
       <br /><strong>Ripple</strong><br />Isometric grid
     </td>
   </tr>
@@ -192,7 +192,7 @@ npm --workspace=showcase run typecheck
 npm run sync:check
 ```
 
-See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the SVG timing notes and Remotion render commands.
+See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the GIF timing notes and Remotion render commands.
 
 ## Contact & Developer
 
