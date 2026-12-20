@@ -6,6 +6,10 @@ The [manifest](references/mograph-manifest.jsonl) contains **660 distinct Drive 
 
 Search by filename or Drive ID with `rg -F 'kinetic-typography' references/mograph-manifest.jsonl`. Use the ID to join records. Four paths in folders 07 and 08 account for 48 different files named `manifest.json` or `notes-round2.md`. A path-only import would lose 44 entries.
 
+## Search by technique
+
+Start with the [second brain](skills/open-mograph/references/second-brain/README.md) for intent triggers, pacing, type and camera choices. The 14 clip shards cover all 374 video placements. Each cue links to an internal Markdown note by Drive ID and line. A sidecar supplies a reported length for 281 placements. The other 93 have no JSON duration here.
+
 ## Coverage
 
 The connector returned 23 pages across the root and all 14 child folders. Each cell in the second column lists actual page lengths in order, with a request limit of 50. All terminal responses lacked a continuation token. No listing was truncated or skipped. The root page includes the folders and ZIP.
