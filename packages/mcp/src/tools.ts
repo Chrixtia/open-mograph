@@ -227,10 +227,10 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'scaffold_project',
     {
-      description: 'Scaffold a ready-to-render Remotion 4 + bundled variable-font project wired cleanly to the open-mograph kit.',
+      description: 'Scaffold a Remotion project with the kit. Choose blank to author from a brief or a named example to study its choreography.',
       inputSchema: {
         targetDir: z.string(),
-        template: z.enum(['premium-morph','commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
+        template: z.enum(['blank', 'premium-morph', 'commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
       },
     },
     async ({targetDir, template}) => {
@@ -362,16 +362,17 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'run_qa_benchmark',
     {
-      description: 'Audit a rendered MP4 for center-crop motion flow, dead-stop runs, black flashes, edge bleeds, beat-sync correlation, and 0-100 Open-Mograph Score.',
+      description: 'Audit a rendered MP4 for full-frame motion, declared holds, dead-stop runs, black flashes, edge bleeds, beat-sync correlation, and 0-100 Open-Mograph Score.',
       inputSchema: {
         videoPath: z.string(),
         sampleFps: z.number().positive().default(15),
+        storyboardPath: z.string().optional(),
         beatSyncPath: z.string().optional(),
         minScore: z.number().min(0).max(100).default(80),
       },
     },
-    async ({videoPath, sampleFps, beatSyncPath, minScore}) => {
-      const report = runQaAudit(videoPath, {sampleFps, beatSyncPath, minScore});
+    async ({videoPath, sampleFps, storyboardPath, beatSyncPath, minScore}) => {
+      const report = runQaAudit(videoPath, {sampleFps, storyboardPath, beatSyncPath, minScore});
       return {
         content: [
           {

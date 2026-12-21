@@ -306,12 +306,11 @@ def cmd_qa(
     full_stats = _compute_motion_stats(frames, thresh)
     center_stats = _compute_motion_stats(center_frames, thresh)
 
-    # 1. Dead-stop run detection on center crop
-    ctr_diffs = np.mean(np.abs(center_frames[1:] - center_frames[:-1]), axis=(1, 2))
+    # 1. Motion anywhere in the frame counts. The center crop is diagnostic.
     full_diffs = np.mean(np.abs(frames[1:] - frames[:-1]), axis=(1, 2))
     dead_stop_runs: List[Dict[str, Any]] = []
     run_start = None
-    for i, d in enumerate(ctr_diffs):
+    for i, d in enumerate(full_diffs):
         if d < thresh:
             if run_start is None:
                 run_start = i
@@ -330,15 +329,15 @@ def cmd_qa(
                     )
                 run_start = None
     if run_start is not None:
-        length = len(ctr_diffs) - run_start
+        length = len(full_diffs) - run_start
         if length > max_static_run:
             dead_stop_runs.append(
                 {
                     "start_sample": run_start,
-                    "end_sample": len(ctr_diffs),
+                    "end_sample": len(full_diffs),
                     "length_samples": length,
                     "start_sec": round(run_start / sample_fps, 2),
-                    "end_sec": round(len(ctr_diffs) / sample_fps, 2),
+                    "end_sec": round(len(full_diffs) / sample_fps, 2),
                 }
             )
 
@@ -410,19 +409,8 @@ def cmd_qa(
             )
             beat_sync_correlation = round(hits / len(beats), 4)
 
-    center_flow = round(
-        float(
-            np.clip(
-                30.0
-                * (1.0 - np.clip(center_stats["near_static_pct"] / 40.0, 0.0, 1.0))
-                * np.clip(center_stats["mean_diff"] / 1.4, 0.35, 1.0),
-                0.0,
-                30.0,
-            )
-        ),
-        1,
-    )
-    jerk_ratio = center_stats["mean_jerk"] / max(0.35, center_stats["mean_diff"])
+    flow = round(float(30.0 * (1.0 - np.clip(full_stats["near_static_pct"] / 40.0, 0.0, 1.0))), 1)
+    jerk_ratio = full_stats["mean_jerk"] / max(0.35, full_stats["mean_diff"])
     continuity = round(
         float(np.clip(25.0 - len(dead_stop_runs) * 7.0 - max(0.0, jerk_ratio - 1.4) * 3.5, 0.0, 25.0)),
         1,
@@ -431,14 +419,15 @@ def cmd_qa(
         float(
             np.clip(20.0 * min(1.0, beat_sync_correlation / 0.55), 0.0, 20.0)
             if beat_sync_correlation is not None
-            else np.clip(14.0 + 6.0 * min(1.0, center_stats["mean_diff"] / 2.5), 0.0, 20.0)
+            else 0.0
         ),
         1,
     )
     hygiene = round(float(np.clip(15.0 - len(black_flashes) * 8.0 - len(edge_bleeds) * 8.0, 0.0, 15.0)), 1)
     avg_std = float(np.mean(np.std(frames, axis=(1, 2))))
     contrast = round(float(np.clip((avg_std / 28.0) * 10.0, 0.0, 10.0)), 1)
-    score = int(round(float(np.clip(center_flow + continuity + beat_score + hygiene + contrast, 0.0, 100.0))))
+    points = flow + continuity + beat_score + hygiene + contrast
+    score = int(round(points * 100 / (80 if beat_sync_correlation is None else 100)))
 
     passed = (
         len(dead_stop_runs) == 0
@@ -455,13 +444,15 @@ def cmd_qa(
         "max_static_run": max_static_run,
         "full_frame": full_stats,
         "center_crop": center_stats,
+        "motion_scope": "full-frame",
+        "score_renormalized": beat_sync_correlation is None,
         "dead_stop_runs": dead_stop_runs,
         "black_flashes": black_flashes,
         "edge_bleeds": edge_bleeds,
         "beat_sync_correlation": beat_sync_correlation,
         "score": score,
         "score_breakdown": {
-            "center_flow": center_flow,
+            "center_flow": flow,
             "continuity": continuity,
             "beat_sync": beat_score,
             "hygiene": hygiene,

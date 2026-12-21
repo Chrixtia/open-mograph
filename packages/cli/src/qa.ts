@@ -67,12 +67,15 @@ export type DeclaredExceptions = {
   /** Declared static-ending seconds, or null when boolean-only. */
   staticEndingSec: number | null;
   holdBudgetSec: number;
+  /** Only a hold inside the declaring scene can draw from its reading time. */
+  holdWindows?: Array<{start: number; end: number; seconds: number}>;
   /** Cropped-plane / void staging declared somewhere: edge bleeds excused. */
   voidStaging: boolean;
   violations: string[];
 };
 
 export type QaScoreBreakdown = {
+  /** Historical JSON key. The gate uses full-frame activity outside declared holds. */
   center_flow: number;
   continuity: number;
   /** 0 when no beat/word evidence was supplied — never free points. */
@@ -102,6 +105,9 @@ export type QaReport = {
     weak_samples: number;
   };
   center_crop: MotionStats;
+  /** The centre crop is diagnostic only. */
+  motion_scope: 'full-frame';
+  unexcused_near_static_pct: number;
   dead_stop_runs: DeadStopRun[];
   unexcused_dead_stop_runs: DeadStopRun[];
   excused_dead_stop_sec: number;
@@ -247,10 +253,23 @@ export const extractStoryboardExceptions = (
 
   const effectHits = Math.max(asNumber(top.effectHits) ?? 0, sum(sceneBlocks, 'effectHits'));
   const deadAirSec = Math.max(asNumber(top.deadAirSec) ?? 0, sum(sceneBlocks, 'deadAirSec'));
-  const holdBudgetSec = Math.max(
-    parseHoldBudgetSec(top.holdBudget, runtimeSec, fps),
-    sceneBlocks.reduce((a, b) => a + parseHoldBudgetSec(b.holdBudget, runtimeSec, fps), 0)
-  );
+  // In v2 a numeric scene budget is always seconds, including 0.8 and 1.
+  // Preserve legacy fractional budgets only at the top level.
+  const holdWindows: NonNullable<DeclaredExceptions['holdWindows']> = [];
+  let sceneHolds = 0;
+  for (const scene of storyboard?.scenes ?? []) {
+    const raw = scene?.exceptions?.holdBudget;
+    const seconds = Math.max(0, asNumber(raw) ?? parseHoldBudgetSec(raw, runtimeSec, fps));
+    sceneHolds += seconds;
+    if (seconds && scene.startFrame !== undefined && scene.durationInFrames && fps > 0) {
+      holdWindows.push({
+        start: scene.startFrame / fps,
+        end: (scene.startFrame + scene.durationInFrames) / fps,
+        seconds,
+      });
+    }
+  }
+  const holdBudgetSec = Math.max(parseHoldBudgetSec(top.holdBudget, runtimeSec, fps), sceneHolds);
   let staticEnding = top.staticEnding === true || asNumber(top.staticEnding) !== null;
   let staticEndingSec = asNumber(top.staticEnding);
   for (const b of sceneBlocks) {
@@ -283,6 +302,7 @@ export const extractStoryboardExceptions = (
     staticEnding,
     staticEndingSec,
     holdBudgetSec: roundN(Math.min(holdBudgetSec, 0.5 * runtimeSec), 3),
+    holdWindows,
     voidStaging,
     violations,
   };
@@ -291,7 +311,7 @@ export const extractStoryboardExceptions = (
 /**
  * Excuse dead-stop runs covered by declared budgets. The trailing run is
  * excused first when a static ending is declared (black/logo tail), then the
- * longest runs draw from the deadAir + holdBudget pool. A run only partly
+ * scene holds cover only overlapping time, then the remaining pool applies. A run only partly
  * covered stays unexcused if its remainder still exceeds the static-run limit.
  */
 export const applyMotionBudgetExceptions = (
@@ -304,7 +324,9 @@ export const applyMotionBudgetExceptions = (
   }
 ): {unexcused: DeadStopRun[]; excusedSec: number} => {
   const {runtimeSec, sampleFps, maxStaticRun, exceptions: ex} = opts;
-  let pool = ex.deadAirAllowanceSec + ex.holdBudgetSec;
+  const windows = (ex.holdWindows ?? []).map(w => ({...w}));
+  let holdLeft = ex.holdBudgetSec;
+  let pool = ex.deadAirAllowanceSec + Math.max(0, holdLeft - windows.reduce((n, w) => n + w.seconds, 0));
   let trailingAllowance = ex.staticEnding
     ? ex.staticEndingSec ?? 0.2 * runtimeSec
     : 0;
@@ -323,6 +345,15 @@ export const applyMotionBudgetExceptions = (
     if (isTrailing && trailingAllowance > 0) {
       const take = Math.min(remaining, trailingAllowance);
       trailingAllowance -= take;
+      remaining -= take;
+      excusedSec += take;
+    }
+    for (const window of windows) {
+      const overlap = Math.min(run.end_sec, window.end) - Math.max(run.start_sec, window.start);
+      if (overlap <= 0) continue;
+      const take = Math.min(remaining, overlap, window.seconds, holdLeft);
+      window.seconds -= take;
+      holdLeft -= take;
       remaining -= take;
       excusedSec += take;
     }
@@ -368,8 +399,10 @@ export function frameContrast(gray: Uint8Array, width: number, height: number) {
   return {mean, global, peak, points: 10 * Math.min(1, evidence / 28)};
 }
 
-export type QaScoreInput = {
-  centerStats: MotionStats;
+export type QaScoreInput = (
+  | {motionStats: MotionStats}
+  | {centerStats: MotionStats} // compatibility for callers passing precomputed stats
+) & {
   unexcusedDeadStops: number;
   unexcusedBlackFlashes: number;
   unexcusedEdgeBleeds: number;
@@ -385,19 +418,10 @@ export const computeQaScore = (
   input: QaScoreInput
 ): {score: number; breakdown: QaScoreBreakdown; renormalized: boolean} => {
   const burst = input.profile === 'burst-hold';
-  // Burst-and-hold pieces are legitimately 50-68% near-static; continuous
-  // pieces are not. Same for jerk: declared cut punctuation spikes it.
-  const centerFlow = roundN(
-    clamp(
-      30 *
-        (1 - clamp(input.centerStats.near_static_pct / (burst ? 70 : 40), 0, 1)) *
-        clamp(input.centerStats.mean_diff / (burst ? 0.9 : 1.4), 0.35, 1),
-      0,
-      30
-    ),
-    1
-  );
-  const jerkRatio = input.centerStats.mean_jerk / Math.max(0.35, input.centerStats.mean_diff);
+  const stats = 'motionStats' in input ? input.motionStats : input.centerStats;
+  // A bigger/faster change does not earn extra points once movement is visible.
+  const flow = roundN(30 * (1 - clamp(stats.near_static_pct / (burst ? 70 : 40), 0, 1)), 1);
+  const jerkRatio = stats.mean_jerk / Math.max(0.35, stats.mean_diff);
   const continuity = roundN(
     clamp(
       25 - input.unexcusedDeadStops * 7 - Math.max(0, jerkRatio - (burst ? 2.0 : 1.4)) * 3.5,
@@ -416,14 +440,14 @@ export const computeQaScore = (
   );
   const contrast = roundN(clamp(input.contrastPoints ?? (input.avgStd / 28) * 10, 0, 10), 1);
   const breakdown: QaScoreBreakdown = {
-    center_flow: centerFlow,
+    center_flow: flow,
     continuity,
     beat_sync: beatSync,
     hygiene,
     contrast,
   };
   const renormalized = input.beatSyncCorrelation === null;
-  const raw = centerFlow + continuity + beatSync + hygiene + contrast;
+  const raw = flow + continuity + beatSync + hygiene + contrast;
   const score = Math.round(clamp(renormalized ? (raw / 80) * 100 : raw, 0, 100));
   return {score, breakdown, renormalized};
 };
@@ -733,14 +757,14 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
     }
     runStart = null;
   };
-  for (let i = 0; i < ctrDiffs.length; i++) {
-    if (ctrDiffs[i] < thresh) {
+  for (let i = 0; i < fullDiffs.length; i++) {
+    if (fullDiffs[i] < thresh) {
       if (runStart === null) runStart = i;
     } else {
       closeRun(i);
     }
   }
-  closeRun(ctrDiffs.length);
+  closeRun(fullDiffs.length);
 
   const blackFlashes: QaReport['black_flashes'] = [];
   for (let i = 1; i < nFrames - 1; i++) {
@@ -874,8 +898,14 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
 
   const readability = checkReadability(storyboard);
   const avgStd = sumFrameStd / nFrames;
+  // Remove only the measured part of a hold that the budget actually excused.
+  // Keep both raw diagnostics untouched and never reward an entirely frozen file.
+  const still = fullDiffs.filter(d => d < thresh).length;
+  const covered = Math.min(still, excusedSec * sampleFps);
+  const active = fullDiffs.length - covered;
+  const nearStaticPct = active > 0 ? roundN(100 * (still - covered) / active, 2) : 100;
   const {score, breakdown, renormalized} = computeQaScore({
-    centerStats,
+    motionStats: {...fullStats, near_static_pct: nearStaticPct},
     unexcusedDeadStops: unexcusedDeadStops.length,
     unexcusedBlackFlashes,
     unexcusedEdgeBleeds,
@@ -960,6 +990,8 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
       weak_samples: weak,
     },
     center_crop: centerStats,
+    motion_scope: 'full-frame',
+    unexcused_near_static_pct: nearStaticPct,
     dead_stop_runs: deadStopRuns,
     unexcused_dead_stop_runs: unexcusedDeadStops,
     excused_dead_stop_sec: excusedSec,
@@ -990,6 +1022,7 @@ export const formatQaReport = (report: QaReport, centerRatio = 0.5): string => {
     `Video: ${report.video} (${report.samples} samples @ ${report.sample_fps} fps, sampled ${report.sample_width}x${report.sample_height} aspect-preserved)`,
     `FULL FRAME         : mean_diff=${report.full_frame.mean_diff.toFixed(3)}, near_static=${report.full_frame.near_static_pct.toFixed(2)}%, mean_jerk=${report.full_frame.mean_jerk.toFixed(3)}`,
     `CENTER (${Math.round(centerRatio * 100)}%x${Math.round(centerRatio * 100)}%) : mean_diff=${report.center_crop.mean_diff.toFixed(3)}, near_static=${report.center_crop.near_static_pct.toFixed(2)}%, mean_jerk=${report.center_crop.mean_jerk.toFixed(3)}`,
+    `Motion gate: full frame, ${report.unexcused_near_static_pct}% near-static outside excused holds`,
     `Dead-stop runs (>${report.max_static_run} samples): ${report.dead_stop_runs.length} (${report.unexcused_dead_stop_runs.length} unexcused, ${report.excused_dead_stop_sec}s excused by declared budgets)`,
     `Black flashes      : ${report.black_flashes.length} (${report.unexcused_black_flashes} unexcused, effect-hit budget ${report.exceptions.effectHitBudget})`,
     `Edge bleeds        : ${report.edge_bleeds.length} (${report.unexcused_edge_bleeds} unexcused)`,

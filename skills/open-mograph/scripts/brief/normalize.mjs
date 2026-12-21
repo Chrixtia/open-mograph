@@ -1,6 +1,7 @@
 // Only strip recognized exclusions. Free-form art direction stays with the original brief.
 const exclusions = [
-  /camera (?:shake|moves?|motion|movement)|shakes?|shaking|flashing|flash(?:es)?|strobe[s]?|glitch(?:es)?|parallax|cuts?|zoom[s]?|motion blur/,
+  /camera (?:shake|moves?|motion|movement)|shakes?|shaking|flashing|flash(?:es)?|strobe[s]?|glitch(?:es)?|parallax|(?:hard )?cuts?|zoom(?:s|ing)?|motion blur/,
+  /(?:premium[- ])?morph(?:s|ing)?|bounce|bouncing|springs?|overshoot|whip(?:[- ]pans?)?|pans?|panning|wipes?|spins?|spinning|drift|camera drift|transitions?/,
   /halation|grain|3d|2d|gradients?|neon|glow|dark|audio|music|sound effects?|sound|sfx|foley|voiceover|singing|vocals?|background music/,
   /mp4|gif|webm|html|lottie|remotion|loop(?:ing)?|logos?|typography|lyrics?|ui|text|copy|captions?|collage|vertical|square/,
   /\d+(?:\.\d+)?\s*(?:fps|sec(?:ond)?s?|s|:\s*\d+)|\d+\s*x\s*\d+/,

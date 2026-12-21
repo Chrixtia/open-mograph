@@ -37,16 +37,16 @@ Battle-tested engineering guardrails for rendering zero-glitch 30/60 fps motion 
 
 ## 3. Honest Anti-PowerPoint QA Protocol
 
-Run `open_mograph_cli.py qa` after every render:
+Run the Node audit with the same storyboard used for the render. The lightweight Python fallback lacks storyboard exceptions and uses the continuous profile.
 ```bash
-python3 scripts/open_mograph_cli.py qa out/final.mp4 --fps 15 --center 0.5 --max-static-run 6 --strict
+npx open-mograph qa out/final.mp4 --storyboard storyboard.json --fps 15 --strict
 ```
 
-### Why Center-Crop Auditing Matters
-A slowly shifting background gradient or bottom audio waveform can push full-frame `near_static` to `0%` while the **main headline or UI card in the center sits frozen dead**. `open_mograph_cli.py qa` checks:
+### Check the actual subject
+The CLI gates motion over the full frame. An action off-center must count. `--center` changes the diagnostic crop. Inspect both, then check the actual landmark in the video. A moving background or waveform can conceal an unintended freeze.
 - **Full Frame AND 50%×50% Center Crop** (`mean_diff`, `near_static_pct`, `mean_jerk`).
 - **Same-FPS Comparison Rule:** Never compare a `10 fps` metric to a `30 fps` or `15 fps` metric—always compare reference vs output at identical `--fps`.
-- **Dead-Stop Run Detection:** Flags any span where center crop stays below `thresh` longer than `--max-static-run` samples.
+- **Dead-stop detection** flags full-frame changes below `thresh` for longer than `--max-static-run` samples. The Node score removes measured excused holds from the static percentage. Timed scene `holdBudget` values are seconds. A higher mean frame difference earns no extra flow points. The JSON key `center_flow` remains for compatibility. Scores before this change used a different basis.
 - **Black-Flash Detection:** Flags isolated dark frames (`luma < 8`) flanked by normal frames (`> 40`).
 - **Asymmetric Edge-Bleed Detection:** Flags camera shake/tilt clips exposing pure-black canvas borders.
 

@@ -9,7 +9,7 @@ Inspired by flagship After Effects editorial title sequences and beat-locked lyr
 - **Approved Editorial Palettes (`COLOR_GRADES`):**
   - *Dark Wall:* `COLOR_GRADES.obsidianVermilion` (`#0A0A0C` canvas, `#FFFFFF` primary ink, `#A1A1AA` muted line, `#FF3B1D` Signal Vermilion accent).
   - *Light Print:* `COLOR_GRADES.editorialPaper` (`#F5F2EB` paper, `#0A0A0C` primary ink, `#FF3B1D` strike/highlight bar).
-- **Mandatory Font Stack Contrast:** Never render monotonous all-caps sans lines. Collide tight **`Roboto Flex Variable`** (`wght: 350–920`, `wdth: 96–151`, tracking `-0.035em`) with expressive **`Instrument Serif` Italic** (`scale: 1.18–1.25`) inside `<EditorialHeadline>`, guarded against overflow by `<AutoFitText>`. Inside authentic app acts, UI-native type is allowed instead (Mandate 3). A declared cropped lyric plane (bleeding both edges, keyword readable) is legal staging.
+- **Type contrast.** Choose size, width, weight or a second family to direct attention. For example, pair Roboto Flex with Instrument Serif Italic in `<EditorialHeadline>`. Preserve brand typography, script shaping and declared lyric crops.
 - **Surface Texture (clean finish default):** **grain OFF, halation OFF**; opt in per register (`<FilmGrain opacity={0.03} />` / `<FilmHalation intensity={0.22} />`) only when the brief asks for filmic texture. Glow keyword/credit-only — never every word.
 
 ---
