@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {lookup, routes, tags} from './lookup.mjs';
 import {parseCanvas} from './brief/canvas.mjs';
-import {normalize} from './brief/normalize.mjs';
+import {color, normalize, speech} from './brief/normalize.mjs';
 import {parseTime} from './brief/time.mjs';
 
 const phrases = text => ' ' + text.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -23,6 +23,13 @@ const outputPatterns = {
   svg: /\b(?:animated svg|svg animation|export (?:an )?svg|svg file|svg or)\b/,
 };
 
+const effectExclusions = {
+  whoosh: ['whoosh', 'air'], swoosh: ['whoosh', 'air'], chime: ['chime'], riser: ['riser'],
+  impact: ['impact'], click: ['tick', 'ui_tap'], pop: ['pop'],
+};
+const effectTypes = term => effectExclusions[term.replace(/ooshes$/, 'oosh').replace(/s$/, '')] ?? [];
+const colorKey = value => value.replace(/^#([\da-f])([\da-f])([\da-f])$/, '#$1$1$2$2$3$3');
+
 function delivery(text, {ask, notices, sources}, avoid, gifRates) {
   const outputs = Object.entries(outputPatterns).filter(([, re]) => re.test(text)).map(([id]) => id);
   if (outputs.length === 1 && outputs[0] === 'gif' && !avoid.includes('mp4') &&
@@ -36,14 +43,28 @@ function delivery(text, {ask, notices, sources}, avoid, gifRates) {
     notices.push('Proposing an MP4 alongside the requested editable project.');
   }
   const alpha = /\b(?:transparent(?! (?:glass|object|bottle|card|overlay|layer|window|panel))|transparency|alpha channel|with alpha|export alpha|alpha version)\b/.test(text);
-  const silent = avoid.includes('audio') || avoid.includes('sound') ||
+  const silent = avoid.includes('audio') || avoid.includes('sound') || avoid.includes('sounds') ||
     /\b(?:silent|mute|audio muted|muted audio|muted sound)\b/.test(text);
-  const voice = /\b(?:voice[- ]?over|narration|vocals?)\b/.test(text);
+  const voice = speech.test(text) || /\b(?:singing|vocals?)\b/.test(text);
+  const music = /\b(?:music|song|track|soundtrack)\b/.test(text);
+  const effects = /\b(?:sound[- ]effects?|sfx|foley|(?:sw|wh)oosh(?:es)?|chimes?|paper (?:rustle|crackle)|water (?:plop|splash)|wood(?:en)? (?:tap|knock))\b/.test(text);
+  const noEffects = avoid.some(term => /^(?:sound[- ]effects?|sfx|foley)$/.test(term)) ||
+    /\b(?:music|voice[- ]?over|narration|vocals?)[ -]only\b|\b(?:only|just) (?:the )?(?:music|voice(?:[- ]?over)?|narration|vocals?)\b/.test(text);
+  const excludeSfx = unique(avoid.flatMap(effectTypes));
+  const named = text.match(/\b(?:(?:sw|wh)oosh(?:es)?|impacts?|chimes?|risers?|clicks?|pops?)\b/g) ?? [];
+  if (named.flatMap(effectTypes).some(type => excludeSfx.includes(type))) {
+    ask('audio', 'An effect is both requested and excluded. Which sound direction should I keep?');
+  }
   const audio = silent ? 'silent' : voice ? 'voice'
-    : /\b(?:sound|audio|music|song|sfx|foley|track|soundtrack)\b/.test(text) ? 'requested' : 'unspecified';
-  if (silent && outputs.length < 2 && (voice || /\b(?:with|include|add|use)\s+(?:a |the )?(?:music|audio|song|sfx|soundtrack|foley)\b/.test(text))) {
+    : music || effects || /\b(?:sound|audio)\b/.test(text) ? 'requested' : 'unspecified';
+  if ((music && avoid.includes('music')) ||
+      (/\b(?:voice[- ]?over|narration)\b/.test(text) && avoid.some(t => /^(?:voice[- ]?over|narration)$/.test(t)))) {
+    ask('audio', 'The same lead audio is requested and excluded. Which should this version keep?');
+  }
+  if (silent && outputs.length < 2 && (voice || music || effects)) {
     ask('audio', 'Should the final export be silent or include the requested audio?');
   }
+  if (noEffects && effects) ask('audio', 'Should this version include the named effects or leave them out?');
   sources.outputs = outputs.length ? 'explicit' : 'default';
   if (!outputs.length) outputs.push(alpha ? 'png-sequence' : 'mp4');
   if (outputs.some(o => ['mov', 'svg', 'lottie', 'aep', 'png-sequence'].includes(o))) {
@@ -60,10 +81,13 @@ function delivery(text, {ask, notices, sources}, avoid, gifRates) {
   }
   if (outputs.includes('html') && outputs.includes('mp4')) notices.push('Plan a separate MP4 render. The browser capture path exports WebM.');
   if (gifRates.length > 1 || gifRates[0] === 0) ask('fps', 'Which positive rate should the preview GIF use?');
-  return {outputs, alpha, audio, gifFps: gifRates[0] ?? null};
+  const gifOnly = outputs.length === 1 && outputs[0] === 'gif';
+  const sfx = silent || gifOnly || noEffects || (voice && !effects) ? 'off'
+    : music || voice ? 'accents' : 'tactile';
+  return {outputs, alpha, audio, sfx, excludeSfx, gifFps: gifRates[0] ?? null};
 }
 
-function route(text, vertical, {ask, sources, notices}) {
+function route(text, vertical, {ask, sources, notices}, copy) {
   const words = phrases(text);
   const matches = routes.map(({styleId, signals}) => {
     const hits = signals.filter(s => words.includes(' ' + s + ' '));
@@ -72,12 +96,15 @@ function route(text, vertical, {ask, sources, notices}) {
   const named = /\b(?:style|blueprint)\s*#?(0[1-9]|1[0-4])\b/.exec(text)?.[1];
   const loop = matches.includes('11') || named === '11';
   const lyricUI = /\blyric[s]?\b/.test(text) && /\b(?:apps?|chat|screen|notifications?|search|calendar|ui|messages?)\b/.test(text);
+  const subject = /\b(?:for|about|of|featuring|showing|announcing)\s+(?!(?:tik\s?tok|reels?|youtube|shorts|instagram|ig|social media|me|us|it|something|anything|someone)\b|(?:this|that)\b(?!\s+\p{L})|\d(?!d\b))[\p{L}\p{N}]/u.test(text);
   const fallback = /\b(?:app|ui|interface|icon|screen|loader|loading)\b/.test(words) ? '01'
-    : /\b(?:typography|text|words|titles|headline|lettering|captions)\b/.test(words) ? '02'
+    : /\b(?:typography|text|words|titles?|headline|lettering|captions)\b/.test(words) ? '02'
     : /\b(?:ad|advertisement|product|commercial|packaging)\b/.test(words) ? '03'
     : /\b(?:poster|abstract shapes?)\b/.test(words) ? '04'
     : /\b(?:repo|startup|software|cli)\b/.test(words) ? '06'
-    : /\b(?:sting|badge|emblem|mark)\b/.test(words) ? '10' : null;
+    : /\b(?:sting|badge|emblem|mark)\b/.test(words) ? '10'
+    : copy.length ? '02'
+    : subject && !vertical && !loop && /\b(?:promo|video|spot|trailer|teaser)\b/.test(words) ? '03' : null;
   const priority = [
     named, lyricUI && '09',
     ...['09', '12', '13', '14', '05', '06'].filter(id => matches.includes(id)),
@@ -87,19 +114,18 @@ function route(text, vertical, {ask, sources, notices}) {
   const primary = priority[0] ?? null;
   const companion = unique([vertical && '07', loop && '11', ...priority]).find(id => id && id !== primary) ?? null;
   sources.style = named ? 'explicit' : primary ? 'inferred' : 'unresolved';
-  const subject = /\b(?:for|about|of|featuring|showing)\s+(?!(?:tik\s?tok|reels?|youtube|shorts|instagram|ig|social media)\b|\d+\s*(?:s|sec|seconds|fps)\b)\S/.test(text);
   if (!primary || (!named && primary === '07' && !subject)) {
     ask('subject', 'What should the viewer see or understand, and what should change on screen?');
   }
   const styles = [primary, companion].filter(Boolean);
   const typeLed = ['02', '04', '09'].includes(primary);
   const aesthetic = unique(text.match(/\b(?:minimal(?:ist)?|modern|soft|pastel|vibrant|warm|cool|muted|bold|clean|premium|tactile|glass|flat|swiss|bauhaus|brutalist|editorial|monochrome|cinematic|playful|expressive|restrained|quiet|calm|luxury|dark|light|retro|grainy|grain|halation|neon|glitch|photoreal(?:istic)?|hand[- ]drawn|isometric|2d|3d)\b/g) ?? []);
-  const palette = unique(text.match(/#[a-f0-9]{6}\b|#[a-f0-9]{3}\b|\b(?:black|white|red|orange|yellow|green|blue|purple|pink|gray|grey|teal|lime|navy|cyan|magenta|gold|cream)\b/g) ?? []);
+  const palette = unique(text.match(color) ?? []);
   const reduced = /\b(?:reduced? motion|low motion|motion sensitive|gentle|accessible motion)\b/.test(words);
   const expressive = /\b(?:playful|bold|expressive|retro|glitch|neon|high energy)\b/.test(words);
   const register = expressive && !reduced ? 'expressive-pop' : 'clean-ui';
   sources.aesthetic = aesthetic.length ? 'explicit' : 'default';
-  if (!aesthetic.length) aesthetic.push(reduced ? 'restrained' : ['01', '03', '06', '07'].includes(primary) ? 'premium morph' : 'clean');
+  if (!aesthetic.length && reduced) aesthetic.push('restrained');
   const motionBudget = reduced || /\b(?:hold|pause|burst hold|reading time)\b/.test(words) ||
     ['05', '10', '14'].includes(primary) ? 'burst-hold' : 'continuous';
 
@@ -133,12 +159,29 @@ export function parseBrief(request) {
     if (!questions.some(q => q.code === code)) questions.push({code, question});
   }
   const context = {ask, notices, sources};
-  const {text, avoid, gifRates} = normalize(request);
+  const {text, avoid, gifRates, copy, fonts, excludedCopy} = normalize(request);
   const canvases = parseCanvas(text, context);
   const vertical = canvases.some(c => c.ratio === '9:16');
-  const intent = route(text, vertical, context);
+  const intent = route(text, vertical, context, copy);
   const timing = parseTime(text, {...intent, vertical}, context);
   const deliverySpec = delivery(text, context, avoid, gifRates);
+  if (fonts.some(name => avoid.includes(name.toLowerCase()))) {
+    ask('font', 'A typeface is both requested and excluded. Which direction should I keep?');
+  }
+  if (intent.palette.some(value => avoid.some(term => colorKey(term) === colorKey(value)))) {
+    ask('palette', 'A color is both requested and excluded. Which instruction applies to this version?');
+  }
+  if (copy.length && (avoid.some(term => ['text', 'typography', 'copy'].includes(term)) ||
+      copy.some(line => excludedCopy.includes(line)))) {
+    ask('copy', 'Should the quoted words appear on screen or should this version be text-free?');
+  }
+  if (copy.some(line => line.trim().split(/\s+/).length / 3.5 > timing.durationSec) && timing.durationSec > 0) {
+    ask('readability', 'The quoted copy needs more reading time. Can I extend the duration or may I shorten the line?');
+  }
+  if (/\b(?:real|actual|verified|latest) (?:sales |revenue |user )?(?:numbers|figures|metrics|stats|statistics|data)\b/.test(text) &&
+      !/\b(?:csv|json|spreadsheet|report|dataset|https?:|(?:supplied|attached|provided) (?:(?:real|actual|verified|latest|sales|revenue|user) )*(?:numbers|figures|metrics|stats|statistics|data)\b)/.test(text)) {
+    ask('evidence', 'Which source gives the figures, units and reporting period?');
+  }
   if (avoid.some(term => term.replace(/\s/g, '') === timing.fps + 'fps')) {
     ask('fps', 'Which final frame rate should replace the excluded rate?');
   }
@@ -165,10 +208,11 @@ export function parseBrief(request) {
     width, height, fps, durationInFrames, styleId,
     brief: {canvas: {width, height}, fps, durationSec: durationInFrames / fps,
       ...(intent.loop && beats ? {loopBeats: beats} : {}),
-      motionBudget: intent.motionBudget, register: intent.register},
+      motionBudget: intent.motionBudget, register: intent.register, sfx: deliverySpec.sfx,
+      ...(deliverySpec.excludeSfx.length ? {excludeSfx: deliverySpec.excludeSfx} : {})},
   }));
   return {status: questions.length ? 'clarify' : 'proposed', canvases, ...timing, ...deliverySpec,
-    ...intent, avoid: unique(avoid), sources, questions, notices, locks};
+    ...intent, copy, fonts, avoid: unique([...avoid, ...excludedCopy]), sources, questions, notices, locks};
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

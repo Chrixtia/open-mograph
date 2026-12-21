@@ -313,7 +313,6 @@ test('scaffold: correct styleId per template, references/, brief lock, word cues
       effectHits: 0,
       deadAirSec: 0,
       staticEnding: false,
-      holdBudget: 0,
     });
     assert.equal(fs.existsSync(path.join(macroDir, 'references', 'SOURCES.md')), true);
     const tokens = JSON.parse(

@@ -1,27 +1,28 @@
 ---
 name: open-mograph-web-canvas
 description: >-
-  Create zero-install, single-file HTML5 Canvas motion graphics with true After
-  Effects C1 splines, analytical springs, locked optical zoom, velocity blur,
-  real-time WebAudio procedural SFX, and 1-click WebM export. Designed for
-  chat-only AIs (ChatGPT Canvas, Claude Artifacts, Gemini, Grok Web, Meta Muse).
+  Use when creating, refining or exporting zero-install HTML Canvas motion graphics, single-file browser animations, WebAudio effects or WebM in chat-only environments.
 license: MIT
 compatibility: Any modern browser (no Node.js, Remotion, or Python installation required)
 ---
 
 # `open-mograph-web-canvas` — Zero-Install Single-HTML Motion Mode
 
+Before scaffolding, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
+
 Produce rich, deterministic 60 fps After Effects motion graphics inside a **single self-contained `.html` file**—zero Node.js, npm, Remotion, or headless Chromium setup required. Ideal for ChatGPT Canvas, Claude Artifacts, Gemini Canvas, Grok Web, and Meta Muse chat environments.
 
 ## Core Single-HTML Laws
-1. **Use Real AE Math (Zero Linear CSS Slides):** Import the compact (`~5.7 KB` gzipped) [`open-mograph-html.min.js`](../../dist/open-mograph-html.min.js) (`https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js`), or inline `AE_EASE` / `evalTrack` / `evalSpringTrack` / `evalCameraRig3D` directly when completely offline.
-2. **Deterministic Frame-Driven Canvas Draw:** Never mutate physics with `dt += elapsed` drift inside `requestAnimationFrame`. Drive every frame cleanly via `createMotionStage({ canvas, width: 1280, height: 720, fps: 60, durationInFrames, sfxCues, renderFrame })` so Play/Pause, timeline scrubbing, and WebM export stay frame-accurate.
-3. **Built-In WebAudio Foley & WebM Export:** Wire `sfxCues` (`whoosh`, `ui_tap`, `chime`, `impact`) plus an interactive scrubber, Mute toggle, and `stage.exportWebM()` download button—see [`playground/index.html`](../../playground/index.html) for the complete reference implementation.
-4. **Apply Full Studio Art Direction:** Keep a `<= 4`-color palette (`#F5F2EB`, `#0A0A0C`, `#FFFFFF`, `#FF3B1D`), contrasting grotesque + italic serif typography, `1-of-1` unique scenes, shallow-DOF blurred background elements behind elevated sharp hero layers, and subtle `computeCanvasBlurFilter(...)` directional motion blur during whip pans.
+1. **Use Real AE Math (Zero Linear CSS Slides):** Import the compact [`open-mograph-html.min.js`](../../dist/open-mograph-html.min.js) (`https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js`), or inline `AE_EASE` / `evalTrack` / `evalSpringTrack` / `evalCameraRig3D` directly when completely offline.
+2. **Draw from the frame number.** Use `createMotionStage({ canvas, width, height, fps, durationInFrames, sfxCues, renderFrame })`. Avoid incremental physics in `requestAnimationFrame`. Browser WebM capture follows a real-time clock and can drop frames on slow devices. For an exact master, step through every frame offline and mux the cue sheet at the same fps.
+3. **Sound.** Spot only justified actions. Set `sfxCues: []` for silence and protect any voice or music. The current runtime supports seeded paper, wood and water contacts with `frame` (start), `gain`, `pitchHz` and `durationSec`. Wire a mute toggle and `stage.exportWebM()`. Unmute by user gesture to include the effects in the capture. Verify the exported streams.
+4. **Type and color.** Choose a licensed face for the real words and script, or use no type. Await `document.fonts.load` and `document.fonts.ready`, measure with `ctx.measureText` and inspect glyphs. Derive ink, field and emphasis from the project, check text contrast in motion and pair color with another cue. Embed the licensed font and runtime in offline deliveries.
 5. **Continuous Transform Morphs (Zero Slide Cuts):** Never slide unrelated screens off/on like a presentation deck. Use `om.evalMorphBox(f, knots)` + `om.lerpHexColor(...)` in Pure 2D Canvas so pills expand directly into notification/message cards, split cleanly `1 → N` into modular tiles, and merge back into Frame `0`.
 6. **Google-Verified Full-Bleed UI & Macro Follow Camera:** Verify real app layouts, SVG icons, and hex colors before drawing UIs. Render apps **full-bleed** edge-to-edge (ban floating boxed mockup cards inside empty pastel margins), track active words/taps/reactions zoomed (`1.4×–2.6×`) via `om.evalFollowCamera2D`, and include crisp overlay assets when matching real apps.
 
-## Minimal Self-Contained Artifact Template
+## Minimal online example
+
+Replace this example’s tokens with the selected direction. For an offline artifact, inline the runtime and assets.
 ```html
 <!doctype html>
 <html lang="en">
@@ -33,7 +34,7 @@ Produce rich, deterministic 60 fps After Effects motion graphics inside a **sing
     om.createMotionStage({
       canvas: document.getElementById('stage'),
       width: 1280, height: 720, fps: 60, durationInFrames: 300,
-      sfxCues: [{ frame: 1, type: 'impact' }, { frame: 75, type: 'whoosh' }],
+      sfxCues: [], // Add only the selected contacts.
       renderFrame: (ctx, f, { width, height }) => {
         const cam = om.evalCameraRig3D(f, [
           { s: 0, e: 80, dx: 90, dy: -20, zoomFactor: 1.08, ez: om.AE_EASE.aeFlowTail },

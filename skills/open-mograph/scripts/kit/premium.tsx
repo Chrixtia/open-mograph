@@ -1,6 +1,8 @@
 import React from 'react';
 import {MorphSequence, type Pose} from './director';
-import type {StoryboardDoc} from './storyboard';
+import {useWaitForFonts} from './fonts';
+import {measureTextWidth} from './typography';
+import {contrastRatio, type StoryboardDoc} from './storyboard';
 type Point = [number, number];
 const list = (n: number) => Array.from({length: n}, (_, i) => i);
 const clip = (x: number) => Math.min(1, Math.max(0, x));
@@ -116,6 +118,12 @@ export function PremiumStage({
     fast = plan.finish === 'expressive';
   const [ink, paper] = doc.palette.core,
     accent = doc.palette.accent;
+  const type = doc.direction?.typography;
+  const font = type ? [type.style ?? 'normal', type.weight, '100px', JSON.stringify(type.family)].join(' ') : '';
+  const specs = React.useMemo(() => font ? [font] : [], [font]);
+  const copy = keys.map(k => k.label).join(' ').trim() || doc.scenes.map(s => s.lyricOrHeadline).join(' ').trim();
+  const ready = useWaitForFonts(specs, {sample: copy, strict: Boolean(type)});
+  if (!ready && type) return null;
   const end = clip(((frame - keys[keys.length - 1].frame) / doc.fps) * 3);
   const id = 'portal' + plan.sharedElement.replace(/[^a-z0-9]/gi, '');
   const speed = p.speed,
@@ -136,12 +144,21 @@ export function PremiumStage({
   function face(k: Pose) {
     const custom = renderFace?.(k, p, frame);
     if (custom !== undefined) return custom;
+    if (k.label && type !== null) {
+      const tracking = type?.trackingEm ?? 0;
+      const em = measureTextWidth(k.label, font || '700 100px "Inter Variable"') / 100 +
+        Math.max(0, Array.from(k.label).length - 1) * tracking;
+      const size = Math.min(h * 0.66, w * 0.84 / Math.max(1, em));
+      return <text textAnchor="middle" y={size * 0.35} fontSize={size}
+        letterSpacing={tracking + 'em'}
+        fill={contrastRatio(k.fill, paper) > contrastRatio(k.fill, ink) ? paper : ink}>{k.label}</text>;
+    }
     const s = k.state,
       age = Math.max(0, (frame - k.frame) / doc.fps);
     if (s === 'cursor') return null;
     if (s === 'plus')
       return <path d="M-42 0H42M0 -42V42" stroke={accent} strokeWidth="14" strokeLinecap="round" />;
-    if (s === 'Orbit' || s === 'Search')
+    if (!doc.direction && (s === 'Orbit' || s === 'Search'))
       return (
         <g>
           <circle cx="-304" cy="-6" r="21" stroke={ink} strokeWidth="7" fill="none" />
@@ -178,7 +195,7 @@ export function PremiumStage({
         <g>
           <circle cx="-232" r="106" fill={accent} />
           <path d="M-256 -46l72 46-72 46Z" fill={ink} />
-          {label('Orbit', 70, -25, paper, -10)}
+          {!doc.direction && label('Orbit', 70, -25, paper, -10)}
           <rect x="-90" y="55" width="390" height="8" rx="4" fill="#575954" />
           <circle cx={-90 + 390 * clip(age * 1.65)} cy="59" r="13" fill={accent} />
         </g>
@@ -269,7 +286,7 @@ export function PremiumStage({
           ))}
         </g>
       );
-    if (['GO', 'MOVE', 'FASTER'].includes(s))
+    if (!doc.direction && ['GO', 'MOVE', 'FASTER'].includes(s))
       return (
         <g fill={ink}>
           <KineticTypeMorph
@@ -279,7 +296,7 @@ export function PremiumStage({
           />
         </g>
       );
-    if (s === 'Velocity' || s === 'Orbit.')
+    if (!doc.direction && (s === 'Velocity' || s === 'Orbit.'))
       return label(s, s === 'Velocity' ? 156 : 178, 0, fast ? paper : accent);
     return null;
   }
@@ -287,7 +304,7 @@ export function PremiumStage({
   const shape = (q: PremiumGeometry) => (
     <rect x={-q.w / 2} y={-q.h / 2} width={q.w} height={q.h} rx={q.r} fill={q.fill} />
   );
-  const same = a.state === b.state;
+  const same = a.state === b.state && a.label === b.label;
   const reveal = same ? null : revealPath(p);
   return (
     <svg
@@ -295,7 +312,10 @@ export function PremiumStage({
       width={doc.width}
       height={doc.height}
       viewBox={[-doc.width / 2, -doc.height / 2, doc.width, doc.height].join(' ')}
-      fontFamily="Inter Variable, sans-serif"
+      fontFamily={type === null ? undefined : type?.family ?? 'Inter Variable, sans-serif'}
+      fontWeight={type?.weight}
+      fontStyle={type?.style}
+      letterSpacing={type ? (type.trackingEm ?? 0) + 'em' : undefined}
     >
       <defs>
         <MaskPortal id={id} w={w} h={h} r={r} />
@@ -341,7 +361,7 @@ export function PremiumStage({
           y={-doc.height / 2}
           width={doc.width}
           height={doc.height}
-          fill={fast ? accent : metal ? '#dcdad5' : paper}
+          fill={doc.direction ? paper : fast ? accent : metal ? '#dcdad5' : paper}
         />
       )}
       <g transform={TransitionCamera(fast ? -44 : 0, fast ? -60 : 0, fast ? zoom * 0.93 : zoom)}>
@@ -431,7 +451,7 @@ export function PremiumStage({
             )}
           </SharedElement>
         </g>
-        {metal && (
+        {metal && !doc.direction && (
           <g opacity={end} transform={'translate(0 ' + (1 - end) * 35 + ')'}>
             {label('PULSE', 138, 326)}
             {label('Studio 01', 36, 432)}
