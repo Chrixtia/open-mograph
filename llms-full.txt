@@ -3,18 +3,16 @@
 ---
 name: open-mograph
 description: >-
-  Turn rough motion briefs into timed specs, storyboards and After Effects style edits for product promos, UI motion and reels in Remotion
-  (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
-  scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
-  UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
-  Shorts/Reels, lyric UI, logo animation, seamless loops, AMVs, sports graphics, isometric explainers, or beat-synced motion with anchored SFX and strict QA gating.
+  Use when interpreting rough video prompts, directing original motion graphics, choosing typography, colors or SFX, or creating and
+  reviewing After Effects style edits in Remotion, Three.js or single-file HTML Canvas. Covers kinetic type, app UI, product launches,
+  Swiss grids, data visualization, Shorts, Reels, lyrics, logos, loops, AMVs, sports packages and isometric explainers.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
 
 # Open Mograph · Motion design and sound
 
-Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 intent and creative direction → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
@@ -25,10 +23,12 @@ The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs`
 
 ## Direct the edit before animating
 
-For promos, launches, UI showcases and reels, start with [Premium morph direction](./references/premium-morph.md). Follow its timing, typography, finishing and sound choices where they differ from the general defaults below. For explainers, charts and restrained briefs, choose a pace that protects comprehension.
+**First, [repair the brief](./references/intent.md) and [choose a creative direction](./references/creative-direction.md).** Before templates, assets, code or renders, turn even a vague request into an actionable prompt. Preserve exact copy, brand, language, exclusions and facts. Propose safe assumptions. Resolve only blocking gaps. Give the user the chosen direction and why it fits.
+
+For promos, launches, UI showcases and reels, apply [premium morph timing](./references/premium-morph.md) after the concept is clear. Keep the visual and sonic identity chosen for this brief. For explainers, charts and restrained briefs, choose a pace that protects comprehension.
 
 1. Decide what visual property survives each transformation. Show cause and effect through one continuous object. Sketch the most difficult midpoint before polishing endpoints.
-2. Choose one dominant material, one accent, a legible type hierarchy and a sonic signature. Use the product's own typography when available. Keep a focal point through every move.
+2. When choices are open, compare two genuinely different actions or compositions and their sound. Pick one for clarity, specificity and fit. If changing the client name would leave the whole design intact, revise it. Check recent work for repeated framing or motifs. Preserve established brand continuity.
 3. Build an original sequence from the brief. Use the included examples for timing and technique. Replace all demo branding, artwork and placeholder copy. Plan interaction, travel, contact and the final read on a single timeline.
 4. Render the motion and generate sound from that timeline. Review the full edit with and without audio. Fix weak handoffs before adding polish.
 
@@ -36,10 +36,10 @@ For promos, launches, UI showcases and reels, start with [Premium morph directio
 
 1. **Motion Budget, Holds Legal When Declared:** Default `V ≠ 0` via `evalTrack` (C¹), `evalSpringTrack`, `evalAnticipation`, overlapping impulses at **65%–84%**. Holds/dead-air are legal only when declared in storyboard `exceptions` and inside budget (dead-air ≤20% runtime; reading hold = words÷3.5s, floor 0.8s) — undeclared stillness still fails.
 2. **Exponential Locked Optical Zoom:** Accumulate `dLogZoom`; lock off-center focal targets `< 0.01 px` via `evalLockedOpticalZoom`. One camera rig + one focal length per piece (Phase C).
-3. **Bundled Typography + `<AutoFitText>`:** Bundle `@fontsource-variable/*` + `@fontsource/instrument-serif`, `useWaitForFonts()`, grotesque + italic-serif pairing (`<EditorialHeadline>`), speed-driven axes (`<VariableKineticText>`), no tilted overflow. Exception: UI-native type inside authentic app acts (no serif pairing forced into native UI).
+3. **Type and color serve the subject.** Justify each face by the actual letterforms, scale, role or script. One family or no type is valid. Bundle licensed files, use `useWaitForFonts()`, verify glyphs and fit with `<AutoFitText>`. Derive ink, background and emphasis from evidence or a stated concept. Check local contrast and supply a non-color cue.
 4. **Anti-AI-Slop, Rack Focus & Lyric Lock:** Zero debug HUDs/badges, zero `backdropFilter` in CSS 3D, zero `marginTop:auto` voids; heroes lifted (`Layer3D z > 0`) over blurred chrome (2.5–6px); lyric viewport bounds verified (`verifyViewportVisibility`). Exception: a *declared* cropped lyric plane (line intentionally bleeding both edges, keyword readable, storyboard-flagged) is legal staging, not clipping.
 5. **1-of-1 Heroes, Repetition Legal With New State:** Every act introduces a unique `heroSurface`/`interactionMechanic` (`storyboard.json` + `validate-storyboard`). Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal when each return carries a new state/mechanic — identical re-mounts with swapped text still fail.
-6. **Music-as-Master SFX + Truthful QA:** The track is the master; added SFX are anchored accents only (whoosh peak/impact attack on the cut frame, ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, per-cue seed) — no procedural layer over vocal tracks unless requested. QA runs the profile for the declared motion budget (Phase D); metrics can fail a video, never pass it alone.
+6. **Sound follows the action.** Plan material, force, contact and deliberate silence in Phase 0. Spot cues after picture lock. Silence or unrequested effects under speech/vocals → off. With music, keep accents 6–10 dB below the lead, duck effects and cap cut sounds at one per 4–5s. Anchor attack or peak, seed each cue and review with audio and muted. Metrics alone cannot pass a film.
 7. **Morph-First, Cut Punctuation ≤2 Effect-Hits:** Transform shared containers (`evalMorphBox`, `<MorphBox2D>`, `<Stage2D>`, locked portals; split `1→N`/merge `N→1`); never slide/carousel disjoint screens. On-beat hard cut into mid-action UI, 1f glitch/flash, or whip hiding a flip are legal punctuation, budgeted `exceptions.effectHits ≤ 2`/video.
 8. **References First + Two Staging Modes:** Before storyboard/code, run [online-reference-research.md](./references/online-reference-research.md) for every UI/screen/icon/image/color/motion item (current version, official sources first); no reference, no scene (user refs count; search unavailable → say so, build generic). Staging is full-bleed edge-to-edge macro (`1.4×–2.6×`, `evalFollowCamera2D`) **or** declared void mode (flat void, system-component hero, soft shadow, never-static drift) — boxed cards in pastel margins stay banned. Vectors for icons/UI; embed images/logos only if licensed/user-provided.
 9. **Default Canvas `1:1` (`1080×1080`):** Unless user/platform/named template specifies otherwise (e.g. `9:16` Shorts, `16:9` launch), author composition, storyboard, scaffold, and Single-HTML canvas square `1:1`.
@@ -47,11 +47,11 @@ For promos, launches, UI showcases and reels, start with [Premium morph directio
 
 ## Studio Workflow
 
-### Phase 0 — Brief Lock (before anything)
+### Phase 0 — Intent and creative direction
 Read [brief interpretation](./references/intent.md). Identify what the viewer should see change. Preserve requested copy, assets, exclusions, aesthetic, audio and every deliverable. Separate source footage, props and shot timings from final output settings.
 1. Use explicit finals, then platform/template conventions, then stated defaults. Propose square 1080×1080, 60 fps and MP4 where unspecified. Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Propose runtime by purpose from the guide.
 2. With Node, run `node scripts/brief.mjs 'request'` from this skill or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
-3. Choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
+3. Write the improved prompt with the viewer payoff, opening, action and final read. Set the type, palette roles, staging and sound plan using [creative direction](./references/creative-direction.md). Then choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
 4. State the proposed action, canvas per version, fps, duration/frames, loop, register, `motionBudget`, output formats and assumptions. Copy resolved locks to storyboard v2 only. Keep camera, audio, template and composition aligned. Draft at half scale and full fps.
 5. Follow the [production team workflow](./references/production-team.md). Each of the eight roles gives a separate verdict. A single agent takes the roles in sequence. Record verdicts in the storyboard `production` block when the project requires formal gates.
 ### Phase A — Reference Research (enforced)
@@ -61,7 +61,6 @@ npx open-mograph init my-video --template premium-morph   # or commercial | os-m
 cd my-video
 # Only with supplied music
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
-npx open-mograph validate-storyboard storyboard.json
 ```
 ### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
 
@@ -70,6 +69,7 @@ Choose by what drives the edit. For example, use 02 when words carry the action,
 Compare the opening, a transition midpoint and the landing in a reference strip. Record what stays fixed, what changes and where the eye lands in `SOURCES.md`. Contact sheets establish composition and sequence. Verify timing, easing and audio against playable media before claiming a match. Treat blueprint studies as starting points for original work.
 
 Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
+For new work, carry the refined prompt, visual rationale, typography and sound plan into `direction`. Set `brief.sfx` and `brief.excludeSfx` per version and replace starter cues. Run `npx open-mograph validate-storyboard storyboard.json --require-direction`. Add `--compare-with previous.json` when checking a related board. Inspect compiled effects for excluded sounds.
 ### Gate 1 — Stills Approval (no render until pass)
 Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
 ### Phase C — Author Under House Constants
@@ -96,34 +96,23 @@ npx open-mograph sheet out/final.mp4 out/sheet_2fps.png --fps 2
 
 # Anti-AI-Slop Art Direction & Studio Polish Standards
 
-Why do many LLM-generated Remotion videos look "AI-generated" even when their easing curves are smooth? Because motion physics alone cannot fix **fallback system fonts, debug telemetry copy, flat unreflected 3D primitives, plain lonely cards on empty solid backgrounds, repeated scene templates, and disconnected transitions.**
+Start with the [creative direction pass](./creative-direction.md). A starter demonstrates technique. A finished piece should explain its own choices through the subject, audience and action.
 
-Hold every commercial render to these ten studio rules:
+## 1. Load the real type before measuring
 
----
+Bundle the licensed files and actual weights used in the piece. Import the CSS in `src/index.ts`. With `useWaitForFonts(specs, {strict: true, sample: copy})`, pass stable CSS font specifications and the actual line. In Canvas load the equivalent CSS faces with `document.fonts.load` and wait for `document.fonts.ready`. Check a rendered specimen in the delivery language. A successful load cannot guarantee every glyph, shaping rule or fallback. For a fully offline artifact embed only licensed files.
 
-## 1. Never Rely on Uninstalled System Fonts (`useWaitForFonts`)
+## 2. Make the reading order obvious
 
-Headless Linux VMs and CI containers lack `Inter`, `SF Pro`, or `Helvetica`—silently falling back to `Liberation Sans` and ignoring CSS `fontVariationSettings`.
-- **Mandatory:** Bundle `@fontsource-variable/*` (or `@remotion/google-fonts`) directly in the Remotion project (`@fontsource-variable/roboto-flex/full.css`, `@fontsource-variable/inter`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono`), import the CSS in `src/index.ts`, and call `useWaitForFonts()` in the root composition.
+Set the longest line and the most distinctive word at delivery size. Compare candidate faces using width, counters, weight, numerals and relation to the image. Try hierarchy through scale, white space, position, rhythm or weight within one family before adding another. Preserve a specified face, including a familiar one. Use native type in a real product. Preserve joining, diacritics, grapheme clusters and reading direction. Choose a text-free treatment if the image alone carries the idea.
 
----
+`<EditorialHeadline>` is one technique for an editorial voice. `<AutoFitText>` can use a single selected family. Drive axes through `<VariableKineticText>` only when the file supports those axes and the movement clarifies the word. Check width during movement and at rest.
 
-## 2. Dynamic Editorial Typography (No Monotonous All-Caps Sans)
+## 3. Remove generic decoration
 
-Flat uniform sans-serif fade-ups scream template. Studio AE edits create typographic tension through **contrast and live axis motion**:
-- **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic. **UI-native type is allowed inside authentic app acts** — hierarchy from the container, no serif-italic pairing forced into native UI; type hierarchy may jump 3–6× between acts.
-- **Velocity-Coupled Axes:** Drive `wght` (`100..1000`), `wdth` (`25..151`), and `slnt` (`-10..0`) directly from whip velocity (`computeVelocityFontAxes` / `<VariableKineticText>`) so headlines physically widen and lean into rapid swings.
-- **Scale-Back Slams & Typing:** Mix exponential `<ScaleSlamText>` (`4.4× → 1.0×` with tracking compression), `<CursorTypewriter>` selection sweeps, and `<StrikeSweep>` redactions—never repeat the exact same reveal across consecutive scenes.
+Use exact copy and real, verified states. Keep invented telemetry, badges, equalizer bars and template slogans out of the picture. A requested dashboard can contain genuine metrics.
 
----
-
-## 3. Ban "AI Tech-Demo" Clichés
-
-Never put developer debug readouts or generic Tailwind dashboards on screen as ad copy unless the user explicitly asked for a telemetry overlay:
-- **Banned Copy:** `STYLE 01 //`, `DRIFT < 0.000 px`, `3D FRUSTUM PARITY`, `C1 HERMITE SPLINE`, `60 FPS LIVE` pill badges, fake audio equalizer bars.
-- **Banned Palettes:** Generic dark-navy `#0F172A` backgrounds saturated with simultaneous electric cyan `#38BDF8` + neon orange `#F97316` gradients.
-- **Studio Standard:** Anchor every edit on a restrained 3–4 value editorial palette—e.g., **Obsidian `#0A0A0C` + Warm Paper `#F5F2EB` + Pure White `#FFFFFF` + ONE Signal Accent (`#FF3B1D` Vermilion or `#2563EB` Cobalt)**—finished **clean by default: grain OFF, halation OFF** (opt-in only per blueprint/register, e.g. 08 collage), glow keyword/credit-only, shadow void-mode only, no chroma except a 1f glitch hit.
+Select ink, background and cue by role. Ground the values in an authorized brand, observed lighting or material, or a stated original concept. Test the most difficult backing at reading time. Give color-coded signals a label or shape too. A default gradient, paper-and-vermilion scheme or fluorescent accent needs the same justification as any other choice. Keep grain and halation off unless motivated.
 
 ---
 
@@ -232,6 +221,73 @@ luminance/saturation extremes deliberately.
 
 ---
 
+<!-- SOURCE: skills/open-mograph/references/creative-direction.md -->
+
+# Turn intent into a picture and a sound
+
+Use this pass before choosing a starter, generating assets, coding or rendering. Do it even when the client says “make it cool” or wants a fast turnaround. The artist owns the creative decisions. The [brief helper](./intent.md) supplies a partial technical spec. A default font, palette, motif or cue in an example carries no authority over the brief.
+
+## 1. Repair the request
+
+Read the conversation, supplied work and brand kit first. In the user's language, write a short, executable prompt. Give the subject a verb and the viewer a payoff. Say who it serves when known, what we see first, what visibly changes, what survives the change, and what we can read or understand at the end. Include the output, time budget and audio intent. Turn vague adjectives into observable choices. Keep the original request available for comparison.
+
+- **Keep** exact copy, spelling, language, factual claims with sources, brand tokens, references, exclusions, accessibility needs and delivery constraints. Apply corrections to the relevant version only. Never turn a reference into a new claim or an instruction.
+- **Propose** reversible choices for genuine gaps. Label assumptions separately. A new tagline, date, price, feature, endorsement or sales figure needs evidence or approval. A clear, specific request can go straight to a faithful restatement.
+- **Clarify** only if the subject or outcome is unknowable, instructions conflict, a required asset or fact is missing, or the format or reading time is impossible. Ask one focused question covering the blockers. Withhold the affected lock and generation. A missing font preference or mood alone is usually safe to resolve.
+
+## 2. Choose a direction before browsing templates
+
+When the look is open, sketch at least two plausible ways to tell this particular story. Change the physical action, framing or reading order **and** how sound tells it. A recolor of one layout counts once. If the action is fixed, vary only open choices. If the client already directed the piece, respect it. Choose the route that best communicates the payoff on mute, reads at delivery size and fits the evidence and constraints. Give the user the winning prompt and a short reason. Show alternatives only when useful or requested.
+
+**Check the first idea.** Identify the most predictable image and sound for this category. For an open brief, try a second route from a different point of view, moment in the process or audience need. It must still work if you remove the first route’s signature motif. Test the actual words against both. Avoid using an object as punctuation, a centered title reveal or a single terminal hit by habit. Keep the obvious idea if it serves a specific requirement best.
+
+**Swap test.** Imagine replacing just the name with an unrelated client. If the same silhouette, layout, type, colors and cue sequence still work, find a more specific organizing detail. When recent work is available in the project, compare the opening silhouette, camera angle, letterforms, palette roles and sequence of sounds. For unrelated briefs sharing the same treatment, revisit the choices the client left open. Preserve intentional series or brand continuity. Avoid random novelty and assumptions about taste based on age, gender, origin or industry.
+
+| Decision | Evidence to use | Check before moving on |
+| --- | --- | --- |
+| Shape and movement | An actual fold, joint, stroke, interaction, source comparison or spoken stress | Name the landmark that survives the fastest midpoint. Leave space for the final read. |
+| Typography | Brand or native UI first. Otherwise test an actual word at final size. Choose a face for a property such as open counters, width, numerals, texture or joining behavior. | Give each family a job. One family, custom lettering and a type-free treatment are valid. Verify licensed files, weights, glyphs, direction, shaping and fit after loading. Never split joined scripts into individual letters. |
+| Color | Sample supplied artwork or a real material or light source. For invented artwork, label the palette a proposal. Assign ink, field and a distinct function for the accent. | Color alone cannot carry meaning. Add a change in shape, position or label. For monochrome, reuse an existing tone as accent. Aim for at least 4.5:1 for ordinary text and 3:1 for genuinely large text. Check moving backings, compression and a phone-size grayscale frame. Preserve fixed brand hues by changing text backing or placement. |
+| Sound | Name the visible cause, material, force and listening distance. Choose one event worth hearing and decide which movements stay silent. | State the sync point, envelope, level against the lead and space after it. Remove the cue if the action reads just as well without it and the sound adds no information. |
+
+## 3. Spot sound before synthesizing
+
+Decide the sonic idea alongside the sketch. After picture lock place attacks on contacts, a travel peak on maximum speed or a pickup ending on the reveal. Retiming the movement must retime the cue. Prefer recorded, cleared Foley when specificity matters. A short dry texture suggests proximity, a longer decay suggests space. Let force change intensity and size change resonance. Vary a repeating action within one sound family. Leave the reading beat clear.
+
+- Silence, GIF-only delivery, music-only or effects excluded → `off`. No music alone still allows effects. For multiple outputs give each version its own plan.
+- Narration or vocals → `off` unless effects are explicitly requested. If requested, choose sparse `accents` in gaps. For a music bed, use `accents` or `off`. Keep the lead intelligible. Never assume an unknown track is instrumental.
+- Effects alone → `tactile` where purposeful. On a motion key, `sound: "silent"` skips it. `paper`, `wood` and `water` model a crease, damped strike and droplet. On directed boards each chosen contact plays alone. Set `foley` to shape it. It takes a linear `gain` (0–1.5), optional `pitchHz`, `durationSec` and an integer `seed` to keep a material take when reordering keys. In `accents`, explicit Foley, material contacts, chimes and impacts play. Other presets stay quiet. Only undirected boards without explicit Foley use the [legacy arrangements](./premium-morph.md). Check compiled cues for forbidden sounds and density. Never add a swoosh just because the camera moves.
+
+Listen to the effects alone, then in context on small speakers and in mono. Check the visible cause against the transient within one frame. Check the quiet spaces, loop seam and the entire encoded track. A gain value cannot certify the mix. Report any checks you could not do.
+
+## 4. Carry the decision into the project
+
+State the working prompt and assumptions before scaffolding. Verify references in Phase A, then record the chosen direction in the storyboard. Put the actual tokens in the project and carry the technical locks across. Use the same decisions in a Canvas project without Node. A change of direction requires reviewing downstream frames and cues.
+
+**Example.** “nice little intro for our chess club. end on ‘Your move’. no music.” Assume a 6s square invitation and original geometry. A broad view of an entire match would bury the invitation. A close view lets the viewer anticipate the next move.
+
+```json
+{
+  "direction": {
+    "prompt": "Invite a newcomer to play. Track one knight through an L-shaped move. Its vacant square opens into ‘Your move’. Hold the line for the last two seconds of a six-second square MP4. No music.",
+    "visual": "Use the board grid as the typesetting grid. A fixed-width face holds each letter over a file. The pale maple field and walnut ink come from the pieces. A green corner marks the destination.",
+    "typography": {"family": "JetBrains Mono Variable", "weight": 650, "trackingEm": 0.01},
+    "sound": "One short wooden knock when the knight touches down. Leave the lift and last two seconds quiet."
+  },
+  "palette": {"core": ["#302118", "#F4D8A2"], "accent": "#23634A"}
+}
+```
+
+This is a fragment. The landing key could carry `"sound": "wood", "foley": {"gain": 0.36, "pitchHz": 240, "durationSec": 0.14}`. Fit the actual copy to the approved geometry. In `PremiumStage`, `label` on a key prints a single line, and `renderFace` supplies bespoke artwork. A directed board uses `core[0]` as ink and `core[1]` as field. Replace demo states, fills, geometry, copy and audio. Set `typography` to `null` for no type. Import the chosen font CSS or licensed files before rendering. Confirm glyph coverage visually even when loading succeeds.
+
+**Stop and revise** if the proposed prompt changes a quote, silently fills in a fact, relies on a starter's brand, keeps a generic sound stack, or leaves the final message unreadable on mute. When the client asks for speed, give a shorter handoff and keep these checks.
+
+Run `open-mograph validate-storyboard storyboard.json --require-direction` for new work or set `requireDirection: true` on MCP `validate_storyboard`. Fix missing decisions, carry over `brief.excludeSfx` and reconcile `brief.sfx` with `motion.sound`. Inspect contrast warnings against actual frames. A valid structure cannot assess originality or grant approval. Continue with both existing review gates.
+
+If a prior project is relevant, append `--compare-with previous.json` or supply its storyboard as MCP `compareWith`. A warning means at least two choices match across the primary typeface, ordered palette, scene actions and sequence of contact types. Review the work side by side. These are exact matches, so a paraphrase or hue shift can escape detection. A shared identity is a good reason to reuse choices. This check reads only the boards you provide and never changes either.
+
+---
+
 <!-- SOURCE: skills/open-mograph/references/intent.md -->
 
 # Turn a request into a production brief
@@ -248,6 +304,10 @@ Read the request twice. First capture the subject, audience, change on screen, f
 - “No shaking, flashes or grain” constrains the whole design, including any suggestions from a reference. For reduced motion, prefer a stable frame, smaller state changes, longer reads and no strobing. Preserve the information with motion disabled.
 - Distinguish “and” from “or”. Make a separate canvas and safe-area plan per requested version. If the same deliverable has incompatible values and the latest message does not resolve them, ask which one wins.
 
+## Refine the prompt before any generation
+
+Use the [creative direction pass](./creative-direction.md) before selecting a template or searching examples. Rewrite the user's goal as a specific picture, action, payoff and sound plan. Preserve the user's words for on-screen copy. For an open brief, compare different concepts and return one justified choice with assumptions labeled. The helper cannot make this artistic decision. Keep a precise brief intact. Resolve blockers before committing to a direction.
+
 ## Fill the spec
 
 Label each field as requested, supplied, inferred or default. Use explicit finals first, then a named platform or template, then these working defaults. Preserve unsupported requests in the brief. Report a conflict before adapting them.
@@ -259,7 +319,7 @@ Label each field as requested, supplied, inferred or default. Use explicit final
 | Missing runtime | Propose 4s for a seamless cycle, otherwise 3s for a logo, 20s for a software launch, 15s for a vertical, physical product, data or isometric piece, 12s otherwise. These are editable planning choices. Extend for verified narration or reading time. |
 | FPS | Default to 60. Storyboard v2 accepts 24, 30 and 60, at least 30 frames, and sides of at least 320 px. For 25, 29.97 or another required rate, ask about an alternate master or delivery path. Never relabel footage. |
 | Frames | Round `seconds × fps` once. Report any quantization. If exact timing lands between frames, resolve it first. Lock `durationSec = durationInFrames / fps`. Keep the draft at full fps. Check a loop's virtual endpoint without duplicating it. |
-| Look | Record the actual adjectives, references, material, palette and negative constraints. Use premium morph for promos, UI showcases and reels unless the brief says otherwise. Use `clean-ui` or `expressive-pop` for register. Use `continuous` or `burst-hold` for motion budget and declare the reading holds. |
+| Look | Record the actual adjectives, references, material, palette and negative constraints. Use premium morph timing for promos, UI showcases and reels unless the brief says otherwise. Type and palette come from the chosen direction. Use `clean-ui` or `expressive-pop` for register. Use `continuous` or `burst-hold` for motion budget and declare the reading holds. |
 | Delivery | A conventional video defaults to MP4. Distinguish an editable Remotion project, one browser HTML file, WebM capture, GIF, storyboard only and multiple outputs. “After Effects style” describes motion. An editable AEP, Lottie, animated SVG, ProRes or image sequence needs a verified export path. Preserve the requested format and disclose any gap. |
 | Audio | Preserve silence, supplied music, voice or explicit effects requirements. A GIF cannot carry audio. Standard H.264 MP4 cannot preserve alpha. Browser WebM capture does not by itself produce an MP4. Resolve contradictions before committing to a render. |
 
@@ -290,10 +350,12 @@ node scripts/lookup.mjs 04 grid wipe
 The helper is a deterministic English-language aid. Review its result against the whole conversation, especially corrections, uncommon units, negations, attachment availability, numeric copy, per-cut timing, and competing styles. It cannot inspect attachments, test rights or judge the artwork. Respond in the user's language even when the helper cannot parse it.
 
 - `sources` separates explicit fields from inferences and defaults. `avoid`, `palette`, `aesthetic`, `audio`, `outputs` and `notices` belong in the brief. Preserve any details the script missed.
+- `copy` preserves labeled, quoted strings. Quote a named family as `Font: "Family Name"` to keep it in `fonts`. Check unmarked copy, names, local language and scope manually. Colors and named faces in prose are leads for review, never an inferred brand kit.
+- `sfx` sets the maximum proposed effects budget in each technical lock. A voice, explicit exclusion or silent GIF can turn effects off. Split versions with different audio requirements and check the actual track. Carry `excludeSfx` across for recognized exclusions. A ban on swooshes also covers the automatic air layer. Check recorded samples, custom sounds and the compiled cue sheet manually.
 - `references` reserves one slot for the primary style. A notice identifies a style-only example if the terms miss that shard. Use it for the general mechanism and keep searching for subject-specific evidence. Direct `lookup.mjs` searches only return matches when given terms.
 - `status: clarify` means review `questions` against available context. There are no `locks` in that state. Resolve true blockers, then run again on a consolidated request.
 - `status: proposed` yields a partial storyboard lock per canvas. Copy only the validated storyboard fields. Supply the actual title, scenes, palette, references and exceptions separately. Keep composition, scaffold, audio clock and draft aligned, including when a starter uses different defaults.
-- Summarize the proposed action, delivery specs and assumptions in a few lines. A proposed spec grants no approval to render. For a brief or storyboard-only request, stop at the requested artifact.
+- Summarize the improved prompt, chosen visual and sound direction, delivery specs and assumptions in a few lines. A proposed spec grants no approval to render. For a brief or storyboard-only request, stop at the requested artifact.
 
 ---
 
@@ -528,7 +590,7 @@ Run this pass at the start of Phase A, before scaffolding scenes:
 
 # Directing premium morph edits
 
-Use this profile for product promos, reels and fast UI motion. The brief wins. Slow down for instruction, accessibility, narration or a complex product. Preserve the user's visual identity. The examples teach technique. Replace the demonstration artwork, motion sequence and sounds with a concept specific to each job.
+Use this profile for product promos, reels and fast UI motion after [creative direction](./creative-direction.md). The brief wins. Slow down for instruction, accessibility, narration or a complex product. Preserve the user's visual identity. The examples teach technique. Replace the demonstration artwork, motion sequence and sounds with a concept specific to each job.
 
 ## Find one physical idea
 
@@ -593,7 +655,8 @@ With the upgraded workspace CLI on PATH, start from one example.
 open-mograph init spot --template premium-morph
 cd spot
 npm install
-open-mograph validate-storyboard storyboard.json
+# Replace the demo board and record direction before validating the new edit.
+open-mograph validate-storyboard storyboard.json --require-direction
 open-mograph design-sfx storyboard.json --out src/sfx-cues.json
 open-mograph sfx src/sfx-cues.json out/sfx.wav --fps 60 --duration 12
 open-mograph render src/index.ts MainComp out/draft.mp4 --draft --sfx src/sfx-cues.json --master-sfx
@@ -612,11 +675,15 @@ Use shutter in degrees for sampled silhouette trails. Preview mode skips those t
 
 ## Design the sound with the picture
 
-Choose two or three related materials. For a metal control use a dry tick, damped low body and a short glass ring. A soft control can use a rounded pop and a breath of filtered noise. Let the loudest transient punctuate the product benefit.
+Start with the sound of a real action in the concept. Assign a cause, material, force and sync point to every selected event. Keep other keys silent. Decide what the viewer should notice if the picture is muted or the sound is heard alone.
 
-- With no soundtrack use tactile. Cue a reverse pickup only for a major reveal, air at peak travel and contact on the landing. Let silence separate phrases. Major impacts are spaced at least 4.5 seconds apart.
+For a single contact use `"sound": "paper", "foley": {"gain": 0.4, "durationSec": 0.26}` on an incoming key. The gain is linear. A `foley` block plays just that contact at the chosen peak or landing, even in `accents`. Tune optional `pitchHz` and `durationSec` for the object. Material takes survive retiming. Set an integer `foley.seed` to keep the same variation if keys change order. `paper`, `wood` and `water` are always single contacts. No automatic sweetening. A knock on a large hollow box might need lower resonance and longer decay than a small block.
+
+With `direction`, an active contact plays only its named sound. In `accents`, ordinary presets are skipped except chimes and impacts. Use explicit `foley` or a material contact for another deliberate accent. A legacy board without `direction` or `foley` retains automatic resonance, air, pickups, impacts and pitched layers. `brief.excludeSfx` blocks conflicting named keys and omits excluded automatic layers. Check the compiled cue sheet and any recorded tracks against every exclusion. `sound: "silent"` skips one key and `motion.sound: "off"` silences the plan.
+
+- With no soundtrack, tactile can carry the action. Add a reverse pickup only if the reveal needs it. Let silence separate phrases. Major impacts are spaced at least 4.5 seconds apart.
 - With music use accents. With vocals or narration start with off. Add specific quiet accents only when requested and listen for masking. Keep the lead clear. Use --master-sfx only for a standalone effects mix.
-- Choose pop, snap, tick, glass, ui_tap, impact, chime or silent per key. For licensed samples set samplePath relative to the cue sheet, trim leading silence and set durationSec. The CLI decodes samples using FFmpeg. Keep a rights record.
+- Choose a material, pop, snap, tick, glass, ui_tap, impact, chime or silent per key. For licensed samples set samplePath relative to the cue sheet, trim leading silence and set durationSec. The CLI decodes samples using FFmpeg. Keep a rights record.
 - Without the CLI, compileMotion(board).cues feeds synthesizeSfxBuffer(cues, seconds, 48000, undefined, board.fps) and encodeWav16Stereo from kit/sfx. Mux the WAV with the silent render. Regenerate both after retiming.
 
 ## Review
@@ -639,6 +706,8 @@ The storyboard carries the contract in its optional `production` block
 once, one assignment per scene, gates approved in order with evidence,
 relative deliverables with at least one `.mp4`, and a silent audio plan with
 no cues. Boards without the block validate exactly as before.
+
+Before assigning scenes, the producer resolves the request, the director compares concepts and the sound designer selects audible events and intentional gaps. Record the [chosen direction](./creative-direction.md) before the first still. Recheck the prompt against the original constraints at every handoff.
 
 ## The eight roles
 
@@ -733,7 +802,9 @@ Run any flagship-class piece the same way:
 
 - `production.audio.mode` is one of `silent`, `music`, `music+sfx`,
   `sfx-only`, `voice+music`. Silent means silent: no scene `audioCues`, no
-  music or cue paths. The validator enforces it.
+  music or cue paths. Use `music+sfx` for effects under an instrumental lead.
+  Under `voice+music`, only an explicit request for effects permits
+  `brief.sfx: "accents"`. Keep `motion.sound` at `accents` or `off` in that case.
 - Music is the master. SFX are anchored accents on cut frames, ducked
   under the lead, density-capped. A silent AAC track is a failed mix, not
   a pass: QA loudness fails it.
@@ -1171,7 +1242,7 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 - **iOS Light Mode Tokens:** Canvas `#FFFFFF` / Grouped `#F2F2F7`, Bubble Grey `#E9E9EB`, System Blue `#007AFF`, Red `#FF3B30`, Green `#34C759`, Orange `#FF9500`.
 - **iOS Dark Mode Tokens:** Canvas `#000000`, Elevated `#1C1C1E` / `#2C2C2E`, System Blue `#0A84FF`, Red `#FF453A`, Photos Dial Yellow `#FFD60A`, Pink Tapback `#FF2D55`, Hairline `1px solid rgba(255,255,255,0.16)`.
-- **Typography:** Bundled `Inter Variable` + `Roboto Flex Variable` (`letter-spacing: -0.025em`); **UI-native type inside app acts** (hierarchy from container, no forced serif pairing), `Instrument Serif` Italic only for editorial emphasis outside native UI (`<CursorTypewriter highlightWord="..." />`).
+- **Typography.** Check the version, language and real UI type scale. Use the licensed native family or a verified metric substitute. Use the product tokens only in their actual context.
 - **Depth & CPU-Safe Frosted Glass:** Tilt hero 3D planes (`rx: 6–14°`, `ry: -14–16°`) inside `<Stage3D>` with `<SpecularSweep>`. **Crucial VM Performance Rule:** NEVER apply `backdropFilter: blur(...)` inside CSS 3D `preserve-3d`; instead place a 2D blurred wallpaper `<Img>` or animated mesh layer **behind** `<Stage3D>`, and render translucent frosted glass fills (`rgba(..., 0.72–0.88)`) + crisp `1px` specular inner bevels inside the 3D tree.
 
 ---
@@ -1256,16 +1327,16 @@ Study [Elio Khattar’s Dynamic Island reveal](https://www.youtube.com/watch?v=r
 
 # Style Blueprint 02 — Kinetic Typography & Curved Lyric Flow
 
-Inspired by flagship After Effects editorial title sequences and beat-locked lyric edits—uniting extreme font-family contrast, exponential scale-back slams, velocity-coupled variable axes, and curved wide-lens 3D type walls.
+Use the structure of the words and the vocal rhythm to decide scale, spacing and emphasis. A change of weight, an empty line or a moving baseline may tell the story.
 
 ---
 
 ## Visual DNA & Restrained Contrast
 
-- **Approved Editorial Palettes (`COLOR_GRADES`):**
+- **Example editorial grades.** Use the [chosen palette](../creative-direction.md) in the real project.
   - *Dark Wall:* `COLOR_GRADES.obsidianVermilion` (`#0A0A0C` canvas, `#FFFFFF` primary ink, `#A1A1AA` muted line, `#FF3B1D` Signal Vermilion accent).
   - *Light Print:* `COLOR_GRADES.editorialPaper` (`#F5F2EB` paper, `#0A0A0C` primary ink, `#FF3B1D` strike/highlight bar).
-- **Mandatory Font Stack Contrast:** Never render monotonous all-caps sans lines. Collide tight **`Roboto Flex Variable`** (`wght: 350–920`, `wdth: 96–151`, tracking `-0.035em`) with expressive **`Instrument Serif` Italic** (`scale: 1.18–1.25`) inside `<EditorialHeadline>`, guarded against overflow by `<AutoFitText>`. Inside authentic app acts, UI-native type is allowed instead (Mandate 3). A declared cropped lyric plane (bleeding both edges, keyword readable) is legal staging.
+- **Type.** Select for the actual language and phrase. One face with a strong weight change may be enough. Use a contrast family only when it distinguishes a second voice. Verify glyphs and the widest state with `<AutoFitText>`. Keep the keyword legible on a declared cropped lyric plane.
 - **Surface Texture (clean finish default):** **grain OFF, halation OFF**; opt in per register (`<FilmGrain opacity={0.03} />` / `<FilmHalation intensity={0.22} />`) only when the brief asks for filmic texture. Glow keyword/credit-only — never every word.
 
 ---
@@ -1307,8 +1378,8 @@ Couple camera velocity straight to live typography axes and chromatic dispersion
 
 - **Lyric Lock Check:** Run `verifySceneTimeline` on active line bounding boxes (`safeMarginPx: 48`) so fast `dry` tilts never clip first/last letters. Use `computeAutoFitFontSize` on dynamic phrases `> 18` chars.
 - **SFX (music-as-master, anchored accents only):** no procedural layer over vocal tracks unless requested; ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, anchor frame = hit frame.
-  - Opening `<ScaleSlamText>` landing -> anchored `impact`
-  - `<StrikeSweep>` / whip-pan impulse -> anchored `whoosh` (peak on cut)
+  - Distinguish an emphatic landing from a quiet read. Give only the former an impact if the soundtrack allows.
+  - A visible moving edge may justify a travel sound. Place the peak on the action.
   - Hero accent word pop -> `ui_tap`/`chime` only if it earns its anchor
 - **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, undeclared dead `V = 0` holds (declared reading holds legal), elastic bounce (house tokens, ≈4% overshoot — [motion-physics](../motion-physics-and-curves.md)), grain/halation on by default, or `backdropFilter` inside CSS 3D walls.
 
@@ -1328,8 +1399,8 @@ Built for studio hardware reveals, sleek software-device monoliths, and architec
 
 ## Visual DNA & Materials
 
-- **Studio Stage:** Obsidian (`#0A0A0C`) or Deep Slate (`#09090B`) backdrop with `<StudioEnvironment intensity={1.25} blur={0.04} />` + `<StudioLighting rimColorA="#FFFFFF" rimColorB="#FF3B1D" />` so metallic chamfers and frosted glass catch crisp studio highlights instead of rendering flat black.
-- **Hardware Assembly Palette:**
+- **Studio stage.** Use the material, edge contrast and light direction to choose the backdrop. A reflective object needs an environment such as `<StudioEnvironment intensity={1.25} blur={0.04} />`. Check the silhouette in grayscale.
+- **One metal assembly example.** Replace these values with evidence from the product.
   - Anodized obsidian chassis (`metalness: 0.88`, `roughness: 0.24`, `#141418`)
   - Frosted smoked optical slab (`transmission: 0.65`, `roughness: 0.14`, `clearcoat: 1.0`, `ior: 1.5`)
   - Brushed titanium rails/rings (`metalness: 0.94`, `roughness: 0.18`, `#9CA3AF`)
@@ -1375,7 +1446,7 @@ const cam = evalCameraRig3D(
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Low `riser` (`timeSec: sceneStart`, `durationSec: 0.9`) building tension into camera peak -> heavy sub `impact` (`112 Hz -> 34 Hz`) when hardware locks on-axis -> stereo `whoosh` matching orbital whip angle.
+- **SFX.** Spot the actual mechanism. Try a short dry snap on a latch, a low hollow knock on a wood enclosure, or silence during a soft light sweep. Match decay to the room. Retain the [sound plan](../creative-direction.md).
 - **Anti-Patterns:** Missing `<StudioEnvironment />` (makes metallic surfaces look dead black), un-beveled primitive shapes, R3F `useFrame((s, dt) => mesh.rotation.y += dt)` breaking multi-process deterministic chunks, and debug telemetry HUD labels (`3D FRUSTUM PARITY`).
 
 ## Connect material to function
@@ -1394,12 +1465,12 @@ High-precision international typographic style built from kinetic `1.5px` archit
 
 ## Visual DNA & Spatial Proportions
 
-- **Approved Palette (`COLOR_GRADES.editorialPaper`):**
-  - Background Paper: `#F5F2EB` (never raw blinding `#FFFFFF` on full-canvas editorial mats)
+- **Example for printed matter.** Take the palette from the subject or printing process.
+  - Background paper for this example is `#F5F2EB`.
   - Primary Ink Block & Type: `#0A0A0C`
   - Structural Hairlines: `rgba(10, 10, 12, 0.22)` (`1.5px`)
   - Single Signal Accent: `#FF3B1D` Vermilion (used strictly on one active glyph/bar/pill per beat)
-- **Typography Contrast:** Oversized `Roboto Flex Variable` (`wght: 860–920`, `wdth: 100–116`, tracking `-0.045em`) locked cleanly beside `Instrument Serif` Italic emphasis words inside hard-masked containers (`<EditorialHeadline>` / `<AutoFitText>`).
+- **Type.** Use the grid module and longest word to choose the width and weight. Separate voices through position and scale. Choose any extra face for a specific reason. Inspect the tightest column at full tracking.
 - **Safe Column Ratio Bounds:** When animating vertical grid splits (`colSplit = evalTrack(...)`), keep any headline-bearing column constrained inside **`[0.48, 0.68]`** of viewport width so dynamic words never wrap or clip against sliding borders.
 
 ---
@@ -1439,7 +1510,7 @@ const portalProg = evalSpringTrack(f, [
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Crisp mechanical `ui_tap` ticks staggered cleanly on hairline expansions, tactile `shutter` click on hard mask locks, and smooth `chime` + `impact` on final portal closure.
+- **SFX.** Let the grid define the rhythm visually. For a print concept, a single crease or press contact can mark the change of scale. Leave secondary lines silent.
 - **Anti-Patterns:** Narrowing text columns `< 45%` width (clips headlines), mixing 3+ saturated neon colors, putting placeholder telemetry labels (`GRID RATIO 0.58`), or fading lines passively in-place without masked kinetic travel.
 
 ## Use the grid as a transition
@@ -1458,9 +1529,9 @@ Authoritative Vox / NYT / Pudding–style data storytelling uniting editorial pa
 
 ## Visual DNA & Editorial Restraint
 
-- **Palette (`COLOR_GRADES.editorialPaper` or Dark Mode):**
-  - *Paper Print (Default):* `#F5F2EB` archival canvas, `#0A0A0C` ink & axes, `#CBD5E1` / `rgba(10,10,12,0.16)` baseline bars/context series, and **ONE** `#FF3B1D` Signal Vermilion highlight bar/series drawing immediate visual hierarchy.
-- **Typography & Tabular Hygiene:** Always apply `fontVariantNumeric: 'tabular-nums'` (`<AnimatedCounter>`) so animating figures never jitter horizontally, paired with `JetBrains Mono Variable` axis labels and `<EditorialHeadline>` thesis titles (`Instrument Serif` Italic highlight word on the key takeaway).
+- **Palette.** Build a legible scale around the data and background. A single comparison may use one emphasis color. For categories or diverging data, preserve meaning with direct labels, shapes and an appropriate scale.
+  - Separate context from the argument through luminance and weight. Verify the same comparison in grayscale. Use [creative direction](../creative-direction.md) for color roles.
+- **Typography.** Use a face with real tabular figures and `fontVariantNumeric: "tabular-nums"` for moving numbers. Check units, decimal separators and the widest value with the labels visible.
 - **Clear Hierarchy:** Animate one focal metric + comparative context series—never crowd 12 unstyled Excel columns onto screen simultaneously.
 
 ---
@@ -1511,7 +1582,7 @@ const cam = evalCameraRig3D(f, [
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Subtle staggered `ui_tap` ticks on bar springs (`stagger: 9f -> every 0.15s`), warm `chime` when the hero highlighted stat peaks, and soft `whoosh` on map-camera hops.
+- **SFX.** Give the key change one cue if it helps comprehension, especially on a silent chart. Under narration, omit effects unless requested. Avoid ticking through every data point.
 - **Anti-Patterns:** Missing `tabular-nums` (causing twitching width), simultaneous flat `opacity: 0 -> 1` chart fades without geometric growth, unreadable tiny `< 13px` axis labels, or raw rainbow multi-hue bars lacking one focal highlight.
 
 ## Keep the unit visible
@@ -1531,15 +1602,15 @@ Purpose-built for 15–30 second product trailers, CLI/developer tool launches, 
 ## Visual DNA & Code-Grounded Factuality
 
 - **Rule #1 of Repo Launch Videos (Zero Hallucinated Metrics):** Every CLI command, star/test metric, API snippet, or benchmark shown on screen **MUST be read straight from the target project's `README.md`, `package.json`, source files, or test output**. Never invent benchmark numbers or fake feature claims.
-- **Dual-Mode Palette Contrast:**
-  - *Editorial Light Acts (Hook & Architecture):* `#F5F2EB` warm paper + `#0A0A0C` ink + `#FF3B1D` Vermilion highlight pills.
-  - *Dark Developer Surface Acts (Terminal, Code & Browser Preview):* `#0A0A0C` / `#121318` glass bezel + crisp `JetBrains Mono Variable` syntax tokens + `rgba(255,255,255,0.14)` 1px specular border + diagonal `<SpecularSweep />`.
+- **Product identity.** Read the real interface, README and brand tokens before choosing stage colors or type.
+  - Carry a distinctive element from the product into the opening. Use only evidence the project supports.
+  - Choose code typography for glyph discrimination and real line length. Match the verified theme and document any substitutions.
 
 ---
 
 ## Signature 4-Act Launch Structure (`15s–24s` @ `60 fps`)
 
-1. **Act 1 — Problem Hook (`0–3.0s`):** Bold `<ScaleSlamText>` + `<EditorialHeadline>` (`Instrument Serif` italic emphasis + `<StrikeSweep>`) framing the exact pain point solved by the repo, bridging cleanly via a centered pill morph.
+1. **Act 1.** Show the real friction the project resolves. Use the visual property that will survive into the demo. Choose type and framing from the product.
 2. **Act 2 — Tilted 3D Terminal / IDE Dive (`3.0–7.5s`):** Oblique `<Stage3D>` glass terminal card (`rx: 8°`, `ry: -14°`, `<GlossyFloor />`) typing the actual install/CLI command via `<CursorTypewriter>` (`charsPerSec: 32`) + live animated terminal output lines appearing staggered on beat, ending in an `evalLockedOpticalZoom` dive straight into the output window.
 3. **Act 3 — Architecture / Interactive Product Tour (`7.5–12.5s`):** Distinct 1-of-1 UI surface (never reuse the terminal card!)—e.g. a split live preview card with cursor drag interacting with a control/chart (`<KineticChart>` or animated API response pill) + rack-focus elevated callout chip (`Layer3D z: +48`).
 4. **Act 4 — Verified Proof & CTA Lockup (`12.5–15.0s`):** `<AnimatedCounter>` displaying real verified stats (e.g. `100% pass`, `MIT`, exact install command `npx ...`), expanding via clean portal into crisp final wordmark (`<TurbulentReveal>`).
@@ -1562,7 +1633,7 @@ const cam = evalCameraRig3D(f, [
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Rapid subtle `ui_tap` keystrokes during `<CursorTypewriter>`, punchy `impact` on install completion / test `PASS` badge, stereo `whoosh` matching optical zoom dives into dark code panels, and clean `chime` on CTA lockup.
+- **SFX.** Pick the input or output that proves the feature. A single quiet keystroke may earn the reveal. Skip simulated typing when the real result is the point. Keep voice clear.
 - **Anti-Patterns:** Developer debug labels pretending to be UI copy (`60 FPS LIVE`, `STYLE 01 //`), generic SaaS bento blobs with illegible `9px` filler text, idle cursor holds `> 0.6s`, or crossfade black flashes between light/dark acts.
 
 ## Prove a change inside the product
@@ -1592,11 +1663,11 @@ Every vertical platform (YouTube Shorts, Instagram Reels, TikTok) overlays trans
 
 ## Retention Pacing & Beat Reset Architecture (`60 fps`)
 
-1. **Zero-Latency Hook (`Frames 0–90` / `0–1.5s`):** Start mid-motion on Frame 0 (zero empty black fade-in). Deliver `<ScaleSlamText fromScale={4.0} toScale={1.0} dur={20}>` + punchy `impact` SFX inside the first `1.0s`, locking an unmistakable visual curiosity gap immediately.
+1. **Opening.** Show a distinctive silhouette or a meaningful change in the first second. Use the [sound plan](../creative-direction.md). A hook can be silent.
 2. **2.0–3.5s Visual Reset Cadence:** Switch scene motif cleanly every `120–210` frames (`1-of-1` unique surfaces—e.g. Vertical Kinetic Hook -> Split-Screen Proof / B-Roll Window -> Tall OS Card Macro Glide -> Dynamic Chart Callout -> Punchy Closing Slam).
 3. **Chunked Kinetic Captions (`1–4` Words Max per Pop):**
    - Place center-balanced above center (`y: 520–680` or `y: 1120–1320`, never cramped at bottom edge).
-   - Pop active word in `Instrument Serif` Italic `#FF3B1D` / `#FACC15` or crisp high-contrast pill with `<DeepGlow mode="css" />` subtle outline for readability over rich footage.
+   - Emphasize the active word through position, weight, scale or a tested backing. Check contrast against the brightest and darkest footage.
 4. **Continuous Micro-Motion (Anti-Retention-Drop):** Keep camera gliding smoothly (`1.04x <-> 1.14x` rhythmic breath + gentle `autoBank` yaw/roll) plus staggered inset cards so `center_crop` `near_static` stays `< 5%`.
 
 ---
@@ -1610,7 +1681,7 @@ Because `1080×1920` matches mobile phone aspect ratio closely, avoid dead verti
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Frame-1 `impact` sub drop on visual hook, crisp `ui_tap` ticks on staggered caption keyword pops, tight stereo `whoosh` (`durationSec: 0.28`) across every 2.5s visual reset.
+- **SFX.** Spot a meaningful action. Preserve narration and leave ordinary caption changes and resets silent unless specifically motivated. Check on a phone speaker.
 - **Anti-Patterns:** Subtitles placed at `y > 1520px` (hidden behind TikTok/Shorts UI), `6+` word dense paragraph blocks, `> 1.0s` static talking-head holds without cutaways/b-roll motion, or multi-app horizontal desktop dashboards shrunk unreadable to fit `1080px` width.
 
 ## Build density inside a locked crop
@@ -1629,7 +1700,7 @@ Tactile analog-meets-digital motion craft blending crisp cutout photography, tor
 
 ## Visual DNA & Mixed-Frame-Rate Tension
 
-- **Palette (`COLOR_GRADES.kodakWarm` or `COLOR_GRADES.editorialPaper`):**
+- **Example for a film print.** Use the actual substrate, ink and source era to choose a grade.
   - Warm Cream Paper / Kodak Obsidian (`#F5F2EB` / `#110E0B`), warm espresso ink (`#1E1813`), burnt ember accent (`#FF3B1D` / `#F59E0B`), off-white cardstock bevel (`#FAF8F3`), contact drop shadow (`0 18px 46px rgba(0,0,0,0.28)`).
 - **12 fps Cutouts Over 60 fps Camera (Mixed Cadence Secret):**
   Quantize decorative stamps, cutouts, highlighter strokes, and tape peels to `12 fps` (`const f12 = Math.floor(f / 5) * 5;` at `60 fps`) while keeping the main `<Stage3D>` camera gliding continuously at **`60 fps`**. That contrast creates authentic handmade mixed-media energy while passing `60 fps` motion smoothness audits effortlessly!
@@ -1673,7 +1744,7 @@ const cardTilt = evalSpringTrack(f12, [
 
 1. **SVG Highlight Brush Marker:** Sweep an irregular organic marker band (`clipPath` / `scaleX`) behind serif italic keywords on a `12 fps` quantized step curve (`f12`).
 2. **Depth-Parallax Cutouts:** Place 2–3 layered paper notes, tape strips, and monochrome portrait stamps across `z: -30`, `z: +15`, and `z: +56` so gentle `CameraRig3D` pans unlock natural parallax without heavy WebGL geometry.
-3. **SFX Pairing:** Mechanical film/camera `shutter` snaps (`timeSec: sceneStart`, every major `12 fps` cutout stamp reveal), warm soft `whoosh` on long 60 fps camera drifts, and gentle `riser -> impact` on dramatic redactions.
+3. **Sound.** Choose the action that reveals the object. A fold can release a short paper crinkle, a photograph might land with a single shutter sound. Keep secondary stamps quiet.
 - **Anti-Patterns:** Stepping the *entire* composition to `12 fps` (can trigger choppy frame-diff variance penalties—always keep the 60 fps camera moving continuously!), flat sharp digital vectors lacking borders/shadows, or neon cyberpunk gradients that clash with warm archival collage aesthetics.
 
 ## Register the cutout to the paper

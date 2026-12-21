@@ -6,12 +6,12 @@ High-precision international typographic style built from kinetic `1.5px` archit
 
 ## Visual DNA & Spatial Proportions
 
-- **Approved Palette (`COLOR_GRADES.editorialPaper`):**
-  - Background Paper: `#F5F2EB` (never raw blinding `#FFFFFF` on full-canvas editorial mats)
+- **Example for printed matter.** Take the palette from the subject or printing process.
+  - Background paper for this example is `#F5F2EB`.
   - Primary Ink Block & Type: `#0A0A0C`
   - Structural Hairlines: `rgba(10, 10, 12, 0.22)` (`1.5px`)
   - Single Signal Accent: `#FF3B1D` Vermilion (used strictly on one active glyph/bar/pill per beat)
-- **Typography Contrast:** Oversized `Roboto Flex Variable` (`wght: 860–920`, `wdth: 100–116`, tracking `-0.045em`) locked cleanly beside `Instrument Serif` Italic emphasis words inside hard-masked containers (`<EditorialHeadline>` / `<AutoFitText>`).
+- **Type.** Use the grid module and longest word to choose the width and weight. Separate voices through position and scale. Choose any extra face for a specific reason. Inspect the tightest column at full tracking.
 - **Safe Column Ratio Bounds:** When animating vertical grid splits (`colSplit = evalTrack(...)`), keep any headline-bearing column constrained inside **`[0.48, 0.68]`** of viewport width so dynamic words never wrap or clip against sliding borders.
 
 ---
@@ -51,7 +51,7 @@ const portalProg = evalSpringTrack(f, [
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Crisp mechanical `ui_tap` ticks staggered cleanly on hairline expansions, tactile `shutter` click on hard mask locks, and smooth `chime` + `impact` on final portal closure.
+- **SFX.** Let the grid define the rhythm visually. For a print concept, a single crease or press contact can mark the change of scale. Leave secondary lines silent.
 - **Anti-Patterns:** Narrowing text columns `< 45%` width (clips headlines), mixing 3+ saturated neon colors, putting placeholder telemetry labels (`GRID RATIO 0.58`), or fading lines passively in-place without masked kinetic travel.
 
 ## Use the grid as a transition
