@@ -12,7 +12,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+Apply After Effects timing and compositing techniques in Remotion, Three.js or HTML5 Canvas. Follow the workflow in order. **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
@@ -80,6 +80,9 @@ npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/p
 ### Gate 2 — Draft Full-Watch (max 3 rounds)
 Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with timestamped notes (fresh critic where possible); motion strips/onion skins across each transition from the rendered file. Fix as a batch, re-check touched beats only. Round 3 still failing → stop, report, don't render final.
 ### Phase D — Final Render Once + Truthful QA
+
+For a timing comparison, use [the offline review](./references/motion-direction.md#4-check-for-bias) with `scripts/compare.mjs`. Keep poses and edit points fixed. Allow ties and reveal the key after all choices.
+
 Estimate render cost from preflight timing before committing; render final **once** at locked canvas/fps. Run QA with the board and inspect the intended focal region even when the center is still. The profile honours declared exceptions; checks: sync offset in frames (median, fail >3f), readability (min size, dwell, contrast), overshoot/settle, accent/colour discipline, loudness **−14±1 LUFS / true peak ≤−1 dBTP**, loop-seam diff, reference fidelity, aspect preserved, **no free beat points** (no beat file = no beat score). Automated metrics fail, never pass alone — full watch required. Detail: [remotion-pitfalls-and-qa.md](./references/remotion-pitfalls-and-qa.md).
 ```bash
 npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto # add --audio and --sfx only if used

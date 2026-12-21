@@ -55,3 +55,22 @@ const x = evalTrackWithVelocity(frame, [
 Run the same brief with the same source assets and delivery settings. Keep all cases chosen in advance. Compare one decision at a time. For timing, hold art, keys, frame rate and edit points fixed. Randomize which side viewers see, play in sync with sound muted, allow ties, and collect their answers before revealing versions. Record any defects with timestamps. Report the sample and limitations.
 
 Inspect the real focal region even when it sits outside the center. The full-frame audit can flag freezes, but background motion can hide a stuck subject. Review the entire film, plus every handoff at reduced speed. A technical score, a contact sheet or the author's own preference cannot certify artistic quality.
+
+### Optional offline timing review
+
+For the specific speed test above, export two short drafts per film. Keep all influence handles. Set only the explicit Bézier speeds to zero for the control. Verify those design constraints in the source. Use a neutral question in `pairs.json` and keep the file paths relative to it.
+
+```json
+[
+  {
+    "id": "Crossing",
+    "question": "Can you follow the rider through the intersection?",
+    "authored": "draft/crossing.mp4",
+    "control": "control/crossing.mp4"
+  }
+]
+```
+
+Run `node scripts/compare.mjs pairs.json review.html` from the skill with FFmpeg (libx264) and ffprobe on PATH. Use a fresh output path outside `scripts/`. The tool checks upright, even, square-pixel inputs, matching dimensions, constant frame times from zero and equal frame counts within each pair. It joins each pair into one silent video so both sides share the same clock. It cannot verify artistic equivalence.
+
+Open the resulting HTML in an H.264-capable browser. It embeds both drafts, so keep the resolution modest and share it only with authorized viewers. The page shuffles sides independently on load and offers a local JSON download after the last choice. There is no telemetry. The key is hidden in the interface, readable in the source. An author who knows the treatments cannot serve as an independent reviewer.

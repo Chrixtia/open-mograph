@@ -467,7 +467,9 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
   // 6. Deterministic .skill ZIP archive of skills/open-mograph/
   // Only distribute the source kit and its text references. An ignored local
   // video or export inside the skill must never become part of the bundle.
-  const skillFiles = walkSorted(skillDir).filter(full => /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full)).map((full) => ({
+  const skillFiles = walkSorted(skillDir).filter(full =>
+    /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full) || full === path.join(skillDir, 'scripts', 'review.html')
+  ).map((full) => ({
     archivePath: `open-mograph/${path.relative(skillDir, full).replace(/\\/g, '/')}`,
     data: fs.readFileSync(full),
   }));
