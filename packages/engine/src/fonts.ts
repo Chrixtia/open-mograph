@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {continueRender, delayRender} from 'remotion';
+import {cancelRender, continueRender, delayRender} from 'remotion';
 import {clamp, clamp01} from './math';
 
 export const FONT_STACKS = {
@@ -99,29 +99,40 @@ const DEFAULT_LOAD_SPECS = [
  * completely loaded into `document.fonts` before any headless Chromium frame capture.
  */
 export const useWaitForFonts = (
-  fontSpecs: string[] = DEFAULT_LOAD_SPECS
+  fontSpecs: string[] = DEFAULT_LOAD_SPECS,
+  {sample, strict = false}: {sample?: string; strict?: boolean} = {},
 ): boolean => {
   const [ready, setReady] = useState(() => typeof document === 'undefined');
 
   useEffect(() => {
-    if (typeof document === 'undefined' || !('fonts' in document)) {
+    if (!fontSpecs.length || typeof document === 'undefined' || !('fonts' in document)) {
       setReady(true);
       return;
     }
 
     let cancelled = false;
     const handle = delayRender('Waiting for open-mograph bundled fonts');
-    const timeout = new Promise<void>((resolve) => setTimeout(resolve, 4500));
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<void>((_, reject) => {
+      timer = setTimeout(() => reject(Error('Font load timed out: ' + fontSpecs.join(', '))), 4500);
+    });
 
     Promise.race([
       Promise.all([
         document.fonts.ready,
-        ...fontSpecs.map((spec) => document.fonts.load(spec).catch(() => [])),
+        ...fontSpecs.map(async spec => {
+          const request = document.fonts.load(spec, sample || ' ');
+          const faces = await (strict ? request : request.catch(() => []));
+          if (strict && !faces.length) throw Error('Bundle the requested font before rendering: ' + spec);
+        }),
       ]),
       timeout,
     ])
-      .catch(() => undefined)
+      .catch(error => {
+        if (strict && !cancelled) cancelRender(error);
+      })
       .finally(() => {
+        clearTimeout(timer);
         if (!cancelled) {
           setReady(true);
         }
@@ -131,7 +142,7 @@ export const useWaitForFonts = (
     return () => {
       cancelled = true;
     };
-  }, [fontSpecs]);
+  }, [fontSpecs, sample, strict]);
 
   return ready;
 };

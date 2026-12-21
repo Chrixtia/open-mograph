@@ -1,18 +1,14 @@
 ---
 name: open-mograph-production-team
 description: >-
-  Run an After Effects-style motion graphics production like a studio team:
-  producer, director, storyboard artist, motion designer, 3D artist, sound
-  designer, editor, and QA, with gate approvals, per-scene assignments, and
-  truthful ship verdicts. Use whenever a Remotion or Three.js video needs a
-  production team, role handoffs, storyboard gate reviews, picture/sound
-  lock, flagship or launch-film quality, multi-agent motion workflows, or a
-  single agent wearing studio hats in sequence.
+  Use when organizing a motion graphics production team, assigning storyboard roles, reviewing stills and drafts, or coordinating Remotion, Three.js, sound design and render QA.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+, open-mograph
 ---
 
 # `open-mograph-production-team` — The Studio in the Agent
+
+Before scaffolding, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
 
 One shape, every studio. This skill is self-contained: it carries the team
 contract, and the core [`open-mograph`](../open-mograph/SKILL.md) skill
@@ -44,20 +40,20 @@ director approves stills, QA approves the file, producer approves shipping.
    duration, deliverables (relative paths, at least one `.mp4`), and
    `production.audio.mode` (`silent`, `music`, `music+sfx`, `sfx-only`,
    `voice+music`). Silent means no cues anywhere; the validator enforces it.
-2. **Director picks the hero.** One shape or surface survives every
+2. **Director and sound designer record `direction`.** One shape or surface survives every
    transformation. References first; no reference, no scene.
 3. **Storyboard artist boards it.** Scenes, hero/mechanic per act, bridges,
    exceptions inside budget, anchored `audioCues`, team assignments, and
    the three gates as `pending`. Then prove the contract:
    ```bash
-   npx open-mograph validate-storyboard storyboard.json
+   npx open-mograph validate-storyboard storyboard.json --require-direction
    ```
 4. **Gate 1 — stills.** Render 4–8 key stills at final framing. Director
    approves against the reference board before motion code or render.
    Record `status`, `evidence`, and `approvedBy` in `production.gates`.
 5. **Build by owner.** Motion designer and 3D artist build their acts
    against the same hero geometry. Editor assembles. Sound designer anchors
-   cues to cut frames; music stays master, SFX duck under it.
+   approved cues to visible actions; music stays master, SFX duck under it.
 6. **Gate 2 — draft.** Half-scale, full-fps draft watched in full.
    Timestamped notes, batched by owning role, maximum three rounds.
 7. **Final + QA.** Render final once at locked canvas/fps, master and mux

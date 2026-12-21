@@ -1,0 +1,10 @@
+# Three briefs, one review protocol
+
+The three [briefs](./briefs.json) are the entire set. They were written for this exercise before implementing the change. They cover an identity, a factual comparison and a physical product. They specify subject, message and time only. No example clip, motion technique, preset, palette or camera direction is supplied. These are designed cases, not a random sample of requests.
+
+1. Run each prompt unchanged through the skill's `brief.mjs`. Record its route and distinguish the animator's decisions from requirements. Keep the same 1080 × 1080, 60 fps, 480 frames and MP4 delivery. Use original artwork and sound. Verify the factual claim against a public source. Show all three results, including any failures.
+2. Board the opening, change and read. Validate the board, review key stills, then review a half-size draft at full rate before rendering the master. Check the encoded file all the way through. Verify dimensions, frame count, duration, actual visual change, unwanted freezes, flashes, edge defects, reading time and audio. Record timestamps, limitations and any retries. A high motion score cannot prove craft.
+3. For each film, make a matched timing control at draft size. On the same keys, use the existing zero-end-speed Bézier interpolation with the same influences. Keep the drawings, poses, edit frames, resolution and encoding fixed. Compare without audio. This isolates the choice to carry or change speed at a key. It does not simulate another artist or a whole earlier version of the skill.
+4. Randomize the side assignment independently for each pair. Show the same frames in sync, without version labels. Ask the question in the brief, then judge clarity, continuity, weight and legibility. Allow either side or a tie. Reveal the key only after all three choices. Keep technical measurements separate from preferences. Report no votes without actual viewers.
+
+The author knows how the versions differ. A blinded playback option can reduce expectation and position bias for a viewer. Three examples cannot establish unbiased generation, universal preference or equivalence to Adobe After Effects.

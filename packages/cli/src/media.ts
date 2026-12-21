@@ -98,9 +98,14 @@ export const generateSfxFile = (
         '-i',
         outWavPath,
         '-filter_complex',
-        // Music-as-master: track stays at unity, anchored SFX accents sit
-        // ~-6dB under it and sidechain-duck it briefly instead of competing.
-        '[1:a]volume=0.5,asplit=2[s][sc];[0:a][sc]sidechaincompress=threshold=0.03:ratio=4:attack=5:release=180[m];[m][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[out]',
+        // The first compressor input is attenuated. Let the lead key the
+        // effects, and disable the limiter's automatic make-up gain.
+        // Match packet sizes as well as rates. FFmpeg 7 can otherwise
+        // discard the last partial blocks of the compressed input.
+        '[0:a]aresample=48000,asetnsamples=n=480:p=0,asplit=2[m][sc];' +
+        '[1:a]asetnsamples=n=480:p=0,volume=0.5[s];' +
+        '[s][sc]sidechaincompress=threshold=0.09:ratio=4:attack=5:release=180:link=maximum[fx];' +
+        '[m][fx]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89:level=0:latency=1[out]',
         '-map',
         '[out]',
         '-c:a',
@@ -125,7 +130,15 @@ export const generateSfxFile = (
   };
 };
 
-export const TACTILE_MASTER='acompressor=threshold=0.045:ratio=6:attack=1:release=100:makeup=4,loudnorm=I=-14:TP=-2:LRA=7,aresample=48000';
+// Standalone Foley has brief peaks separated by silence. Catch transient
+// peaks before loudness normalization, compensate latency and leave AAC headroom.
+// Never apply this chain to the supplied lead or a music + effects mix.
+export const TACTILE_MASTER = [
+  'acompressor=threshold=0.015:ratio=5:attack=0.05:release=5:makeup=8:detection=peak',
+  'alimiter=limit=0.21:attack=1:release=12:level=0:latency=1',
+  'loudnorm=I=-14:TP=-2.6:LRA=7',
+  'aresample=48000',
+].join(',');
 
 export const muxAudio = (videoIn: string, audioIn: string, outMp4: string, master=false): void => {
   fs.mkdirSync(path.dirname(path.resolve(outMp4)), {recursive: true});
@@ -442,9 +455,12 @@ export const renderVideoSmart = (
   }
 
   // Optional audio + procedural SFX muxing
-  if (opts.audioPath || opts.sfxCuesPath) {
+  // A silent storyboard compiles to an empty sheet. Preserve a video-only
+  // export or the untouched lead, even with the scaffold's --sfx flag.
+  const sheet = opts.sfxCuesPath ? path.resolve(cwd, opts.sfxCuesPath) : undefined;
+  const absSfxCues = sheet && JSON.parse(fs.readFileSync(sheet, 'utf8')).length !== 0 ? sheet : undefined;
+  if (opts.audioPath || absSfxCues) {
     const absAudio = opts.audioPath ? path.resolve(cwd, opts.audioPath) : undefined;
-    const absSfxCues = opts.sfxCuesPath ? path.resolve(cwd, opts.sfxCuesPath) : undefined;
     const sfxWav = absOut.replace(/\.mp4$/i, '.sfx.wav');
     const mixedAudio = absOut.replace(/\.mp4$/i, '.mixed.m4a');
 
@@ -603,10 +619,11 @@ export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record
   return summary;
 };
 
-export type ScaffoldTemplate = 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
+export type ScaffoldTemplate = 'blank' | 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
 
 /** Correct blueprint per template (os-macro/commercial were wrongly 02). */
 export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
+  blank: 'hybrid',
   'premium-morph':'01-os-bento-ui',
   commercial: '03-3d-commercial-product',
   'os-macro': '01-os-bento-ui',
@@ -626,6 +643,10 @@ type TemplateBrief = {
 };
 
 export const TEMPLATE_BRIEF: Record<ScaffoldTemplate, TemplateBrief> = {
+  blank: {
+    motionBudget: 'burst-hold', register: 'clean-ui', stagingMode: 'fullBleed',
+    revealLevel: 'word', lyricish: false, scenes: [],
+  },
   'premium-morph': {motionBudget:'continuous',register:'clean-ui',stagingMode:'fullBleed',revealLevel:'word',lyricish:false,scenes:[]},
   commercial: {
     motionBudget: 'continuous',
@@ -689,7 +710,7 @@ export const scaffoldProject = (
   template: ScaffoldTemplate = 'commercial',
   repoRoot = path.resolve(import.meta.dirname, '../../..')
 ): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
-  if(!Object.hasOwn(TEMPLATE_STYLE_ID,template))throw Error('Unknown template: '+template);
+  if (!Object.hasOwn(TEMPLATE_STYLE_ID, template)) throw Error('Unknown template: ' + template);
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
@@ -701,7 +722,8 @@ export const scaffoldProject = (
     fs.cpSync(kitSrc, kitDst, {recursive: true});
   }
 
-  const premium= ['premium-morph','commercial','shorts','repo-launch'].includes(template);
+  const blank = template === 'blank';
+  const premium = ['premium-morph','commercial','shorts','repo-launch'].includes(template);
   const isVertical = template === 'shorts';
   // Default canvas is 1:1 (1080x1080); only the shorts template opts into 9:16.
   const width = 1080;
@@ -715,7 +737,7 @@ export const scaffoldProject = (
       studio: 'npx remotion studio src/index.ts',
       typecheck: 'npx tsc --noEmit',
       render: 'open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto',
-      qa: 'open-mograph qa out/final.mp4 --strict',
+      qa: 'open-mograph qa out/final.mp4 --storyboard storyboard.json --strict',
     },
     dependencies: {
       '@fontsource-variable/inter': '^5.3.2',
@@ -738,13 +760,15 @@ export const scaffoldProject = (
       pkg.scripts.render +
       ' --sfx src/sfx-cues.json --master-sfx';
   const cliBundle = path.join(import.meta.dirname, 'open-mograph.mjs');
-  const portable = premium && fs.existsSync(cliBundle);
+  const portable = fs.existsSync(cliBundle);
   if (portable) {
     fs.copyFileSync(cliBundle, path.join(abs, 'open-mograph.mjs'));
     pkg.scripts.render = pkg.scripts.render.replaceAll('open-mograph ', 'node open-mograph.mjs ');
     pkg.scripts.qa = 'node open-mograph.mjs qa out/final.mp4 --storyboard storyboard.json --strict';
   }
-  const indexTs = `import '@fontsource-variable/roboto-flex/full.css';
+  const indexTs = `// These imports support the demonstration. Replace them with the licensed
+// files for direction.typography before authoring project-specific copy.
+import '@fontsource-variable/roboto-flex/full.css';
 import '@fontsource-variable/inter/index.css';
 import '@fontsource/instrument-serif/400.css';
 import '@fontsource/instrument-serif/400-italic.css';
@@ -756,7 +780,7 @@ registerRoot(RemotionRoot);
 `;
 
   const rootTsx = `import React from 'react';
-${premium?"import board from '../storyboard.json';":''}
+import board from '../storyboard.json';
 import {Composition} from 'remotion';
 import {MainComp} from './MainComp';
 
@@ -764,15 +788,22 @@ export const RemotionRoot: React.FC = () => (
   <Composition
     id="MainComp"
     component={MainComp}
-    durationInFrames={${premium?'board.durationInFrames':360}}
-    fps={${premium?'board.fps':60}}
-    width={${premium?'board.width':width}}
-    height={${premium?'board.height':height}}
+    durationInFrames={board.durationInFrames}
+    fps={board.fps}
+    width={board.width}
+    height={board.height}
   />
 );
 `;
 
-  const mainTsx = premium ? `import React from 'react';
+  const mainTsx = blank ? `import React from 'react';
+import {AbsoluteFill} from 'remotion';
+import tokens from '../references/tokens.json';
+
+// Set the board and references first. Add frame-driven artwork here.
+// The empty stage intentionally has no preset movement, camera or soundtrack.
+export const MainComp = () => <AbsoluteFill style={{backgroundColor: tokens.colors.background}}/>;
+` : premium ? `import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {PremiumStage} from '${hasKit?'./kit/premium':'@open-mograph/engine'}';
 import type {StoryboardDoc} from '${hasKit?'./kit/storyboard':'@open-mograph/engine/storyboard'}';
@@ -780,16 +811,26 @@ import board from '../storyboard.json';
 export const MainComp = () => <PremiumStage frame={useCurrentFrame()} doc={board as StoryboardDoc}/>;
 ` : `import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {AE_EASE, EditorialHeadline, Layer3D, Stage3D, evalCameraRig3D, useWaitForFonts} from './kit';
-// Clean finish by default: grain/halation OFF (opt in per blueprint, not here).
-// Extracted reference tokens live in references/tokens.json — import them
-// instead of re-typing colours/radii from memory.
+import {AE_EASE, AutoFitText, Layer3D, Stage3D, evalCameraRig3D, useWaitForFonts, validateStoryboard, type StoryboardDoc} from './kit';
+import storyboard from '../storyboard.json';
+
+// This placeholder reads the board. Replace the artwork and verify the
+// selected family is bundled in index.ts before measuring any copy.
+// A JSON import widens tuples (such as camera.zoomRange) to arrays.
+const board = storyboard as unknown as StoryboardDoc;
+const check = validateStoryboard(board);
+if (!check.valid) throw Error(check.errors.join('\\n'));
+const type = board.direction?.typography;
+const [ink, field] = board.palette.core;
+const specs = type ? [[type.style ?? 'normal', type.weight, '100px', JSON.stringify(type.family)].join(' ')]
+  : type === null ? [] : undefined;
+const sample = board.scenes.map(s => s.lyricOrHeadline).join(' ');
 
 export const MainComp: React.FC = () => {
   const f = useCurrentFrame();
-  const ready = useWaitForFonts();
-  if (!ready) return <AbsoluteFill style={{backgroundColor: '#F5F2EB'}} />;
-
+  const ready = useWaitForFonts(specs, {sample, strict: Boolean(type)});
+  if (!ready) return <AbsoluteFill style={{backgroundColor: field}} />;
+  const scene = board.scenes.find(s => f >= s.startFrame && f < s.startFrame + s.durationInFrames);
   const cam = evalCameraRig3D(f, [
     {s: 0, e: 120, dx: 90, dy: -24, zoomFactor: 1.08, ez: AE_EASE.aeFlowTail},
     {s: 95, e: 240, dx: -120, dy: 28, zoomFactor: 1.12, ez: AE_EASE.aeFlowMid},
@@ -797,18 +838,16 @@ export const MainComp: React.FC = () => {
   ], {}, {autoBank: true});
 
   return (
-    <Stage3D camera={cam} background="#F5F2EB">
-      <Layer3D x={0} y={0} z={0}>
-        <EditorialHeadline
-          f={f}
-          canvasWidth={${width - 120}}
-          fontSize={${isVertical ? 64 : 82}}
-          tokens={[
-            {text: 'Built with', variant: 'grotesque', wght: 800},
-            {text: 'open-mograph.', variant: 'serifItalic', color: '#FF3B1D', scale: 1.18},
-          ]}
-        />
-      </Layer3D>
+    <Stage3D camera={cam} background={field}>
+      {type !== null && scene?.lyricOrHeadline && (
+        <Layer3D x={0} y={0} z={0}>
+          <AutoFitText text={scene.lyricOrHeadline} color={ink}
+            maxWidth={board.width * 0.68} maxFontSize={board.height * 0.09}
+            measureLoadedFont={Boolean(type)} fontFamily={type ? JSON.stringify(type.family) : undefined}
+            fontWeight={type?.weight} letterSpacingEm={type ? type.trackingEm ?? 0 : undefined}
+            style={{fontStyle: type?.style}} />
+        </Layer3D>
+      )}
     </Stage3D>
   );
 };
@@ -824,7 +863,7 @@ export const MainComp: React.FC = () => {
     durationInFrames: 360,
     styleId: TEMPLATE_STYLE_ID[template],
     maxStaticHoldSec: 0.6,
-    palette: {core: ['#F5F2EB', '#0A0A0C', '#FFFFFF'], accent: '#FF3B1D'},
+    palette: {core: ['#0A0A0C', '#F5F2EB', '#FFFFFF'], accent: '#FF3B1D'},
     // Phase 0 brief lock: everything downstream inherits these.
     brief: {
       canvas: {width, height, aspect: isVertical ? '9:16' : '1:1'},
@@ -848,16 +887,15 @@ export const MainComp: React.FC = () => {
       lyricOrHeadline: s.headline,
       maxHoldFrames: 18,
       stagingMode: briefCfg.stagingMode,
-      semanticMap: {},
       revealLevel: briefCfg.revealLevel,
-      camera: {subject: s.heroSurface, zoomRange: [1, 1.4], move: 'push-in'},
+      camera: {subject: s.heroSurface, zoomRange: [1, 1.4], moveType: 'push-in'},
       easing: 'snap',
-      fx: {grain: false, halation: false},
+      fx: [],
       audioCues: [] as unknown[],
       refs: ['ref-01'],
-      // Declare grammar exceptions up front; QA honours them within budget
-      // (effectHits <=2, deadAirSec <=20% runtime). Zero = none declared.
-      exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false, holdBudget: 0},
+      ...(i + 1 < briefCfg.scenes.length ? {bridgeOut: briefCfg.scenes[i + 1].interactionMechanic} : {}),
+      // Omit holdBudget until a reading interval is planned in seconds.
+      exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false},
       ...(briefCfg.lyricish ? {wordCues: [] as unknown[]} : {}),
     })),
   };
@@ -903,6 +941,21 @@ Notes: light+dark pair where the real UI has both; state coverage
   ];
   fs.mkdirSync(path.join(abs, 'references'), {recursive: true});
   if (portable) files.push('open-mograph.mjs');
+  if (blank) {
+    Object.assign(storyboardJson, {
+      palette: {core: ['#FFFFFF', '#000000'], accent: '#555555'},
+      brief: {canvas: {width, height}, fps},
+      references: [],
+      scenes: [{
+        id: 'opening', startFrame: 0, durationInFrames: storyboardJson.durationInFrames,
+        heroSurface: 'TODO subject', interactionMechanic: 'TODO viewer-visible change',
+      }],
+    });
+    Object.assign(tokensJson, {
+      colors: {background: '#FFFFFF', ink: '#000000', accent: '#555555'},
+      motion: {}, finishing: {}, audio: {},
+    });
+  }
   if (premium) {
     const doc = premiumBoard(
       isVertical ? 'Velocity' : template === 'commercial' ? 'ProductPulse' : 'FluidInterface',
@@ -919,26 +972,27 @@ Notes: light+dark pair where the real UI has both; state coverage
       colors: {ink: doc.palette.core[0], background: doc.palette.core[1], accent: doc.palette.accent},
     });
     fs.writeFileSync(path.join(srcDir, 'sfx-cues.json'), JSON.stringify(compileMotion(doc).cues, null, 2));
-    const config = {
-      compilerOptions: {
-        target: 'ES2022',
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        jsx: 'react-jsx',
-        resolveJsonModule: true,
-        esModuleInterop: true,
-        strict: true,
-        skipLibCheck: true,
-        noEmit: true,
-      },
-      include: ['src/index.ts'],
-    };
-    fs.writeFileSync(path.join(abs, 'tsconfig.json'), JSON.stringify(config, null, 2));
-    Object.assign(pkg, {
-      devDependencies: {typescript: '^5.8.2', '@types/react': '^19', '@types/react-dom': '^19'},
-    });
-    files.push('src/sfx-cues.json', 'tsconfig.json');
+    files.push('src/sfx-cues.json');
   }
+  const config = {
+    compilerOptions: {
+      target: 'ES2022',
+      module: 'ESNext',
+      moduleResolution: 'bundler',
+      jsx: 'react-jsx',
+      resolveJsonModule: true,
+      esModuleInterop: true,
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+    },
+    include: ['src/index.ts'],
+  };
+  fs.writeFileSync(path.join(abs, 'tsconfig.json'), JSON.stringify(config, null, 2));
+  Object.assign(pkg, {
+    devDependencies: {typescript: '^5.8.2', '@types/react': '^19', '@types/react-dom': '^19'},
+  });
+  files.push('tsconfig.json');
   fs.writeFileSync(path.join(abs, 'package.json'), JSON.stringify(pkg, null, 2), 'utf8');
   fs.writeFileSync(path.join(srcDir, 'index.ts'), indexTs, 'utf8');
   fs.writeFileSync(path.join(srcDir, 'Root.tsx'), rootTsx, 'utf8');
