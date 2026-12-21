@@ -25,19 +25,34 @@ const transforms = ['position', 'scale', 'rotation', 'opacity'];
 
 export function exportAe(input: string, output: string) {
   if (!/\.jsx$/i.test(output)) throw Error('Expected a .jsx output');
+  const report = output.replace(/\.jsx$/i, '.report.json');
+  const inputs = new Set([path.resolve(input)]);
   const doc: Board = JSON.parse(fs.readFileSync(input, 'utf8'));
   const {errors, warnings} = validateStoryboard(doc);
+  if (!doc || typeof doc !== 'object') throw Error(errors.join('\n'));
   const {width, height, fps, durationInFrames, title} = doc;
+  if (!doc.styleId || typeof doc.styleId !== 'string') errors.push('Missing styleId');
   if (![width, height, durationInFrames].every(Number.isInteger) ||
       width < 1 || height < 1 || width > 30000 || height > 30000 || durationInFrames > fps * 10800)
     errors.push('Invalid AE dimensions or duration');
-  if (errors.length) throw Error(errors.join('\n'));
+  function writeReport(layerCount: number) {
+    if (inputs.has(path.resolve(output)) || inputs.has(path.resolve(report)))
+      throw Error('AE output would overwrite an input');
+    fs.mkdirSync(path.dirname(output), {recursive: true});
+    fs.writeFileSync(report, JSON.stringify({title, width, height, fps, durationInFrames,
+      layerCount: errors.length ? 0 : layerCount, warnings, errors}, null, 2) + '\n');
+    if (errors.length) throw Error(errors.join('\n') + '\nSee ' + report);
+  }
+  if (errors.length) writeReport(0);
 
   const layers = [];
   for (const scene of doc.scenes) {
     const {startFrame, durationInFrames: length, aeLayers, id} = scene;
     if (!Number.isInteger(startFrame) || !Number.isInteger(length) || startFrame < 0 ||
-        length < 1 || startFrame + length > durationInFrames) throw Error(id + ': invalid scene timing');
+        length < 1 || startFrame + length > durationInFrames) {
+      errors.push(id + ': invalid scene timing');
+      continue;
+    }
     if (scene.fx?.length) warnings.push(id + ': unsupported scene fx: ' + scene.fx.join(', '));
     if (scene.camera || scene.easing || scene.audioCues?.length)
       warnings.push(id + ': scene camera, easing and audio cues are not exported');
@@ -61,6 +76,7 @@ export function exportAe(input: string, output: string) {
         if (typeof layer.src !== 'string' || !layer.src) errors.push(label + ': missing src');
         else {
           const asset = path.resolve(path.dirname(input), layer.src);
+          inputs.add(asset);
           if (!fs.statSync(asset, {throwIfNoEntry: false})?.isFile())
             errors.push(label + ': missing image ' + layer.src);
           layer.src = path.relative(path.dirname(output), asset).split(path.sep).join('/');
@@ -99,12 +115,7 @@ export function exportAe(input: string, output: string) {
       layers.push({layer, tracks, begin: startFrame / fps, end: (startFrame + length) / fps});
     }
   }
-  const report = output.replace(/\.jsx$/i, '.report.json');
-  fs.mkdirSync(path.dirname(output), {recursive: true});
-  if (path.resolve(input) === path.resolve(report)) throw Error('Report would overwrite storyboard');
-  fs.writeFileSync(report, JSON.stringify({title, width, height, fps, durationInFrames,
-    layerCount: errors.length ? 0 : layers.length, warnings, errors}, null, 2) + '\n');
-  if (errors.length) throw Error(errors.join('\n') + '\nSee ' + report);
+  writeReport(layers.length);
   for (const warning of warnings) console.warn(warning);
   // AE inserts each layer at the top. Keep all user data in one ASCII literal.
   const data = JSON.stringify({title, width, height, fps, duration: durationInFrames / fps, layers: layers.reverse()})
