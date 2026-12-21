@@ -1,0 +1,100 @@
+{
+  "title": "Cadence",
+  "width": 1080,
+  "height": 1080,
+  "fps": 60,
+  "durationInFrames": 480,
+  "styleId": "03-3d-commercial-product",
+  "brief": {
+    "canvas": {
+      "width": 1080,
+      "height": 1080
+    },
+    "fps": 60,
+    "durationSec": 8,
+    "motionBudget": "continuous",
+    "register": "clean-ui"
+  },
+  "palette": {
+    "core": ["#dcdcd5","#343438","#19191b","#f4f4ee"],
+    "accent": "#cdff37"
+  },
+  "references": [{"id":"pads","source":"references/SOURCES.md"},{"id":"type","source":"references/SOURCES.md"},{"id":"timing","source":"references/SOURCES.md"}],
+  "scenes": [
+    {
+      "id": "detail",
+      "startFrame": 0,
+      "durationInFrames": 120,
+      "heroSurface": "Machined dial",
+      "interactionMechanic": "Rake a light over the top edge and the display",
+      "camera": {
+        "subject": "Machined dial",
+        "moveType": "orbit"
+      },
+      "stagingMode": "void",
+      "bridgeOut": "Expose the controls",
+      "audioCues": [{"anchorFrame":0,"type":"pulse"}],
+      "refs": ["pads","type","timing"]
+    },
+    {
+      "id": "rhythm",
+      "startFrame": 120,
+      "durationInFrames": 180,
+      "heroSurface": "Pad bank",
+      "interactionMechanic": "Four pad faces depress and illuminate on different drum attacks",
+      "camera": {
+        "subject": "Pad bank",
+        "moveType": "pull-out"
+      },
+      "stagingMode": "void",
+      "bridgeOut": "Turn the playing surface toward the viewer",
+      "audioCues": [{"anchorFrame":120,"type":"kick"},{"anchorFrame":150,"type":"snare"},{"anchorFrame":180,"type":"kick"},{"anchorFrame":210,"type":"snare"},{"anchorFrame":240,"type":"kick"},{"anchorFrame":270,"type":"snare"}],
+      "refs": ["pads","type","timing"]
+    },
+    {
+      "id": "profile",
+      "startFrame": 300,
+      "durationInFrames": 60,
+      "heroSurface": "Chassis profile",
+      "interactionMechanic": "Arc around the beveled case while keeping the pads in sight",
+      "camera": {
+        "subject": "Chassis profile",
+        "moveType": "orbit"
+      },
+      "stagingMode": "void",
+      "bridgeOut": "Settle into a frontal view",
+      "audioCues": [{"anchorFrame":300,"type":"fill"}],
+      "refs": ["pads","type","timing"]
+    },
+    {
+      "id": "packshot",
+      "startFrame": 360,
+      "durationInFrames": 120,
+      "heroSurface": "Cadence instrument",
+      "interactionMechanic": "Land the full device below the name",
+      "lyricOrHeadline": "Cadence Pocket drum machine",
+      "camera": {
+        "subject": "Cadence instrument",
+        "moveType": "static"
+      },
+      "stagingMode": "void",
+      "audioCues": [{"anchorFrame":360,"type":"resolve"}],
+      "refs": ["pads","type","timing"]
+    }
+  ],
+  "production": {
+    "version": 1,
+    "objective": "Make an 8-second product film for Cadence, a pocket drum machine with four pads.",
+    "audience": "Beat makers",
+    "message": "Cadence is a four-pad pocket drum machine.",
+    "team": [{"role":"producer"},{"role":"director"},{"role":"storyboard-artist"},{"role":"motion-designer"},{"role":"3d-artist"},{"role":"sound-designer"},{"role":"editor"},{"role":"qa"}],
+    "assignments": [{"sceneId":"detail","lead":"3d-artist","support":["editor","sound-designer"]},{"sceneId":"rhythm","lead":"3d-artist","support":["editor","sound-designer"]},{"sceneId":"profile","lead":"3d-artist","support":["editor","sound-designer"]},{"sceneId":"packshot","lead":"3d-artist","support":["editor","sound-designer"]}],
+    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 10–14. The dial reads in the detail, four controls fit the wide, and the final name clears the instrument."},{"id":"gate-2-draft","status":"pending"},{"id":"final-qa","status":"pending"}],
+    "deliverables": [{"path":"Cadence.mp4","kind":"master"}],
+    "audio": {
+      "mode": "music",
+      "loudnessLufs": -14,
+      "truePeakDbtp": -1
+    }
+  }
+}
