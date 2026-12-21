@@ -71,7 +71,7 @@ def freshwater(video):
 
 def cadence(video):
     board = json.loads((ROOT / "src/studies/Cadence.json").read_text())
-    cues = next(s["audioCues"] for s in board["scenes"] if s["id"] == "rhythm")
+    cues = next(s["scoreMarkers"] for s in board["scenes"] if s["id"] == "rhythm")
     frames = decode(video, [
         "-an", "-vf", "scale=200:200:flags=area", "-fps_mode", "passthrough", "-pix_fmt", "rgb24", "-f", "rawvideo"
     ]).reshape(480, 200, 200, 3)

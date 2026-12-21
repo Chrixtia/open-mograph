@@ -146,16 +146,18 @@ Read \`skills/open-mograph/references/motion-direction.md\`. Choose movement fro
 
 Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (default \`1:1\` \`1080x1080\`), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
 
-Before scaffolding, read skills/open-mograph/references/intent.md or run node skills/open-mograph/scripts/brief.mjs with the brief on stdin. Preserve explicit final settings and exclusions. Separate source properties from deliverables. Ask only for unresolved essentials. Use skills/open-mograph/references/second-brain/README.md for one primary style and an optional companion. Cite note IDs for observations and mark guesses [unverified-meta].
+Before templates, assets, code or rendering, read skills/open-mograph/references/intent.md and skills/open-mograph/references/creative-direction.md. The brief helper extracts technical constraints. Write a working prompt that resolves vague adjectives into subject, visible action, payoff, copy, timing, format and sound. Preserve language, facts, brand, exclusions and explicit final settings. Label assumptions. Ask only about blockers such as missing evidence, an unknown subject or conflicting requirements. Pause affected work until resolved.
+
+For open choices, compare two different compositions or actions and their sound. Try one without the first idea’s signature motif. Check recent work for repeated framing, palettes and sounds. Preserve intentional series continuity. If a name swap fits an unrelated client, rethink it. State the chosen prompt and why it works. Use skills/open-mograph/references/second-brain/README.md for one primary style and an optional companion. Cite note IDs for observations and mark guesses [unverified-meta]. Carry the direction into the storyboard and validate new work with \`validate-storyboard storyboard.json --require-direction\`. If a prior project is relevant, add \`--compare-with previous.json\` to flag repeated choices.
 
 ## Motion and art direction
 
 1. **Motion budget.** Use \`evalTrack\` for travel, \`inVelocity\` and \`outVelocity\` for contacts and stops for planned reads. Declare holds in \`exceptions\` (dead air ≤20%, reading time ≥ max(0.8s, words/3.5)). Never add drift to raise a score.
 2. **Camera.** Lock the frame for comparison. For optical moves, keep one rig and focal length and use \`evalLockedOpticalZoom\` with log-space zoom to keep the focal target within 0.01 px.
-3. **Typography.** Bundle the chosen fonts. Wait with \`useWaitForFonts()\` and fit the real glyphs. Respect native UI type, brand and script shaping.
+3. **Type and color serve the subject.** Choose for the actual words, script, voice and scale. One family, custom lettering or no type is valid. Bundle licensed files, use \`useWaitForFonts()\` and \`<AutoFitText>\`, check shaping and glyphs. Derive ink, field and emphasis from the brief, material or light. Check contrast on moving backgrounds. Pair color with a shape, label or position change.
 4. **Legibility.** Remove filler and debug labels. Use scale, contrast or selective focus to isolate the subject. Avoid \`backdropFilter\` inside CSS 3D. Verify viewport bounds. Declare intentional lyric crops and keep the keyword visible.
 5. **1-of-1 Heroes, Repetition Legal With New State:** Unique \`heroSurface\`/\`interactionMechanic\` per act via \`storyboard.json\` + \`validate-storyboard\`; loop x2 / reprise / same hero in new state legal, identical re-mounts fail. Storyboard v2 optional blocks: \`stagingMode\`, \`semanticMap\`, \`revealLevel\`, \`camera\`, \`easing\`, \`fx\`, \`audioCues\`, \`refs[]\`, \`accentColor\`, \`exceptions\`, plus optional \`production\` team contract (8 roles, scene assignments, ordered gates with evidence).
-6. **Music-as-Master SFX + Truthful QA:** Track is master; SFX are anchored accents only (peak/attack on cut frame, <=1 cut SFX per 4–5s, -6..-10dB under lead, ducked, per-cue seed), no procedural layer over vocals unless requested. QA profile by motion budget honouring declared exceptions: sync offset frames (fail >3f), readability, -14±1 LUFS / TP <=-1dBTP, loop seam, no free beat points. Metrics can fail, never pass alone; full watch required.
+6. **Sound follows the action.** Name the physical cause, material, force, sync point and intentional quiet. Respect silence, music-only and exclusions. No effects under speech or vocals unless requested. With a lead, duck effects 6–10 dB below it and cap cut sounds at one per 4–5s. Use per-cue seeds. Review muted and with sound. Check sync (fail >3f), readability, loudness (-14±1 LUFS / TP <=-1dBTP where applicable) and loop seam. Metrics can fail, never pass alone.
 7. **Transitions.** Keep a shared contour with \`evalMorphBox\` when geometry carries the change. Otherwise consider a matte, state change or motivated cut. Declare hard cuts, flashes and whips within \`exceptions.effectHits ≤ 2\`.
 8. **References.** Verify each depicted item per \`skills/open-mograph/references/online-reference-research.md\`. Record \`SOURCES.md\`, import \`tokens.json\`, cite \`refs[]\` and dissect authorized video references. Stage full-bleed or in a declared void. Use original or licensed assets.
 9. **Default Canvas \`1:1\` (\`1080x1080\`):** Unless user/platform/named template specifies otherwise (e.g. \`9:16\` Shorts, \`16:9\` launch), author square \`1:1\` by default.
@@ -274,8 +276,8 @@ ${AGENT_CORE_DIRECTIVES}`;
 export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
-  '0. Read skills/open-mograph/references/intent.md. Resolve output constraints and retrieve relevant notes from the second-brain index.',
-  '1. Validate or scaffold project via npx open-mograph init <dir> --template <type> or validate-storyboard storyboard.json.',
+  '0. Read skills/open-mograph/references/intent.md and creative-direction.md. Resolve blockers. Preserve constraints and copy. Turn vague language into a working prompt, compare open visual and sound options, then recommend one before choosing a starter. Verify references.',
+  '1. Scaffold via npx open-mograph init <dir> --template <type>, replace demo assets, record direction and validate new work with validate-storyboard storyboard.json --require-direction.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
   '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
   '4. Read skills/open-mograph/references/motion-direction.md. Set the path and speed for each action. Use anchored accents only where cued.',
@@ -297,6 +299,7 @@ export const steps = [
 > Open-source After Effects-grade motion graphics engine, 6 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
+- Plan the picture and sound: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/creative-direction.md
 - Interpret a brief: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/intent.md
 - Direct motion: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-direction.md
 - Search motion references: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/second-brain/README.md
@@ -357,18 +360,19 @@ Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdic
 
 ## Interpret the brief
 Identify the subject, what changes, copy, aesthetic, exclusions, audio and requested outputs. Separate final settings from example footage and individual shots. Use explicit finals first, then platform/template, then stated defaults (square, 60 fps, MP4). Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Suggest 4s for loops, 3s for logos, 20s for software launches, 15s for vertical/product/data/isometric pieces and 12s otherwise. Respect timed tracks and allow reading time. Round seconds × fps once. Check conflicts, missing assets and unsupported exports before locking. Storyboard v2 accepts 24/30/60 fps, sides >=320 px and >=30 frames. Ask only essential questions.
-Choose the action-led style below and optionally one companion. With the skill, read references/intent.md and references/second-brain/README.md. Retrieve up to three cues. Cite internal notes by ID and label guesses [unverified-meta]. Verify media claims separately.
+Before choosing a starter, generating assets, coding or rendering, give a working prompt in the user’s language. Turn vague adjectives into a subject, visible action, surviving detail and payoff. Keep exact copy, brand, facts, exclusions and deliverables. Include time and audio intent. Label assumptions. Pause affected work for missing required assets, an unknown subject, conflicting constraints or unverified claims. When open, compare two different compositions or actions and their sound. Test one without the first idea’s signature motif. Review any recent work for repeated framing, type, palette and cues. If swapping names fits an unrelated client, revise. Give the chosen route and why. Preserve series continuity.
+Read references/intent.md, creative-direction.md and second-brain/README.md if available. Choose an action-led style and optionally one companion. Cite note IDs, mark guesses [unverified-meta], verify claims. Record direction (prompt, visual, typography with family and weight or null, sound). For new work run validate-storyboard storyboard.json --require-direction. Add --compare-with previous.json to review reuse. Carry brief.sfx and brief.excludeSfx into the board.
 
 ## Studio rules
 1. **Motion budget.** Use \`evalTrack\` for travel, independent \`inVelocity\` and \`outVelocity\` for contacts, and stops for reads. Declare holds in storyboard exceptions (dead air ≤20%, reading time ≥ max(0.8s, words/3.5)). Never add drift to raise the score.
 2. **Camera.** For optical moves use log-space zoom, focal drift < 0.01px, one rig and one focal length.
 3. **Transitions.** Use \`evalMorphBox\` for meaningful geometry changes, a matte to isolate a reveal or a cut on action. Budget hard cuts, flashes and whips within effectHits ≤2.
 4. **Timing.** Set path and speed separately. Let momentum pass through intermediate keys. Stop for reads. Check frames around each contact. Keep data, opacity and colour bounded.
-5. **Type.** Bundle intended fonts, wait with \`useWaitForFonts()\`, preserve shaping and verify fit. Use native type in authentic UI.
+5. **Type and color:** fit face, scale and spacing to the actual words and script. One family or no type is valid. Bundle licensed files, use \`useWaitForFonts()\` and \`<AutoFitText>\`. Verify glyphs. Choose ink, field and emphasis from the brand, material or lighting. Check local contrast in motion (4.5:1 normal, 3:1 large). Pair color with a shape or label.
 6. **1-of-1 heroes:** unique surface/mechanic per act; repetition/loop/reprise legal with new state, identical re-mounts fail. Storyboard v2 blocks: stagingMode, semanticMap, revealLevel, camera, easing, fx, audioCues, refs[], accentColor, exceptions.
 7. **Finish.** Remove filler and debug labels. Choose palette, texture and focus from the brief. Preserve critical contrast. Avoid \`backdropFilter\` in preserve-3d.
 8. **References.** Verify depicted items, keep SOURCES.md, import tokens.json, dissect authorized video refs and validate scene refs[]. Stage full-bleed or in a declared void. Default 1:1.
-9. **Music-as-master SFX:** anchored accents only (peak on cut frame, <=1 per 4–5s, -6..-10dB under lead, ducked); no procedural layer over vocals unless requested. Lyric lock via \`verifyViewportVisibility()\`.
+9. **Sound:** choose a visible cause, material, force, envelope and quiet interval. Place attacks on contact or peaks on fastest travel. Silence, music-only, GIF-only, no effects, or no requested effects under speech/vocals → off. With a lead, duck cues 6–10dB below it and cap cut sounds at one per 4–5s. Use design-sfx for timed Foley. Review on mute and with sound. Lyric lock via \`verifyViewportVisibility()\`.
 10. **Gates.** Approve 4–8 stills before animation. Review the entire half-scale full-fps draft in ≤3 rounds. Render final once. Audit with --storyboard, check sync within 3f, readability, -14±1 LUFS, TP ≤-1dBTP and loop seams. Inspect the subject even off-center. Metrics cannot pass a film alone.
 11. **App-hopping grammar:** diegetic UI acts ~4 beats, container morphs + clip-mask, word->char->letter escalation; void/cut/dead-air exceptions only as parameterised.
 
@@ -376,7 +380,7 @@ Choose the action-led style below and optionally one companion. With the skill, 
 - **01 OS/Bento/Macro:** shared-element HIG morphs, Dynamic Island, Light/Dark.
 - **02 Kinetic Type:** scale-back slams, velocity wdth/slnt, strike sweeps, lens wall.
 - **03 3D Product:** ThreeStage, StudioEnvironment, beveled RoundedBox.
-- **04 Swiss Grid:** hairlines [0.48, 0.68], hard masks, paper/ink/vermilion loops.
+- **04 Swiss Grid:** hairlines [0.48, 0.68], hard masks, rhythmic loops.
 - **05 Data-Viz:** KineticChart, AnimatedCounter, MorphPath, annotations.
 - **06 Repo/SaaS:** claims traced to real code, terminal macro, cursor actor.
 - **07 9:16 Shorts:** bottom 320px/right 160px safe zones, 1.5s hook, captions.
@@ -421,7 +425,7 @@ ${fullCorpus}
 
 # Standalone Single-HTML Browser Template (ChatGPT Canvas / Claude Artifacts / Gemini / Muse)
 
-Save or render this single-file HTML pattern whenever no Node/Remotion terminal exists:
+For chat-only use, inline the runtime. Replace all sample copy, colors, type, timing and motion with the chosen direction. Add only planned cues and wait for fonts.
 
 \`\`\`html
 <!doctype html>
@@ -434,7 +438,7 @@ Save or render this single-file HTML pattern whenever no Node/Remotion terminal 
     om.createMotionStage({
       canvas: document.getElementById('c'),
       width: 1080, height: 1080, fps: 60, durationInFrames: 300,
-      sfxCues: [{frame: 1, type: 'impact'}, {frame: 80, type: 'whoosh'}],
+      sfxCues: [],
       renderFrame: (ctx, f, {width, height}) => {
         const cam = om.evalCameraRig3D(f, [
           {s: 0, e: 90, dx: 80, dy: -20, zoomFactor: 1.08, ez: om.AE_EASE.aeFlowTail},
