@@ -1,15 +1,15 @@
 # Style Blueprint 02 — Kinetic Typography & Curved Lyric Flow
 
-Inspired by flagship After Effects editorial title sequences and beat-locked lyric edits—uniting extreme font-family contrast, exponential scale-back slams, velocity-coupled variable axes, and curved wide-lens 3D type walls.
+Use the structure of the words and the vocal rhythm to decide scale, spacing and emphasis. A change of weight, an empty line or a moving baseline may tell the story.
 
 ---
 
 ## Visual DNA & Restrained Contrast
 
-- **Approved Editorial Palettes (`COLOR_GRADES`):**
+- **Example editorial grades.** Use the [chosen palette](../creative-direction.md) in the real project.
   - *Dark Wall:* `COLOR_GRADES.obsidianVermilion` (`#0A0A0C` canvas, `#FFFFFF` primary ink, `#A1A1AA` muted line, `#FF3B1D` Signal Vermilion accent).
   - *Light Print:* `COLOR_GRADES.editorialPaper` (`#F5F2EB` paper, `#0A0A0C` primary ink, `#FF3B1D` strike/highlight bar).
-- **Mandatory Font Stack Contrast:** Never render monotonous all-caps sans lines. Collide tight **`Roboto Flex Variable`** (`wght: 350–920`, `wdth: 96–151`, tracking `-0.035em`) with expressive **`Instrument Serif` Italic** (`scale: 1.18–1.25`) inside `<EditorialHeadline>`, guarded against overflow by `<AutoFitText>`. Inside authentic app acts, UI-native type is allowed instead (Mandate 3). A declared cropped lyric plane (bleeding both edges, keyword readable) is legal staging.
+- **Type.** Select for the actual language and phrase. One face with a strong weight change may be enough. Use a contrast family only when it distinguishes a second voice. Verify glyphs and the widest state with `<AutoFitText>`. Keep the keyword legible on a declared cropped lyric plane.
 - **Surface Texture (clean finish default):** **grain OFF, halation OFF**; opt in per register (`<FilmGrain opacity={0.03} />` / `<FilmHalation intensity={0.22} />`) only when the brief asks for filmic texture. Glow keyword/credit-only — never every word.
 
 ---
@@ -51,8 +51,8 @@ Couple camera velocity straight to live typography axes and chromatic dispersion
 
 - **Lyric Lock Check:** Run `verifySceneTimeline` on active line bounding boxes (`safeMarginPx: 48`) so fast `dry` tilts never clip first/last letters. Use `computeAutoFitFontSize` on dynamic phrases `> 18` chars.
 - **SFX (music-as-master, anchored accents only):** no procedural layer over vocal tracks unless requested; ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, anchor frame = hit frame.
-  - Opening `<ScaleSlamText>` landing -> anchored `impact`
-  - `<StrikeSweep>` / whip-pan impulse -> anchored `whoosh` (peak on cut)
+  - Distinguish an emphatic landing from a quiet read. Give only the former an impact if the soundtrack allows.
+  - A visible moving edge may justify a travel sound. Place the peak on the action.
   - Hero accent word pop -> `ui_tap`/`chime` only if it earns its anchor
 - **Avoid:** Unloaded system fonts (`"Inter"`, `"Helvetica"`), lighting up every word with `DeepGlow`, undeclared dead `V = 0` holds (declared reading holds legal), elastic bounce (house tokens, ≈4% overshoot — [motion-physics](../motion-physics-and-curves.md)), grain/halation on by default, or `backdropFilter` inside CSS 3D walls.
 

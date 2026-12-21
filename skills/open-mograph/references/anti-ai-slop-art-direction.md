@@ -1,33 +1,22 @@
 # Anti-AI-Slop Art Direction & Studio Polish Standards
 
-Why do many LLM-generated Remotion videos look "AI-generated" even when their easing curves are smooth? Because motion physics alone cannot fix **fallback system fonts, debug telemetry copy, flat unreflected 3D primitives, plain lonely cards on empty solid backgrounds, repeated scene templates, and disconnected transitions.**
+Start with the [creative direction pass](./creative-direction.md). A starter demonstrates technique. A finished piece should explain its own choices through the subject, audience and action.
 
-Hold every commercial render to these ten studio rules:
+## 1. Load the real type before measuring
 
----
+Bundle the licensed files and actual weights used in the piece. Import the CSS in `src/index.ts`. With `useWaitForFonts(specs, {strict: true, sample: copy})`, pass stable CSS font specifications and the actual line. In Canvas load the equivalent CSS faces with `document.fonts.load` and wait for `document.fonts.ready`. Check a rendered specimen in the delivery language. A successful load cannot guarantee every glyph, shaping rule or fallback. For a fully offline artifact embed only licensed files.
 
-## 1. Never Rely on Uninstalled System Fonts (`useWaitForFonts`)
+## 2. Make the reading order obvious
 
-Headless Linux VMs and CI containers lack `Inter`, `SF Pro`, or `Helvetica`—silently falling back to `Liberation Sans` and ignoring CSS `fontVariationSettings`.
-- **Mandatory:** Bundle `@fontsource-variable/*` (or `@remotion/google-fonts`) directly in the Remotion project (`@fontsource-variable/roboto-flex/full.css`, `@fontsource-variable/inter`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono`), import the CSS in `src/index.ts`, and call `useWaitForFonts()` in the root composition.
+Set the longest line and the most distinctive word at delivery size. Compare candidate faces using width, counters, weight, numerals and relation to the image. Try hierarchy through scale, white space, position, rhythm or weight within one family before adding another. Preserve a specified face, including a familiar one. Use native type in a real product. Preserve joining, diacritics, grapheme clusters and reading direction. Choose a text-free treatment if the image alone carries the idea.
 
----
+`<EditorialHeadline>` is one technique for an editorial voice. `<AutoFitText>` can use a single selected family. Drive axes through `<VariableKineticText>` only when the file supports those axes and the movement clarifies the word. Check width during movement and at rest.
 
-## 2. Dynamic Editorial Typography (No Monotonous All-Caps Sans)
+## 3. Remove generic decoration
 
-Flat uniform sans-serif fade-ups scream template. Studio AE edits create typographic tension through **contrast and live axis motion**:
-- **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic. **UI-native type is allowed inside authentic app acts** — hierarchy from the container, no serif-italic pairing forced into native UI; type hierarchy may jump 3–6× between acts.
-- **Velocity-Coupled Axes:** Drive `wght` (`100..1000`), `wdth` (`25..151`), and `slnt` (`-10..0`) directly from whip velocity (`computeVelocityFontAxes` / `<VariableKineticText>`) so headlines physically widen and lean into rapid swings.
-- **Scale-Back Slams & Typing:** Mix exponential `<ScaleSlamText>` (`4.4× → 1.0×` with tracking compression), `<CursorTypewriter>` selection sweeps, and `<StrikeSweep>` redactions—never repeat the exact same reveal across consecutive scenes.
+Use exact copy and real, verified states. Keep invented telemetry, badges, equalizer bars and template slogans out of the picture. A requested dashboard can contain genuine metrics.
 
----
-
-## 3. Ban "AI Tech-Demo" Clichés
-
-Never put developer debug readouts or generic Tailwind dashboards on screen as ad copy unless the user explicitly asked for a telemetry overlay:
-- **Banned Copy:** `STYLE 01 //`, `DRIFT < 0.000 px`, `3D FRUSTUM PARITY`, `C1 HERMITE SPLINE`, `60 FPS LIVE` pill badges, fake audio equalizer bars.
-- **Banned Palettes:** Generic dark-navy `#0F172A` backgrounds saturated with simultaneous electric cyan `#38BDF8` + neon orange `#F97316` gradients.
-- **Studio Standard:** Anchor every edit on a restrained 3–4 value editorial palette—e.g., **Obsidian `#0A0A0C` + Warm Paper `#F5F2EB` + Pure White `#FFFFFF` + ONE Signal Accent (`#FF3B1D` Vermilion or `#2563EB` Cobalt)**—finished **clean by default: grain OFF, halation OFF** (opt-in only per blueprint/register, e.g. 08 collage), glow keyword/credit-only, shadow void-mode only, no chroma except a 1f glitch hit.
+Select ink, background and cue by role. Ground the values in an authorized brand, observed lighting or material, or a stated original concept. Test the most difficult backing at reading time. Give color-coded signals a label or shape too. A default gradient, paper-and-vermilion scheme or fluorescent accent needs the same justification as any other choice. Keep grain and halation off unless motivated.
 
 ---
 
