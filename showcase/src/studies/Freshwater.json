@@ -53,6 +53,7 @@
       "stagingMode": "fullBleed",
       "bridgeOut": "Hold all positions before emphasis",
       "audioCues": [{"anchorFrame":156,"type":"fall"}],
+      "exceptions": {"holdBudget": 1.15},
       "refs": ["water","comparison","type","timing"]
     },
     {
@@ -83,7 +84,7 @@
     "message": "About 2.5% of all water on Earth is fresh.",
     "team": [{"role":"producer"},{"role":"director"},{"role":"storyboard-artist"},{"role":"motion-designer"},{"role":"3d-artist"},{"role":"sound-designer"},{"role":"editor"},{"role":"qa"}],
     "assignments": [{"sceneId":"question","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"units","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"share","lead":"motion-designer","support":["editor","sound-designer"]}],
-    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 05–09. The wave covers the question. One of forty equal drops is highlighted and outlined on the last card."},{"id":"gate-2-draft","status":"pending"},{"id":"final-qa","status":"pending"}],
+    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 05–09. The wave covers the question. One of forty equal drops is highlighted and outlined on the last card."},{"id":"gate-2-draft","status":"approved","approvedBy":"director","evidence":"preview/Freshwater.mp4, 540 square at 60 fps. The 1.92 s color shift is resolved. Wave covers the 2.30 s swap. The grid holds its count under the answer at 5.43 s. Muted and audible playback plus all-frame strips."},{"id":"final-qa","status":"pending"}],
     "deliverables": [{"path":"Freshwater.mp4","kind":"master"}],
     "audio": {
       "mode": "music",

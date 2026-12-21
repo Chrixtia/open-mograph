@@ -90,7 +90,7 @@
     "message": "Cadence is a four-pad pocket drum machine.",
     "team": [{"role":"producer"},{"role":"director"},{"role":"storyboard-artist"},{"role":"motion-designer"},{"role":"3d-artist"},{"role":"sound-designer"},{"role":"editor"},{"role":"qa"}],
     "assignments": [{"sceneId":"detail","lead":"3d-artist","support":["editor","sound-designer"]},{"sceneId":"rhythm","lead":"3d-artist","support":["editor","sound-designer"]},{"sceneId":"profile","lead":"3d-artist","support":["editor","sound-designer"]},{"sceneId":"packshot","lead":"3d-artist","support":["editor","sound-designer"]}],
-    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 10–14. The dial reads in the detail, four controls fit the wide, and the final name clears the instrument."},{"id":"gate-2-draft","status":"pending"},{"id":"final-qa","status":"pending"}],
+    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 10–14. The dial reads in the detail, four controls fit the wide, and the final name clears the instrument."},{"id":"gate-2-draft","status":"approved","approvedBy":"director","evidence":"preview/Cadence.mp4, 540 square at 60 fps. The snare lights pad two at 2.50 s during the wide. Side jack at 5.23 s and complete title from 6.38 s. Muted and audible playback plus all-frame strips."},{"id":"final-qa","status":"pending"}],
     "deliverables": [{"path":"Cadence.mp4","kind":"master"}],
     "audio": {
       "mode": "music",
