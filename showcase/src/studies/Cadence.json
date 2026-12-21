@@ -33,7 +33,7 @@
       },
       "stagingMode": "void",
       "bridgeOut": "Expose the controls",
-      "audioCues": [{"anchorFrame":0,"type":"pulse"}],
+      "scoreMarkers": [{"anchorFrame":0,"type":"pulse"}],
       "refs": ["pads","type","timing"]
     },
     {
@@ -48,7 +48,7 @@
       },
       "stagingMode": "void",
       "bridgeOut": "Turn the playing surface toward the viewer",
-      "audioCues": [{"anchorFrame":120,"type":"kick"},{"anchorFrame":150,"type":"snare"},{"anchorFrame":180,"type":"kick"},{"anchorFrame":210,"type":"snare"},{"anchorFrame":240,"type":"kick"},{"anchorFrame":270,"type":"snare"}],
+      "scoreMarkers": [{"anchorFrame":120,"type":"kick"},{"anchorFrame":150,"type":"snare"},{"anchorFrame":180,"type":"kick"},{"anchorFrame":210,"type":"snare"},{"anchorFrame":240,"type":"kick"},{"anchorFrame":270,"type":"snare"}],
       "refs": ["pads","type","timing"]
     },
     {
@@ -63,7 +63,7 @@
       },
       "stagingMode": "void",
       "bridgeOut": "Settle into a frontal view",
-      "audioCues": [{"anchorFrame":300,"type":"fill"}],
+      "scoreMarkers": [{"anchorFrame":300,"type":"fill"}],
       "refs": ["pads","type","timing"]
     },
     {
@@ -79,7 +79,7 @@
         "moveType": "static"
       },
       "stagingMode": "void",
-      "audioCues": [{"anchorFrame":360,"type":"resolve"}],
+      "scoreMarkers": [{"anchorFrame":360,"type":"resolve"}],
       "refs": ["pads","type","timing"]
     }
   ],

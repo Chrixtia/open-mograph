@@ -11,6 +11,8 @@ once, one assignment per scene, gates approved in order with evidence,
 relative deliverables with at least one `.mp4`, and a silent audio plan with
 no cues. Boards without the block validate exactly as before.
 
+Before assigning scenes, the producer resolves the request, the director compares concepts and the sound designer selects audible events and intentional gaps. Record the [chosen direction](./creative-direction.md) before the first still. Recheck the prompt against the original constraints at every handoff.
+
 ## The eight roles
 
 | Role | Owns | Inputs | Outputs | Hands off to |
@@ -104,7 +106,9 @@ Run any flagship-class piece the same way:
 
 - `production.audio.mode` is one of `silent`, `music`, `music+sfx`,
   `sfx-only`, `voice+music`. Silent means silent: no scene `audioCues`, no
-  music or cue paths. The validator enforces it.
+  music or cue paths. Use `music+sfx` for effects under an instrumental lead.
+  Under `voice+music`, only an explicit request for effects permits
+  `brief.sfx: "accents"`. Keep `motion.sound` at `accents` or `off` in that case.
 - Music is the master. SFX are anchored accents on cut frames, ducked
   under the lead, density-capped. A silent AAC track is a failed mix, not
   a pass: QA loudness fails it.

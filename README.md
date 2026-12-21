@@ -59,7 +59,7 @@ Open Mograph is a motion graphics toolkit for creating product launches, UI anim
 
 It gives an AI agent a structured workflow for:
 
-1. Locking the brief and canvas.
+1. Turning a rough brief into a working prompt, a visual idea and a sound plan.
 2. Planning references and a storyboard.
 3. Choosing when to carry speed, make contact or hold still for a read.
 4. Rendering through Remotion or HTML Canvas.
@@ -71,12 +71,16 @@ Browse the [motion reference catalog](./CATALOG.md) or [search by style and tech
 
 ## Try a brief
 
+Start with [creative direction](./skills/open-mograph/references/creative-direction.md). The agent preserves exact copy, facts, brand choices and exclusions, then turns vague words into an action and a payoff. It compares different ways to stage and score that action before picking a template. Missing facts or conflicting requirements get a focused question.
+
 ```sh
 node skills/open-mograph/scripts/brief.mjs 'A restrained 12s launch Reel for our CLI at 30fps, no audio, plus the editable project'
 node skills/open-mograph/scripts/lookup.mjs 06,07 cursor progress
 ```
 
 These offline helpers propose technical settings and retrieve cited motion cues. Review [how the skill interprets a request](./skills/open-mograph/references/intent.md) before using the proposed storyboard fields. The helpers need only Node 22+ and read no video.
+
+On new work, run `open-mograph validate-storyboard storyboard.json --require-direction`. Add `--compare-with previous.json` to flag repeated choices for review. Existing boards still validate without a direction. See the [planning trials, two illustrated studies and reproducible sound checks](./research/mograph/direction/README.md).
 
 Run `npm run eval:brief` for 64 prompt-to-spec regression cases. The [evaluation guide](./research/mograph/eval/README.md) explains the scoring rubric, the original template comparison and how to add a case.
 
@@ -85,7 +89,7 @@ Run `npm run eval:brief` for 64 prompt-to-spec regression cases. The [evaluation
 - **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
 - **Professional direction:** reusable style blueprints, reference-first planning, typography rules, camera guidance, and anti-slop art direction.
 - **AI-native workflows:** six installable Agent Skills, an MCP server, prompt packs, and synchronized instructions for major coding agents.
-- **Audio tools:** procedural 48 kHz stereo foley with `whoosh`, `impact`, `ui_tap`, and `chime` cues.
+- **Audio tools** include seeded paper, wood and water Foley, frame-based cue sheets and 48 kHz stereo synthesis for video and Canvas.
 - **Flexible output:** Remotion video, optional Three.js scenes, single-file HTML Canvas, MP4, GIF, and WebM workflows.
 - **Quality gates:** Storyboard validation, viewport checks, preflight stills, render QA, benchmark scoring, and adapter drift checks.
 

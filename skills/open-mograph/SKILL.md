@@ -1,11 +1,9 @@
 ---
 name: open-mograph
 description: >-
-  Turn rough motion briefs into timed specs, storyboards and After Effects style edits for product promos, UI motion and reels in Remotion
-  (+ optional Three.js) and zero-install Single-HTML Canvas. Use whenever creating,
-  scaffolding, recreating, auditing, or fixing kinetic typography, OS/iPhone macro
-  UI edits, 3D commercial launches, Swiss grids, data-viz explainers, vertical
-  Shorts/Reels, lyric UI, logo animation, seamless loops, AMVs, sports graphics, isometric explainers, or beat-synced motion with anchored SFX and strict QA gating.
+  Use when interpreting rough video prompts, directing original motion graphics, choosing typography, colors or SFX, or creating and
+  reviewing After Effects style edits in Remotion, Three.js or single-file HTML Canvas. Covers kinetic type, app UI, product launches,
+  Swiss grids, data visualization, Shorts, Reels, lyrics, logos, loops, AMVs, sports packages and isometric explainers.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
@@ -23,10 +21,12 @@ The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs`
 
 ## Direct the edit before animating
 
+**First, [repair the brief](./references/intent.md) and [choose a creative direction](./references/creative-direction.md).** Before templates, assets, code or renders, turn even a vague request into an actionable prompt. Preserve exact copy, brand, language, exclusions and facts. Propose safe assumptions. Resolve only blocking gaps. Give the user the chosen direction and why it fits.
+
 Read [Direct motion from the brief](./references/motion-direction.md). Preserve requested motion and exclusions. Keep unspecified style open. A blueprint suggests techniques. Use [premium morph](./references/premium-morph.md) when requested or when a shared shape explains the change. A promo, launch or Reel alone does not select it.
 
 1. State what the viewer should understand at each beat. Compare two thumbnail treatments, including a fixed camera. Choose the clearest reading order. Sketch the hardest midpoint and mark what stays still.
-2. Choose a material, type hierarchy and accent from the subject. Preserve the product's identity. Plan where the viewer looks before, during and after each action.
+2. When choices are open, compare two genuinely different actions or compositions and their sound. Pick one for clarity, specificity and fit. If changing the client name would leave the whole design intact, revise it. Check recent work for repeated framing or motifs. Preserve established brand continuity.
 3. Build an original sequence from the brief. Use the included examples for timing and technique. Replace all demo branding, artwork and placeholder copy. Plan interaction, travel, contact and the final read on a single timeline.
 4. Render from that timeline and generate sound only for audible work. Review the full edit with and without audio. Fix weak handoffs before adding polish.
 
@@ -34,10 +34,10 @@ Read [Direct motion from the brief](./references/motion-direction.md). Preserve 
 
 1. **Motion budget.** Choose `continuous` for sustained travel or `burst-hold` for action and reads. Use `evalTrack` for through-speed, separate incoming/outgoing velocities for contact, and stops for intentional rests. Declare holds in storyboard `exceptions` (dead air ≤20% runtime, reading hold ≥ max(0.8s, words÷3.5)). Never add drift to raise a score.
 2. **Camera.** Keep it still when position is evidence. For tracking, keep one rig and focal length. For optical moves accumulate `dLogZoom` and lock off-center focal targets within 0.01 px via `evalLockedOpticalZoom`.
-3. **Typography.** Bundle the intended fonts, call `useWaitForFonts()`, fit and verify actual glyphs with `<AutoFitText>` or measurement. Choose type and reveal units for meaning. Preserve native UI typography and shaping.
+3. **Type and color serve the subject.** Justify each face by the actual letterforms, scale, role or script. One family or no type is valid. Bundle licensed files, use `useWaitForFonts()`, verify glyphs and fit with `<AutoFitText>`. Derive ink, background and emphasis from evidence or a stated concept. Check local contrast and supply a non-color cue.
 4. **Focus and legibility.** Remove debug labels and generic filler. Use contrast, scale or selective focus to isolate the subject. Avoid `backdropFilter` in CSS 3D. Check `verifyViewportVisibility`. Intentional lyric bleed must be declared and the keyword must stay readable.
 5. **1-of-1 Heroes, Repetition Legal With New State:** Every act introduces a unique `heroSurface`/`interactionMechanic` (`storyboard.json` + `validate-storyboard`). Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal when each return carries a new state/mechanic — identical re-mounts with swapped text still fail.
-6. **Music-as-Master SFX + Truthful QA:** The track is the master; added SFX are anchored accents only (whoosh peak/impact attack on the cut frame, ≤1 cut SFX per 4–5s, −6…−10dB under lead, ducked, per-cue seed) — no procedural layer over vocal tracks unless requested. QA runs the profile for the declared motion budget (Phase D); metrics can fail a video, never pass it alone.
+6. **Sound follows the action.** Plan material, force, contact and deliberate silence in Phase 0. Spot cues after picture lock. Silence or unrequested effects under speech/vocals → off. With music, keep accents 6–10 dB below the lead, duck effects and cap cut sounds at one per 4–5s. Anchor attack or peak, seed each cue and review with audio and muted. Metrics alone cannot pass a film.
 7. **Transitions.** Preserve an object's identity with `evalMorphBox` when its geometry carries the change. Otherwise use motivated staging, a matte, a direct state change or a cut. Avoid unrelated slide decks. Declare effect hits such as hard cuts, glitches or whips within `exceptions.effectHits ≤ 2`.
 8. **References first.** Run [reference research](./references/online-reference-research.md) before storyboard/code. Mark invented subjects clearly. Use licensed or original assets. Compose full-bleed or in a declared void with enough context to follow the action. Macro framing and camera drift are optional.
 9. **Default Canvas `1:1` (`1080×1080`):** Unless user/platform/named template specifies otherwise (e.g. `9:16` Shorts, `16:9` launch), author composition, storyboard, scaffold, and Single-HTML canvas square `1:1`.
@@ -45,11 +45,11 @@ Read [Direct motion from the brief](./references/motion-direction.md). Preserve 
 
 ## Studio Workflow
 
-### Phase 0 — Brief Lock (before anything)
+### Phase 0 — Intent and creative direction
 Read [brief interpretation](./references/intent.md). Identify what the viewer should see change. Preserve requested copy, assets, exclusions, aesthetic, audio and every deliverable. Separate source footage, props and shot timings from final output settings.
 1. Use explicit finals, then platform/template conventions, then stated defaults. Propose square 1080×1080, 60 fps and MP4 where unspecified. Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Propose runtime by purpose from the guide.
 2. With Node, run `node scripts/brief.mjs 'request'` from this skill or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
-3. Choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
+3. Write the improved prompt with the viewer payoff, opening, action and final read. Set the type, palette roles, staging and sound plan using [creative direction](./references/creative-direction.md). Then choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
 4. State the proposed action, canvas per version, fps, duration/frames, loop, register, `motionBudget`, output formats and assumptions. Copy resolved locks to storyboard v2 only. Keep camera, audio, template and composition aligned. Draft at half scale and full fps.
 5. Follow the [production team workflow](./references/production-team.md). Each of the eight roles gives a separate verdict. A single agent takes the roles in sequence. Record verdicts in the storyboard `production` block when the project requires formal gates.
 ### Phase A — Reference Research (enforced)
@@ -59,7 +59,6 @@ npx open-mograph init my-video --template blank   # author from the brief, named
 cd my-video
 # Only with supplied music
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
-npx open-mograph validate-storyboard storyboard.json
 ```
 ### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
 
@@ -67,6 +66,8 @@ Choose by what drives the edit. For example, use 02 when words carry the action,
 
 Compare the opening, a transition midpoint and the landing in a reference strip. Record what stays fixed, what changes and where the eye lands in `SOURCES.md`. Contact sheets establish composition and sequence. Verify timing, easing and audio against playable media before claiming a match. Treat blueprint studies as starting points for original work.
 
+Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
+For new work, carry the refined prompt, visual rationale, typography and sound plan into `direction`. Set `brief.sfx` and `brief.excludeSfx` per version and replace starter cues. Run `npx open-mograph validate-storyboard storyboard.json --require-direction`. Add `--compare-with previous.json` when checking a related board. Inspect compiled effects for excluded sounds.
 For an animated headline mark `readableFrames` as absolute frames `[first fully legible, first exiting)`. Older boards use the whole scene. Other optional fields include `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validation checks values, budgets and reading time. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
 ### Gate 1 — Stills Approval (no render until pass)
 Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.

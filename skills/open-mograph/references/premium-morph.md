@@ -1,6 +1,7 @@
 # Directing premium morph edits
 
 Choose this profile when a shared object's transformation explains the action or the brief requests it. See [motion direction](./motion-direction.md) for other treatments. Slow down for instruction, accessibility, narration or a complex product. Preserve the user's visual identity. Replace demonstration artwork, motion and sounds with an original concept.
+Plan [creative direction](./creative-direction.md) before applying this profile.
 
 ## Find one physical idea
 
@@ -65,7 +66,8 @@ With the upgraded workspace CLI on PATH, start from one example.
 open-mograph init spot --template premium-morph
 cd spot
 npm install
-open-mograph validate-storyboard storyboard.json
+# Replace the demo board and record direction before validating the new edit.
+open-mograph validate-storyboard storyboard.json --require-direction
 open-mograph design-sfx storyboard.json --out src/sfx-cues.json
 open-mograph sfx src/sfx-cues.json out/sfx.wav --fps 60 --duration 12
 open-mograph render src/index.ts MainComp out/draft.mp4 --draft --sfx src/sfx-cues.json --master-sfx
@@ -84,11 +86,15 @@ Use shutter in degrees for sampled silhouette trails. Preview mode skips those t
 
 ## Design the sound with the picture
 
-Choose two or three related materials. For a metal control use a dry tick, damped low body and a short glass ring. A soft control can use a rounded pop and a breath of filtered noise. Let the loudest transient punctuate the product benefit.
+Start with the sound of a real action in the concept. Assign a cause, material, force and sync point to every selected event. Keep other keys silent. Decide what the viewer should notice if the picture is muted or the sound is heard alone.
 
-- With no soundtrack use tactile. Cue a reverse pickup only for a major reveal, air at peak travel and contact on the landing. Let silence separate phrases. Major impacts are spaced at least 4.5 seconds apart.
+For a single contact use `"sound": "paper", "foley": {"gain": 0.4, "durationSec": 0.26}` on an incoming key. The gain is linear. A `foley` block plays just that contact at the chosen peak or landing, even in `accents`. Tune optional `pitchHz` and `durationSec` for the object. Material takes survive retiming. Set an integer `foley.seed` to keep the same variation if keys change order. `paper`, `wood` and `water` are always single contacts. No automatic sweetening. A knock on a large hollow box might need lower resonance and longer decay than a small block.
+
+With `direction`, an active contact plays only its named sound. In `accents`, ordinary presets are skipped except chimes and impacts. Use explicit `foley` or a material contact for another deliberate accent. A legacy board without `direction` or `foley` retains automatic resonance, air, pickups, impacts and pitched layers. `brief.excludeSfx` blocks conflicting named keys and omits excluded automatic layers. Check the compiled cue sheet and any recorded tracks against every exclusion. `sound: "silent"` skips one key and `motion.sound: "off"` silences the plan.
+
+- With no soundtrack, tactile can carry the action. Add a reverse pickup only if the reveal needs it. Let silence separate phrases. Major impacts are spaced at least 4.5 seconds apart.
 - With music use accents. With vocals or narration start with off. Add specific quiet accents only when requested and listen for masking. Keep the lead clear. Use --master-sfx only for a standalone effects mix.
-- Choose pop, snap, tick, glass, ui_tap, impact, chime or silent per key. For licensed samples set samplePath relative to the cue sheet, trim leading silence and set durationSec. The CLI decodes samples using FFmpeg. Keep a rights record.
+- Choose a material, pop, snap, tick, glass, ui_tap, impact, chime or silent per key. For licensed samples set samplePath relative to the cue sheet, trim leading silence and set durationSec. The CLI decodes samples using FFmpeg. Keep a rights record.
 - Without the CLI, compileMotion(board).cues feeds synthesizeSfxBuffer(cues, seconds, 48000, undefined, board.fps) and encodeWav16Stereo from kit/sfx. Mux the WAV with the silent render. Regenerate both after retiming.
 
 ## Review
