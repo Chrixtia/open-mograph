@@ -12,7 +12,7 @@ Avoid "single dark box floating on a blank beige/grey solid background." Fill th
 
 - **iOS Light Mode Tokens:** Canvas `#FFFFFF` / Grouped `#F2F2F7`, Bubble Grey `#E9E9EB`, System Blue `#007AFF`, Red `#FF3B30`, Green `#34C759`, Orange `#FF9500`.
 - **iOS Dark Mode Tokens:** Canvas `#000000`, Elevated `#1C1C1E` / `#2C2C2E`, System Blue `#0A84FF`, Red `#FF453A`, Photos Dial Yellow `#FFD60A`, Pink Tapback `#FF2D55`, Hairline `1px solid rgba(255,255,255,0.16)`.
-- **Typography:** Bundled `Inter Variable` + `Roboto Flex Variable` (`letter-spacing: -0.025em`); **UI-native type inside app acts** (hierarchy from container, no forced serif pairing), `Instrument Serif` Italic only for editorial emphasis outside native UI (`<CursorTypewriter highlightWord="..." />`).
+- **Typography.** Check the version, language and real UI type scale. Use the licensed native family or a verified metric substitute. Use the product tokens only in their actual context.
 - **Depth & CPU-Safe Frosted Glass:** Tilt hero 3D planes (`rx: 6–14°`, `ry: -14–16°`) inside `<Stage3D>` with `<SpecularSweep>`. **Crucial VM Performance Rule:** NEVER apply `backdropFilter: blur(...)` inside CSS 3D `preserve-3d`; instead place a 2D blurred wallpaper `<Img>` or animated mesh layer **behind** `<Stage3D>`, and render translucent frosted glass fills (`rgba(..., 0.72–0.88)`) + crisp `1px` specular inner bevels inside the 3D tree.
 
 ---

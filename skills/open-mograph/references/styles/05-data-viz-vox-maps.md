@@ -6,9 +6,9 @@ Authoritative Vox / NYT / Pudding–style data storytelling uniting editorial pa
 
 ## Visual DNA & Editorial Restraint
 
-- **Palette (`COLOR_GRADES.editorialPaper` or Dark Mode):**
-  - *Paper Print (Default):* `#F5F2EB` archival canvas, `#0A0A0C` ink & axes, `#CBD5E1` / `rgba(10,10,12,0.16)` baseline bars/context series, and **ONE** `#FF3B1D` Signal Vermilion highlight bar/series drawing immediate visual hierarchy.
-- **Typography & Tabular Hygiene:** Always apply `fontVariantNumeric: 'tabular-nums'` (`<AnimatedCounter>`) so animating figures never jitter horizontally, paired with `JetBrains Mono Variable` axis labels and `<EditorialHeadline>` thesis titles (`Instrument Serif` Italic highlight word on the key takeaway).
+- **Palette.** Build a legible scale around the data and background. A single comparison may use one emphasis color. For categories or diverging data, preserve meaning with direct labels, shapes and an appropriate scale.
+  - Separate context from the argument through luminance and weight. Verify the same comparison in grayscale. Use [creative direction](../creative-direction.md) for color roles.
+- **Typography.** Use a face with real tabular figures and `fontVariantNumeric: "tabular-nums"` for moving numbers. Check units, decimal separators and the widest value with the labels visible.
 - **Clear Hierarchy:** Animate one focal metric + comparative context series—never crowd 12 unstyled Excel columns onto screen simultaneously.
 
 ---
@@ -59,7 +59,7 @@ const cam = evalCameraRig3D(f, [
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Subtle staggered `ui_tap` ticks on bar springs (`stagger: 9f -> every 0.15s`), warm `chime` when the hero highlighted stat peaks, and soft `whoosh` on map-camera hops.
+- **SFX.** Give the key change one cue if it helps comprehension, especially on a silent chart. Under narration, omit effects unless requested. Avoid ticking through every data point.
 - **Anti-Patterns:** Missing `tabular-nums` (causing twitching width), simultaneous flat `opacity: 0 -> 1` chart fades without geometric growth, unreadable tiny `< 13px` axis labels, or raw rainbow multi-hue bars lacking one focal highlight.
 
 ## Keep the unit visible
