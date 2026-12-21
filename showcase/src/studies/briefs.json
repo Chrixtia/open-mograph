@@ -1,0 +1,17 @@
+[
+  {
+    "id": "Nightjar",
+    "prompt": "Make an 8-second ident for Nightjar, an overnight train service. Leave at dusk, arrive at dawn.",
+    "check": "Can you name the service and see both the departure and arrival times of day?"
+  },
+  {
+    "id": "Freshwater",
+    "prompt": "Make an 8-second infographic explaining how much of Earth's water is fresh.",
+    "check": "Can you give the approximate share and identify what the whole represents?"
+  },
+  {
+    "id": "Cadence",
+    "prompt": "Make an 8-second product film for Cadence, a pocket drum machine with four pads.",
+    "check": "Can you identify the product, count its pads and tell when one plays?"
+  }
+]
