@@ -29,6 +29,8 @@ Label each field as requested, supplied, inferred or default. Use explicit final
 
 ## Retrieve only what helps
 
+Treat exclusions as production constraints. The parser can filter some conflicting reference tags, such as an orbit for a locked camera. Tags and English phrase matches are incomplete. Check each suggestion, including its camera and effects, against the original words before using it.
+
 1. Read the [style map](./second-brain/style-archetypes.md) or [trigger index](./second-brain/intent-triggers.jsonl). Choose the action that makes the piece work. Use 02 for words, 09 when apps perform the lyrics and 12 when footage leads. A data claim goes to 05, a system journey to 14. Treat 07 as vertical staging and 11 as loop closure when a stronger subject leads.
 2. Read the main blueprint in `styles/` and at most one companion per pass. Use the full filename stem for storyboard `styleId`, or `hybrid` for a deliberate blend. Use the two-digit ID for MCP. Consult the relevant [timing](./second-brain/pacing-timing.md), [type](./second-brain/typography.md) or [camera](./second-brain/camera-transitions.md) guide.
 3. Request up to three [local search results](./second-brain/README.md). Select one transferable technique, one thing to avoid and a frame to check. Cite the video ID and the Markdown `noteId` with its line. Treat each cue as an internal note. Label additional guesses `[unverified-meta]`. A folder, title or duration cannot prove camera motion, speed, music sync, rights or current UI.

@@ -41,7 +41,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ## 5. Shared-element transformations when geometry carries the change
 
-- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. Slide/carousel/push bridges stay banned; **cut punctuation is legal** as budgeted exception (`exceptions.effectHits ≤ 2`): on-beat hard cut into mid-action UI, 1f glitch/flash, whip hiding a flip (grammar §5). Validator enforces the budget/enums, not banned-word regex.
+- **Keep the action connected.** A finger can drag a real page. Avoid unrelated scenes sliding past one another. Storyboard validation flags slide-deck bridges. Budget hard cuts, glitches, flashes and whips as effect hits (at most two).
 - **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
   - **Expand / Compress:** Dynamic Island pill (`210×54, r=27`) stretches & recolors directly into a Notification Card (`760×204, r=36`) → iMessage Window (`790×530, r=40`).
   - **Detach & Retarget:** An active child element (e.g., an outgoing blue speech bubble) detaches and morphs position/width/radius/color (`#007AFF → #FFFFFF`) into the next act's Spotlight Search pill while its parent container compresses into a Smart Stack widget.

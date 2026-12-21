@@ -62,7 +62,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-Turns Remotion, Three.js, and zero-install HTML5 Canvas into a studio-grade AE engine. Flow: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+Apply After Effects timing and compositing techniques in Remotion, Three.js or HTML5 Canvas. Follow the workflow in order. **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
@@ -130,6 +130,9 @@ npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/p
 ### Gate 2 — Draft Full-Watch (max 3 rounds)
 Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with timestamped notes (fresh critic where possible); motion strips/onion skins across each transition from the rendered file. Fix as a batch, re-check touched beats only. Round 3 still failing → stop, report, don't render final.
 ### Phase D — Final Render Once + Truthful QA
+
+For a timing comparison, use [the offline review](./references/motion-direction.md#4-check-for-bias) with `scripts/compare.mjs`. Keep poses and edit points fixed. Allow ties and reveal the key after all choices.
+
 Estimate render cost from preflight timing before committing; render final **once** at locked canvas/fps. Run QA with the board and inspect the intended focal region even when the center is still. The profile honours declared exceptions; checks: sync offset in frames (median, fail >3f), readability (min size, dwell, contrast), overshoot/settle, accent/colour discipline, loudness **−14±1 LUFS / true peak ≤−1 dBTP**, loop-seam diff, reference fidelity, aspect preserved, **no free beat points** (no beat file = no beat score). Automated metrics fail, never pass alone — full watch required. Detail: [remotion-pitfalls-and-qa.md](./references/remotion-pitfalls-and-qa.md).
 ```bash
 npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto # add --audio and --sfx only if used
@@ -185,7 +188,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ## 5. Shared-element transformations when geometry carries the change
 
-- **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. Slide/carousel/push bridges stay banned; **cut punctuation is legal** as budgeted exception (`exceptions.effectHits ≤ 2`): on-beat hard cut into mid-action UI, 1f glitch/flash, whip hiding a flip (grammar §5). Validator enforces the budget/enums, not banned-word regex.
+- **Keep the action connected.** A finger can drag a real page. Avoid unrelated scenes sliding past one another. Storyboard validation flags slide-deck bridges. Budget hard cuts, glitches, flashes and whips as effect hits (at most two).
 - **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
   - **Expand / Compress:** Dynamic Island pill (`210×54, r=27`) stretches & recolors directly into a Notification Card (`760×204, r=36`) → iMessage Window (`790×530, r=40`).
   - **Detach & Retarget:** An active child element (e.g., an outgoing blue speech bubble) detaches and morphs position/width/radius/color (`#007AFF → #FFFFFF`) into the next act's Spotlight Search pill while its parent container compresses into a Smart Stack widget.
@@ -313,6 +316,8 @@ Label each field as requested, supplied, inferred or default. Use explicit final
 
 ## Retrieve only what helps
 
+Treat exclusions as production constraints. The parser can filter some conflicting reference tags, such as an orbit for a locked camera. Tags and English phrase matches are incomplete. Check each suggestion, including its camera and effects, against the original words before using it.
+
 1. Read the [style map](./second-brain/style-archetypes.md) or [trigger index](./second-brain/intent-triggers.jsonl). Choose the action that makes the piece work. Use 02 for words, 09 when apps perform the lyrics and 12 when footage leads. A data claim goes to 05, a system journey to 14. Treat 07 as vertical staging and 11 as loop closure when a stronger subject leads.
 2. Read the main blueprint in `styles/` and at most one companion per pass. Use the full filename stem for storyboard `styleId`, or `hybrid` for a deliberate blend. Use the two-digit ID for MCP. Consult the relevant [timing](./second-brain/pacing-timing.md), [type](./second-brain/typography.md) or [camera](./second-brain/camera-transitions.md) guide.
 3. Request up to three [local search results](./second-brain/README.md). Select one transferable technique, one thing to avoid and a frame to check. Cite the video ID and the Markdown `noteId` with its line. Treat each cue as an internal note. Label additional guesses `[unverified-meta]`. A folder, title or duration cannot prove camera motion, speed, music sync, rights or current UI.
@@ -404,6 +409,25 @@ const x = evalTrackWithVelocity(frame, [
 Run the same brief with the same source assets and delivery settings. Keep all cases chosen in advance. Compare one decision at a time. For timing, hold art, keys, frame rate and edit points fixed. Randomize which side viewers see, play in sync with sound muted, allow ties, and collect their answers before revealing versions. Record any defects with timestamps. Report the sample and limitations.
 
 Inspect the real focal region even when it sits outside the center. The full-frame audit can flag freezes, but background motion can hide a stuck subject. Review the entire film, plus every handoff at reduced speed. A technical score, a contact sheet or the author's own preference cannot certify artistic quality.
+
+### Optional offline timing review
+
+For the specific speed test above, export two short drafts per film. Keep all influence handles. Set only the explicit Bézier speeds to zero for the control. Verify those design constraints in the source. Use a neutral question in `pairs.json` and keep the file paths relative to it.
+
+```json
+[
+  {
+    "id": "Crossing",
+    "question": "Can you follow the rider through the intersection?",
+    "authored": "draft/crossing.mp4",
+    "control": "control/crossing.mp4"
+  }
+]
+```
+
+Run `node scripts/compare.mjs pairs.json review.html` from the skill with FFmpeg (libx264) and ffprobe on PATH. Use a fresh output path outside `scripts/`. The tool checks upright, even, square-pixel inputs, matching dimensions, constant frame times from zero and equal frame counts within each pair. It joins each pair into one silent video so both sides share the same clock. It cannot verify artistic equivalence.
+
+Open the resulting HTML in an H.264-capable browser. It embeds both drafts, so keep the resolution modest and share it only with authorized viewers. The page shuffles sides independently on load and offers a local JSON download after the last choice. There is no telemetry. The key is hidden in the interface, readable in the source. An author who knows the treatments cannot serve as an independent reviewer.
 
 ---
 
@@ -857,21 +881,21 @@ Run any flagship-class piece the same way:
 # Reference AE Edit Grammar — App-Hopping Lyric Edits
 
 Distilled from frame-level analysis of five shipped 1:1 AE lyric edits (12–40s, 132–145 BPM).
-This is the grammar for **semantic app-hopping edits**: every lyric fragment staged inside the
-app that literalizes it. It deliberately carves parameterised exceptions into the core mandates
-(floating-on-void staging, hard-cut punctuation, dead-air holds) — each exception is legal only
-inside the parameters below.
+This reference describes **semantic app-hopping edits**. Each lyric fragment appears in an
+app that illustrates it. Treat the timing and effects below as observations for that style.
+Respect the brief's exclusions, especially requests for a fixed view, reduced motion or no
+flashes. Keep the core storyboard budgets and protect reading time.
 
 ---
 
 ## 1. Beat Grid & Act Arithmetic
 
-- Build on the track's eighth-note grid (at 132–145 BPM, eighth ≈ `0.42–0.45s`).
+- At 132–145 quarter notes per minute, one beat takes `60 / BPM` seconds (0.41–0.45 s). An eighth note takes `30 / BPM` seconds (0.21–0.23 s).
 - **Acts ≈ 4 beats** (`1.4–2.2s`); one structural hit per bar; micro-reveals (words, chars,
   key presses, swaps) on vocal/percussion onsets, ~3/s.
-- Rapid chains may compress acts to `0.4–0.9s` (2 eighths) for one burst section.
+- Rapid chains may compress acts to `0.4–0.9s` (2–4 eighths) for one burst section.
 - **Loops are exact beat counts** (e.g. 16 beats = 6.67s @144 BPM), played 2×, then broken by
-  an outro. Mask the seam with a 1–2 frame color flash (§6).
+  an outro. Match pose and speed across the seam. A color accent (§6) is optional.
 - Transitions run `200–400ms`. Snappiness comes from duration, not bounce: ease-out-expo /
   cubic, mild spring overshoot only on UI-native settles (pill, pin, banner drop).
 
@@ -882,10 +906,10 @@ inside the parameters below.
 | **Full-bleed** | App UI fills 100% of frame, cropped at edges, native density | 40–70% frame width | Narrative / lyric energy (default) |
 | **Void** | One hero element floating on flat void, soft drop shadow, 75–90% negative space | 13–68% wide, ≤28% tall | Product calm, Dynamic-Island states, dialog/card beats |
 
-Void mode is **not** the banned boxed-card-on-pastel-margin: the void is flat (white/grey/black),
-the hero is a system component (pill, widget, dialog), and holds are never static — drift
-`3–5%` frame width + scale `±10–15%` ease-in-out over each ~1s hold, direction reversing per
-state. One accent color per state/act in both modes.
+In void mode, place a system component (pill, widget, dialog) against a flat white, grey or
+black ground. The examples drift `3–5%` of the frame width and scale `±10–15%` over a second.
+Keep the view still when travel competes with the line or obscures a state change. Use
+one accent color per state or act in both modes.
 
 ## 3. Semantic Diegetic Staging & Reveal Escalation
 
@@ -922,9 +946,9 @@ Keep one rounded-rect container; change its identity, never cut:
   staggered ~400ms); pin → orb across a `400ms` cross-dissolve, growing `2×` so the eye has
   an anchor; hero scale narrative `15% → 20% → 55%` frame width replaces editing.
 
-## 5. Legal Cut Punctuation (Exceptions to the Zero-Cut Mandate)
+## 5. Cut punctuation for app-hopping edits
 
-Hard cuts are legal **only** as beat punctuation, ≤2 effect-hits per video:
+A hard cut can punctuate a beat. Keep the total within two declared effect hits per video.
 
 - **On-beat hard cut** into the next UI *already mid-action* (typing half-done).
 - **Glitch break**: 3 frames color-invert + 1–2 frames RGB block glitch, total `<200ms`.
@@ -934,8 +958,7 @@ Hard cuts are legal **only** as beat punctuation, ≤2 effect-hits per video:
   swaps inside the blur peak. One per video is enough.
 - **Rotation hand-off**: outgoing banner rotates `−14°` + scales `2.2×` into a wipe plane;
   incoming scene enters tilted `~15°` and rotates upright. Rotation is continuous across the cut.
-- Slide/carousel cuts remain banned. If it isn't morph, whip, flash, glitch, or on-beat
-  mid-action cut, it's wrong.
+- If a slide represents a real swipe, match the finger and the page. Otherwise carry the lyric across the cut with a retained detail.
 
 ## 6. Color-Flash Beat Accents
 

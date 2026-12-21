@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {lookup, routes, tags} from './lookup.mjs';
 import {parseCanvas} from './brief/canvas.mjs';
-import {normalize} from './brief/normalize.mjs';
+import {normalize, aesthetics, colors, motions, excludedTags} from './brief/normalize.mjs';
 import {parseTime} from './brief/time.mjs';
 
 const phrases = text => ' ' + text.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
@@ -63,7 +63,7 @@ function delivery(text, {ask, notices, sources}, avoid, gifRates) {
   return {outputs, alpha, audio, gifFps: gifRates[0] ?? null};
 }
 
-function route(text, vertical, {ask, sources, notices}) {
+function route(text, vertical, {ask, sources, notices}, avoid) {
   const words = phrases(text);
   const matches = routes.map(({styleId, signals}) => {
     const hits = signals.filter(s => words.includes(' ' + s + ' '));
@@ -93,15 +93,20 @@ function route(text, vertical, {ask, sources, notices}) {
   }
   const styles = [primary, companion].filter(Boolean);
   const typeLed = ['02', '04', '09'].includes(primary);
-  const aesthetic = unique(text.match(/\b(?:minimal(?:ist)?|modern|soft|pastel|vibrant|warm|cool|muted|bold|clean|premium|tactile|glass|flat|swiss|bauhaus|brutalist|editorial|monochrome|cinematic|playful|expressive|restrained|quiet|calm|luxury|dark|light|retro|grainy|grain|halation|neon|glitch|photoreal(?:istic)?|hand[- ]drawn|isometric|2d|3d)\b/g) ?? []);
-  const palette = unique(text.match(/#[a-f0-9]{6}\b|#[a-f0-9]{3}\b|\b(?:black|white|red|orange|yellow|green|blue|purple|pink|gray|grey|teal|lime|navy|cyan|magenta|gold|cream)\b/g) ?? []);
+  const aesthetic = unique(text.match(aesthetics) ?? []);
+  const palette = unique(text.match(colors) ?? []);
   const reduced = /\b(?:reduced? motion|low motion|motion sensitive|gentle|accessible motion)\b/.test(words);
   const expressive = /\b(?:playful|bold|expressive|retro|glitch|neon|high energy)\b/.test(words);
   const register = expressive && !reduced ? 'expressive-pop' : 'clean-ui';
   // A format or blueprint is not evidence for an aesthetic or a transition.
   // Keep these outside the storyboard locks so the director can choose later.
   sources.aesthetic = aesthetic.length ? 'explicit' : 'unspecified';
-  const requestedMotion = unique(words.match(/\b(?:locked(?: off)? camera|static camera|fixed camera|camera (?:shake|drift)|motion blur|morph(?:s|ing)?|parallax|bounce|bouncing|overshoot|whip(?: pans?)?|pans?|panning|zoom(?:s|ing)?|wipes?|spins?|spinning|hard cuts?|hold|pause)\b/g) ?? []);
+  // A product can itself be a pan. Keep common object names out of camera cues.
+  const direction = words.replace(/\b(?:frying|sauce|cake|grill|sheet|holding a) pans?\b/g, ' ');
+  const requestedMotion = unique(direction.match(motions) ?? []);
+  sources.requestedMotion = requestedMotion.length ? 'explicit' : 'unspecified';
+  sources.register = expressive || reduced ? 'inferred' : 'default';
+  sources.motionBudget = 'inferred';
   const motionBudget = reduced || /\b(?:hold|pause|burst hold|reading time)\b/.test(words) ||
     ['05', '10', '14'].includes(primary) ? 'burst-hold' : 'continuous';
 
@@ -115,7 +120,11 @@ function route(text, vertical, {ask, sources, notices}) {
   // Give subject words a chance to outrank a generic mechanism inside the same style.
   const subjects = words.match(/\b(?:river|watch|bottle|headphones?|sneaker|phone|perfume|speaker|calendar|terminal|keyboard|pin|maps?|menu|station|score|coffee|search|chart|city|waveform|player|paper|rings?|dots?|cards?|stadium)\b/g) ?? [];
   const query = [...terms, ...subjects];
-  const references = styles.length ? lookup(styles, query, {includePrimary: true}) : [];
+  const excludeTags = excludedTags(avoid, requestedMotion, reduced);
+  const references = styles.length ? lookup(styles, query, {includePrimary: true, excludeTags}) : [];
+  if (styles.length && !references.length && excludeTags.length) {
+    notices.push('No indexed example matches the motion constraints. Keep the original brief in charge.');
+  }
   const lead = references[0];
   if (lead && query.length && !query.some(term => lead.tags.includes(term) ||
       (lead.name + ' ' + lead.cue).toLowerCase().includes(term))) {
@@ -138,7 +147,7 @@ export function parseBrief(request) {
   const {text, avoid, gifRates} = normalize(request);
   const canvases = parseCanvas(text, context);
   const vertical = canvases.some(c => c.ratio === '9:16');
-  const intent = route(text, vertical, context);
+  const intent = route(text, vertical, context, avoid);
   const timing = parseTime(text, {...intent, vertical}, context);
   const deliverySpec = delivery(text, context, avoid, gifRates);
   if (avoid.some(term => term.replace(/\s/g, '') === timing.fps + 'fps')) {

@@ -1,15 +1,19 @@
 // Only strip recognized exclusions. Free-form art direction stays with the original brief.
+export const aesthetics = /\b(?:minimal(?:ist)?|modern|soft|pastel|vibrant|warm|cool|muted|bold|clean|premium|tactile|glass|flat|swiss|bauhaus|brutalist|editorial|monochrome|cinematic|playful|expressive|restrained|quiet|calm|luxury|dark|light|retro|grainy|grain|halation|neon|glitch|photoreal(?:istic)?|hand[- ]drawn|isometric|2d|3d)\b/g;
+export const colors = /#[a-f0-9]{6}\b|#[a-f0-9]{3}\b|\b(?:black|white|red|orange|yellow|green|blue|purple|pink|gray|grey|teal|lime|navy|cyan|magenta|gold|cream)\b/g;
+export const motions = /\b(?:(?:locked(?:[- ]off)?|static|fixed|stationary) camera|camera (?:shake|drift|moves?|movements?|motions?|zooms?|pans?|tilts?|orbits?|tracking)|(?:move|moving) (?:the )?camera|movement of the camera|motion blur|morph(?:s|ing)?|parallax|bounc(?:e|es|ing)|overshoot|whip(?:[- ]pans?)?|pans?|panning|zoom(?:s|ing)?|wipes?|(?:cross[- ]?)?fad(?:e|es|ing)(?:[- ](?:in|out))?|dissolv(?:e|es|ing)|spin(?:s|ning)?|rotat(?:e|es|ing|ion|ions)|hard cuts?|holds?|pauses?|orbit(?:s|ing)?|dolly(?:[- ](?:in|out))?|push[- ]in|pull[- ]out|tilt(?:s|ing)?|rack focus|tracking shot|stop[- ]motion)\b/g;
 const exclusions = [
-  /camera (?:shake|moves?|motion|movement)|shakes?|shaking|flashing|flash(?:es)?|strobe[s]?|glitch(?:es)?|parallax|(?:hard )?cuts?|zoom(?:s|ing)?|motion blur/,
-  /(?:premium[- ])?morph(?:s|ing)?|bounce|bouncing|springs?|overshoot|whip(?:[- ]pans?)?|pans?|panning|wipes?|spins?|spinning|drift|camera drift|transitions?/,
-  /halation|grain|3d|2d|gradients?|neon|glow|dark|audio|music|sound effects?|sound|sfx|foley|voiceover|singing|vocals?|background music/,
+  /premium[- ]morph(?:s|ing)?/,
+  motions, aesthetics, colors,
+  /shakes?|shaking|flashing|flash(?:es)?|strobe[s]?|glitches|cuts?|springs?|drift|transitions?/,
+  /glow|gradients?|audio|music|sound effects?|sound|sfx|foley|voiceover|singing|vocals?|background music/,
   /mp4|gif|webm|html|lottie|remotion|loop(?:ing)?|logos?|typography|lyrics?|ui|text|copy|captions?|collage|vertical|square/,
   /\d+(?:\.\d+)?\s*(?:fps|sec(?:ond)?s?|s|:\s*\d+)|\d+\s*x\s*\d+/,
 ].map(re => re.source).join('|');
 const prohibited = new RegExp('^(?:an? |any )?(' + exclusions + ')\\b', 'i');
 
 function removeExclusions(input, avoid) {
-  const lead = /\b(?:no|not|without|avoid|never|don['’]t (?:use|add|include))\s+/g;
+  const lead = /\b(?:no|without|avoid|(?:never|(?:do )?not|don['’]t)(?: (?:use|add|include))?)\s+/g;
   let result = '', cursor = 0;
   for (let match; (match = lead.exec(input));) {
     let end = lead.lastIndex;
@@ -19,6 +23,9 @@ function removeExclusions(input, avoid) {
     while (term) {
       avoid.push(term[1]);
       end += term[0].length;
+      if (/^(?:orbit|pan|tilt|zoom|shake)/.test(term[1])) {
+        end += /^ the camera\b/.exec(input.slice(end))?.[0].length ?? 0;
+      }
       const separator = /^\s*(?:,\s*(?:(?:and|or)\s+)?|(?:and|or|nor)\s+)/.exec(input.slice(end));
       term = separator && prohibited.exec(input.slice(end + separator[0].length));
       // A following clause can begin with a positive noun, e.g. “no captions, lyric video”.
@@ -49,4 +56,22 @@ export function normalize(request) {
     return 'gif';
   });
   return {text, avoid: [...new Set(avoid)], gifRates: [...gifRates]};
+}
+
+// Index tags are coarse. Reject direct conflicts and keep the remaining
+// citations as leads for review, not positive instructions from the brief.
+export function excludedTags(avoid, requested, reduced) {
+  const blocked = new Set();
+  const terms = avoid.join(' ');
+  if (reduced || requested.some(term => /^(locked|static|fixed|stationary)/.test(term)) ||
+      /\b(?:camera (?:moves?|movements?|motions?)|(?:move|moving) (?:the )?camera|movement of the camera)\b/.test(terms)) {
+    for (const tag of ['orbit', 'zoom', 'tracking']) blocked.add(tag);
+  }
+  if (/\bmorph/.test(terms)) blocked.add('morph');
+  if (/\b(?:orbit|spin|rotat)/.test(terms)) blocked.add('orbit');
+  if (/\b(?:zoom|push[- ]in|pull[- ]out)/.test(terms)) blocked.add('zoom');
+  if (/\b(?:pans?|panning|tracking|dolly)\b/.test(terms)) blocked.add('tracking');
+  if (/\bwipes?\b/.test(terms)) blocked.add('wipe');
+  if (/\b(?:holds?|pauses?)\b/.test(terms)) blocked.add('hold');
+  return [...blocked];
 }
