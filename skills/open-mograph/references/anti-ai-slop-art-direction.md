@@ -2,7 +2,7 @@
 
 Why do many LLM-generated Remotion videos look "AI-generated" even when their easing curves are smooth? Because motion physics alone cannot fix **fallback system fonts, debug telemetry copy, flat unreflected 3D primitives, plain lonely cards on empty solid backgrounds, repeated scene templates, and disconnected transitions.**
 
-Hold every commercial render to these ten studio rules:
+Use these as examples for commercial UI work. Start with [motion direction](./motion-direction.md). A brief can call for still framing, a different palette or a single type family.
 
 ---
 
@@ -13,9 +13,9 @@ Headless Linux VMs and CI containers lack `Inter`, `SF Pro`, or `Helvetica`—si
 
 ---
 
-## 2. Dynamic Editorial Typography (No Monotonous All-Caps Sans)
+## 2. Editorial typography
 
-Flat uniform sans-serif fade-ups scream template. Studio AE edits create typographic tension through **contrast and live axis motion**:
+Choose the smallest number of typographic changes that clarifies the reading order. Options include
 - **Contrast Pairings:** Collide tight neo-grotesques (`Roboto Flex Variable`, tracking `-0.035em`) with expressive **Editorial Serif Italic** (`Instrument Serif` italic) emphasis words via `<EditorialHeadline>`, anchored by restrained `JetBrains Mono` micro-labels only where authentic. **UI-native type is allowed inside authentic app acts** — hierarchy from the container, no serif-italic pairing forced into native UI; type hierarchy may jump 3–6× between acts.
 - **Velocity-Coupled Axes:** Drive `wght` (`100..1000`), `wdth` (`25..151`), and `slnt` (`-10..0`) directly from whip velocity (`computeVelocityFontAxes` / `<VariableKineticText>`) so headlines physically widen and lean into rapid swings.
 - **Scale-Back Slams & Typing:** Mix exponential `<ScaleSlamText>` (`4.4× → 1.0×` with tracking compression), `<CursorTypewriter>` selection sweeps, and `<StrikeSweep>` redactions—never repeat the exact same reveal across consecutive scenes.
@@ -39,7 +39,7 @@ Bare `meshPhysicalMaterial` dark metals look dead black without an environment m
 
 ---
 
-## 5. Continuous Shared-Element Transform Morphs (Hard Ban on Slide/Carousel Cuts)
+## 5. Shared-element transformations when geometry carries the change
 
 - **Strictly Ban Slide/Carousel Deck Cuts:** NEVER transition between scenes by sliding Scene A off left/right/up/down while sliding Scene B on, swapping disjoint `<Sequence>` blocks with hard cuts, or fading unrelated full-screen cards over each other. Slide/carousel/push bridges stay banned; **cut punctuation is legal** as budgeted exception (`exceptions.effectHits ≤ 2`): on-beat hard cut into mid-action UI, 1f glitch/flash, whip hiding a flip (grammar §5). Validator enforces the budget/enums, not banned-word regex.
 - **Transform Existing Physical Surfaces Scene → Scene:** Keep shared containers alive across a **single continuous canvas** (`<Stage2D>` for Pure 2D, or `<Stage3D>` when tilted 3D is requested) using `evalMorphBox()` + `<MorphBox2D>`:
@@ -80,7 +80,7 @@ Floating a shrunk `1:1` rounded container card inside empty solid/pastel margins
 
 - **Always Research Real App UIs First:** Look up current screenshots/design specs on Google for every app featured (exact headers, nav bars, icons, reaction trays, typography sizes, and hex codes) and render native vector chrome or clean PNG overlay assets rather than simplified placeholder boxes.
 - **Two staging modes, never blended accidentally:** (a) **full-bleed** — app UI fills `100%` edge-to-edge (or `1080×2340` in `1680×2940` bleed plane, opt-in 3D macro); never trap apps in floating rounded containers bordered by blank pastel margins. (b) **void** — declared `stagingMode: void`: one system-component hero (pill/widget/dialog) on flat white/grey/black void, 75–90% negative space, soft shadow, never-static drift (3–5% width, ±10–15% scale per ~1s hold). Void is a legal mode, not the banned boxed card.
-- **Mandatory Macro Zoom & Follow-Through Tracking (`evalFollowCamera2D`):** Never leave a UI parked statically at `1.0×`! Stay zoomed (`1.4×–2.6×`) directly on active UI actions—following words left-to-right, tracking snapped chips/reactions/chat lines, and zooming through portals into the next full-bleed app.
+- **Framing.** Hold the camera for comparison and reduced-motion requests. For a small target that moves, try `evalFollowCamera2D` with the minimum zoom needed to read it.
 - **Authentic HIG Contrast & Zero 3D `backdropFilter`:** Support genuine Light/Dark hex contrast, diagonal sunlight glints (`<SpecularSweep>`), and 2D blurred wallpaper layers strictly **behind** `<Stage3D>` when using 3D. See [01-os-bento-ui.md](./styles/01-os-bento-ui.md).
 
 ---
@@ -95,7 +95,7 @@ Top AE mograph editors don't force every beat through generic iOS system cards�
 
 ---
 
-## 9. Shallow-DOF Rack Focus Hierarchy (Zero Flat Uniform Sharpness)
+## 9. Optional rack focus for layered shots
 
 Rendering an entire 16-icon Home Screen, QWERTY keyboard, Mail inbox, or street map at 100% uniform optical crispness scatters the viewer's eye so the edit feels like a flat UI recording with no focal center.
 

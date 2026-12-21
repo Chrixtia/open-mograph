@@ -1,12 +1,12 @@
 # Motion Physics, AE Speed Graphs & Continuous Keyframes
 
-High-end After Effects edits feel fluid because **velocity never accidentally collapses to zero** between beats. Every motion segment either glides through C¹ spline tangents or hands momentum smoothly into an overlapping camera relay.
+Decide where momentum should continue and where the viewer needs a stop. See [motion direction](./motion-direction.md) for signed Bézier handles, exposure, references and review.
 
 ---
 
 ## 1. Why Sequential Keyframes Look Like PowerPoint
 
-If you chain standard `interpolate(f, [0, 30, 60], [0, 300, 600], { easing })` or sequential `cubic-bezier(0.42, 0, 0.58, 1)` segments end-to-end:
+If you chain zero-end-speed curves like `cubic-bezier(0.42, 0, 0.58, 1)` end-to-end:
 - At frame `30`, velocity hits **V = 0** (dead stop).
 - If direction changes from horizontal to vertical at frame `30`, the camera makes a **90° mechanical corner** instead of a physical inertia arc.
 
@@ -33,7 +33,8 @@ const cardX = evalTrackWithVelocity(f, [
 - Use `mode: 'stop'` for intentional freezes: bass drops, readability windows, and declared/budgeted holds (dead-air ≤20% runtime). Undeclared stillness still fails QA. Anticipation (pull-back dip ~4% / pre-flash wash 200–300ms before the hit) is authored explicitly — C¹ splines alone erase it.
 - Use `monotone: true` when you want zero overshoot on numbers, progress bars, or container dimensions.
 
-### Mode B — AE Speed Graph Influence Solver (`aeSpeedBezier`)
+### Mode B — Bézier speed and influence
+Use `evalTrackWithVelocity` for independent `inVelocity` and `outVelocity` in signed units per frame, or `velocity` to link them. Use influence percentages to change how long the handles act. The simpler `aeSpeedBezier` helper assumes zero speeds.
 In After Effects Graph Editor, designers set **Outgoing Velocity Influence %** and **Incoming Velocity Influence %** (e.g., `85% / 85%` whip, or `16% / 70%` snap):
 
 ```ts
@@ -73,17 +74,15 @@ const vOut = handoffExitVelocity(22, -960, 2.2); // px/frame at cut
 
 | Pattern | Overlap / Flow | Intentional Hold / Slow Drift |
 | :--- | :--- | :--- |
-| **Camera tours & UI pans** | Always overlap 65%–84% | Declared hold/dead-air within budget; beat freeze on sub-drop |
-| **Dynamic Island / card morphs** | Overlap scale + radius + content fade | Never stop container & text simultaneously |
-| **Small body copy / HUD stats** | Gentle micro-drift (`0.1–0.25 px/f`) | Do not whip-blur unreadable dense paragraphs |
+| **Camera tours & UI pans** | Try overlapping the moves for uninterrupted travel | Hold the frame for reading or comparison |
+| **Dynamic Island / card morphs** | Overlap scale, radius and content reveal | Land together when the control is ready to read |
+| **Small body copy / stats** | Let a separate marker move | Keep critical text sharp and stable |
 
 ---
 
-## 5. House Motion Tokens (≤9 named curves — use these, invent none)
+## 5. House Motion Tokens for UI
 
-Snappiness comes from duration, not bounce: transitions 200–400ms expo-out,
-settle 220–500ms, asymmetric landing influence (75–92%; symmetric F9 33% is the
-amateur tell). Frame counts scale with locked fps (Phase 0; default 60).
+Use these as starting points for controls. A symmetric ease suits a balanced start and stop. Try asymmetric influence for a quicker response or a longer landing. Frame counts scale with the locked fps.
 
 | Token | cubic-bezier | Duration | Use |
 | :--- | :--- | :--- | :--- |

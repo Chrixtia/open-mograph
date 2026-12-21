@@ -193,3 +193,40 @@ test('a secondary shard cannot displace every primary example', () => {
   assert.ok(result.references.some(clip => clip.style === '07'));
   assert.ok(result.notices.some(s => s.includes('style example')));
 });
+
+test('subject and format alone never prescribe an aesthetic or a camera move', () => {
+  const briefs = json(new URL('../../showcase/src/studies/briefs.json', import.meta.url));
+  const expected = {Nightjar: '10', Freshwater: '05', Cadence: '03'};
+  for (const {id, prompt} of briefs) {
+    const spec = parseBrief(prompt);
+    assert.equal(spec.status, 'proposed');
+    assert.equal(spec.primary, expected[id]);
+    assert.deepEqual(spec.aesthetic, []);
+    assert.equal(spec.sources.aesthetic, 'unspecified');
+    assert.deepEqual(spec.requestedMotion, []);
+    assert.equal(spec.durationInFrames, 480);
+  }
+  for (const route of ['app demo', 'product launch', 'CLI launch', 'Reel about jazz']) {
+    const spec = parseBrief('Make a ' + route);
+    assert.deepEqual(spec.aesthetic, []);
+    assert.deepEqual(spec.requestedMotion, []);
+  }
+});
+
+test('preserve positive direction and keep excluded motion out of routing', () => {
+  const neutral = parseBrief('An app launch. No premium morph, zooming, or bouncing. Locked-off camera.');
+  assert.equal(neutral.primary, '06');
+  assert.deepEqual(neutral.avoid, ['premium morph', 'zooming', 'bouncing']);
+  assert.deepEqual(neutral.aesthetic, []);
+  assert.deepEqual(neutral.requestedMotion, ['locked off camera']);
+
+  const explicit = parseBrief('A premium morph of an app icon, followed by a whip pan. No motion blur.');
+  assert.deepEqual(explicit.requestedMotion, ['morph', 'whip pan']);
+  assert.deepEqual(explicit.aesthetic, ['premium']);
+  assert.deepEqual(explicit.avoid, ['motion blur']);
+  const quiet = parseBrief('A product launch with reduced motion. No morphs, pans or camera shake.');
+  assert.equal(quiet.reduced, true);
+  assert.equal(quiet.motionBudget, 'burst-hold');
+  assert.deepEqual(quiet.requestedMotion, []);
+  assert.deepEqual(quiet.avoid, ['morphs', 'pans', 'camera shake']);
+});

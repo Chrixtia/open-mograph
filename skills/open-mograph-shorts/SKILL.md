@@ -12,13 +12,13 @@ compatibility: Remotion 4+, Node.js 22+, open-mograph
 
 Author `1080×1920` (`60 fps`) vertical motion graphics and lyric/OS edits engineered for mobile retention and zero UI obstruction.
 
-Use [premium morph direction](../open-mograph/references/premium-morph.md) by default. Base every handoff on the previous object's geometry. Adapt the example to the actual product. Compile frame-anchored tactile cues after retiming. Select accents for music and off for narration unless effects are requested.
+Follow [motion direction](../open-mograph/references/motion-direction.md). Use `--template blank` for original work. The named starter below is a [premium morph](../open-mograph/references/premium-morph.md) example. Choose that treatment only if it helps explain the action. Preserve audio constraints.
 
 ## Safe Zones & Pacing Laws
 1. **Strict `1080×1920` Safe Clearance:** Follow [Blueprint 07 — Vertical Shorts & Reels](../open-mograph/references/styles/07-vertical-shorts-reels.md):
    - Keep **top `220 px`** (`y < 220`), **bottom `340 px`** (`y > 1580`), and **right `160 px`** (`x > 920`) clear of focal captions and UI buttons so TikTok/Shorts overlays never block key content.
    - Center primary captions & heroes inside `x: 64..920 px`, `y: 260..1440 px` and enforce `<AutoFitText maxWidth={820} />` + `verifyViewportVisibility`.
-2. **1.0s Visual Hook + 2.5s Reset Cadence:** Open on a distinctive moving silhouette and land a meaningful transformation inside the first second, then switch `heroSurface` cleanly every `120–210` frames (`1-of-1` unique surfaces per beat).
+2. **Opening.** Establish a recognizable subject early. Time each change to the action and allow the message to be read. A vertical canvas does not dictate pace.
 3. **Chunked Kinetic Captions (`1–4` Words):** Emphasize a keyword with weight, scale or a brand accent. Never cram multi-line paragraphs near bottom frame edges.
 
 ## Workflow

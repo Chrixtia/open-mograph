@@ -603,10 +603,11 @@ export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record
   return summary;
 };
 
-export type ScaffoldTemplate = 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
+export type ScaffoldTemplate = 'blank' | 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
 
 /** Correct blueprint per template (os-macro/commercial were wrongly 02). */
 export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
+  blank: 'hybrid',
   'premium-morph':'01-os-bento-ui',
   commercial: '03-3d-commercial-product',
   'os-macro': '01-os-bento-ui',
@@ -626,6 +627,10 @@ type TemplateBrief = {
 };
 
 export const TEMPLATE_BRIEF: Record<ScaffoldTemplate, TemplateBrief> = {
+  blank: {
+    motionBudget: 'burst-hold', register: 'clean-ui', stagingMode: 'fullBleed',
+    revealLevel: 'word', lyricish: false, scenes: [],
+  },
   'premium-morph': {motionBudget:'continuous',register:'clean-ui',stagingMode:'fullBleed',revealLevel:'word',lyricish:false,scenes:[]},
   commercial: {
     motionBudget: 'continuous',
@@ -701,7 +706,8 @@ export const scaffoldProject = (
     fs.cpSync(kitSrc, kitDst, {recursive: true});
   }
 
-  const premium= ['premium-morph','commercial','shorts','repo-launch'].includes(template);
+  const blank = template === 'blank';
+  const premium = ['premium-morph','commercial','shorts','repo-launch'].includes(template);
   const isVertical = template === 'shorts';
   // Default canvas is 1:1 (1080x1080); only the shorts template opts into 9:16.
   const width = 1080;
@@ -715,7 +721,7 @@ export const scaffoldProject = (
       studio: 'npx remotion studio src/index.ts',
       typecheck: 'npx tsc --noEmit',
       render: 'open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto',
-      qa: 'open-mograph qa out/final.mp4 --strict',
+      qa: 'open-mograph qa out/final.mp4 --storyboard storyboard.json --strict',
     },
     dependencies: {
       '@fontsource-variable/inter': '^5.3.2',
@@ -738,7 +744,7 @@ export const scaffoldProject = (
       pkg.scripts.render +
       ' --sfx src/sfx-cues.json --master-sfx';
   const cliBundle = path.join(import.meta.dirname, 'open-mograph.mjs');
-  const portable = premium && fs.existsSync(cliBundle);
+  const portable = fs.existsSync(cliBundle);
   if (portable) {
     fs.copyFileSync(cliBundle, path.join(abs, 'open-mograph.mjs'));
     pkg.scripts.render = pkg.scripts.render.replaceAll('open-mograph ', 'node open-mograph.mjs ');
@@ -756,7 +762,7 @@ registerRoot(RemotionRoot);
 `;
 
   const rootTsx = `import React from 'react';
-${premium?"import board from '../storyboard.json';":''}
+import board from '../storyboard.json';
 import {Composition} from 'remotion';
 import {MainComp} from './MainComp';
 
@@ -764,15 +770,22 @@ export const RemotionRoot: React.FC = () => (
   <Composition
     id="MainComp"
     component={MainComp}
-    durationInFrames={${premium?'board.durationInFrames':360}}
-    fps={${premium?'board.fps':60}}
-    width={${premium?'board.width':width}}
-    height={${premium?'board.height':height}}
+    durationInFrames={board.durationInFrames}
+    fps={board.fps}
+    width={board.width}
+    height={board.height}
   />
 );
 `;
 
-  const mainTsx = premium ? `import React from 'react';
+  const mainTsx = blank ? `import React from 'react';
+import {AbsoluteFill} from 'remotion';
+import tokens from '../references/tokens.json';
+
+// Set the board and references first. Add frame-driven artwork here.
+// The empty stage intentionally has no preset movement, camera or soundtrack.
+export const MainComp = () => <AbsoluteFill style={{backgroundColor: tokens.colors.background}}/>;
+` : premium ? `import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {PremiumStage} from '${hasKit?'./kit/premium':'@open-mograph/engine'}';
 import type {StoryboardDoc} from '${hasKit?'./kit/storyboard':'@open-mograph/engine/storyboard'}';
@@ -903,6 +916,21 @@ Notes: light+dark pair where the real UI has both; state coverage
   ];
   fs.mkdirSync(path.join(abs, 'references'), {recursive: true});
   if (portable) files.push('open-mograph.mjs');
+  if (blank) {
+    Object.assign(storyboardJson, {
+      palette: {core: ['#FFFFFF', '#000000'], accent: '#555555'},
+      brief: {canvas: {width, height}, fps},
+      references: [],
+      scenes: [{
+        id: 'opening', startFrame: 0, durationInFrames: storyboardJson.durationInFrames,
+        heroSurface: 'TODO subject', interactionMechanic: 'TODO viewer-visible change',
+      }],
+    });
+    Object.assign(tokensJson, {
+      colors: {background: '#FFFFFF', ink: '#000000', accent: '#555555'},
+      motion: {}, finishing: {}, audio: {},
+    });
+  }
   if (premium) {
     const doc = premiumBoard(
       isVertical ? 'Velocity' : template === 'commercial' ? 'ProductPulse' : 'FluidInterface',
@@ -919,6 +947,9 @@ Notes: light+dark pair where the real UI has both; state coverage
       colors: {ink: doc.palette.core[0], background: doc.palette.core[1], accent: doc.palette.accent},
     });
     fs.writeFileSync(path.join(srcDir, 'sfx-cues.json'), JSON.stringify(compileMotion(doc).cues, null, 2));
+    files.push('src/sfx-cues.json');
+  }
+  if (premium || blank) {
     const config = {
       compilerOptions: {
         target: 'ES2022',
@@ -937,7 +968,7 @@ Notes: light+dark pair where the real UI has both; state coverage
     Object.assign(pkg, {
       devDependencies: {typescript: '^5.8.2', '@types/react': '^19', '@types/react-dom': '^19'},
     });
-    files.push('src/sfx-cues.json', 'tsconfig.json');
+    files.push('tsconfig.json');
   }
   fs.writeFileSync(path.join(abs, 'package.json'), JSON.stringify(pkg, null, 2), 'utf8');
   fs.writeFileSync(path.join(srcDir, 'index.ts'), indexTs, 'utf8');
