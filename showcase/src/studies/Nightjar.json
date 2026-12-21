@@ -28,6 +28,7 @@
       "heroSurface": "Cab and lit windows",
       "interactionMechanic": "Follow the nose past the setting sun",
       "lyricOrHeadline": "Leave at dusk.",
+      "readableFrames": [0, 96],
       "camera": {
         "subject": "Cab and lit windows",
         "moveType": "follow"
@@ -59,6 +60,7 @@
       "heroSurface": "Daybreak over the lake",
       "interactionMechanic": "Daylight separates the hills as the train departs the frame",
       "lyricOrHeadline": "Arrive at dawn.",
+      "readableFrames": [315, 369],
       "camera": {
         "subject": "Daybreak over the lake",
         "moveType": "pan"
@@ -75,6 +77,7 @@
       "heroSurface": "Wing and wordmark",
       "interactionMechanic": "Reveal the service name above the same landscape",
       "lyricOrHeadline": "Nightjar Overnight rail",
+      "readableFrames": [411, 480],
       "camera": {
         "subject": "Wing and wordmark",
         "moveType": "static"
