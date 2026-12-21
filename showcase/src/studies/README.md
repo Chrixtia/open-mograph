@@ -4,7 +4,7 @@
 
 The set covers a railway ident, a factual explanation and a pocket instrument. Each prompt specifies eight seconds and a subject. All three use 1080 × 1080, 60 fps, 480 frames and original stereo sound. The examples use Remotion with Canvas and Three.js. The research draws on After Effects techniques. There is no After Effects project or reference render.
 
-**Try `compare.html` first.** It plays two silent versions on the same clock. Watch a pair to the end, then choose A, B or a tie. Replay and step with the slider as needed. The side assignment is random for each film. The key appears after all choices. The page runs locally, stores choices in memory and offers a JSON download. Reloading resets the review. Cadence contains rhythmic pad lights.
+**Try `compare.html` first.** It plays two silent versions on the same clock. Watch a pair to the end, then choose A, B or a tie. Use 0.5× for a slow replay or step with the slider. Both sides use the same frame even if the player skips an update. The side assignment is random for each film. The key appears after all choices. The page runs locally, stores choices in memory and offers a JSON download. Reloading resets the review. Cadence contains rhythmic pad lights.
 
 ## Reproduce the review
 

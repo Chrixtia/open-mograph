@@ -379,7 +379,7 @@ For the specific speed test above, export two short drafts per film. Keep all in
 
 Run `node scripts/compare.mjs pairs.json review.html` from the skill with FFmpeg (libx264) and ffprobe on PATH. Use a fresh output path outside `scripts/`. The tool checks upright, even, square-pixel inputs, matching dimensions, constant frame times from zero and equal frame counts within each pair. It joins each pair into one silent video so both sides share the same clock. It cannot verify artistic equivalence.
 
-Open the resulting HTML in an H.264-capable browser. It embeds both drafts, so keep the resolution modest and share it only with authorized viewers. The page shuffles sides independently on load and offers a local JSON download after the last choice. There is no telemetry. The key is hidden in the interface, readable in the source. An author who knows the treatments cannot serve as an independent reviewer.
+Open the resulting HTML in an H.264-capable browser. It embeds both drafts, so keep the resolution modest and share it only with authorized viewers. The page shuffles sides independently on load. Watch once at full speed. Use the 0.5× button for slow replay or the slider for frame steps. The last choice unlocks a local JSON download. There is no telemetry. The key is hidden in the interface, readable in the source. An author who knows the treatments cannot serve as an independent reviewer.
 
 ---
 
