@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {exportAe} from './ae.js';
 import fs from 'node:fs';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
@@ -50,6 +51,7 @@ Commands:
   init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
+  export-ae <storyboard.json> --out <project.jsx>
   audio <in> <out.mp3> <beat-sync.json> [--fps 60] [--word-cues word-cues.json]
   design-sfx <storyboard.json> --out <cues.json>
   sfx <cues.json> <out.wav> [--fps 60] [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
@@ -97,6 +99,10 @@ try {
       for (const w of res.warnings) console.warn(`  WARN : ${w}`);
     }
     if (!res.valid) process.exit(1);
+  } else if (cmd === 'export-ae') {
+    const out = getFlag('out');
+    if (!pos[0] || !out) throw Error('Usage: export-ae storyboard.json --out project.jsx');
+    console.log(exportAe(pos[0], out));
   } else if (cmd === 'audio') {
     if (pos.length < 3) throw new Error('Usage: open-mograph audio <in> <out.mp3> <out.json> [--fps 60]');
     const fps = Number(getFlag('fps', '60'));
