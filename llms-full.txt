@@ -69,13 +69,13 @@ Choose by what drives the edit. For example, use 02 when words carry the action,
 
 Compare the opening, a transition midpoint and the landing in a reference strip. Record what stays fixed, what changes and where the eye lands in `SOURCES.md`. Contact sheets establish composition and sequence. Verify timing, easing and audio against playable media before claiming a match. Treat blueprint studies as starting points for original work.
 
-Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
+For an animated headline mark `readableFrames` as absolute frames `[first fully legible, first exiting)`. Older boards use the whole scene. Other optional fields include `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validation checks values, budgets and reading time. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
 ### Gate 1 — Stills Approval (no render until pass)
 Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
 ### Phase C — Author the motion
 Separate path from timing. Use [named curves](./references/motion-physics-and-curves.md) or explicit speed handles. At each key decide whether to pass through, stop or make contact. Settle type before its read. A 200–400 ms transition and 40–60 ms stagger are starting points for UI. Match duration to distance and purpose. Never overshoot colour, opacity or reported values. Add blur, grain, glow and tactile sound only where motivated. Inspect critical frames before and after compositing.
 ```bash
-npx open-mograph design-sfx storyboard.json --out src/sfx-cues.json  # motion boards only
+npx open-mograph design-sfx storyboard.json --out src/sfx-cues.json  # audible projects with motion cues only
 npx open-mograph sfx src/sfx-cues.json out/sfx.wav --mix-music public/audio.mp3 --out-mixed out/audio-mix.m4a
 npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/preflight
 ```
@@ -84,7 +84,7 @@ Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with time
 ### Phase D — Final Render Once + Truthful QA
 Estimate render cost from preflight timing before committing; render final **once** at locked canvas/fps. Run QA with the board and inspect the intended focal region even when the center is still. The profile honours declared exceptions; checks: sync offset in frames (median, fail >3f), readability (min size, dwell, contrast), overshoot/settle, accent/colour discipline, loudness **−14±1 LUFS / true peak ≤−1 dBTP**, loop-seam diff, reference fidelity, aspect preserved, **no free beat points** (no beat file = no beat score). Automated metrics fail, never pass alone — full watch required. Detail: [remotion-pitfalls-and-qa.md](./references/remotion-pitfalls-and-qa.md).
 ```bash
-npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto --audio public/audio.mp3 --sfx src/sfx-cues.json
+npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto # add --audio and --sfx only if used
 npx open-mograph benchmark out/final.mp4 --storyboard storyboard.json --strict # add --beat-sync only with measured cues
 npx open-mograph sheet out/final.mp4 out/sheet_2fps.png --fps 2
 ```
@@ -347,7 +347,7 @@ const x = evalTrackWithVelocity(frame, [
 ## 3. Composite with a purpose
 
 - **Reveal.** Adobe's [traveling mattes](https://helpx.adobe.com/after-effects/using/track-mattes-and-traveling-mattes.html) separate the moving boundary from the fill. Use an SVG clip path for a hard edge, a mask for partial coverage or a canvas clip. Keep the layer underneath opaque until covered. Examine the halfway frame for a gap or doubled edge.
-- **Type.** Adobe's [range selectors](https://helpx.adobe.com/after-effects/using/animating-text.html) can target a line, word or character. Choose the unit that carries meaning. Keep complex scripts shaped and measure the final font. Stagger within the available arrival time. Protect at least `max(0.8, words / 3.5)` seconds of actual reading time under this skill's policy.
+- **Type.** Adobe's [range selectors](https://helpx.adobe.com/after-effects/using/animating-text.html) can target a line, word or character. Choose the unit that carries meaning. Keep complex scripts shaped and measure the final font. Stagger within the available arrival time. Protect at least `max(0.8, words / 3.5)` seconds of actual reading time under this skill's policy. Record `"readableFrames": [30, 150]` for a two-second read on frames 30 through 149 at 60 fps. Use absolute frame numbers and exclude entry and exit. Validation checks the declared interval. Confirm it against the render.
 - **Exposure.** [Shutter angle and phase](https://helpx.adobe.com/after-effects/using/assorted-animation-tools.html) govern exposure length and offset. For a centered 180° shutter sample from frame −0.25 to +0.25. At 20 px/frame that spans about 10 px. Check thin strokes and fast rotations. Use [Remotion subframes](https://www.remotion.dev/docs/motion-blur/camera-motion-blur) selectively and read time inside the sampled child. Protect stationary type. A deliberate stepped drawing may need no blur.
 - **Sound.** Check the edit muted first. For audible work, place attacks on the visible contact and let tails decay across the edit. Keep supplied speech clear. Compare actual decoded audio with picture before making sync claims.
 

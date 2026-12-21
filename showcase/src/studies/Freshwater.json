@@ -28,6 +28,7 @@
       "heroSurface": "Waterline",
       "interactionMechanic": "A wave carries the question out of view",
       "lyricOrHeadline": "How much of Earth’s water is fresh?",
+      "readableFrames": [0, 120],
       "camera": {
         "subject": "Waterline",
         "moveType": "static"
@@ -44,6 +45,7 @@
       "heroSurface": "Unit grid",
       "interactionMechanic": "Reveal forty equal drops in eight columns",
       "lyricOrHeadline": "All water on Earth",
+      "readableFrames": [168, 275],
       "camera": {
         "subject": "Unit grid",
         "moveType": "static"
@@ -60,6 +62,7 @@
       "heroSurface": "Fresh water",
       "interactionMechanic": "Pick out one unit and reveal the estimate",
       "lyricOrHeadline": "About 2.5% of Earth’s water is fresh.",
+      "readableFrames": [326, 480],
       "camera": {
         "subject": "Fresh water",
         "moveType": "static"

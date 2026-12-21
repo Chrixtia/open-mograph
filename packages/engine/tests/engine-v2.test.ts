@@ -465,6 +465,18 @@ test('Storyboard v2: reading-time, unknown ref and unknown easing fail', () => {
   assert.ok(Math.abs(readingTimeSec('one two three four five six seven') - 2) < 1e-9);
   assert.equal(readingTimeSec('now'), 0.8); // floor
 
+  const masked = referenceStyleBoard();
+  const headline = masked.scenes[0];
+  headline.lyricOrHeadline = 'one two three four five six seven';
+  headline.readableFrames = [30, 150];
+  assert.equal(validateStoryboard(masked).valid, true);
+  headline.readableFrames = [31, 150];
+  assert.ok(validateStoryboard(masked).errors.some(e => e.includes('Reading-time')));
+  for (const bad of [[-1, 140], [60, 181], [100, 100], [30.5, 171], [160, 45]] as Array<[number, number]>) {
+    headline.readableFrames = bad;
+    assert.ok(validateStoryboard(masked).errors.some(e => e.includes('readableFrames')));
+  }
+
   const rushed = referenceStyleBoard();
   rushed.scenes[0].lyricOrHeadline = 'one two three four five six seven eight nine ten eleven';
   rushed.scenes[0].durationInFrames = 90; // 1.5s for 11 words (needs ~3.14s)

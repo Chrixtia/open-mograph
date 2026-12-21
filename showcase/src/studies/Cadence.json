@@ -73,6 +73,7 @@
       "heroSurface": "Cadence instrument",
       "interactionMechanic": "Land the full device below the name",
       "lyricOrHeadline": "Cadence Pocket drum machine",
+      "readableFrames": [383, 480],
       "camera": {
         "subject": "Cadence instrument",
         "moveType": "static"
