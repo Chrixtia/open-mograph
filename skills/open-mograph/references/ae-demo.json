@@ -1,0 +1,20 @@
+{
+  "title": "Orbit", "styleId": "kinetic-type",
+  "width": 1080, "height": 1080, "fps": 60, "durationInFrames": 180,
+  "palette": {"core": ["#191818", "#FFF8EF"], "accent": "#FF543A"},
+  "scenes": [{
+    "id": "orbit", "startFrame": 0, "durationInFrames": 180,
+    "heroSurface": "Orbital title", "interactionMechanic": "Rotating disc",
+    "aeLayers": [
+      {
+        "type": "text", "name": "Headline", "text": "ORBIT", "fontSize": 196, "color": "#FFF8EF",
+        "position": [[0,[540,620]],[36,[540,604]]], "opacity": [[0,0],[20,100]]
+      },
+      {
+        "type": "ellipse", "name": "Disc", "size": [880,470], "color": "#FF543A",
+        "scale": [[0,[5,5]],[28,[100,100]]], "rotation": [[0,-60],[179,120]]
+      },
+      {"type": "rectangle", "name": "Paper", "size": [1080,1080], "color": "#191818"}
+    ]
+  }]
+}
