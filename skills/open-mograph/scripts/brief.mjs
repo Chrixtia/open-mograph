@@ -98,8 +98,10 @@ function route(text, vertical, {ask, sources, notices}) {
   const reduced = /\b(?:reduced? motion|low motion|motion sensitive|gentle|accessible motion)\b/.test(words);
   const expressive = /\b(?:playful|bold|expressive|retro|glitch|neon|high energy)\b/.test(words);
   const register = expressive && !reduced ? 'expressive-pop' : 'clean-ui';
-  sources.aesthetic = aesthetic.length ? 'explicit' : 'default';
-  if (!aesthetic.length) aesthetic.push(reduced ? 'restrained' : ['01', '03', '06', '07'].includes(primary) ? 'premium morph' : 'clean');
+  // A format or blueprint is not evidence for an aesthetic or a transition.
+  // Keep these outside the storyboard locks so the director can choose later.
+  sources.aesthetic = aesthetic.length ? 'explicit' : 'unspecified';
+  const requestedMotion = unique(words.match(/\b(?:locked(?: off)? camera|static camera|fixed camera|camera (?:shake|drift)|motion blur|morph(?:s|ing)?|parallax|bounce|bouncing|overshoot|whip(?: pans?)?|pans?|panning|zoom(?:s|ing)?|wipes?|spins?|spinning|hard cuts?|hold|pause)\b/g) ?? []);
   const motionBudget = reduced || /\b(?:hold|pause|burst hold|reading time)\b/.test(words) ||
     ['05', '10', '14'].includes(primary) ? 'burst-hold' : 'continuous';
 
@@ -123,7 +125,7 @@ function route(text, vertical, {ask, sources, notices}) {
   if (typeLed || /\b(?:font|words?|title|captions?|type|text|lyrics?)\b/.test(text)) shards.push('typography.md');
   if (!typeLed || /\b(?:camera|zoom|transition|wipe|orbit|morph)\b/.test(text)) shards.push('camera-transitions.md');
   shards.push(...styles.map(id => 'clips/' + id + '.jsonl'));
-  return {primary, companion, loop, aesthetic, palette, register, motionBudget, reduced, shards, references};
+  return {primary, companion, loop, aesthetic, requestedMotion, palette, register, motionBudget, reduced, shards, references};
 }
 
 export function parseBrief(request) {

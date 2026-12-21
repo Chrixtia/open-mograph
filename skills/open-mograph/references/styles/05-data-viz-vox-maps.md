@@ -1,6 +1,6 @@
 # Style Blueprint 05 — Data-Viz, Editorial Charts & Vox Maps
 
-Authoritative Vox / NYT / Pudding–style data storytelling uniting editorial paper aesthetics, spring-driven bar/line/donut animations (`<KineticChart>`), tabular animated counters (`<AnimatedCounter>`), leader callouts, and camera-tracked SVG route maps (`<MorphPath>`).
+Choose a stable scale and a visible unit. A fixed unit grid, a chart, a route or a counter can carry the comparison. Keep marks within real data bounds. The palette and camera study below is one possible treatment.
 
 ---
 
@@ -8,14 +8,14 @@ Authoritative Vox / NYT / Pudding–style data storytelling uniting editorial pa
 
 - **Palette (`COLOR_GRADES.editorialPaper` or Dark Mode):**
   - *Paper Print (Default):* `#F5F2EB` archival canvas, `#0A0A0C` ink & axes, `#CBD5E1` / `rgba(10,10,12,0.16)` baseline bars/context series, and **ONE** `#FF3B1D` Signal Vermilion highlight bar/series drawing immediate visual hierarchy.
-- **Typography & Tabular Hygiene:** Always apply `fontVariantNumeric: 'tabular-nums'` (`<AnimatedCounter>`) so animating figures never jitter horizontally, paired with `JetBrains Mono Variable` axis labels and `<EditorialHeadline>` thesis titles (`Instrument Serif` Italic highlight word on the key takeaway).
+- **Typography.** Use tabular digits for counters. Fit the type to the reading distance. The example uses JetBrains Mono and Instrument Serif.
 - **Clear Hierarchy:** Animate one focal metric + comparative context series—never crowd 12 unstyled Excel columns onto screen simultaneously.
 
 ---
 
 ## Signature Engine Primitives & Choreography
 
-Use `@open-mograph/engine/dataviz` alongside `CameraRig3D` so the camera subtly tracks the climbing metric or glides smoothly across annotated map stops:
+For a moving map or an annotated tour, try `@open-mograph/engine/dataviz` with `CameraRig3D`. Keep comparisons locked when the viewer needs the same baseline.
 
 ```tsx
 const cam = evalCameraRig3D(f, [

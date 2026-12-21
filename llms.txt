@@ -3,6 +3,7 @@
 
 ## Core Manuals
 - Interpret a brief: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/intent.md
+- Direct motion: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-direction.md
 - Search motion references: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/second-brain/README.md
 - Core Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/SKILL.md
 - Production Team Skill: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph-production-team/SKILL.md
