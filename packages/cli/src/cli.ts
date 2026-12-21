@@ -33,7 +33,7 @@ const positionals = (): string[] => {
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
     if (a.startsWith('--')) {
-      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['master-sfx', 'strict', 'json', 'draft', 'resume', 'check', 'loop', 'no-loudness'].includes(a.slice(2))) {
+      if (!a.includes('=') && args[i + 1] && !args[i + 1].startsWith('--') && !['master-sfx', 'strict', 'json', 'draft', 'resume', 'check', 'loop', 'no-loudness', 'require-direction'].includes(a.slice(2))) {
         i++;
       }
       continue;
@@ -49,7 +49,7 @@ const usage = (): void => {
 Commands:
   init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
     Use blank to author from a brief. Omitting --template opens the commercial example.
-  validate-storyboard <storyboard.json> [--json]
+  validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   audio <in> <out.mp3> <beat-sync.json> [--fps 60] [--word-cues word-cues.json]
   design-sfx <storyboard.json> --out <cues.json>
   sfx <cues.json> <out.wav> [--fps 60] [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
@@ -83,7 +83,12 @@ try {
   } else if (cmd === 'validate-storyboard') {
     if (!pos[0]) throw new Error('Usage: open-mograph validate-storyboard <storyboard.json>');
     const doc = JSON.parse(fs.readFileSync(pos[0], 'utf8')) as StoryboardDoc;
-    const res = validateStoryboard(doc);
+    const compare = getFlag('compare-with');
+    if (hasFlag('compare-with') && !compare) throw Error('Pass a previous storyboard after --compare-with.');
+    const res = validateStoryboard(doc, {
+      requireDirection: hasFlag('require-direction'),
+      compareWith: compare ? JSON.parse(fs.readFileSync(compare, 'utf8')) : undefined,
+    });
     if (hasFlag('json')) {
       console.log(JSON.stringify(res, null, 2));
     } else {

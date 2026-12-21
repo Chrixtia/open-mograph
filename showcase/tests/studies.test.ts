@@ -22,6 +22,7 @@ import {
   waterCurves,
 } from '../src/studies/timing';
 
+// scoreMarkers describe beats in the existing music. audioCues would request additional SFX.
 const boards = [rail, water, hardware];
 const frames = Array.from({length: duration}, (_, f) => f);
 
@@ -95,7 +96,7 @@ test('the wave covers the entire card swap, and the denominator stays constant',
 
 test('every pad makes contact on its scored frame and stays inside the chassis travel', () => {
   assert.equal(strikes.length, 45);
-  const cues = hardware.scenes.find((s) => s.id === 'rhythm')!.audioCues;
+  const cues = hardware.scenes.find((s) => s.id === 'rhythm')!.scoreMarkers;
   assert.equal(cues.length, 6);
   for (const cue of cues) {
     assert.ok(strikes.some((s) => s.frame === cue.anchorFrame && pads[s.pad] === cue.type));

@@ -2,8 +2,8 @@
 export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
-  '0. Read skills/open-mograph/references/intent.md. Resolve output constraints and retrieve relevant notes from the second-brain index.',
-  '1. Validate or scaffold project via npx open-mograph init <dir> --template <type> or validate-storyboard storyboard.json.',
+  '0. Read skills/open-mograph/references/intent.md and creative-direction.md. Resolve blockers. Preserve constraints and copy. Turn vague language into a working prompt, compare open visual and sound options, then recommend one before choosing a starter. Verify references.',
+  '1. Scaffold via npx open-mograph init <dir> --template <type>, replace demo assets, record direction and validate new work with validate-storyboard storyboard.json --require-direction.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
   '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
   '4. Read skills/open-mograph/references/motion-direction.md. Set the path and speed for each action. Use anchored accents only where cued.',

@@ -6,8 +6,8 @@ Built for studio hardware reveals, sleek software-device monoliths, and architec
 
 ## Visual DNA & Materials
 
-- **Studio Stage:** Obsidian (`#0A0A0C`) or Deep Slate (`#09090B`) backdrop with `<StudioEnvironment intensity={1.25} blur={0.04} />` + `<StudioLighting rimColorA="#FFFFFF" rimColorB="#FF3B1D" />` so metallic chamfers and frosted glass catch crisp studio highlights instead of rendering flat black.
-- **Hardware Assembly Palette:**
+- **Studio stage.** Use the material, edge contrast and light direction to choose the backdrop. A reflective object needs an environment such as `<StudioEnvironment intensity={1.25} blur={0.04} />`. Check the silhouette in grayscale.
+- **One metal assembly example.** Replace these values with evidence from the product.
   - Anodized obsidian chassis (`metalness: 0.88`, `roughness: 0.24`, `#141418`)
   - Frosted smoked optical slab (`transmission: 0.65`, `roughness: 0.14`, `clearcoat: 1.0`, `ior: 1.5`)
   - Brushed titanium rails/rings (`metalness: 0.94`, `roughness: 0.18`, `#9CA3AF`)
@@ -53,7 +53,7 @@ const cam = evalCameraRig3D(
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Low `riser` (`timeSec: sceneStart`, `durationSec: 0.9`) building tension into camera peak -> heavy sub `impact` (`112 Hz -> 34 Hz`) when hardware locks on-axis -> stereo `whoosh` matching orbital whip angle.
+- **SFX.** Spot the actual mechanism. Try a short dry snap on a latch, a low hollow knock on a wood enclosure, or silence during a soft light sweep. Match decay to the room. Retain the [sound plan](../creative-direction.md).
 - **Anti-Patterns:** Missing `<StudioEnvironment />` (makes metallic surfaces look dead black), un-beveled primitive shapes, R3F `useFrame((s, dt) => mesh.rotation.y += dt)` breaking multi-process deterministic chunks, and debug telemetry HUD labels (`3D FRUSTUM PARITY`).
 
 ## Connect material to function

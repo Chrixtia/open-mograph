@@ -1,20 +1,12 @@
 import {clamp, clamp01} from './math';
 
-export type SfxCueType =
-  | 'resonance'
-  | 'air'
-  | 'reverse'
-  | 'pop'
-  | 'snap'
-  | 'glass'
-  | 'tick'
-  | 'whoosh'
-  | 'ui_tap'
-  | 'chime'
-  | 'shutter'
-  | 'riser'
-  | 'impact'
-  | 'power_down';
+export const SFX_TYPES = [
+  'paper', 'water', 'wood', 'resonance', 'air', 'reverse', 'pop', 'snap', 'glass',
+  'tick', 'whoosh', 'ui_tap', 'chime', 'shutter', 'riser', 'impact', 'power_down',
+] as const;
+export type SfxCueType = (typeof SFX_TYPES)[number];
+
+export const isMaterial = (type: SfxCueType) => type === 'paper' || type === 'wood' || type === 'water';
 
 export type SfxCue = {
   type: SfxCueType;
@@ -40,7 +32,7 @@ export type SfxCue = {
   pitchHz?: number;
   /** Declared musical key for pitched cues, e.g. 'Eb major', 'F#m' (chime root). */
   key?: string;
-  /** Per-cue seed base; the actual RNG seed is derived per cue (deriveCueSeed). */
+  /** For material contacts, identifies a repeatable take across retiming and playback. */
   seed?: number;
   /** Normalized intensity (0..1) */
   intensity?: number;
@@ -48,9 +40,9 @@ export type SfxCue = {
 
 export type SfxMixMode = 'music-as-master' | 'procedural-layer';
 
-/** Sidechain ducking parameters for the music bed under anchored accents. */
+/** Mix targets for anchored accents under a lead. */
 export const SFX_DUCKING_DEFAULTS = {
-  /** Music reduction while an accent plays, dB (house range -6..-10). */
+  /** Accent reduction under the lead, dB (house range -6..-10). */
   reductionDb: -8,
   reductionDbRange: [-10, -6] as const,
   thresholdDb: -18,
@@ -86,20 +78,11 @@ export const SFX_DEFAULTS = {
 } as const;
 
 /** Default synthesized duration per cue type, seconds. */
-export const defaultSfxDurationSec = (type: SfxCueType): number =>
-  type === 'ui_tap'
-    ? 0.06
-    : type === 'shutter'
-      ? 0.08
-      : type === 'chime'
-        ? 0.45
-        : type === 'impact'
-          ? 0.42
-          : type === 'riser'
-            ? 0.95
-            : type === 'power_down'
-              ? 0.55
-              : 0.36;
+const durations: Partial<Record<SfxCueType, number>> = {
+  ui_tap: 0.06, shutter: 0.08, chime: 0.45, impact: 0.42, riser: 0.95, power_down: 0.55,
+  paper: 0.32, water: 0.28, wood: 0.19,
+};
+export const defaultSfxDurationSec = (type: SfxCueType): number => durations[type] ?? 0.36;
 
 export const cueDurationSec = (cue: SfxCue): number =>
   Math.max(0.02, cue.durationSec ?? defaultSfxDurationSec(cue.type));
@@ -265,6 +248,58 @@ export const extractSfxCuesFromCamera = (
   return cues;
 };
 
+// Short, uneven releases with a wide spread of energies make a fold
+// more recognizable than a continuous noise envelope. The supplied
+// frequency adjusts the friction band, not the rate of the releases.
+function paperFold(cue: SfxCue, random: () => number, rate: number, intensity: number) {
+  const cutoff = cue.pitchHz ?? 2900;
+  let low = 0, body = 0, next = 0, age = 0, strength = 0, hz = 0, bright = 0;
+  const damp = 1 - Math.exp(-2 * Math.PI * 290 / rate);
+  return (i: number, u: number) => {
+    if (i >= next) {
+      age = 0;
+      strength = i ? 0.16 + 0.71 * random() ** 1.9 : 0.61;
+      next = i + rate * (0.003 + 0.041 * random() ** 2 / (0.7 + intensity));
+      hz = 250 + random() * 670;
+      bright = 1 - Math.exp(-2 * Math.PI * cutoff * (0.55 + random()) / rate);
+    }
+    age += 1 / rate;
+    low += bright * (random() * 2 - 1 - low);
+    body += damp * (low - body);
+    const crackle = (low - body) * (0.045 + 1.25 * strength * Math.exp(-age * 210));
+    const flap = Math.sin(2 * Math.PI * hz * age) * 0.25 * strength * Math.exp(-age * 172);
+    return (crackle + flap) * (1 - u) * (0.79 + 0.21 * Math.cos(14 * u));
+  };
+}
+
+// A splash excites several bubbles. Small bubbles ring higher and decay
+// faster. This is a stylized contact, not a physical fluid simulation.
+function waterContact(cue: SfxCue, random: () => number, dur: number, rate: number, intensity: number) {
+  const root = cue.pitchHz ?? 490;
+  const bubbles = Array.from({length: 6 + Math.round(9 * intensity)}, (_, j) => {
+    const scale = j ? 0.87 + 2.67 * random() ** 2 : 1;
+    return {
+      start: j ? dur * 0.68 * random() ** 1.5 : 0,
+      hz: Math.min(rate * 0.42, root * scale),
+      gain: j ? (0.12 + 0.21 * random()) / Math.sqrt(scale) : 0.56,
+      decay: (13 + 8 * scale) / dur,
+    };
+  });
+  let low = 0;
+  const cutoff = 1 - Math.exp(-2 * Math.PI * 2350 / rate);
+  return (t: number, u: number) => {
+    low += cutoff * (random() * 2 - 1 - low);
+    let sum = low * (0.19 + 0.44 * intensity) * Math.exp(-6 * u);
+    for (const {start, hz, gain, decay} of bubbles) {
+      const age = t - start;
+      if (age < 0 || age * decay > 8) continue;
+      const phase = 2 * Math.PI * hz * age * (1 + 0.24 * age / dur);
+      sum += gain * Math.sin(phase) * Math.min(1, age * 1400) * Math.exp(-age * decay);
+    }
+    return sum * (1 - u);
+  };
+}
+
 /**
  * Synthesize deterministic 48kHz stereo interleaved Float32 samples for all
  * AE foley cues. Each cue gets a derived per-cue seed (no fixed seed), and
@@ -284,8 +319,10 @@ export const synthesizeSfxBuffer = (
 
   for (let cueIndex = 0; cueIndex < cues.length; cueIndex++) {
     const cue = cues[cueIndex];
-    // Per-cue seed variation: identical cues no longer sound identical.
-    const rnd = createMulberry32(deriveCueSeed(cue, cueIndex, seed));
+    // A named material take must survive edits and isolated browser playback.
+    const rnd = createMulberry32(isMaterial(cue.type) && cue.seed !== undefined
+      ? hashString(JSON.stringify([seed, cue.type, cue.seed]))
+      : deriveCueSeed(cue, cueIndex, seed));
     const gain = clamp(cue.gain ?? 0.7, 0, 1.5);
     const pan = clamp(cue.pan ?? 0, -1, 1);
     const leftGain = gain * Math.cos(((pan + 1) * Math.PI) / 4);
@@ -301,13 +338,26 @@ export const synthesizeSfxBuffer = (
     let lp = 0;
     let airBody=0;
     let prevX = 0;
+    const paper = cue.type === 'paper' ? paperFold(cue, rnd, sampleRate, intensity) : null;
+    const water = cue.type === 'water' ? waterContact(cue, rnd, dur, sampleRate, intensity) : null;
 
     for (let i = 0; i < len && startIdx+i<totalFrames; i++) {
       const t = i / sampleRate;
       const u = i / len;
       let mono = 0;
 
-      if (cue.type === 'resonance') {
+      if (paper) {
+        mono = paper(i, u);
+      } else if (water) {
+        mono = water(t, u);
+      } else if (cue.type === 'wood') {
+        // A short mallet strike excites inharmonic bending modes.
+        const phase = 2 * Math.PI * (cue.pitchHz ?? 285) * t;
+        const strike = (rnd() * 2 - 1) * Math.exp(-450 * t);
+        mono = (0.58 * Math.sin(phase) * Math.exp(-7 * u) +
+          0.29 * Math.sin(phase * 2.76) * Math.exp(-12 * u) +
+          0.16 * Math.sin(phase * 5.4) * Math.exp(-20 * u) + 0.34 * strike) * (1 - u);
+      } else if (cue.type === 'resonance') {
         const phase = 2 * Math.PI * (cue.pitchHz ?? 110) * t;
         const envelope = (1 - Math.exp(-55 * t)) * Math.exp(-4 * u) * (1 - u * u);
         mono =
@@ -355,7 +405,7 @@ export const synthesizeSfxBuffer = (
         mono = (noise * 0.65 + body * 0.35) * (env1 + click2 * 0.85);
       } else if (cue.type === 'chime') {
         const f0 = cue.pitchHz ?? (cue.key ? chimeFreqForKey(cue.key) : 1046.5); // declared key root, else C6
-        const env = Math.sin(Math.PI * Math.min(1, u * 18)) * Math.exp(-u * 5.2);
+        const env = Math.min(1, t * 450) * Math.exp(-u * 5.2) * (1 - u);
         mono =
           (Math.sin(2 * Math.PI * f0 * t) * 0.58 +
             Math.sin(2 * Math.PI * f0 * 1.498 * t) * 0.28 +

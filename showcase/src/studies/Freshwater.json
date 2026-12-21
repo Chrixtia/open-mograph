@@ -35,7 +35,7 @@
       },
       "stagingMode": "fullBleed",
       "bridgeOut": "The crest covers the type",
-      "audioCues": [{"anchorFrame":0,"type":"opening"}],
+      "scoreMarkers": [{"anchorFrame":0,"type":"opening"}],
       "refs": ["water","comparison","type","timing"]
     },
     {
@@ -52,7 +52,7 @@
       },
       "stagingMode": "fullBleed",
       "bridgeOut": "Hold all positions before emphasis",
-      "audioCues": [{"anchorFrame":156,"type":"fall"}],
+      "scoreMarkers": [{"anchorFrame":156,"type":"fall"}],
       "exceptions": {"holdBudget": 1.15},
       "refs": ["water","comparison","type","timing"]
     },
@@ -69,7 +69,7 @@
         "moveType": "static"
       },
       "stagingMode": "fullBleed",
-      "audioCues": [{"anchorFrame":300,"type":"drop"}],
+      "scoreMarkers": [{"anchorFrame":300,"type":"drop"}],
       "refs": ["water","comparison","type","timing"],
       "exceptions": {
         "holdBudget": 2.4,

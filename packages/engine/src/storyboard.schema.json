@@ -1,7 +1,7 @@
 {
   "$id": "https://github.com/Chrixtia/open-mograph/packages/engine/src/storyboard.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Storyboard IR v2. All v2 blocks (brief, references, production, per-scene staging/camera/easing/fx/audioCues/refs/exceptions/wordCues) are optional and backward-compatible. Budgets (effectHits <= 2, deadAirSec <= 20% runtime), reading-time holds, ref-id existence and easing-token validity are enforced by validateStoryboard in storyboard.ts, not by this schema alone.",
+  "description": "Storyboard IR v2. All v2 blocks (brief, direction, references, production, per-scene staging/camera/easing/fx/audioCues/refs/exceptions/wordCues) are optional and backward-compatible. Budgets (effectHits <= 2, deadAirSec <= 20% runtime), reading-time holds, ref-id existence and easing-token validity are enforced by validateStoryboard in storyboard.ts, not by this schema alone.",
   "properties": {
     "brief": {
       "description": "Phase-0 brief lock. fps defaults to 60 (final) when omitted; declared values must match the storyboard canvas/fps/runtime.",
@@ -60,9 +60,39 @@
             "expressive-pop"
           ],
           "type": "string"
+        },
+        "sfx": {
+          "description": "Maximum effects budget. A quieter motion.sound is allowed.",
+          "enum": ["tactile", "accents", "off"]
+        },
+        "excludeSfx": {
+          "description": "Excluded effect types, including automatic layers.",
+          "type": "array",
+          "items": {"enum": ["paper", "water", "wood", "resonance", "air", "reverse", "pop", "snap", "glass", "tick", "whoosh", "ui_tap", "chime", "shutter", "riser", "impact", "power_down"]}
         }
       },
       "type": "object"
+    },
+    "direction": {
+      "description": "Before authoring, refine the prompt and justify the visual and sonic decisions. Palette core[0] is ink and core[1] is the field.",
+      "type": "object",
+      "required": ["prompt", "visual", "sound", "typography"],
+      "properties": {
+        "prompt": {"type": "string", "pattern": "\\S"},
+        "visual": {"type": "string", "pattern": "\\S"},
+        "sound": {"type": "string", "pattern": "\\S"},
+        "typography": {
+          "description": "Primary bundled typeface or null for a deliberate type-free edit.",
+          "type": ["object", "null"],
+          "properties": {
+            "family": {"type": "string", "pattern": "\\S"},
+            "weight": {"type": "number", "minimum": 1, "maximum": 1000},
+            "style": {"enum": ["normal", "italic"]},
+            "trackingEm": {"type": "number"}
+          },
+          "required": ["family", "weight"]
+        }
+      }
     },
     "durationInFrames": {
       "minimum": 30,
@@ -665,6 +695,11 @@
                 "type": "string",
                 "minLength": 1
               },
+              "label": {
+                "description": "Single line of copy in the moving mask.",
+                "type": "string",
+                "pattern": "\\S"
+              },
               "peakAt": {
                 "type": "number",
                 "exclusiveMinimum": 0,
@@ -685,8 +720,23 @@
                   "impact",
                   "chime",
                   "ui_tap",
+                  "paper",
+                  "water",
+                  "wood",
                   "silent"
                 ]
+              },
+              "foley": {
+                "description": "Play only the chosen sound at this key's sync point. Use on non-silent keys after frame zero.",
+                "type": "object",
+                "required": ["gain"],
+                "additionalProperties": false,
+                "properties": {
+                  "gain": {"type": "number", "minimum": 0, "maximum": 1.5},
+                  "pitchHz": {"type": "number", "exclusiveMinimum": 0},
+                  "durationSec": {"type": "number", "minimum": 0.02},
+                  "seed": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}
+                }
               }
             },
             "required": [

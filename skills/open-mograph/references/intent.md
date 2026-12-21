@@ -12,6 +12,10 @@ Read the request twice. First capture the subject, audience, change on screen, f
 - “No shaking, flashes or grain” constrains the whole design, including any suggestions from a reference. For reduced motion, prefer a stable frame, smaller state changes, longer reads and no strobing. Preserve the information with motion disabled.
 - Distinguish “and” from “or”. Make a separate canvas and safe-area plan per requested version. If the same deliverable has incompatible values and the latest message does not resolve them, ask which one wins.
 
+## Refine the prompt before any generation
+
+Use the [creative direction pass](./creative-direction.md) before selecting a template or searching examples. Rewrite the user's goal as a specific picture, action, payoff and sound plan. Preserve the user's words for on-screen copy. For an open brief, compare different concepts and return one justified choice with assumptions labeled. The helper cannot make this artistic decision. Keep a precise brief intact. Resolve blockers before committing to a direction.
+
 ## Fill the spec
 
 Label each field as requested, supplied, inferred or default. Use explicit finals first, then a named platform or template, then these working defaults. Preserve unsupported requests in the brief. Report a conflict before adapting them.
@@ -55,8 +59,11 @@ node scripts/lookup.mjs 04 grid wipe
 
 The helper is a deterministic English-language aid. Review its result against the whole conversation, especially corrections, uncommon units, negations, attachment availability, numeric copy, per-cut timing, and competing styles. It cannot inspect attachments, test rights or judge the artwork. Respond in the user's language even when the helper cannot parse it.
 
-- `sources` separates explicit fields from inferences and defaults. Empty `aesthetic` or `requestedMotion` means no recognized positive direction. Check the original language, especially exclusions in `avoid`. Preserve `palette`, `audio`, `outputs`, `notices` and any instructions the script missed.
+- `sources` separates explicit fields from inferences and defaults. `avoid`, `palette`, `aesthetic`, `audio`, `outputs` and `notices` belong in the brief. Preserve any details the script missed.
+- `copy` preserves labeled, quoted strings. Quote a named family as `Font: "Family Name"` to keep it in `fonts`. Check unmarked copy, names, local language and scope manually. Colors and named faces in prose are leads for review, never an inferred brand kit.
+- `sfx` sets the maximum proposed effects budget in each technical lock. A voice, explicit exclusion or silent GIF can turn effects off. Split versions with different audio requirements and check the actual track. Carry `excludeSfx` across for recognized exclusions. A ban on swooshes also covers the automatic air layer. Check recorded samples, custom sounds and the compiled cue sheet manually.
+- Leave unspecified aesthetics and motion open for direction.
 - `references` reserves one slot for the primary style. A notice identifies a style-only example if the terms miss that shard. Use it for the general mechanism and keep searching for subject-specific evidence. Direct `lookup.mjs` searches only return matches when given terms.
 - `status: clarify` means review `questions` against available context. There are no `locks` in that state. Resolve true blockers, then run again on a consolidated request.
 - `status: proposed` yields a partial storyboard lock per canvas. Copy only the validated storyboard fields. Supply the actual title, scenes, palette, references and exceptions separately. Keep composition, scaffold, audio clock and draft aligned, including when a starter uses different defaults.
-- Summarize the proposed action, delivery specs and assumptions in a few lines. A proposed spec grants no approval to render. For a brief or storyboard-only request, stop at the requested artifact.
+- Summarize the improved prompt, chosen visual and sound direction, delivery specs and assumptions in a few lines. A proposed spec grants no approval to render. For a brief or storyboard-only request, stop at the requested artifact.

@@ -62,3 +62,67 @@ test('open-mograph-html.min.js exists and stays compact (< 15 KB gzipped)', () =
   const gz = zlib.gzipSync(raw);
   assert.ok(gz.byteLength < 15 * 1024, `Gzip bundle too large: ${gz.byteLength} bytes`);
 });
+
+test('a Canvas contact uses the same 48 kHz take as the CLI, independently of device rate', async () => {
+  const {synthesizeSfxBuffer} = await import('@open-mograph/engine/sfx');
+  const channels: Float32Array[] = [];
+  let started = false;
+  const device = {
+    sampleRate: 44100,
+    createBuffer(count: number, length: number, rate: number) {
+      assert.equal(rate, 48000);
+      for (let i = 0; i < count; i++) channels.push(new Float32Array(length));
+      return {getChannelData: (i: number) => channels[i]};
+    },
+    createBufferSource: () => ({connect() {}, start() { started = true; }}),
+  };
+  HtmlRuntime.triggerWebAudioSfx(device as unknown as AudioContext, 'paper', 0.46);
+  const expected = synthesizeSfxBuffer([{type: 'paper', gain: 0.46, timeSec: 0, seed: 0}], 0.32);
+  assert.equal(started, true);
+  assert.equal(channels.length, 2);
+  assert.ok(expected.every((v, i) => v === channels[i % 2][Math.floor(i / 2)]));
+});
+
+test('WebM capture catches up to the sound clock when painting is slower than the requested fps', async t => {
+  let now = 0, stopped = 0;
+  const frames: number[] = [];
+  const original = Object.getOwnPropertyDescriptors(globalThis);
+  for (const key of ['requestAnimationFrame', 'cancelAnimationFrame', 'MediaRecorder']) {
+    t.after(() => {
+      if (original[key]) Object.defineProperty(globalThis, key, original[key]);
+      else Reflect.deleteProperty(globalThis, key);
+    });
+  }
+  Object.assign(globalThis, {
+    requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+    MediaRecorder: class {
+      static isTypeSupported() {return true;}
+      onstop!: () => void;
+      start() {}
+      stop() {stopped = now; this.onstop();}
+    },
+  });
+  t.mock.method(performance, 'now', () => now);
+  t.mock.method(globalThis, 'setTimeout', (fn: () => void, delay: number) => {
+    now += delay;
+    queueMicrotask(fn);
+    return 0;
+  });
+  const canvas = {
+    getContext: () => ({save() {}, restore() {}}),
+    captureStream: () => ({getTracks: () => []}),
+  } as unknown as HTMLCanvasElement;
+  const stage = HtmlRuntime.createMotionStage({
+    canvas, fps: 60, durationInFrames: 60,
+    renderFrame(_, f) {frames.push(f); now += 40;},
+  });
+  stage.pause();
+  frames.length = 0;
+  now = 0;
+  await stage.exportWebM();
+  assert.equal(frames[0], 0);
+  assert.ok(frames.at(-1)! >= 57);
+  assert.ok(stopped >= 1000 && stopped <= 1040, 'recorded ' + stopped + 'ms for 1s of sound');
+  assert.equal(stage.isPlaying(), false);
+  stage.destroy();
+});

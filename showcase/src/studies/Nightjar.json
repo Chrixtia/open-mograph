@@ -35,7 +35,7 @@
       },
       "stagingMode": "fullBleed",
       "bridgeOut": "Pull back along the rails",
-      "audioCues": [{"anchorFrame":0,"type":"rail rhythm"}],
+      "scoreMarkers": [{"anchorFrame":0,"type":"rail rhythm"}],
       "refs": ["rail","wing","type","timing"]
     },
     {
@@ -50,7 +50,7 @@
       },
       "stagingMode": "fullBleed",
       "bridgeOut": "Follow the light into the morning",
-      "audioCues": [{"anchorFrame":150,"type":"chord"}],
+      "scoreMarkers": [{"anchorFrame":150,"type":"chord"}],
       "refs": ["rail","wing","type","timing"]
     },
     {
@@ -67,7 +67,7 @@
       },
       "stagingMode": "fullBleed",
       "bridgeOut": "The wing above the horizon resolves",
-      "audioCues": [{"anchorFrame":300,"type":"chord"}],
+      "scoreMarkers": [{"anchorFrame":300,"type":"chord"}],
       "refs": ["rail","wing","type","timing"]
     },
     {
@@ -83,7 +83,7 @@
         "moveType": "static"
       },
       "stagingMode": "fullBleed",
-      "audioCues": [{"anchorFrame":396,"type":"cadence"}],
+      "scoreMarkers": [{"anchorFrame":396,"type":"cadence"}],
       "refs": ["rail","wing","type","timing"]
     }
   ],
