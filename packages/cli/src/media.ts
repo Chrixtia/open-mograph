@@ -694,7 +694,7 @@ export const scaffoldProject = (
   template: ScaffoldTemplate = 'commercial',
   repoRoot = path.resolve(import.meta.dirname, '../../..')
 ): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
-  if(!Object.hasOwn(TEMPLATE_STYLE_ID,template))throw Error('Unknown template: '+template);
+  if (!Object.hasOwn(TEMPLATE_STYLE_ID, template)) throw Error('Unknown template: ' + template);
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
@@ -861,16 +861,15 @@ export const MainComp: React.FC = () => {
       lyricOrHeadline: s.headline,
       maxHoldFrames: 18,
       stagingMode: briefCfg.stagingMode,
-      semanticMap: {},
       revealLevel: briefCfg.revealLevel,
-      camera: {subject: s.heroSurface, zoomRange: [1, 1.4], move: 'push-in'},
+      camera: {subject: s.heroSurface, zoomRange: [1, 1.4], moveType: 'push-in'},
       easing: 'snap',
-      fx: {grain: false, halation: false},
+      fx: [],
       audioCues: [] as unknown[],
       refs: ['ref-01'],
-      // Declare grammar exceptions up front; QA honours them within budget
-      // (effectHits <=2, deadAirSec <=20% runtime). Zero = none declared.
-      exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false, holdBudget: 0},
+      ...(i + 1 < briefCfg.scenes.length ? {bridgeOut: briefCfg.scenes[i + 1].interactionMechanic} : {}),
+      // Omit holdBudget until a reading interval is planned in seconds.
+      exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false},
       ...(briefCfg.lyricish ? {wordCues: [] as unknown[]} : {}),
     })),
   };

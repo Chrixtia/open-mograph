@@ -359,9 +359,8 @@ def cmd_qa(
 
     # 3. Asymmetric edge-bleed detection
     edge_bleeds: List[Dict[str, Any]] = []
-    ctr_luma = np.mean(center_frames, axis=(1, 2))
     for i in range(n_frames):
-        if ctr_luma[i] <= 35.0:
+        if full_luma[i] <= 35.0:
             continue
         strips = [
             frames[i, :4, :],

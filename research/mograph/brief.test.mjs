@@ -230,3 +230,48 @@ test('preserve positive direction and keep excluded motion out of routing', () =
   assert.deepEqual(quiet.requestedMotion, []);
   assert.deepEqual(quiet.avoid, ['morphs', 'pans', 'camera shake']);
 });
+
+test('a blueprint alone never sets a positive motion or aesthetic requirement', () => {
+  for (let i = 1; i <= 14; i++) {
+    const code = String(i).padStart(2, '0');
+    const spec = parseBrief('Use blueprint ' + code + ' for an 8s piece.');
+    assert.equal(spec.primary, code);
+    assert.deepEqual(spec.requestedMotion, []);
+    assert.deepEqual(spec.aesthetic, []);
+    assert.equal(spec.sources.requestedMotion, 'unspecified');
+  }
+});
+
+test('camera exclusions also filter conflicting tags on retrieved examples', () => {
+  for (const [prompt, avoid] of [
+    ['An app demo without zoom, orbit, or motion blur.', ['zoom', 'orbit', 'motion blur']],
+    ['A product ad. Do not use premium morph. No camera pans or zooms.', ['premium morph', 'camera pans', 'zooms']],
+    ["Logo. Don't orbit the camera or pan.", ['orbit', 'pan']],
+  ]) {
+    const spec = parseBrief(prompt);
+    assert.deepEqual(spec.avoid, avoid);
+    assert.deepEqual(spec.requestedMotion, []);
+    assert.deepEqual(spec.aesthetic, []);
+    assert.ok(spec.references.length > 0);
+    for (const ref of spec.references) {
+      for (const tag of ref.tags) {
+        const name = tag === 'tracking' ? 'pan' : tag;
+        assert.ok(!avoid.some(term => term.includes(name)), prompt + ' retrieved ' + tag);
+      }
+    }
+  }
+  const fixed = parseBrief('A product film of a frying pan. Use a fixed camera, no morphs.');
+  assert.deepEqual(fixed.requestedMotion, ['fixed camera']);
+  assert.ok(fixed.references.every(clip => !clip.tags.some(tag => ['morph', 'orbit', 'tracking', 'zoom'].includes(tag))));
+  const directed = parseBrief('An orbit, then dolly out for the product shot. No glow or motion blur.');
+  assert.deepEqual(directed.requestedMotion, ['orbit', 'dolly out']);
+  assert.deepEqual(directed.avoid, ['glow', 'motion blur']);
+});
+
+test('negative transition lists stay negative and camera movement is recognized in verb form', () => {
+  const spec = parseBrief('An app demo. No fades, spins, camera shake or morphs. Do not move the camera.');
+  assert.deepEqual(spec.avoid, ['fades', 'spins', 'camera shake', 'morphs', 'move the camera']);
+  assert.deepEqual(spec.requestedMotion, []);
+  assert.ok(spec.references.every(clip => !clip.tags.some(tag => ['morph', 'orbit', 'tracking', 'zoom'].includes(tag))));
+  assert.deepEqual(parseBrief('A logo reveal. Crossfade, then rotate.').requestedMotion, ['crossfade', 'rotate']);
+});

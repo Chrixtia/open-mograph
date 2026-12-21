@@ -227,7 +227,7 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'scaffold_project',
     {
-      description: 'Scaffold a Remotion project with the kit. Choose blank to author from a brief or a named example to study its choreography.',
+      description: 'Scaffold a Remotion project with the kit. Choose blank for original briefs. Omitting template selects the commercial example.',
       inputSchema: {
         targetDir: z.string(),
         template: z.enum(['blank', 'premium-morph', 'commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),

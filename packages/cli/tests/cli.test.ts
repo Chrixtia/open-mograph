@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {validateStoryboard} from '@open-mograph/engine/storyboard';
 import {createDeterministicZip} from '../src/adapters.js';
 import {estimateBeatPhaseConfidence, validateWordCues} from '../src/audio.js';
 import {
@@ -313,7 +314,6 @@ test('scaffold: correct styleId per template, references/, brief lock, word cues
       effectHits: 0,
       deadAirSec: 0,
       staticEnding: false,
-      holdBudget: 0,
     });
     assert.equal(fs.existsSync(path.join(macroDir, 'references', 'SOURCES.md')), true);
     const tokens = JSON.parse(
@@ -452,6 +452,19 @@ test('QA: silent AAC track fails loudness and overall QA (issue #4)', () => {
     assert.equal(report.status, 'FAIL');
   } finally {
     fs.rmSync(tmp, {recursive: true, force: true});
+  }
+});
+
+test('every starter produces a valid storyboard before customization', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'om-starters-'));
+  try {
+    for (const name of Object.keys(TEMPLATE_STYLE_ID) as (keyof typeof TEMPLATE_STYLE_ID)[]) {
+      const result = scaffoldProject(path.join(dir, name), name);
+      const board = JSON.parse(fs.readFileSync(path.join(result.dir, 'storyboard.json'), 'utf8'));
+      assert.deepEqual(validateStoryboard(board).errors, [], name);
+    }
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
   }
 });
 
