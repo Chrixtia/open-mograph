@@ -12,14 +12,14 @@ Before scaffolding, [refine the brief and choose a direction](../open-mograph/re
 
 Create crisp 15–30 second product trailers (`1280×720` or `1920×1080` at `60 fps`) grounded 100% in the target codebase, ending with an infinite-loop `< 8 MB` README preview GIF.
 
-Use [premium morph direction](../open-mograph/references/premium-morph.md) by default. Base every handoff on the previous object's geometry. Adapt the example to the actual product. Compile frame-anchored tactile cues after retiming. Select accents for music and off for narration unless effects are requested.
+Follow [motion direction](../open-mograph/references/motion-direction.md). Use `--template blank` for original work. The named starter below is a [premium morph](../open-mograph/references/premium-morph.md) example. Choose that treatment only if it helps explain the action. Preserve audio constraints.
 
 ## Non-Negotiable Grounding & Craft Rules
 1. **Zero Hallucinated Claims:** Before writing `storyboard.json`, read `README.md`, `package.json`, and real test output. Every CLI command, count, benchmark, and feature pill shown on screen MUST match an observed file or test output in the target repository.
-2. **Production.** Use the [core skill](../open-mograph/SKILL.md) and [Blueprint 06](../open-mograph/references/styles/06-saas-repo-launch.md). Match the project’s real interface and typography. Anchor an optional sound to the action that proves the benefit.
+2. **Craft.** Follow the [core skill](../open-mograph/SKILL.md) and [software blueprint](../open-mograph/references/styles/06-saas-repo-launch.md). Keep the evidence legible. Bundle fonts and check the terminal at final size.
 3. **1-of-1 Scene Rule:** Never repeat the same UI mockup card across acts.
 
-## 4-Act Production Workflow
+## Example four-act workflow
 1. **Scaffold & Beat Setup:**
    ```bash
    npx open-mograph init ./launch-video --template repo-launch

@@ -47,7 +47,8 @@ const usage = (): void => {
   console.log(`open-mograph CLI v2.0.0
 
 Commands:
-  init <dir> [--template premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
+  init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
+    Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   audio <in> <out.mp3> <beat-sync.json> [--fps 60] [--word-cues word-cues.json]
   design-sfx <storyboard.json> --out <cues.json>

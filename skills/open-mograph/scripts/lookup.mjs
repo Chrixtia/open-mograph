@@ -16,17 +16,19 @@ export function readClips(style) {
   return lines('clips/' + style + '.jsonl');
 }
 
-export function lookup(styles, terms = [], {includePrimary = false} = {}) {
+export function lookup(styles, terms = [], {includePrimary = false, excludeTags = []} = {}) {
   if (styles.length < 1 || styles.length > 2) throw new Error('Choose one primary style and at most one companion');
   const wanted = [...new Set(terms.map(t => t.trim().toLowerCase()).filter(Boolean))];
-  const candidates = [...new Set(styles)].flatMap(style => readClips(style).map(clip => {
-    const text = (clip.name + ' ' + clip.cue).toLowerCase();
-    const matches = wanted.filter(term => clip.tags.includes(term) || text.includes(term));
-    const tagHits = matches.filter(term => clip.tags.includes(term)).length;
-    return {hits: matches.length, tagHits, clip: {style, ...clip}};
-  }));
+  const candidates = [...new Set(styles)].flatMap(style => readClips(style)
+    .filter(clip => !clip.tags.some(tag => excludeTags.includes(tag)))
+    .map(clip => {
+      const text = (clip.name + ' ' + clip.cue).toLowerCase();
+      const matches = wanted.filter(term => clip.tags.includes(term) || text.includes(term));
+      const tagHits = matches.filter(term => clip.tags.includes(term)).length;
+      return {hits: matches.length, tagHits, clip: {style, ...clip}};
+    }));
   candidates.sort((a, b) => b.hits - a.hits || b.tagHits - a.tagHits);
-  // A brief always needs one example from the action-led style. Direct searches stay strict.
+  // Prefer an eligible primary example. Direct searches stay strict.
   const primary = includePrimary && candidates.find(c => c.clip.style === styles[0]);
   const results = primary ? [primary.clip] : [];
   const seen = new Set(results.map(clip => clip.duplicateOf ?? clip.id));

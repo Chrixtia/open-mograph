@@ -79,6 +79,8 @@ export type StoryboardScene = {
   heroSurface: string;
   interactionMechanic: string;
   lyricOrHeadline?: string;
+  /** Absolute frames [first fully legible, first obscured or exiting). */
+  readableFrames?: [number, number];
   maxHoldFrames?: number;
   bridgeOut?: string;
   // --- v2 optional blocks (backward-compatible; old boards omit them) ---
@@ -240,9 +242,21 @@ export const readingTimeSec = (text: string): number =>
     countWords(text) / STORYBOARD_BUDGETS.readingWordsPerSec
   );
 
-// Slide-deck/carousel moves stay banned (morph-first is the norm), but the
-// grammar's punctuation vocabulary — hard-cut, glitch, flash, whip — is no
-// longer banned by regex; it is governed by the effectHits budget below.
+/** Full-scene dwell is a fallback for older boards. Fail closed on bad ranges. */
+export const readableFrameCount = (scene: {
+  startFrame?: number;
+  durationInFrames?: number;
+  readableFrames?: number[];
+}): number => {
+  const {startFrame = 0, durationInFrames = 0, readableFrames: range} = scene;
+  if (range === undefined) return durationInFrames;
+  if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isInteger)) return 0;
+  const [first, end] = range;
+  if (first < startFrame || end > startFrame + durationInFrames || first >= end) return 0;
+  return end - first;
+};
+
+// Effect punctuation is governed separately by the effectHits budget.
 const SLIDE_DECK_RE =
   /\b(slide[- ]?(in|out|left|right|up|down|cut|transition)|carousel|push[- ]?transition|wipe[- ]?cut)\b/i;
 const EFFECT_PUNCTUATION_RE = /\b(hard[- ]?cut|glitch|flash|whip)\b/i;
@@ -697,6 +711,10 @@ export const validateStoryboard = (
       );
     }
     const sceneDurSec = Math.max(0, s.durationInFrames) / fps;
+    const dwellSec = readableFrameCount(s) / fps;
+    if (s.readableFrames !== undefined && !dwellSec) {
+      errors.push(`Scene '${s.id}' needs readableFrames [first, end) within its frame range.`);
+    }
 
     // Hero / mechanic uniqueness (mandate 5, relaxed for declared states).
     const surfKey = typeof s.heroSurface === 'string' ? s.heroSurface.trim().toLowerCase() : '';
@@ -890,9 +908,9 @@ export const validateStoryboard = (
         ? s.lyricOrHeadline
         : undefined;
     const readingSec = phraseText ? readingTimeSec(phraseText) : 0;
-    if (phraseText && sceneDurSec < readingSec - 1e-6) {
+    if (phraseText && dwellSec < readingSec - 1e-6) {
       errors.push(
-        `Reading-time violation in '${s.id}': lyric "${phraseText}" (${countWords(phraseText)} words) needs a ${readingSec.toFixed(2)}s hold (words/3.5, floor 0.8s) but the scene is ${sceneDurSec.toFixed(2)}s.`
+        `Reading-time violation in '${s.id}': "${phraseText}" (${countWords(phraseText)} words) needs ${readingSec.toFixed(2)}s (words/3.5, floor 0.8s). Declared dwell is ${dwellSec.toFixed(2)}s.`
       );
     }
     if (phraseText && ex.holdBudget !== undefined && ex.holdBudget < readingSec - 1e-6) {
@@ -919,11 +937,11 @@ export const validateStoryboard = (
       errors.push(`Scene '${s.id}' needs a text bridgeOut.`);
     } else if (s.bridgeOut && SLIDE_DECK_RE.test(s.bridgeOut)) {
       errors.push(
-        `Slide-deck transition violation in '${s.id}': bridgeOut '${s.bridgeOut}' uses a banned slide/carousel transition. Use a continuous shared-element transform morph, or budgeted cut punctuation (hard-cut/glitch/flash, exceptions.effectHits).`
+        `Slide-deck transition violation in '${s.id}': bridgeOut '${s.bridgeOut}' uses a banned slide/carousel transition. Motivate the change with a shared subject, a moving boundary, or a budgeted cut.`
       );
     } else if (i < sorted.length - 1 && (!s.bridgeOut || !s.bridgeOut.trim())) {
       warnings.push(
-        `Scene '${s.id}' omits bridgeOut; declare an explicit shared-element morph transform into '${sorted[i + 1].id}'.`
+        `Scene '${s.id}' omits bridgeOut. Describe how the eye reaches '${sorted[i + 1].id}'.`
       );
     }
 
