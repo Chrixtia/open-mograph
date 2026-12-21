@@ -31,6 +31,20 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     const resources = await client.listResources();
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/core'));
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/production-team'));
+    const manual = await client.readResource({uri: 'open-mograph://skill/creative-direction'});
+    assert.equal(manual.contents[0].text, fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/creative-direction.md'), 'utf8'));
+    const withoutDirection = await client.callTool({
+      name: 'validate_storyboard',
+      arguments: {storyboard: {title: 'No brief'}, requireDirection: true},
+    });
+    assert.match((withoutDirection.content[0] as {text: string}).text, /direction/);
+    const {premiumBoard} = await import('@open-mograph/engine/storyboard');
+    const example = premiumBoard('ProductPulse');
+    const compared = await client.callTool({
+      name: 'validate_storyboard',
+      arguments: {storyboard: example, compareWith: example},
+    });
+    assert.match((compared.content[0] as {text: string}).text, /Repeated choices.*palette.*action/);
     const teamSkill = await client.readResource({uri: 'open-mograph://skill/production-team'});
     assert.ok((teamSkill.contents[0].text as string).includes('open-mograph-production-team'));
     assert.ok((teamSkill.contents[0].text as string).includes('gate-1-stills'));
