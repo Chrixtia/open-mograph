@@ -51,7 +51,7 @@ const cardTilt = evalSpringTrack(f12, [
 1. **SVG Highlight Brush Marker:** Sweep an irregular organic marker band (`clipPath` / `scaleX`) behind serif italic keywords on a `12 fps` quantized step curve (`f12`).
 2. **Depth-Parallax Cutouts:** Place 2–3 layered paper notes, tape strips, and monochrome portrait stamps across `z: -30`, `z: +15`, and `z: +56` so gentle `CameraRig3D` pans unlock natural parallax without heavy WebGL geometry.
 3. **Sound.** Choose the action that reveals the object. A fold can release a short paper crinkle, a photograph might land with a single shutter sound. Keep secondary stamps quiet.
-- **Anti-Patterns:** Stepping the *entire* composition to `12 fps` (can trigger choppy frame-diff variance penalties—always keep the 60 fps camera moving continuously!), flat sharp digital vectors lacking borders/shadows, or neon cyberpunk gradients that clash with warm archival collage aesthetics.
+- **Cadence.** Step cutouts independently from the camera when appropriate. Inspect the intended exposures in the encoded file. Avoid decorative drift to satisfy a metric.
 
 ## Register the cutout to the paper
 

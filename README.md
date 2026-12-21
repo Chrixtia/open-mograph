@@ -34,21 +34,24 @@ Each six-second GIF loops through three scenes. Select a style to see its Remoti
 
 [Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
 
-## Fast morphs and tactile sound
+## Three short films from open briefs
 
-[Read the direction guide](./skills/open-mograph/references/premium-morph.md). With workspace dependencies installed, create an editable example.
+An overnight train, a question about water and a pocket instrument call for different ways of moving. The [three briefs](./showcase/src/studies/briefs.json) specify the message and running time. The [motion direction guide](./skills/open-mograph/references/motion-direction.md) shows how to choose a path, set the speed through a key, stage a reveal and protect reading time.
 
-```sh
-npm run build
-npm run sync
-node packages/cli/dist/cli.js init spot --template premium-morph
-cd spot
-npm install
-npm run render
-npm run qa
-```
+**To judge the timing blind**, [build the offline comparison](./showcase/src/studies/README.md#reproduce-the-review) before viewing the previews. Both sides share the same clock, drawings, key poses and edit points. You can choose A, B or a tie. Only the speed handles change.
 
-Choose `commercial` for the speaker reveal or `shorts` for kinetic type. The storyboard drives the picture and sound. Edit the keys, then regenerate both with `npm run render`. Use `motion.sound` set to `accents` with music or `off` for a silent edit.
+<details>
+<summary>Show the three finished treatments · silent 320 px previews at 20 fps</summary>
+
+<p align="center">
+  <a href="./showcase/src/studies/Nightjar.ts"><img src="./assets/studies/Nightjar.webp" width="32%" alt="Nightjar crosses a mountain viaduct between dusk and dawn" /></a>
+  <a href="./showcase/src/studies/Freshwater.ts"><img src="./assets/studies/Freshwater.webp" width="32%" alt="Waves reveal forty equal drops, then one changes color to show the share of fresh water" /></a>
+  <a href="./showcase/src/studies/Cadence.tsx"><img src="./assets/studies/Cadence.webp" width="32%" alt="A four-pad pocket drum machine turns in the light as each drum pad plays" /></a>
+</p>
+
+The [production notes and checks](./showcase/src/studies/README.md) cover all three eight-second films, including the first failed hold audit. Full renders use 1080 × 1080, 60 fps and original stereo sound.
+
+</details>
 
 ## What is Open Mograph?
 
@@ -58,7 +61,7 @@ It gives an AI agent a structured workflow for:
 
 1. Turning a rough brief into a working prompt, a visual idea and a sound plan.
 2. Planning references and a storyboard.
-3. Authoring continuous motion with reusable physics.
+3. Choosing when to carry speed, make contact or hold still for a read.
 4. Rendering through Remotion or HTML Canvas.
 5. Checking timing, readability, continuity, and visual defects.
 
@@ -120,26 +123,27 @@ The repository also includes synchronized instruction files:
 
 ## Quick start
 
-Install dependencies and scaffold a Remotion project:
+From a checkout, start with an empty stage for an original brief.
 
 ```bash
+npm ci
+npm run build
+npm run sync
+node packages/cli/dist/cli.js init my-edit --template blank
+cd my-edit
 npm install
-npx open-mograph init my-edit --template commercial
 ```
 
-Validate the storyboard, render a video, and run the quality audit:
+Set the board and references, then draw the subject in `src/MainComp.tsx`. The blank stage deliberately has no choreography or audio. To explore a worked animation, use [`--template premium-morph`](./skills/open-mograph/references/premium-morph.md) or `--template commercial` during setup. Omitting the flag still selects the commercial example.
 
 ```bash
-npx open-mograph validate-storyboard my-edit/storyboard.json
-npx open-mograph render my-edit/src/index.ts MainComp my-edit/out/final.mp4 --gl=auto --chunks=auto
-npx open-mograph benchmark my-edit/out/final.mp4 --strict
-```
-
-Generate procedural audio and a preflight still grid when needed:
-
-```bash
-npx open-mograph sfx my-edit/sfx-cues.json my-edit/out/sfx.wav
-npx open-mograph preflight my-edit/src/index.ts MainComp my-edit/storyboard.json
+node open-mograph.mjs validate-storyboard storyboard.json
+node open-mograph.mjs preflight src/index.ts MainComp storyboard.json
+# Inspect the stills, then render and watch a half-size draft.
+node open-mograph.mjs render src/index.ts MainComp out/draft.mp4 --draft
+# After draft approval, render the master and audit it against the board.
+npm run render
+npm run qa
 ```
 
 ## MCP server
@@ -185,7 +189,7 @@ The included blueprints cover common motion design formats:
 
 The CI workflow runs TypeScript builds, workspace tests, showcase type checks, adapter synchronization, storyboard validation, Agent Skills discovery checks, prompt-pack limits, and Python fallback compilation.
 
-The showcase includes a measured Pure-2D motion benchmark with a `98 / 100` quality score and zero reported dead stops, black flashes, or edge bleeds. See the [CI workflow](./.github/workflows/ci.yml) and project tests for reproducible checks.
+The [CI workflow](./.github/workflows/ci.yml) checks code and fixtures. The [film reproduction steps](./showcase/src/studies/README.md#reproduce-the-review) also check the decoded media. Technical checks can catch unintended freezes or unreadable timing. Judge composition and motion in playback.
 
 ## Local development
 

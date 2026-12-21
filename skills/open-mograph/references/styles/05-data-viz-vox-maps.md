@@ -1,6 +1,6 @@
 # Style Blueprint 05 — Data-Viz, Editorial Charts & Vox Maps
 
-Authoritative Vox / NYT / Pudding–style data storytelling uniting editorial paper aesthetics, spring-driven bar/line/donut animations (`<KineticChart>`), tabular animated counters (`<AnimatedCounter>`), leader callouts, and camera-tracked SVG route maps (`<MorphPath>`).
+Choose a stable scale and a visible unit. A fixed unit grid, a chart, a route or a counter can carry the comparison. Keep marks within real data bounds. The palette and camera study below is one possible treatment.
 
 ---
 
@@ -15,7 +15,7 @@ Authoritative Vox / NYT / Pudding–style data storytelling uniting editorial pa
 
 ## Signature Engine Primitives & Choreography
 
-Use `@open-mograph/engine/dataviz` alongside `CameraRig3D` so the camera subtly tracks the climbing metric or glides smoothly across annotated map stops:
+For a moving map or an annotated tour, try `@open-mograph/engine/dataviz` with `CameraRig3D`. Keep comparisons locked when the viewer needs the same baseline.
 
 ```tsx
 const cam = evalCameraRig3D(f, [

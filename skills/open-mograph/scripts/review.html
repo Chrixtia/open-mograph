@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Open Mograph · Motion review</title>
+<style>
+  * { box-sizing: border-box }
+  :root { --line: #d7d7d0; --ink: #1b1b1a; --blue: #2645cc; --mute: #565651 }
+  body { margin: 0; background: #f7f7f4; color: var(--ink); font: 16px/1.38 system-ui, sans-serif }
+  main { width: min(1100px, 100% - 44px, max(704px, 200svh - 675px)); margin: 0 auto; padding: 18px 0 22px }
+  [hidden] { display: none !important }
+  header, .tools, .choices, .group, .brand, .labels, .results { display: flex; align-items: center; gap: 12px }
+  header { justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line) }
+  .brand { font-size: 17px; letter-spacing: -.55px; font-weight: 710; gap: 8px }
+  .brand svg { fill: var(--blue) }
+  .count, output, .labels, th { font: 600 12px/1.3 ui-monospace, monospace; letter-spacing: .06em }
+  .count { display: flex; align-items: center; color: var(--mute); gap: 5px }
+  .count span { margin-right: 8px }
+  .count i { display: block; width: 23px; height: 4px; background: var(--line) }
+  .count i.done { background: var(--blue) }
+  h1 { margin: 18px 0 4px; font-size: clamp(21px, 2.5vw, 29px); font-weight: 640; line-height: 1.16; letter-spacing: -.042em; text-wrap: balance }
+  p { margin: 6px 0 15px; font-size: 14px; color: var(--mute) }
+  figure { margin: 0; flex: 1; min-width: 0 }
+  canvas { display: block; width: 100%; background: #e9e9e6; border-radius: 5px }
+  .labels { gap: 16px; letter-spacing: .15em }
+  figcaption { margin: 0 0 5px }
+  .tools { margin-top: 10px; gap: 14px }
+  button { font: 620 14px/1.1 system-ui, sans-serif; padding: 0 19px; min-height: 43px; color: inherit;
+    background: white; border: 1px solid #c9c9c2; cursor: pointer; border-radius: 7px; touch-action: manipulation }
+  button:disabled { opacity: .5; cursor: default }
+  button:hover:enabled, button[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); background: #edefef }
+  button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--blue) }
+  button.primary { color: white; background: var(--ink); border-color: var(--ink) }
+  button.primary:hover:enabled { color: white; background: var(--blue); border-color: var(--blue) }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+  .play { padding: 0 12px; font-size: 14px; min-height: 37px; min-width: 94px }
+  #slow { min-height:37px; padding:0 10px; white-space:nowrap }
+  .play::before { content: ""; display: inline-block; margin-right: 7px; border: 5px solid transparent;
+    border-left: 8px solid currentColor; border-right: none }
+  .play[data-playing="true"]::before { width: 3px; height: 10px; border: solid currentColor; border-width: 0 3px }
+  input { flex: 1; accent-color: var(--blue); min-width: 45px; margin: 0; height: 26px }
+  output { white-space: nowrap; letter-spacing: 0; color: var(--mute) }
+  .choices { margin-top: 16px; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 15px }
+  .group { gap: 7px }
+  .group button { min-width: 98px }
+  .note { font-size: 13px; line-height: 1.3; max-width: 21ch; color: var(--mute) }
+  #next { min-width: 136px }
+  #results { max-width: 760px; margin: 8vh auto }
+  table { border-collapse: collapse; width: 100%; margin: 28px 0 22px; text-align: left }
+  th, td { padding: 12px 7px; border-bottom: 1px solid var(--line) }
+  th { text-transform: uppercase; color: var(--mute) }
+  td:first-child { font-weight: 670 }
+  .results { margin-top: 22px; flex-wrap: wrap }
+  @media (max-width: 725px) {
+    main { width: calc(100% - 28px); padding: 14px 0 }
+    .choices { flex-wrap: wrap; gap: 12px }
+    .group { order: -1; width: 100% }
+    .group button { flex: 1; min-width: 0; padding: 0 4px }
+    .labels, .tools { gap: 9px }
+    .count i { width: 15px }
+    .choices .note { max-width: 48% }
+    .play { min-width: 80px; padding: 0 7px }
+    output { font-size: 11px }
+    #slow { font-size:13px; padding:0 6px }
+    th,td { font-size: 13px; padding: 10px 4px }
+    #results { margin-top: 34px }
+  }
+</style>
+<main>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" width="31" height="25" viewBox="0 0 31 25">
+        <path d="M0 22 9 3h5L5 22zm8 0L17 3h5l-9 19zm8 0 9-19h5l-9 19z"/>
+      </svg>
+      Motion review
+    </div>
+    <div class="count"><span id="progress"></span></div>
+  </header>
+  <section id="pair">
+    <h1 id="question" tabindex="-1"></h1>
+    <p>Watch both sides with sound off. Which timing best supports clarity, continuity, weight and legibility?</p>
+    <video id="media" hidden muted playsinline preload="auto"></video>
+    <div class="labels">
+      <figure><figcaption>A</figcaption><canvas aria-label="Version A"></canvas></figure>
+      <figure><figcaption>B</figcaption><canvas aria-label="Version B"></canvas></figure>
+    </div>
+    <div class="tools">
+      <button class="primary play" id="play" disabled>Play</button>
+      <button id="slow" disabled aria-pressed="false" aria-label="Half-speed replay" title="Half-speed replay">0.5×</button>
+      <input id="scrub" type="range" aria-label="Review frame" min="0" value="0" disabled>
+      <output id="clock" aria-live="off"></output>
+    </div>
+    <div class="choices">
+      <span class="note" id="notice" role="status">Watch to the end to choose.</span>
+      <div class="group" role="group" aria-label="Preferred timing">
+        <button data-pick="A" disabled>Choose A</button>
+        <button data-pick="Tie" disabled>Tie</button>
+        <button data-pick="B" disabled>Choose B</button>
+      </div>
+      <button id="next" class="primary" disabled>Next pair →</button>
+    </div>
+  </section>
+  <section id="results" hidden>
+    <h1 tabindex="-1">Your choices and the timing key</h1>
+    <p>The poses, key times, influences and artwork were fixed. Only keyframe speeds changed. Each film had an independent random side assignment.</p>
+    <table>
+      <thead><tr><th>Film</th><th>You chose</th><th>Authored speeds</th><th>Zero speeds</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p><b>Authored speeds</b> can carry movement through a key or change direction at contact. <b>Zero speeds</b> ease to rest on both sides of each key. Both use Bézier curves.</p>
+    <p>These results reflect one viewer’s choices. The review runs locally and sends no data.</p>
+    <div class="results">
+      <button id="save" class="primary">Save choices</button>
+      <button id="again">Shuffle and start over</button>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to play the synchronized pairs.</noscript>
+</main>
+<script>
+  const clips = /* PAIRS */ [];
+  const el = id => document.getElementById(id);
+  const player = el('media'), play = el('play'), next = el('next'), scrub = el('scrub');
+  const slow = el('slow');
+  const contexts = Array.from(document.querySelectorAll('canvas'), c=>c.getContext('2d', {alpha:false}));
+  const ballots = Array.from(document.querySelectorAll('[data-pick]'));
+  const flips = crypto.getRandomValues(new Uint8Array(clips.length)).map(x=>x & 1);
+  const choices = [];
+  let initialQuality, lastUpdate = 0;
+  let index = 0, watched = false, skipped = false;
+
+  if (clips.length <= 6) {
+    for (const clip of clips) document.querySelector('.count').append(document.createElement('i'));
+  }
+  function progress() {
+    const pad = n => String(n).padStart(2, '0');
+    el('progress').textContent = index === clips.length ? 'RESULTS' : 'PAIR '+pad(index+1)+' / '+pad(clips.length);
+    document.querySelectorAll('.count i').forEach((node,i)=>node.classList.toggle('done',i<=index));
+  }
+  function updateTime(time) {
+    const {frames, fps} = clips[index];
+    scrub.value = Math.min(frames - 1, Math.floor(time * fps));
+    el('clock').textContent = time.toFixed(2)+' / '+(frames / fps).toFixed(2)+' s';
+  }
+  function paint() {
+    if (player.readyState<2 || index>=clips.length) return;
+    const {width, height} = clips[index];
+    contexts.forEach((ctx,i)=>ctx.drawImage(player,(i^flips[index])*width,0,width,height,0,0,width,height));
+    // Leave the video at its native cadence. Limit layout updates during playback.
+    const now=performance.now();
+    if (player.paused || player.ended || now-lastUpdate >= 50) {
+      updateTime(player.currentTime);
+      lastUpdate=now;
+    }
+  }
+  function onFrame() {
+    paint();
+    if(player.requestVideoFrameCallback) player.requestVideoFrameCallback(onFrame);
+    else requestAnimationFrame(onFrame);
+  }
+  function refresh() {
+    play.textContent=player.ended?'Replay':player.paused?'Play':'Pause';
+    play.dataset.playing=String(!player.paused);
+    scrub.disabled=slow.disabled=!watched;
+    slow.setAttribute('aria-pressed', String(player.playbackRate === 0.5));
+    for(const b of ballots) {
+      b.disabled=!watched;
+      b.setAttribute('aria-pressed',String(choices[index]===b.dataset.pick));
+    }
+    el('notice').textContent=!watched?'Watch to the end to choose.':
+      skipped?'Skipped frames. Try 0.5× or scrub.':'Replay or scrub to compare.';
+    next.disabled=!choices[index];
+    next.textContent=index===clips.length-1?'Reveal key →':'Next pair →';
+  }
+  function loadPair() {
+    watched=skipped=false;
+    initialQuality=undefined;
+    player.playbackRate=1;
+    play.disabled=true;
+    const {question,width,height,frames,src}=clips[index];
+    el('question').textContent=question;
+    for(const ctx of contexts) {
+      ctx.canvas.width=width;
+      ctx.canvas.height=height;
+    }
+    scrub.max=frames-1;
+    updateTime(0);
+    player.src=src;
+    progress();
+    refresh();
+  }
+  function results() {
+    progress();
+    el('pair').hidden=true;
+    el('results').hidden=false;
+    const body = document.querySelector('tbody');
+    for(let i=0;i<clips.length;i++) {
+      const row=body.insertRow();
+      for(const value of [clips[i].id,choices[i],flips[i]?'B':'A',flips[i]?'A':'B']) {
+        row.insertCell().textContent=value;
+      }
+    }
+    document.querySelector('#results h1').focus();
+  }
+  player.onloadeddata=()=>{paint();play.disabled=false;refresh()};
+  player.onseeked=paint;
+  player.onplay=refresh;
+  player.onpause=()=>{paint();refresh()};
+  player.onended=()=>{
+    const quality=player.getVideoPlaybackQuality?.();
+    const dropped = quality?.droppedVideoFrames - (initialQuality?.droppedVideoFrames ?? 0);
+    const total = quality?.totalVideoFrames - (initialQuality?.totalVideoFrames ?? 0);
+    skipped = total > 0 && dropped/total > 0.05;
+    watched=true;
+    paint();
+    refresh();
+  };
+  player.onerror=()=>{el('notice').textContent='Playback failed. Open this file in a browser with H.264 support.'};
+  play.onclick=async ()=>{
+    if(player.paused) {
+      if(player.ended) {
+        initialQuality=player.getVideoPlaybackQuality?.();
+        player.currentTime=0;
+      }
+      try {await player.play()} catch {el('notice').textContent='Playback failed. Try a browser with H.264 support.'}
+    } else player.pause();
+  };
+  slow.onclick=()=>{
+    player.playbackRate=player.playbackRate===1?0.5:1;
+    if(player.ended) play.click();
+    refresh();
+  };
+  scrub.oninput=()=>{
+    player.pause();
+    player.currentTime=(Number(scrub.value)+0.25)/clips[index].fps;
+  };
+  ballots.forEach(button=>button.onclick=()=>{choices[index]=button.dataset.pick;refresh()});
+  next.onclick=()=>{
+    player.pause();
+    index++;
+    if(index===clips.length)results();
+    else {loadPair(); el('question').focus()}
+  };
+  el('again').onclick=()=>location.reload();
+  el('save').onclick=()=>{
+    const values=clips.map(({id},i)=>({film:id,choice:choices[i],authored:flips[i]?'B':'A',zero:flips[i]?'A':'B'}));
+    const a=document.createElement('a');
+    a.download='motion-review.json';
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(values,null,2)],{type:'application/json'}));
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  if (clips.length) {loadPair();onFrame()}
+  else el('question').textContent='Build this page with scripts/compare.mjs.';
+</script>
+</html>

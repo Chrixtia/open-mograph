@@ -1,3 +1,5 @@
+export const aesthetics = /\b(?:minimal(?:ist)?|modern|soft|pastel|vibrant|warm|cool|muted|bold|clean|premium|tactile|glass|flat|swiss|bauhaus|brutalist|editorial|monochrome|cinematic|playful|expressive|restrained|quiet|calm|luxury|dark|light|retro|grainy|grain|halation|neon|glitch|photoreal(?:istic)?|hand[- ]drawn|isometric|2d|3d)\b/g;
+export const motions = /\b(?:(?:locked(?:[- ]off)?|static|fixed|stationary) camera|camera (?:shake|drift|moves?|movements?|motions?|zooms?|pans?|tilts?|orbits?|tracking)|(?:move|moving) (?:the )?camera|movement of the camera|motion blur|morph(?:s|ing)?|parallax|bounc(?:e|es|ing)|overshoot|whip(?:[- ]pans?)?|pans?|panning|zoom(?:s|ing)?|wipes?|(?:cross[- ]?)?fad(?:e|es|ing)(?:[- ](?:in|out))?|dissolv(?:e|es|ing)|spin(?:s|ning)?|rotat(?:e|es|ing|ion|ions)|hard cuts?|holds?|pauses?|orbit(?:s|ing)?|dolly(?:[- ](?:in|out))?|push[- ]in|pull[- ]out|tilt(?:s|ing)?|rack focus|tracking shot|stop[- ]motion)\b/g;
 // Keep the positive and negative vocabulary in sync. These are cues for review,
 // never a list of recommended colors or typefaces.
 export const color = /#[a-f0-9]{6}\b|#[a-f0-9]{3}\b|\b(?:black|white|red|orange|yellow|green|blue|purple|pink|gray|grey|teal|lime|navy|cyan|magenta|gold|cream|brown|violet|lavender|mint|olive|coral|indigo|turquoise|beige|vermilion)\b/g;
@@ -9,6 +11,7 @@ export const speech = /\b(?:voice(?:[- ]?over)?|narration|narrator|dialog(?:ue)?
 const familyField = /\b(?:font(?:[- ]family)?|typeface)\s*[:=]\s*([\p{L}][\p{L}\p{N}_-]*(?:[ \t]+(?!(?:for|and|or|but|with|in|on|at|no|use|without|avoid|never|\d+\s*(?:s|fps|sec))\b)[\p{L}\p{N}_-]+){0,6})/giu;
 const exclusions = [
   new RegExp('(?:light |dark |bright |pastel |neon )?(?:' + color.source + ')(?: gradients?)?'),
+  /premium[- ]morph(?:s|ing)?/, motions, aesthetics, /springs?|drift|transitions?/,
   /camera (?:shake|moves?|motion|movement)|shakes?|shaking|flashing|flash(?:es)?|strobe[s]?|glitch(?:es)?|parallax|cuts?|zoom[s]?|motion blur/,
   /halation|grain|3d|2d|gradients?|neon|glow|dark|audio|music|sound[- ]effects?|sounds?|sfx|foley|singing|vocals?|background music/,
   speech,
@@ -19,7 +22,7 @@ const exclusions = [
 ].map(re => re.source).join('|');
 const prohibited = new RegExp('^(?:an? |any |the )?(' + exclusions + ')\\b', 'i');
 
-const negative = /\b(?:no|not|without|avoid|never|(?:do not|don['’]t) (?:use|add|include|show|write|say))\s+/gi;
+const negative = /\b(?:no|without|avoid|(?:never|(?:do )?not|don['’]t)(?: (?:use|add|include|show|write|say))?)\s+/gi;
 
 function removeExclusions(input, avoid) {
   const lead = new RegExp(negative);
@@ -32,6 +35,9 @@ function removeExclusions(input, avoid) {
     while (term) {
       avoid.push(term[1].toLowerCase());
       end += term[0].length;
+      if (/^(?:orbit|pan|tilt|zoom|shake)/.test(term[1])) {
+        end += /^ the camera\b/.exec(input.slice(end))?.[0].length ?? 0;
+      }
       const separator = /^\s*(?:,\s*(?:(?:and|or)\s+)?|(?:and|or|nor)\s+)/i.exec(input.slice(end));
       term = separator && prohibited.exec(input.slice(end + separator[0].length));
       // A following clause can begin with a positive noun, e.g. “no captions, lyric video”.
@@ -107,4 +113,22 @@ export function normalize(request) {
     return 'gif';
   });
   return {text, copy, excludedCopy, fonts: [...new Set(fonts)], avoid: [...new Set(avoid)], gifRates: [...gifRates]};
+}
+
+// Index tags are coarse. Reject direct conflicts and keep the remaining
+// citations as leads for review, not positive instructions from the brief.
+export function excludedTags(avoid, requested, reduced) {
+  const blocked = new Set();
+  const terms = avoid.join(' ');
+  if (reduced || requested.some(term => /^(locked|static|fixed|stationary)/.test(term)) ||
+      /\b(?:camera (?:moves?|movements?|motions?)|(?:move|moving) (?:the )?camera|movement of the camera)\b/.test(terms)) {
+    for (const tag of ['orbit', 'zoom', 'tracking']) blocked.add(tag);
+  }
+  if (/\bmorph/.test(terms)) blocked.add('morph');
+  if (/\b(?:orbit|spin|rotat)/.test(terms)) blocked.add('orbit');
+  if (/\b(?:zoom|push[- ]in|pull[- ]out)/.test(terms)) blocked.add('zoom');
+  if (/\b(?:pans?|panning|tracking|dolly)\b/.test(terms)) blocked.add('tracking');
+  if (/\bwipes?\b/.test(terms)) blocked.add('wipe');
+  if (/\b(?:holds?|pauses?)\b/.test(terms)) blocked.add('hold');
+  return [...blocked];
 }
