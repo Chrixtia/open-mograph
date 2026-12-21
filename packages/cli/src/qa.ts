@@ -1,6 +1,7 @@
 import {spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import {clamp} from '@open-mograph/engine/math';
+import {countWords, readableFrameCount, readingTimeSec} from '@open-mograph/engine/storyboard';
 import type {BeatSyncReport} from './audio.js';
 
 export type MotionStats = {
@@ -45,6 +46,7 @@ export type QaStoryboardLike = {
     startFrame?: number;
     durationInFrames?: number;
     lyricOrHeadline?: string;
+    readableFrames?: number[];
     headline?: string;
     text?: string;
     stagingMode?: string;
@@ -64,7 +66,7 @@ export type DeclaredExceptions = {
   /** Honoured dead-air allowance after cap. */
   deadAirAllowanceSec: number;
   staticEnding: boolean;
-  /** Declared static-ending seconds, or null when boolean-only. */
+  /** Separate tail allowance, or null for an unscoped boolean declaration. */
   staticEndingSec: number | null;
   holdBudgetSec: number;
   /** Only a hold inside the declaring scene can draw from its reading time. */
@@ -272,10 +274,18 @@ export const extractStoryboardExceptions = (
   const holdBudgetSec = Math.max(parseHoldBudgetSec(top.holdBudget, runtimeSec, fps), sceneHolds);
   let staticEnding = top.staticEnding === true || asNumber(top.staticEnding) !== null;
   let staticEndingSec = asNumber(top.staticEnding);
-  for (const b of sceneBlocks) {
-    if (b.staticEnding === true || asNumber(b.staticEnding) !== null) staticEnding = true;
-    const s = asNumber(b.staticEnding);
-    if (s !== null) staticEndingSec = Math.max(staticEndingSec ?? 0, s);
+  for (const scene of storyboard?.scenes ?? []) {
+    const b = scene?.exceptions;
+    if (!b || (b.staticEnding !== true && asNumber(b.staticEnding) === null)) continue;
+    staticEnding = true;
+    let seconds = asNumber(b.staticEnding);
+    if (scene.durationInFrames && fps > 0) {
+      // A final reading hold is a single allowance. Marking it static as
+      // well must not excuse a second freeze extending into the prior shot.
+      seconds = b.holdBudget !== undefined ? 0
+        : Math.min(seconds ?? 0.2 * runtimeSec, scene.durationInFrames / fps);
+    }
+    if (seconds !== null) staticEndingSec = Math.max(staticEndingSec ?? 0, seconds);
   }
   const voidStaging =
     (storyboard?.scenes ?? []).some((s) => s?.stagingMode === 'void') ||
@@ -311,8 +321,8 @@ export const extractStoryboardExceptions = (
 /**
  * Excuse dead-stop runs covered by declared budgets. The trailing run is
  * excused first when a static ending is declared (black/logo tail), then the
- * scene holds cover only overlapping time, then the remaining pool applies. A run only partly
- * covered stays unexcused if its remainder still exceeds the static-run limit.
+ * scene holds cover only overlapping time, then the remaining pool applies.
+ * A partial run fails if its remainder still exceeds the static-run limit.
  */
 export const applyMotionBudgetExceptions = (
   runs: DeadStopRun[],
@@ -331,9 +341,10 @@ export const applyMotionBudgetExceptions = (
     ? ex.staticEndingSec ?? 0.2 * runtimeSec
     : 0;
   const limitSec = maxStaticRun / Math.max(1, sampleFps);
+  const isTail = (run: DeadStopRun) => run.end_sample >= Math.round(runtimeSec * sampleFps) - 1;
   const ordered = [...runs].sort((a, b) => {
-    const aTrail = a.end_sec >= runtimeSec - limitSec - 0.5 ? 1 : 0;
-    const bTrail = b.end_sec >= runtimeSec - limitSec - 0.5 ? 1 : 0;
+    const aTrail = Number(isTail(a));
+    const bTrail = Number(isTail(b));
     if (ex.staticEnding && aTrail !== bTrail) return bTrail - aTrail;
     return b.end_sec - b.start_sec - (a.end_sec - a.start_sec);
   });
@@ -341,15 +352,16 @@ export const applyMotionBudgetExceptions = (
   let excusedSec = 0;
   for (const run of ordered) {
     let remaining = Math.max(0, run.end_sec - run.start_sec);
-    const isTrailing = run.end_sec >= runtimeSec - limitSec - 0.5;
-    if (isTrailing && trailingAllowance > 0) {
+    let end = run.end_sec;
+    if (isTail(run) && trailingAllowance > 0) {
       const take = Math.min(remaining, trailingAllowance);
       trailingAllowance -= take;
+      end -= take;
       remaining -= take;
       excusedSec += take;
     }
     for (const window of windows) {
-      const overlap = Math.min(run.end_sec, window.end) - Math.max(run.start_sec, window.start);
+      const overlap = Math.min(end, window.end) - Math.max(run.start_sec, window.start);
       if (overlap <= 0) continue;
       const take = Math.min(remaining, overlap, window.seconds, holdLeft);
       window.seconds -= take;
@@ -464,9 +476,9 @@ export const checkReadability = (
     const text = (s?.lyricOrHeadline ?? s?.headline ?? s?.text ?? '').trim();
     if (!text || !s?.durationInFrames) continue;
     checked++;
-    const words = text.split(/\s+/).filter(Boolean).length;
-    const dwell = s.durationInFrames / Math.max(1, fps);
-    const required = Math.max(0.8, words / 3.5);
+    const words = countWords(text);
+    const dwell = readableFrameCount(s) / Math.max(1, fps);
+    const required = readingTimeSec(text);
     if (dwell < required) {
       violations.push({
         scene: s.id ?? '(unnamed)',
@@ -652,7 +664,6 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
   const cLen = Math.max(1, (cEndX - marginX) * (cEndY - marginY));
 
   const fullLuma = new Float64Array(nFrames);
-  const ctrLuma = new Float64Array(nFrames);
   const fullDiffs: number[] = [];
   const ctrDiffs: number[] = [];
   const edgeBleeds: QaReport['edge_bleeds'] = [];
@@ -661,12 +672,7 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
   for (let i = 0; i < nFrames; i++) {
     const base = i * frameBytes;
     const visual = frameContrast(raw.subarray(base, base + frameBytes), W, H);
-    let sumCtr = 0;
-    for (let y = marginY; y < cEndY; y++) {
-      for (let x = marginX; x < cEndX; x++) sumCtr += raw[base + y * W + x];
-    }
     fullLuma[i] = visual.mean;
-    ctrLuma[i] = sumCtr / cLen;
     sumFrameStd += visual.global;
     sumPeak += visual.peak;
     sumPoints += visual.points;
@@ -691,7 +697,7 @@ export const runQaAudit = (videoPath: string, opts: QaOptions = {}): QaReport =>
       ctrDiffs.push(diffCtr / cLen);
     }
 
-    if (ctrLuma[i] > 35) {
+    if (fullLuma[i] > 35) {
       const strip = Math.min(4, Math.floor(Math.min(W, H) / 8) || 1);
       const stripStats = (coords: Array<[number, number]>) => {
         let s = 0;

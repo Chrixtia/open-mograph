@@ -492,6 +492,29 @@ test('scene reading holds are seconds and cannot excuse a freeze elsewhere', () 
   assert.deepEqual(result.unexcused, [run(2, 3)]);
 });
 
+test('a static ending cannot borrow the prior shot or count a reading hold twice', () => {
+  const audit = (end: number, hold?: number) => applyMotionBudgetExceptions([run(8, end)], {
+    runtimeSec: 10, sampleFps: 15, maxStaticRun: 6,
+    exceptions: extractStoryboardExceptions({fps: 60, scenes: [
+      {startFrame: 540, durationInFrames: 60, exceptions: {staticEnding: true, holdBudget: hold}},
+    ]}, 10),
+  });
+  assert.equal(audit(10).excusedSec, 1);
+  assert.equal(audit(10, 0.8).excusedSec, 0.8);
+  assert.equal(audit(10, 0.8).unexcused.length, 1);
+  assert.equal(audit(9.5).excusedSec, 0);
+});
+
+test('only fully legible frames count towards a marked headline', () => {
+  const read = (readableFrames?: number[]) => checkReadability({fps: 60, scenes: [
+    {startFrame: 300, durationInFrames: 180, headline: 'one two three four five six seven', readableFrames},
+  ]});
+  assert.equal(read()?.status, 'pass');
+  assert.equal(read([330, 450])?.status, 'pass');
+  assert.equal(read([331, 450])?.status, 'fail');
+  assert.equal(read([0, 120])?.status, 'fail');
+});
+
 test('moving the same action off-centre changes only the crop diagnostic', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'om-field-'));
   try {

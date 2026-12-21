@@ -483,6 +483,13 @@
           "lyricOrHeadline": {
             "type": "string"
           },
+          "readableFrames": {
+            "description": "Absolute frames [first fully legible, first obscured or exiting), inside the scene.",
+            "items": {"type": "integer", "minimum": 0},
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
           "maxHoldFrames": {
             "minimum": 0,
             "type": "integer"
