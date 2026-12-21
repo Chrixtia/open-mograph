@@ -6,7 +6,7 @@ export const steps = [
   '1. Scaffold via npx open-mograph init <dir> --template <type>, replace demo assets, record direction and validate new work with validate-storyboard storyboard.json --require-direction.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
   '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
-  '4. Spot purposeful sound on visible events, respect silence and protect vocals. Use npx open-mograph design-sfx and sfx when cued.',
+  '4. Read skills/open-mograph/references/motion-direction.md. Set the path and speed for each action. Use anchored accents only where cued.',
   '5. Gate 2: half-scale full-fps draft, full-watch with notes, max 3 rounds.',
   '6. Render final once (--gl=auto --chunks=auto); truthful QA by motion-budget profile + full watch (metrics fail, never pass alone).',
 ];

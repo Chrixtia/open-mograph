@@ -1,6 +1,7 @@
 # Directing premium morph edits
 
-Use this profile for product promos, reels and fast UI motion after [creative direction](./creative-direction.md). The brief wins. Slow down for instruction, accessibility, narration or a complex product. Preserve the user's visual identity. The examples teach technique. Replace the demonstration artwork, motion sequence and sounds with a concept specific to each job.
+Choose this profile when a shared object's transformation explains the action or the brief requests it. See [motion direction](./motion-direction.md) for other treatments. Slow down for instruction, accessibility, narration or a complex product. Preserve the user's visual identity. Replace demonstration artwork, motion and sounds with an original concept.
+Plan [creative direction](./creative-direction.md) before applying this profile.
 
 ## Find one physical idea
 

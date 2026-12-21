@@ -619,10 +619,11 @@ export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record
   return summary;
 };
 
-export type ScaffoldTemplate = 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
+export type ScaffoldTemplate = 'blank' | 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
 
 /** Correct blueprint per template (os-macro/commercial were wrongly 02). */
 export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
+  blank: 'hybrid',
   'premium-morph':'01-os-bento-ui',
   commercial: '03-3d-commercial-product',
   'os-macro': '01-os-bento-ui',
@@ -642,6 +643,10 @@ type TemplateBrief = {
 };
 
 export const TEMPLATE_BRIEF: Record<ScaffoldTemplate, TemplateBrief> = {
+  blank: {
+    motionBudget: 'burst-hold', register: 'clean-ui', stagingMode: 'fullBleed',
+    revealLevel: 'word', lyricish: false, scenes: [],
+  },
   'premium-morph': {motionBudget:'continuous',register:'clean-ui',stagingMode:'fullBleed',revealLevel:'word',lyricish:false,scenes:[]},
   commercial: {
     motionBudget: 'continuous',
@@ -705,7 +710,7 @@ export const scaffoldProject = (
   template: ScaffoldTemplate = 'commercial',
   repoRoot = path.resolve(import.meta.dirname, '../../..')
 ): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
-  if(!Object.hasOwn(TEMPLATE_STYLE_ID,template))throw Error('Unknown template: '+template);
+  if (!Object.hasOwn(TEMPLATE_STYLE_ID, template)) throw Error('Unknown template: ' + template);
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
@@ -717,7 +722,8 @@ export const scaffoldProject = (
     fs.cpSync(kitSrc, kitDst, {recursive: true});
   }
 
-  const premium= ['premium-morph','commercial','shorts','repo-launch'].includes(template);
+  const blank = template === 'blank';
+  const premium = ['premium-morph','commercial','shorts','repo-launch'].includes(template);
   const isVertical = template === 'shorts';
   // Default canvas is 1:1 (1080x1080); only the shorts template opts into 9:16.
   const width = 1080;
@@ -731,7 +737,7 @@ export const scaffoldProject = (
       studio: 'npx remotion studio src/index.ts',
       typecheck: 'npx tsc --noEmit',
       render: 'open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto',
-      qa: 'open-mograph qa out/final.mp4 --strict',
+      qa: 'open-mograph qa out/final.mp4 --storyboard storyboard.json --strict',
     },
     dependencies: {
       '@fontsource-variable/inter': '^5.3.2',
@@ -790,7 +796,14 @@ export const RemotionRoot: React.FC = () => (
 );
 `;
 
-  const mainTsx = premium ? `import React from 'react';
+  const mainTsx = blank ? `import React from 'react';
+import {AbsoluteFill} from 'remotion';
+import tokens from '../references/tokens.json';
+
+// Set the board and references first. Add frame-driven artwork here.
+// The empty stage intentionally has no preset movement, camera or soundtrack.
+export const MainComp = () => <AbsoluteFill style={{backgroundColor: tokens.colors.background}}/>;
+` : premium ? `import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {PremiumStage} from '${hasKit?'./kit/premium':'@open-mograph/engine'}';
 import type {StoryboardDoc} from '${hasKit?'./kit/storyboard':'@open-mograph/engine/storyboard'}';
@@ -880,8 +893,8 @@ export const MainComp: React.FC = () => {
       fx: [],
       audioCues: [] as unknown[],
       refs: ['ref-01'],
-      // Declare grammar exceptions up front; QA honours them within budget
-      // (effectHits <=2, deadAirSec <=20% runtime). Zero = none declared.
+      ...(i + 1 < briefCfg.scenes.length ? {bridgeOut: briefCfg.scenes[i + 1].interactionMechanic} : {}),
+      // Omit holdBudget until a reading interval is planned in seconds.
       exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false},
       ...(briefCfg.lyricish ? {wordCues: [] as unknown[]} : {}),
     })),
@@ -928,6 +941,21 @@ Notes: light+dark pair where the real UI has both; state coverage
   ];
   fs.mkdirSync(path.join(abs, 'references'), {recursive: true});
   if (portable) files.push('open-mograph.mjs');
+  if (blank) {
+    Object.assign(storyboardJson, {
+      palette: {core: ['#FFFFFF', '#000000'], accent: '#555555'},
+      brief: {canvas: {width, height}, fps},
+      references: [],
+      scenes: [{
+        id: 'opening', startFrame: 0, durationInFrames: storyboardJson.durationInFrames,
+        heroSurface: 'TODO subject', interactionMechanic: 'TODO viewer-visible change',
+      }],
+    });
+    Object.assign(tokensJson, {
+      colors: {background: '#FFFFFF', ink: '#000000', accent: '#555555'},
+      motion: {}, finishing: {}, audio: {},
+    });
+  }
   if (premium) {
     const doc = premiumBoard(
       isVertical ? 'Velocity' : template === 'commercial' ? 'ProductPulse' : 'FluidInterface',
