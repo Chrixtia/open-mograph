@@ -31,6 +31,7 @@ import {
   type FollowTarget2D,
 } from '@open-mograph/engine/camera3d';
 import {verifyViewportVisibility} from '@open-mograph/engine/verifier';
+import {cueDurationSec, synthesizeSfxBuffer, type SfxCue} from '@open-mograph/engine/sfx';
 
 export type {FollowTarget2D};
 
@@ -63,11 +64,8 @@ export {
   verifyViewportVisibility,
 };
 
-export type HtmlSfxCue = {
-  frame: number;
-  type: 'whoosh' | 'ui_tap' | 'chime' | 'impact';
-  gain?: number;
-};
+/** Frame is the playback start. Use the same pitch, material and gain as the offline cue sheet. */
+export type HtmlSfxCue = Omit<SfxCue, 'samplePath' | 'timeSec' | 'anchorFrame'> & {frame: number};
 
 export type MotionStageOptions = {
   canvas: HTMLCanvasElement;
@@ -133,75 +131,29 @@ export const computeCanvasBlurFilter = (
   return `blur(${Math.min(10, p.dirBlurPx * 0.42).toFixed(1)}px)`;
 };
 
-/**
- * Synthesize real-time WebAudio procedural AE foley effects inside browser artifacts/playgrounds.
- */
+// Use the same seeded material synthesis for playback, capture and the CLI.
+function prepareCue(ctx: AudioContext, cue: HtmlSfxCue, destination: AudioNode) {
+  // The stage already schedules the cue. Don't apply a second anchor if
+  // a plain JS caller has spread a compiled cue into this object.
+  const sound = {...cue, timeSec: 0, anchorFrame: undefined, seed: cue.seed ?? cue.frame, gain: cue.gain ?? 0.26};
+  // Let Web Audio resample the take to the device's hardware rate.
+  const pcm = synthesizeSfxBuffer([sound], cueDurationSec(sound), 48000);
+  const buffer = ctx.createBuffer(2, pcm.length / 2, 48000);
+  for (let c = 0; c < 2; c++) {
+    const channel = buffer.getChannelData(c);
+    for (let i = 0; i < channel.length; i++) channel[i] = pcm[2 * i + c];
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(destination);
+  return source;
+}
+
 export const triggerWebAudioSfx = (
   audioCtx: AudioContext,
   type: HtmlSfxCue['type'],
   gainVal = 0.28
-): void => {
-  const now = audioCtx.currentTime;
-  const master = audioCtx.createGain();
-  master.gain.value = clamp(gainVal, 0, 1);
-  master.connect(audioCtx.destination);
-
-  if (type === 'whoosh') {
-    const dur = 0.28;
-    const buf = audioCtx.createBuffer(1, Math.round(audioCtx.sampleRate * dur), audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const bp = audioCtx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.Q.value = 1.6;
-    bp.frequency.setValueAtTime(220, now);
-    bp.frequency.exponentialRampToValueAtTime(1600, now + dur * 0.45);
-    bp.frequency.exponentialRampToValueAtTime(260, now + dur);
-    const env = audioCtx.createGain();
-    env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.65, now + dur * 0.45);
-    env.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    src.connect(bp).connect(env).connect(master);
-    src.start(now);
-    src.stop(now + dur);
-  } else if (type === 'ui_tap') {
-    const osc = audioCtx.createOscillator();
-    const env = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(920, now);
-    osc.frequency.exponentialRampToValueAtTime(260, now + 0.055);
-    env.gain.setValueAtTime(0.45, now);
-    env.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-    osc.connect(env).connect(master);
-    osc.start(now);
-    osc.stop(now + 0.065);
-  } else if (type === 'chime') {
-    [1046.5, 1568].forEach((freq, idx) => {
-      const osc = audioCtx.createOscillator();
-      const env = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now);
-      env.gain.setValueAtTime(idx === 0 ? 0.3 : 0.14, now);
-      env.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-      osc.connect(env).connect(master);
-      osc.start(now);
-      osc.stop(now + 0.44);
-    });
-  } else if (type === 'impact') {
-    const osc = audioCtx.createOscillator();
-    const env = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(118, now);
-    osc.frequency.exponentialRampToValueAtTime(36, now + 0.32);
-    env.gain.setValueAtTime(0.75, now);
-    env.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    osc.connect(env).connect(master);
-    osc.start(now);
-    osc.stop(now + 0.38);
-  }
-};
+): void => prepareCue(audioCtx, {type, frame: 0, gain: gainVal}, audioCtx.destination).start();
 
 /**
  * Deterministic 60 fps Single-HTML Canvas motion stage with transport controls,
@@ -245,7 +197,7 @@ export const createMotionStage = (opts: MotionStageOptions): MotionStageControll
         }
         for (const cue of opts.sfxCues) {
           if (cue.frame === currentFrame && lastSfxFrame !== currentFrame) {
-            triggerWebAudioSfx(audioCtx, cue.type, cue.gain ?? 0.26);
+            prepareCue(audioCtx, cue, audioCtx.destination).start();
           }
         }
       }
@@ -261,7 +213,7 @@ export const createMotionStage = (opts: MotionStageOptions): MotionStageControll
       accSec += dt;
       const frameDur = 1 / fps;
       let advanced = false;
-      while (accSec >= frameDur) {
+      while (playing && accSec >= frameDur) {
         accSec -= frameDur;
         currentFrame = (currentFrame + 1) % durationInFrames;
         drawCurrent(true);
@@ -312,9 +264,21 @@ export const createMotionStage = (opts: MotionStageOptions): MotionStageControll
         return Promise.reject(new Error('MediaRecorder or canvas.captureStream unavailable in this browser'));
       }
       const stream = opts.canvas.captureStream(fps);
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm';
+      const ctx = audioCtx;
+      const cues = opts.sfxCues?.filter(cue => cue.frame >= 0 && cue.frame < durationInFrames) ?? [];
+      const audio = !muted && ctx && cues.length ? ctx.createMediaStreamDestination() : null;
+      if (audio) stream.addTrack(audio.stream.getAudioTracks()[0]);
+      const events = audio && ctx ? cues.map(cue => ({
+        source: prepareCue(ctx, cue, audio), time: cue.frame / fps,
+      })) : [];
+      // Keep silent spans on the recording clock, even between isolated cues.
+      const silence = audio && ctx ? ctx.createConstantSource() : null;
+      if (silence && audio) {
+        silence.offset.value = 0;
+        silence.connect(audio);
+      }
+      const preferred = audio ? 'video/webm;codecs=vp9,opus' : 'video/webm;codecs=vp9';
+      const mime = MediaRecorder.isTypeSupported(preferred) ? preferred : 'video/webm';
       const rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 6_000_000});
       const chunks: BlobPart[] = [];
       rec.ondataavailable = (e) => {
@@ -326,23 +290,46 @@ export const createMotionStage = (opts: MotionStageOptions): MotionStageControll
       currentFrame = 0;
       accSec = 0;
 
-      return new Promise<Blob>((resolve) => {
-        rec.onstop = () => {
+      return new Promise<Blob>((resolve, reject) => {
+        let timer: ReturnType<typeof setTimeout>;
+        const finish = () => {
+          clearTimeout(timer);
+          silence?.stop();
+          events.forEach(({source}) => source.stop());
+          stream.getTracks().forEach(track => track.stop());
           playing = wasPlaying;
+          lastTs = 0;
+        };
+        rec.onstop = () => {
+          finish();
           resolve(new Blob(chunks, {type: mime}));
         };
+        rec.onerror = event => {
+          finish();
+          reject(event);
+        };
         rec.start();
+        const start = performance.now();
+        const audioStart = ctx?.currentTime ?? 0;
+        silence?.start(audioStart);
+        events.forEach(({source, time}) => source.start(audioStart + time));
         let f = 0;
-        const stepMs = 1000 / fps;
-        const timer = setInterval(() => {
+        const step = () => {
+          // MediaRecorder and the scheduled effects run in real time. Skip
+          // stale paints on slow devices instead of stretching the picture.
+          f = Math.max(f, Math.floor((performance.now() - start) * fps / 1000));
+          if (f >= durationInFrames) {
+            currentFrame = durationInFrames - 1;
+            rec.stop();
+            return;
+          }
           currentFrame = f;
           drawCurrent(false);
           f++;
-          if (f >= durationInFrames) {
-            clearInterval(timer);
-            rec.stop();
-          }
-        }, stepMs);
+          // Keep the frame clock tied to the audio clock across long exports.
+          timer = setTimeout(step, Math.max(0, start + f * 1000 / fps - performance.now()));
+        };
+        step();
       });
     },
     destroy: () => {

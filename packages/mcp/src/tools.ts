@@ -89,6 +89,17 @@ export const createOpenMographMcpServer = (
     })
   );
 
+  for (const [name, description] of Object.entries({
+    intent: 'Interpret the request, preserve copy and resolve missing essentials.',
+    'creative-direction': 'Refine the prompt and choose typography, palette, motion and sound before scaffolding.',
+  })) {
+    server.registerResource(name, 'open-mograph://skill/' + name, {description, mimeType: 'text/markdown'},
+      async uri => ({contents: [{
+        uri: uri.href, mimeType: 'text/markdown',
+        text: readRepoText(repoRoot, 'skills/open-mograph/references/' + name + '.md'),
+      }]}));
+  }
+
   for (const [id, file] of Object.entries(BLUEPRINT_FILES)) {
     server.registerResource(
       `blueprint-${id}`,
@@ -148,13 +159,18 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'validate_storyboard',
     {
-      description: 'Validate a declarative Storyboard IR JSON against 1-of-1 scene uniqueness, <=0.6s hold cap, palette restraint, and timeline continuity.',
+      description: 'Validate storyboard, timing, palette and sound. For new work read open-mograph://skill/creative-direction first and set requireDirection. Supply a prior board via compareWith to review repeated choices.',
       inputSchema: {
         storyboard: z.record(z.string(), z.unknown()),
+        requireDirection: z.boolean().optional(),
+        compareWith: z.record(z.string(), z.unknown()).optional(),
       },
     },
-    async ({storyboard}) => {
-      const res = validateStoryboard(storyboard as unknown as StoryboardDoc);
+    async ({storyboard, requireDirection, compareWith}) => {
+      const res = validateStoryboard(storyboard as unknown as StoryboardDoc, {
+        requireDirection,
+        compareWith: compareWith as unknown as StoryboardDoc | undefined,
+      });
       return {
         content: [{type: 'text', text: JSON.stringify(res, null, 2)}],
         isError: !res.valid,
@@ -227,10 +243,10 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'scaffold_project',
     {
-      description: 'Scaffold a ready-to-render Remotion 4 + bundled variable-font project wired cleanly to the open-mograph kit.',
+      description: 'Scaffold a Remotion project with the kit. Choose blank for original briefs. Omitting template selects the commercial example.',
       inputSchema: {
         targetDir: z.string(),
-        template: z.enum(['premium-morph','commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
+        template: z.enum(['blank', 'premium-morph', 'commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
       },
     },
     async ({targetDir, template}) => {
@@ -289,7 +305,7 @@ export const createOpenMographMcpServer = (
     'generate_sfx_track',
     {
       description:
-        'Synthesize deterministic 48kHz stereo AE procedural foley SFX (whoosh, ui_tap, chime, shutter, riser, impact, power_down) from a cues JSON file, optionally mixing with background music.',
+        'Synthesize deterministic 48kHz stereo effects including paper, water, wood, chime and ui_tap from a cue sheet. Optionally duck effects under the supplied lead.',
       inputSchema: {
         cuesJsonPath: z.string(),
         fps: z.number().positive().optional(),
@@ -362,16 +378,17 @@ export const createOpenMographMcpServer = (
   server.registerTool(
     'run_qa_benchmark',
     {
-      description: 'Audit a rendered MP4 for center-crop motion flow, dead-stop runs, black flashes, edge bleeds, beat-sync correlation, and 0-100 Open-Mograph Score.',
+      description: 'Audit a rendered MP4 for full-frame motion, declared holds, dead-stop runs, black flashes, edge bleeds, beat-sync correlation, and 0-100 Open-Mograph Score.',
       inputSchema: {
         videoPath: z.string(),
         sampleFps: z.number().positive().default(15),
+        storyboardPath: z.string().optional(),
         beatSyncPath: z.string().optional(),
         minScore: z.number().min(0).max(100).default(80),
       },
     },
-    async ({videoPath, sampleFps, beatSyncPath, minScore}) => {
-      const report = runQaAudit(videoPath, {sampleFps, beatSyncPath, minScore});
+    async ({videoPath, sampleFps, storyboardPath, beatSyncPath, minScore}) => {
+      const report = runQaAudit(videoPath, {sampleFps, storyboardPath, beatSyncPath, minScore});
       return {
         content: [
           {

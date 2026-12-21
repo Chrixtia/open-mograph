@@ -17,11 +17,11 @@ Every vertical platform (YouTube Shorts, Instagram Reels, TikTok) overlays trans
 
 ## Retention Pacing & Beat Reset Architecture (`60 fps`)
 
-1. **Zero-Latency Hook (`Frames 0–90` / `0–1.5s`):** Start mid-motion on Frame 0 (zero empty black fade-in). Deliver `<ScaleSlamText fromScale={4.0} toScale={1.0} dur={20}>` + punchy `impact` SFX inside the first `1.0s`, locking an unmistakable visual curiosity gap immediately.
+1. **Opening.** Show a distinctive silhouette or a meaningful change in the first second. Use the [sound plan](../creative-direction.md). A hook can be silent.
 2. **2.0–3.5s Visual Reset Cadence:** Switch scene motif cleanly every `120–210` frames (`1-of-1` unique surfaces—e.g. Vertical Kinetic Hook -> Split-Screen Proof / B-Roll Window -> Tall OS Card Macro Glide -> Dynamic Chart Callout -> Punchy Closing Slam).
 3. **Chunked Kinetic Captions (`1–4` Words Max per Pop):**
    - Place center-balanced above center (`y: 520–680` or `y: 1120–1320`, never cramped at bottom edge).
-   - Pop active word in `Instrument Serif` Italic `#FF3B1D` / `#FACC15` or crisp high-contrast pill with `<DeepGlow mode="css" />` subtle outline for readability over rich footage.
+   - Emphasize the active word through position, weight, scale or a tested backing. Check contrast against the brightest and darkest footage.
 4. **Continuous Micro-Motion (Anti-Retention-Drop):** Keep camera gliding smoothly (`1.04x <-> 1.14x` rhythmic breath + gentle `autoBank` yaw/roll) plus staggered inset cards so `center_crop` `near_static` stays `< 5%`.
 
 ---
@@ -35,7 +35,7 @@ Because `1080×1920` matches mobile phone aspect ratio closely, avoid dead verti
 
 ## Procedural SFX & Anti-Patterns
 
-- **SFX Cues:** Frame-1 `impact` sub drop on visual hook, crisp `ui_tap` ticks on staggered caption keyword pops, tight stereo `whoosh` (`durationSec: 0.28`) across every 2.5s visual reset.
+- **SFX.** Spot a meaningful action. Preserve narration and leave ordinary caption changes and resets silent unless specifically motivated. Check on a phone speaker.
 - **Anti-Patterns:** Subtitles placed at `y > 1520px` (hidden behind TikTok/Shorts UI), `6+` word dense paragraph blocks, `> 1.0s` static talking-head holds without cutaways/b-roll motion, or multi-app horizontal desktop dashboards shrunk unreadable to fit `1080px` width.
 
 ## Build density inside a locked crop

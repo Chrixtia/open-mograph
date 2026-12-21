@@ -1,5 +1,6 @@
 export * from './director';
-import {motionErrors, type MotionPlan} from './director';
+import type {SfxCueType} from './sfx';
+import {motionErrors, soundPlanErrors, type MotionPlan} from './director';
 import {HOUSE_EASE_NAMES, isHouseEaseName, type HouseEaseName} from './math';
 
 export type StagingMode = 'fullBleed' | 'void';
@@ -78,6 +79,8 @@ export type StoryboardScene = {
   heroSurface: string;
   interactionMechanic: string;
   lyricOrHeadline?: string;
+  /** Absolute frames [first fully legible, first obscured or exiting). */
+  readableFrames?: [number, number];
   maxHoldFrames?: number;
   bridgeOut?: string;
   // --- v2 optional blocks (backward-compatible; old boards omit them) ---
@@ -110,6 +113,18 @@ export type StoryboardBrief = {
   loopBeats?: number;
   motionBudget?: MotionBudget;
   register?: Register;
+  /** Maximum effects budget from the request. The edit may always be quieter. */
+  sfx?: MotionPlan['sound'];
+  excludeSfx?: SfxCueType[];
+};
+
+/** The artist's decisions. Palette tokens and cue timings live on the board only once. */
+export type CreativeDirection = {
+  prompt: string;
+  visual: string;
+  sound: string;
+  /** Primary bundled family, or null for a deliberate type-free treatment. */
+  typography: {family: string; weight: number; style?: 'normal' | 'italic'; trackingEm?: number} | null;
 };
 
 export type StoryboardReference = {
@@ -203,6 +218,7 @@ export type StoryboardDoc = {
   scenes: StoryboardScene[];
   // --- v2 optional top-level blocks ---
   brief?: StoryboardBrief;
+  direction?: CreativeDirection;
   references?: StoryboardReference[];
   production?: StoryboardProduction;
 };
@@ -226,9 +242,21 @@ export const readingTimeSec = (text: string): number =>
     countWords(text) / STORYBOARD_BUDGETS.readingWordsPerSec
   );
 
-// Slide-deck/carousel moves stay banned (morph-first is the norm), but the
-// grammar's punctuation vocabulary — hard-cut, glitch, flash, whip — is no
-// longer banned by regex; it is governed by the effectHits budget below.
+/** Full-scene dwell is a fallback for older boards. Fail closed on bad ranges. */
+export const readableFrameCount = (scene: {
+  startFrame?: number;
+  durationInFrames?: number;
+  readableFrames?: number[];
+}): number => {
+  const {startFrame = 0, durationInFrames = 0, readableFrames: range} = scene;
+  if (range === undefined) return durationInFrames;
+  if (!Array.isArray(range) || range.length !== 2 || !range.every(Number.isInteger)) return 0;
+  const [first, end] = range;
+  if (first < startFrame || end > startFrame + durationInFrames || first >= end) return 0;
+  return end - first;
+};
+
+// Effect punctuation is governed separately by the effectHits budget.
 const SLIDE_DECK_RE =
   /\b(slide[- ]?(in|out|left|right|up|down|cut|transition)|carousel|push[- ]?transition|wipe[- ]?cut)\b/i;
 const EFFECT_PUNCTUATION_RE = /\b(hard[- ]?cut|glitch|flash|whip)\b/i;
@@ -236,6 +264,74 @@ const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function colorDigits(hex: string) {
+  return hex.length === 4 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1);
+}
+
+// WCAG relative luminance for opaque sRGB. A token check cannot see video
+// backgrounds, transparency or the size of the delivered text.
+function luminance(hex: string) {
+  const digits = colorDigits(hex);
+  const [r, g, b] = [0, 2, 4].map(i => {
+    const c = parseInt(digits.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatio(a: string, b: string) {
+  const x = luminance(a), y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+function validateDirection(doc: StoryboardDoc, errors: string[], warnings: string[]) {
+  const d = doc.direction;
+  if (!isRecord(d)) {
+    errors.push('Provide direction with the refined prompt, visual choices, typography and sound plan.');
+    return;
+  }
+  for (const field of ['prompt', 'visual', 'sound'] as const) {
+    if (typeof d[field] !== 'string' || !d[field].trim()) errors.push('Missing direction.' + field);
+  }
+  const t = d.typography;
+  if (t === null && Array.isArray(doc.motion?.keys) && doc.motion.keys.some(key => key?.label)) {
+    errors.push('Remove motion labels or select direction.typography for this copy.');
+  }
+  if (t !== null && (!isRecord(t) || typeof t.family !== 'string' || !t.family.trim() ||
+      !Number.isFinite(t.weight) || t.weight < 1 || t.weight > 1000 ||
+      (t.trackingEm !== undefined && !Number.isFinite(t.trackingEm)) ||
+      (t.style !== undefined && !['normal', 'italic'].includes(t.style)))) {
+    errors.push('direction.typography needs a font family and weight (1–1000), or null for no type.');
+  }
+  const core = doc.palette?.core;
+  if (!Array.isArray(core) || core.length < 2) return; // Reported by the palette checks.
+  if (![...core, doc.palette.accent].every(c => typeof c === 'string' && HEX_COLOR_RE.test(c))) {
+    errors.push('Directed palettes use opaque #RGB or #RRGGBB colors.');
+  } else if (t) {
+    const ratio = contrastRatio(core[0], core[1]);
+    if (ratio < 4.5) warnings.push('Ink/background contrast ' + ratio.toFixed(2) +
+      ':1 is below 4.5:1 for normal text. Check the real reading frame or change the text backing.');
+  }
+}
+
+// Compare only projects the caller supplies. Two overlapping decisions
+// warrant a second look, never a failed validation or an automatic restyle.
+function repeatedChoices(board: StoryboardDoc, previous: StoryboardDoc) {
+  function choices(doc: StoryboardDoc) {
+    const colors = [...doc.palette.core, doc.palette.accent];
+    const sound = doc.motion?.sound === 'off' ? [] : (doc.motion?.keys.slice(1)
+      .map(k => k.sound).filter(s => s !== 'silent') ?? []);
+    return {
+      typeface: doc.direction?.typography?.family.trim().toLowerCase(),
+      palette: colors.every(c => HEX_COLOR_RE.test(c)) ? colors.map(colorDigits).join('/').toLowerCase() : '',
+      action: doc.scenes.map(s => s.interactionMechanic.trim().toLowerCase()).join('/'),
+      sound: sound.join('/'),
+    };
+  }
+  const current = choices(board), prior = choices(previous);
+  return (Object.keys(current) as (keyof typeof current)[]).filter(k => current[k] && current[k] === prior[k]);
+}
 
 /** Declared hero state: what makes a repeated hero a new state, not a repeat. */
 const stateSignature = (s: StoryboardScene): string =>
@@ -449,7 +545,10 @@ const validateProduction = (doc: StoryboardDoc, errors: string[]): void => {
  *    wordCue ordering within the scene, reading-time dwell for lyric text.
  * All v2 blocks are optional; pre-v2 storyboards validate as before.
  */
-export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResult => {
+export const validateStoryboard = (
+  doc: StoryboardDoc,
+  options: {requireDirection?: boolean; compareWith?: StoryboardDoc} = {},
+): StoryboardValidationResult => {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -457,6 +556,8 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
     return {valid: false, errors: ['Storyboard must be a JSON object.'], warnings};
   }
   if (doc.motion !== undefined) errors.push(...motionErrors(doc.motion, doc.durationInFrames));
+  if (doc.direction !== undefined || options.requireDirection) validateDirection(doc, errors, warnings);
+  errors.push(...soundPlanErrors(doc));
   if (!doc.title || typeof doc.title !== 'string') {
     errors.push('Missing required string field: title.');
   }
@@ -583,6 +684,10 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
     errors.push('Storyboard must declare at least 1 scene.');
     return {valid: false, errors, warnings};
   }
+  if (!doc.scenes.every(isRecord)) {
+    errors.push('Each storyboard scene must be an object.');
+    return {valid: false, errors, warnings};
+  }
 
   const seenIds = new Set<string>();
   const seenSurfaces = new Map<string, StoryboardScene[]>();
@@ -606,9 +711,13 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
       );
     }
     const sceneDurSec = Math.max(0, s.durationInFrames) / fps;
+    const dwellSec = readableFrameCount(s) / fps;
+    if (s.readableFrames !== undefined && !dwellSec) {
+      errors.push(`Scene '${s.id}' needs readableFrames [first, end) within its frame range.`);
+    }
 
     // Hero / mechanic uniqueness (mandate 5, relaxed for declared states).
-    const surfKey = (s.heroSurface ?? '').trim().toLowerCase();
+    const surfKey = typeof s.heroSurface === 'string' ? s.heroSurface.trim().toLowerCase() : '';
     if (!surfKey) {
       errors.push(`Scene '${s.id}' is missing heroSurface.`);
     } else {
@@ -628,7 +737,7 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
 
     // A mechanic may recur on a different hero or in a new declared state;
     // the identical hero+state repeat is caught by the hero check above.
-    if (!(s.interactionMechanic ?? '').trim()) {
+    if (typeof s.interactionMechanic !== 'string' || !s.interactionMechanic.trim()) {
       errors.push(`Scene '${s.id}' is missing interactionMechanic.`);
     }
 
@@ -790,15 +899,18 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
     // --- Reading time + hold cap ---
     // Phrase-level text (revealLevel word or undeclared) must dwell long
     // enough to read; char/keypress/swap reveals are timed micro-events.
+    if (s.lyricOrHeadline !== undefined && typeof s.lyricOrHeadline !== 'string') {
+      errors.push(`Scene '${s.id}' needs a text lyricOrHeadline.`);
+    }
     const phraseText =
-      s.lyricOrHeadline && countWords(s.lyricOrHeadline) > 0 &&
+      typeof s.lyricOrHeadline === 'string' && countWords(s.lyricOrHeadline) > 0 &&
       (s.revealLevel === undefined || s.revealLevel === 'word')
         ? s.lyricOrHeadline
         : undefined;
     const readingSec = phraseText ? readingTimeSec(phraseText) : 0;
-    if (phraseText && sceneDurSec < readingSec - 1e-6) {
+    if (phraseText && dwellSec < readingSec - 1e-6) {
       errors.push(
-        `Reading-time violation in '${s.id}': lyric "${phraseText}" (${countWords(phraseText)} words) needs a ${readingSec.toFixed(2)}s hold (words/3.5, floor 0.8s) but the scene is ${sceneDurSec.toFixed(2)}s.`
+        `Reading-time violation in '${s.id}': "${phraseText}" (${countWords(phraseText)} words) needs ${readingSec.toFixed(2)}s (words/3.5, floor 0.8s). Declared dwell is ${dwellSec.toFixed(2)}s.`
       );
     }
     if (phraseText && ex.holdBudget !== undefined && ex.holdBudget < readingSec - 1e-6) {
@@ -821,13 +933,15 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
       );
     }
 
-    if (s.bridgeOut && SLIDE_DECK_RE.test(s.bridgeOut)) {
+    if (s.bridgeOut !== undefined && typeof s.bridgeOut !== 'string') {
+      errors.push(`Scene '${s.id}' needs a text bridgeOut.`);
+    } else if (s.bridgeOut && SLIDE_DECK_RE.test(s.bridgeOut)) {
       errors.push(
-        `Slide-deck transition violation in '${s.id}': bridgeOut '${s.bridgeOut}' uses a banned slide/carousel transition. Use a continuous shared-element transform morph, or budgeted cut punctuation (hard-cut/glitch/flash, exceptions.effectHits).`
+        `Slide-deck transition violation in '${s.id}': bridgeOut '${s.bridgeOut}' uses a banned slide/carousel transition. Motivate the change with a shared subject, a moving boundary, or a budgeted cut.`
       );
     } else if (i < sorted.length - 1 && (!s.bridgeOut || !s.bridgeOut.trim())) {
       warnings.push(
-        `Scene '${s.id}' omits bridgeOut; declare an explicit shared-element morph transform into '${sorted[i + 1].id}'.`
+        `Scene '${s.id}' omits bridgeOut. Describe how the eye reaches '${sorted[i + 1].id}'.`
       );
     }
 
@@ -852,6 +966,15 @@ export const validateStoryboard = (doc: StoryboardDoc): StoryboardValidationResu
     );
   }
 
+  if (!errors.length && options.compareWith !== undefined) {
+    if (!validateStoryboard(options.compareWith).valid) {
+      warnings.push('Previous storyboard is invalid. Skipping design comparison.');
+    } else {
+      const same = repeatedChoices(doc, options.compareWith);
+      if (same.length > 1) warnings.push('Repeated choices from the previous board (' + same.join(', ') +
+        '). Confirm intentional continuity or revisit the open choices.');
+    }
+  }
   return {
     valid: errors.length === 0,
     errors,

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import {validateStoryboard} from '@open-mograph/engine/storyboard';
 import {createDeterministicZip} from '../src/adapters.js';
 import {estimateBeatPhaseConfidence, validateWordCues} from '../src/audio.js';
 import {
@@ -313,7 +314,6 @@ test('scaffold: correct styleId per template, references/, brief lock, word cues
       effectHits: 0,
       deadAirSec: 0,
       staticEnding: false,
-      holdBudget: 0,
     });
     assert.equal(fs.existsSync(path.join(macroDir, 'references', 'SOURCES.md')), true);
     const tokens = JSON.parse(
@@ -452,5 +452,122 @@ test('QA: silent AAC track fails loudness and overall QA (issue #4)', () => {
     assert.equal(report.status, 'FAIL');
   } finally {
     fs.rmSync(tmp, {recursive: true, force: true});
+  }
+});
+
+test('every starter produces a valid storyboard before customization', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'om-starters-'));
+  try {
+    for (const name of Object.keys(TEMPLATE_STYLE_ID) as (keyof typeof TEMPLATE_STYLE_ID)[]) {
+      const result = scaffoldProject(path.join(dir, name), name);
+      const board = JSON.parse(fs.readFileSync(path.join(result.dir, 'storyboard.json'), 'utf8'));
+      assert.deepEqual(validateStoryboard(board).errors, [], name);
+    }
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('blank scaffold provides an editable board and kit without choreography or cues', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'om-blank-'));
+  try {
+    const result = spawnSync('node', [cliBin, 'init', dir, '--template', 'blank'], {encoding: 'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    const read = (file: string) => fs.readFileSync(path.join(dir, file), 'utf8');
+    const board = JSON.parse(read('storyboard.json'));
+    assert.equal(board.styleId, 'hybrid');
+    assert.equal(board.motion, undefined);
+    assert.equal(board.scenes[0].camera, undefined);
+    assert.equal(board.scenes[0].easing, undefined);
+    assert.deepEqual(JSON.parse(read('references/tokens.json')).motion, {});
+    assert.ok(!fs.existsSync(path.join(dir, 'src/sfx-cues.json')));
+    assert.match(read('src/Root.tsx'), /durationInFrames=\{board.durationInFrames\}/);
+    assert.match(read('src/MainComp.tsx'), /references\/tokens.json/);
+    assert.match(read('src/kit/math.ts'), /inVelocity/);
+    assert.doesNotMatch(read('package.json'), /design-sfx/);
+    const validation = spawnSync('node', [cliBin, 'validate-storyboard', path.join(dir, 'storyboard.json')], {encoding: 'utf8'});
+    assert.equal(validation.status, 0, validation.stdout);
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
+  }
+});
+
+test('scene reading holds are seconds and cannot excuse a freeze elsewhere', () => {
+  const exceptions = extractStoryboardExceptions({
+    fps: 60,
+    scenes: [{startFrame: 60, durationInFrames: 60, exceptions: {holdBudget: 0.8}}],
+  }, 4);
+  assert.equal(exceptions.holdBudgetSec, 0.8);
+  const result = applyMotionBudgetExceptions([run(1, 1.8), run(2, 3)], {
+    runtimeSec: 4, sampleFps: 15, maxStaticRun: 6, exceptions,
+  });
+  assert.equal(result.excusedSec, 0.8);
+  assert.deepEqual(result.unexcused, [run(2, 3)]);
+});
+
+test('a static ending cannot borrow the prior shot or count a reading hold twice', () => {
+  const audit = (end: number, hold?: number) => applyMotionBudgetExceptions([run(8, end)], {
+    runtimeSec: 10, sampleFps: 15, maxStaticRun: 6,
+    exceptions: extractStoryboardExceptions({fps: 60, scenes: [
+      {startFrame: 540, durationInFrames: 60, exceptions: {staticEnding: true, holdBudget: hold}},
+    ]}, 10),
+  });
+  assert.equal(audit(10).excusedSec, 1);
+  assert.equal(audit(10, 0.8).excusedSec, 0.8);
+  assert.equal(audit(10, 0.8).unexcused.length, 1);
+  assert.equal(audit(9.5).excusedSec, 0);
+});
+
+test('only fully legible frames count towards a marked headline', () => {
+  const read = (readableFrames?: number[]) => checkReadability({fps: 60, scenes: [
+    {startFrame: 300, durationInFrames: 180, headline: 'one two three four five six seven', readableFrames},
+  ]});
+  assert.equal(read()?.status, 'pass');
+  assert.equal(read([330, 450])?.status, 'pass');
+  assert.equal(read([331, 450])?.status, 'fail');
+  assert.equal(read([0, 120])?.status, 'fail');
+});
+
+test('moving the same action off-centre changes only the crop diagnostic', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'om-field-'));
+  try {
+    // Lossless 3 s fixture. Translate a single subject by one contrast tile.
+    const make = (x: number, mode: 'travel' | 'read' | 'frozen') => {
+      const raw = Buffer.alloc(45 * 160 * 160, 45);
+      for (let f = 0; f < 45; f++) {
+        const step = mode === 'frozen' ? 0 : mode === 'read' && f > 15 ? Math.max(15, f - 15) : f;
+        const y = 46 + 2 * Math.abs(24 - step);
+        for (let row = 0; row < 16; row++) {
+          const offset = f * 160 * 160 + (y + row) * 160 + x;
+          raw.fill(245, offset, offset + 16);
+        }
+      }
+      const file = path.join(dir, mode + x + '.mkv');
+      const ff = spawnSync('ffmpeg', ['-v', 'error', '-f', 'rawvideo', '-pixel_format', 'gray',
+        '-video_size', '160x160', '-framerate', '15', '-i', '-', '-c:v', 'ffv1', file], {input: raw});
+      assert.equal(ff.status, 0, ff.stderr.toString());
+      return file;
+    };
+    const center = runQaAudit(make(50, 'travel'));
+    const edge = runQaAudit(make(10, 'travel'));
+    assert.equal(center.status, 'PASS');
+    assert.equal(edge.status, 'PASS');
+    assert.equal(edge.center_crop.near_static_pct, 100);
+    assert.equal(center.center_crop.near_static_pct, 0);
+    assert.equal(center.score, edge.score);
+    assert.deepEqual(center.full_frame, edge.full_frame);
+
+    const file = make(10, 'read');
+    assert.equal(runQaAudit(file).status, 'FAIL');
+    const permitted = runQaAudit(file, {storyboard: {
+      fps: 15, scenes: [{startFrame: 15, durationInFrames: 15, exceptions: {holdBudget: 1}}],
+    }});
+    assert.equal(permitted.excused_dead_stop_sec, 1);
+    assert.equal(permitted.unexcused_near_static_pct, 0);
+    assert.equal(permitted.score_breakdown.center_flow, center.score_breakdown.center_flow);
+    assert.equal(permitted.status, 'PASS');
+    assert.equal(runQaAudit(make(10, 'frozen')).status, 'FAIL');
+  } finally {
+    fs.rmSync(dir, {recursive: true, force: true});
   }
 });

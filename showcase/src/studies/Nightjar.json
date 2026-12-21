@@ -1,0 +1,105 @@
+{
+  "title": "Nightjar",
+  "width": 1080,
+  "height": 1080,
+  "fps": 60,
+  "durationInFrames": 480,
+  "styleId": "10-logo-animation",
+  "brief": {
+    "canvas": {
+      "width": 1080,
+      "height": 1080
+    },
+    "fps": 60,
+    "durationSec": 8,
+    "motionBudget": "burst-hold",
+    "register": "clean-ui"
+  },
+  "palette": {
+    "core": ["#211836","#fff3d7","#632339"],
+    "accent": "#ffbd68"
+  },
+  "references": [{"id":"rail","source":"references/SOURCES.md"},{"id":"wing","source":"references/SOURCES.md"},{"id":"type","source":"references/SOURCES.md"},{"id":"timing","source":"references/SOURCES.md"}],
+  "scenes": [
+    {
+      "id": "dusk",
+      "startFrame": 0,
+      "durationInFrames": 144,
+      "heroSurface": "Cab and lit windows",
+      "interactionMechanic": "Follow the nose past the setting sun",
+      "lyricOrHeadline": "Leave at dusk.",
+      "readableFrames": [0, 96],
+      "camera": {
+        "subject": "Cab and lit windows",
+        "moveType": "follow"
+      },
+      "stagingMode": "fullBleed",
+      "bridgeOut": "Pull back along the rails",
+      "scoreMarkers": [{"anchorFrame":0,"type":"rail rhythm"}],
+      "refs": ["rail","wing","type","timing"]
+    },
+    {
+      "id": "crossing",
+      "startFrame": 144,
+      "durationInFrames": 144,
+      "heroSurface": "The viaduct",
+      "interactionMechanic": "Keep the train moving across the moonlit valley",
+      "camera": {
+        "subject": "The viaduct",
+        "moveType": "pull-out"
+      },
+      "stagingMode": "fullBleed",
+      "bridgeOut": "Follow the light into the morning",
+      "scoreMarkers": [{"anchorFrame":150,"type":"chord"}],
+      "refs": ["rail","wing","type","timing"]
+    },
+    {
+      "id": "arrival",
+      "startFrame": 288,
+      "durationInFrames": 96,
+      "heroSurface": "Daybreak over the lake",
+      "interactionMechanic": "Daylight separates the hills as the train departs the frame",
+      "lyricOrHeadline": "Arrive at dawn.",
+      "readableFrames": [315, 369],
+      "camera": {
+        "subject": "Daybreak over the lake",
+        "moveType": "pan"
+      },
+      "stagingMode": "fullBleed",
+      "bridgeOut": "The wing above the horizon resolves",
+      "scoreMarkers": [{"anchorFrame":300,"type":"chord"}],
+      "refs": ["rail","wing","type","timing"]
+    },
+    {
+      "id": "signature",
+      "startFrame": 384,
+      "durationInFrames": 96,
+      "heroSurface": "Wing and wordmark",
+      "interactionMechanic": "Reveal the service name above the same landscape",
+      "lyricOrHeadline": "Nightjar Overnight rail",
+      "readableFrames": [411, 480],
+      "camera": {
+        "subject": "Wing and wordmark",
+        "moveType": "static"
+      },
+      "stagingMode": "fullBleed",
+      "scoreMarkers": [{"anchorFrame":396,"type":"cadence"}],
+      "refs": ["rail","wing","type","timing"]
+    }
+  ],
+  "production": {
+    "version": 1,
+    "objective": "Make an 8-second ident for Nightjar, an overnight train service. Leave at dusk, arrive at dawn.",
+    "audience": "Overnight travellers",
+    "message": "Nightjar travels from dusk to dawn.",
+    "team": [{"role":"producer"},{"role":"director"},{"role":"storyboard-artist"},{"role":"motion-designer"},{"role":"3d-artist"},{"role":"sound-designer"},{"role":"editor"},{"role":"qa"}],
+    "assignments": [{"sceneId":"dusk","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"crossing","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"arrival","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"signature","lead":"motion-designer","support":["editor","sound-designer"]}],
+    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 00–04. The wing clears the wordmark and both ends of the viaduct cover the frame."},{"id":"gate-2-draft","status":"approved","approvedBy":"director","evidence":"preview/Nightjar.mp4, 540 square at 60 fps. Through-speed at 3.60 s, dawn line clear at 5.25 s, name clear from 6.85 s. Muted and audible playback plus all-frame strips."},{"id":"final-qa","status":"approved","approvedBy":"qa","evidence":"reports/Nightjar-60.json and Nightjar-content.json. All 480 frames in sequence. The viaduct travels 19, 19, 19 and 18 px per five frames through 3.60 s. Name legible from 6.85 s. Both playback passes reached 8.00 s. Mix −14.00 LUFS, −4.44 dBTP."}],
+    "deliverables": [{"path":"Nightjar.mp4","kind":"master"}],
+    "audio": {
+      "mode": "music",
+      "loudnessLufs": -14,
+      "truePeakDbtp": -1
+    }
+  }
+}

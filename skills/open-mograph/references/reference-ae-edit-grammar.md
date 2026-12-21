@@ -1,21 +1,21 @@
 # Reference AE Edit Grammar — App-Hopping Lyric Edits
 
 Distilled from frame-level analysis of five shipped 1:1 AE lyric edits (12–40s, 132–145 BPM).
-This is the grammar for **semantic app-hopping edits**: every lyric fragment staged inside the
-app that literalizes it. It deliberately carves parameterised exceptions into the core mandates
-(floating-on-void staging, hard-cut punctuation, dead-air holds) — each exception is legal only
-inside the parameters below.
+This reference describes **semantic app-hopping edits**. Each lyric fragment appears in an
+app that illustrates it. Treat the timing and effects below as observations for that style.
+Respect the brief's exclusions, especially requests for a fixed view, reduced motion or no
+flashes. Keep the core storyboard budgets and protect reading time.
 
 ---
 
 ## 1. Beat Grid & Act Arithmetic
 
-- Build on the track's eighth-note grid (at 132–145 BPM, eighth ≈ `0.42–0.45s`).
+- At 132–145 quarter notes per minute, one beat takes `60 / BPM` seconds (0.41–0.45 s). An eighth note takes `30 / BPM` seconds (0.21–0.23 s).
 - **Acts ≈ 4 beats** (`1.4–2.2s`); one structural hit per bar; micro-reveals (words, chars,
   key presses, swaps) on vocal/percussion onsets, ~3/s.
-- Rapid chains may compress acts to `0.4–0.9s` (2 eighths) for one burst section.
+- Rapid chains may compress acts to `0.4–0.9s` (2–4 eighths) for one burst section.
 - **Loops are exact beat counts** (e.g. 16 beats = 6.67s @144 BPM), played 2×, then broken by
-  an outro. Mask the seam with a 1–2 frame color flash (§6).
+  an outro. Match pose and speed across the seam. A color accent (§6) is optional.
 - Transitions run `200–400ms`. Snappiness comes from duration, not bounce: ease-out-expo /
   cubic, mild spring overshoot only on UI-native settles (pill, pin, banner drop).
 
@@ -26,10 +26,10 @@ inside the parameters below.
 | **Full-bleed** | App UI fills 100% of frame, cropped at edges, native density | 40–70% frame width | Narrative / lyric energy (default) |
 | **Void** | One hero element floating on flat void, soft drop shadow, 75–90% negative space | 13–68% wide, ≤28% tall | Product calm, Dynamic-Island states, dialog/card beats |
 
-Void mode is **not** the banned boxed-card-on-pastel-margin: the void is flat (white/grey/black),
-the hero is a system component (pill, widget, dialog), and holds are never static — drift
-`3–5%` frame width + scale `±10–15%` ease-in-out over each ~1s hold, direction reversing per
-state. One accent color per state/act in both modes.
+In void mode, place a system component (pill, widget, dialog) against a flat white, grey or
+black ground. The examples drift `3–5%` of the frame width and scale `±10–15%` over a second.
+Keep the view still when travel competes with the line or obscures a state change. Use
+one accent color per state or act in both modes.
 
 ## 3. Semantic Diegetic Staging & Reveal Escalation
 
@@ -66,9 +66,9 @@ Keep one rounded-rect container; change its identity, never cut:
   staggered ~400ms); pin → orb across a `400ms` cross-dissolve, growing `2×` so the eye has
   an anchor; hero scale narrative `15% → 20% → 55%` frame width replaces editing.
 
-## 5. Legal Cut Punctuation (Exceptions to the Zero-Cut Mandate)
+## 5. Cut punctuation for app-hopping edits
 
-Hard cuts are legal **only** as beat punctuation, ≤2 effect-hits per video:
+A hard cut can punctuate a beat. Keep the total within two declared effect hits per video.
 
 - **On-beat hard cut** into the next UI *already mid-action* (typing half-done).
 - **Glitch break**: 3 frames color-invert + 1–2 frames RGB block glitch, total `<200ms`.
@@ -78,8 +78,7 @@ Hard cuts are legal **only** as beat punctuation, ≤2 effect-hits per video:
   swaps inside the blur peak. One per video is enough.
 - **Rotation hand-off**: outgoing banner rotates `−14°` + scales `2.2×` into a wipe plane;
   incoming scene enters tilted `~15°` and rotates upright. Rotation is continuous across the cut.
-- Slide/carousel cuts remain banned. If it isn't morph, whip, flash, glitch, or on-beat
-  mid-action cut, it's wrong.
+- If a slide represents a real swipe, match the finger and the page. Otherwise carry the lyric across the cut with a retained detail.
 
 ## 6. Color-Flash Beat Accents
 

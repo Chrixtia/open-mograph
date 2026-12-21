@@ -1,5 +1,7 @@
 # Contact sheet study
 
+For the prompt trials, typography, color and sound research, see [Creative direction before generation](./mograph/direction/README.md). It includes two playable Canvas studies and instructions for repeating the checks.
+
 Run `python research/contact_sheets.py INPUT.zip sheets.csv` with Python 3, NumPy and Pillow. The script reads the original archive in place, writes per-sheet and per-cell CSVs and prints group totals. Keep the archive and sheet CSVs outside the repository. The [Drive catalog](../CATALOG.md) inventories a separate snapshot of folder entries.
 
 ## What changed
