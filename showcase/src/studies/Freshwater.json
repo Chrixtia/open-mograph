@@ -1,0 +1,91 @@
+{
+  "title": "Freshwater",
+  "width": 1080,
+  "height": 1080,
+  "fps": 60,
+  "durationInFrames": 480,
+  "styleId": "05-data-viz-vox-maps",
+  "brief": {
+    "canvas": {
+      "width": 1080,
+      "height": 1080
+    },
+    "fps": 60,
+    "durationSec": 8,
+    "motionBudget": "burst-hold",
+    "register": "clean-ui"
+  },
+  "palette": {
+    "core": ["#081e68","#fff9e9","#154cff","#94d6ff"],
+    "accent": "#ff4e25"
+  },
+  "references": [{"id":"water","source":"references/SOURCES.md"},{"id":"comparison","source":"references/SOURCES.md"},{"id":"type","source":"references/SOURCES.md"},{"id":"timing","source":"references/SOURCES.md"}],
+  "scenes": [
+    {
+      "id": "question",
+      "startFrame": 0,
+      "durationInFrames": 136,
+      "heroSurface": "Waterline",
+      "interactionMechanic": "A wave carries the question out of view",
+      "lyricOrHeadline": "How much of Earth’s water is fresh?",
+      "camera": {
+        "subject": "Waterline",
+        "moveType": "static"
+      },
+      "stagingMode": "fullBleed",
+      "bridgeOut": "The crest covers the type",
+      "audioCues": [{"anchorFrame":0,"type":"opening"}],
+      "refs": ["water","comparison","type","timing"]
+    },
+    {
+      "id": "units",
+      "startFrame": 136,
+      "durationInFrames": 140,
+      "heroSurface": "Unit grid",
+      "interactionMechanic": "Reveal forty equal drops in eight columns",
+      "lyricOrHeadline": "All water on Earth",
+      "camera": {
+        "subject": "Unit grid",
+        "moveType": "static"
+      },
+      "stagingMode": "fullBleed",
+      "bridgeOut": "Hold all positions before emphasis",
+      "audioCues": [{"anchorFrame":156,"type":"fall"}],
+      "refs": ["water","comparison","type","timing"]
+    },
+    {
+      "id": "share",
+      "startFrame": 276,
+      "durationInFrames": 204,
+      "heroSurface": "Fresh water",
+      "interactionMechanic": "Pick out one unit and reveal the estimate",
+      "lyricOrHeadline": "About 2.5% of Earth’s water is fresh.",
+      "camera": {
+        "subject": "Fresh water",
+        "moveType": "static"
+      },
+      "stagingMode": "fullBleed",
+      "audioCues": [{"anchorFrame":300,"type":"drop"}],
+      "refs": ["water","comparison","type","timing"],
+      "exceptions": {
+        "holdBudget": 2.4,
+        "staticEnding": true
+      }
+    }
+  ],
+  "production": {
+    "version": 1,
+    "objective": "Make an 8-second infographic explaining how much of Earth's water is fresh.",
+    "audience": "General audience",
+    "message": "About 2.5% of all water on Earth is fresh.",
+    "team": [{"role":"producer"},{"role":"director"},{"role":"storyboard-artist"},{"role":"motion-designer"},{"role":"3d-artist"},{"role":"sound-designer"},{"role":"editor"},{"role":"qa"}],
+    "assignments": [{"sceneId":"question","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"units","lead":"motion-designer","support":["editor","sound-designer"]},{"sceneId":"share","lead":"motion-designer","support":["editor","sound-designer"]}],
+    "gates": [{"id":"gate-1-stills","status":"approved","approvedBy":"director","evidence":"StudyStills 05–09. The wave covers the question. One of forty equal drops is highlighted and outlined on the last card."},{"id":"gate-2-draft","status":"pending"},{"id":"final-qa","status":"pending"}],
+    "deliverables": [{"path":"Freshwater.mp4","kind":"master"}],
+    "audio": {
+      "mode": "music",
+      "loudnessLufs": -14,
+      "truePeakDbtp": -1
+    }
+  }
+}
