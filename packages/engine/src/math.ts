@@ -19,6 +19,26 @@ export const clamp01 = (v: number): number => clamp(v, 0, 1);
  */
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+// Time is the x-coordinate of the cubic, not its curve parameter. Keep the
+// Newton step bracketed even when both handles approach the opposite end.
+const bezierTime = (x: number, x1: number, x2: number): number => {
+  if (x <= 0 || x >= 1) return clamp01(x);
+  const c = 3 * x1;
+  const b = 3 * (x2 - x1) - c;
+  const a = 1 - c - b;
+  let lo = 0, hi = 1, u = x;
+  for (let step = 0; step < 40; step++) {
+    const error = ((a * u + b) * u + c) * u - x;
+    if (Math.abs(error) < 1e-12) break;
+    if (error < 0) lo = u;
+    else hi = u;
+    const slope = (3 * a * u + 2 * b) * u + c;
+    const next = u - error / slope;
+    u = next > lo && next < hi ? next : (lo + hi) / 2;
+  }
+  return u;
+};
+
 /**
  * Zero-dependency exact CSS cubic-bezier solver (Newton-Raphson + bisection fallback).
  * Safe across Node 22 CLI, Remotion Chromium, and Single-HTML browser runtimes.
@@ -35,44 +55,17 @@ export const cubicBezier = (
 
   const x1 = clamp(mX1, 0, 1);
   const x2 = clamp(mX2, 0, 1);
-  const cx = 3 * x1;
-  const bx = 3 * (x2 - x1) - cx;
-  const ax = 1 - cx - bx;
 
   const cy = 3 * mY1;
   const by = 3 * (mY2 - mY1) - cy;
   const ay = 1 - cy - by;
 
-  const sampleX = (u: number): number => ((ax * u + bx) * u + cx) * u;
-  const sampleDX = (u: number): number => (3 * ax * u + 2 * bx) * u + cx;
   const sampleY = (u: number): number => ((ay * u + by) * u + cy) * u;
-
-  const solveU = (x: number): number => {
-    let u = x;
-    for (let i = 0; i < 6; i++) {
-      const err = sampleX(u) - x;
-      if (Math.abs(err) < 1e-7) return u;
-      const d = sampleDX(u);
-      if (Math.abs(d) < 1e-6) break;
-      u -= err / d;
-    }
-    let lo = 0;
-    let hi = 1;
-    u = x;
-    for (let i = 0; i < 20; i++) {
-      const val = sampleX(u);
-      if (Math.abs(val - x) < 1e-7) return u;
-      if (x > val) lo = u;
-      else hi = u;
-      u = 0.5 * (lo + hi);
-    }
-    return u;
-  };
 
   return (t: number): number => {
     if (t <= 0) return 0;
     if (t >= 1) return 1;
-    return sampleY(solveU(t));
+    return sampleY(bezierTime(t, x1, x2));
   };
 };
 
@@ -352,15 +345,19 @@ export type Keyframe = {
    * - 'hold': steps immediately at the next keyframe
    */
   mode?: KeyframeMode;
-  /** Explicit tangent velocity in units/frame (overrides automatic spline tangent) */
+  /** Signed units/frame. Shared by both sides of a knot unless overridden below. */
   velocity?: number;
+  /** Incoming Bézier speed in signed units/frame. Selects the segment ending here. */
+  inVelocity?: number;
+  /** Outgoing Bézier speed in signed units/frame. Selects the segment starting here. */
+  outVelocity?: number;
   /** Catmull-Rom / Cardinal tension in [-1, 1]; 0 = natural smooth flow, 1 = tight */
   tension?: number;
   /** AE Speed Graph incoming influence (0..100%) for bezier segment ending here */
   inInfluence?: number;
   /** AE Speed Graph outgoing influence (0..100%) for bezier segment starting here */
   outInfluence?: number;
-  /** Custom segment easing starting at this keyframe */
+  /** Custom segment easing starting here takes precedence over Bézier handles. */
   easing?: (t: number) => number;
   /** Apply Fritsch-Carlson monotone tangent clamping on adjacent slopes */
   monotone?: boolean;
@@ -521,15 +518,9 @@ export const evalTrackWithVelocity = (
       : {value: k0.value, velocity: 0, acceleration: 0};
   }
 
-  const usesBezierSegment =
-    k0.easing !== undefined ||
-    k0.mode === 'bezier' ||
-    k0.outInfluence !== undefined ||
-    k1.inInfluence !== undefined;
-
-  if (usesBezierSegment) {
-    const ease =
-      k0.easing ?? aeSpeedBezier(k0.outInfluence ?? 42, k1.inInfluence ?? 56);
+  const u = clamp01((frame - k0.frame) / dt);
+  if (k0.easing) {
+    const ease = k0.easing;
     const evalRaw = (f: number): number => {
       const u = clamp01((f - k0.frame) / dt);
       return lerp(k0.value, k1.value, ease(u));
@@ -550,7 +541,29 @@ export const evalTrackWithVelocity = (
     return {value: vCenter, velocity, acceleration};
   }
 
-  const u = clamp01((frame - k0.frame) / dt);
+  if (k0.mode === 'bezier' || k0.outInfluence !== undefined || k1.inInfluence !== undefined ||
+      k0.outVelocity !== undefined || k1.inVelocity !== undefined) {
+    const out = clamp(k0.outInfluence ?? 42, 0, 99.9) / 100;
+    const incoming = clamp(k1.inInfluence ?? 56, 0, 99.9) / 100;
+    const v0 = k0.outVelocity ?? k0.velocity ?? 0;
+    const v1 = k1.inVelocity ?? k1.velocity ?? 0;
+    const t = bezierTime(u, out, 1 - incoming);
+    // In a cubic the derivative at either end is three times the handle
+    // displacement. Use property units, so even equal values can trace an arc.
+    const a = 3 * out * dt;
+    const b = 3 * incoming * dt;
+    const time = evaluateHermiteSegment(t, 1, 0, a, dt, b);
+    const y = evaluateHermiteSegment(t, 1, k0.value, a * v0, k1.value, b * v1);
+    // A collapsed time handle has no slope. Use the first non-zero derivative
+    // for the endpoint velocity and report zero for undefined acceleration.
+    if (time.velocity === 0) {
+      return {value: y.value, velocity: y.acceleration / time.acceleration, acceleration: 0};
+    }
+    const velocity = y.velocity / time.velocity;
+    const acceleration = (y.acceleration - velocity * time.acceleration) / time.velocity ** 2;
+    return {value: y.value, velocity, acceleration};
+  }
+
   return evaluateHermiteSegment(u, dt, k0.value, tangents[segIdx], k1.value, tangents[segIdx + 1]);
 };
 

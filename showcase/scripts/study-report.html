@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open Mograph · Three motion studies</title>
+<style>
+  * { box-sizing:border-box }
+  :root { --ink:#1b1b1a; --dim:#585854; --line:#d7d7d0; --blue:#2645cc }
+  body { margin:0; background:#f7f7f4; color:var(--ink); font:16px/1.42 system-ui,sans-serif }
+  main { max-width:1230px; margin:auto; padding:20px clamp(18px,3vw,40px) }
+  header, .mark, nav, .legend, .tools, footer, .legend span { display:flex; align-items:center; gap:10px }
+  header, .legend, .tools, footer { justify-content:space-between }
+  header { padding-bottom:16px; border-bottom:1px solid var(--line) }
+  .mark { font-size:18px; line-height:1.1; font-weight:720; letter-spacing:-.65px }
+  .mark svg { fill:var(--blue); width:31px }
+  button { font:600 14px/1.2 system-ui,sans-serif; padding:11px 16px; cursor:pointer; color:var(--ink);
+    border:1px solid var(--line); background:transparent; border-radius:6px; min-height:42px }
+  button:hover { color:var(--blue); border-color:var(--blue) }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+  button[aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+  article { display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);
+    align-items:center; gap:clamp(26px,4vw,64px); padding:24px 0; min-height:min(65vw,640px) }
+  video { width:100%; aspect-ratio:1; background:#111; border-radius:7px; display:block }
+  .micro, output, footer { font:600 12px/1.4 ui-monospace,monospace; color:var(--dim) }
+  .micro { letter-spacing:.08em; color:var(--blue); text-transform:uppercase }
+  h1 { font:normal clamp(47px,5.6vw,82px)/1.02 Georgia,serif; letter-spacing:-.065em; margin:5px 0 9px }
+  h2 { font-size:17px; margin:0 0 8px; letter-spacing:-.4px; font-weight:650 }
+  p { margin:0; text-wrap:pretty }
+  #prompt { color:var(--dim); font-size:16px; max-width:52ch }
+  #observation { margin-top:16px; font-size:15px }
+  section { padding-top:17px; margin-top:20px; border-top:1px solid var(--line) }
+  .legend { font-size:13px; margin-bottom:3px; font-weight:550 }
+  .legend span { gap:6px }
+  .legend span::before { content:""; width:19px; border-top:3px solid var(--blue) }
+  .legend span + span::before { border-top:2px dashed var(--dim) }
+  .legend b { font:600 13px ui-monospace,monospace; font-variant-numeric:tabular-nums }
+  #plot { display:block; width:100%; margin-top:9px; overflow:visible }
+  #plot path { fill:none; stroke-linecap:round; stroke-width:2.75; stroke-linejoin:round; stroke:var(--blue) }
+  path#control { stroke-width:2; stroke:var(--dim); stroke-dasharray:4 5 }
+  #zero { stroke:#b3b3ad; stroke-width:1 }
+  #cursor { stroke:var(--ink); stroke-width:1.25 }
+  #point { fill:var(--blue); stroke:white; stroke-width:2 }
+  input { width:100%; height:23px; margin:0; accent-color:var(--blue) }
+  .tools { margin-top:5px; flex-wrap:wrap }
+  .tools button { font-size:13px; padding:9px 11px; min-height:38px; background:white }
+  footer { border-top:1px solid var(--line); padding:14px 0 4px; flex-wrap:wrap }
+  #error { color:#a22; font-weight:600 }
+  @media (max-width:850px) {
+    article { grid-template-columns:1fr; padding:18px 0 }
+    main { max-width:610px }
+    header { flex-direction:column; align-items:stretch; gap:15px }
+    nav { gap:5px }
+    nav button { padding:10px 5px; flex:1 }
+    .legend { font-size:12px }
+    .legend span::before { width:12px }
+    .legend b { font-size:12px }
+    h1 { font-size:56px }
+    #prompt { font-size:15px }
+    footer { font-size:11px }
+  }
+</style>
+<main>
+  <header>
+    <div class="mark">
+      <svg aria-hidden="true" viewBox="0 0 31 25"><path d="M0 22 9 3h5L5 22zm8 0L17 3h5l-9 19zm8 0 9-19h5l-9 19z"/></svg>
+      Motion studies
+    </div>
+    <nav aria-label="Select a film"></nav>
+  </header>
+  <article>
+    <div>
+      <video id="video" preload="auto" controls playsinline></video>
+      <p id="error" role="alert"></p>
+    </div>
+    <div>
+      <div class="micro" id="number"></div>
+      <h1 id="name"></h1>
+      <p id="prompt"></p>
+      <section>
+        <h2 id="property"></h2>
+        <div class="legend">
+          <span>Film <b id="value"></b></span>
+          <span>Zero-speed keys <b id="reference"></b></span>
+        </div>
+        <svg id="plot" viewBox="0 0 480 138" role="img" aria-label="Signed keyframe velocities across eight seconds">
+          <path id="guides" style="stroke:#ddddd6;stroke-width:1"></path>
+          <line id="zero" x1="0" x2="480"/>
+          <path id="control"></path>
+          <path id="actual"></path>
+          <line id="cursor" y1="0" y2="138"/>
+          <circle r="5" id="point"/>
+        </svg>
+        <input id="range" type="range" min="0" max="479" value="0" aria-label="Seek to a film frame">
+        <div class="tools">
+          <output id="time" aria-live="off"></output>
+          <button id="jump"></button>
+        </div>
+        <p id="observation"></p>
+      </section>
+    </div>
+  </article>
+  <footer>
+    <span>1080 × 1080 · 60 fps · 8 s</span>
+    <span>Signed velocity from one source track</span>
+    <span id="mix"></span>
+  </footer>
+</main>
+<script>
+  const films = /* FILMS */ [];
+  const el = id => document.getElementById(id);
+  const video = el('video'), range = el('range');
+  let film, y, last;
+  const pad = n => String(n).padStart(2, '0');
+  const x = f => 480*f/479;
+  function paint(f) {
+    if (last === f) return;
+    last = f;
+    el('time').textContent = 'Frame ' + String(f).padStart(3, '0') + ' · ' + (f/60).toFixed(2) + ' s';
+    const [a,b] = film.velocity.map(row => row[f]);
+    el('value').textContent = a.toFixed(2);
+    el('reference').textContent = b.toFixed(2);
+    for (const key of ['x1', 'x2']) el('cursor').setAttribute(key, x(f));
+    el('point').setAttribute('cx', x(f));
+    el('point').setAttribute('cy', y(a));
+    range.value = f;
+  }
+  function seek(f) {
+    video.pause();
+    video.currentTime = (f + .25)/60;
+    paint(f);
+  }
+  function load(i) {
+    video.pause();
+    film = films[i];
+    last = -1;
+    document.querySelectorAll('nav button').forEach((b,j) => b.setAttribute('aria-pressed', String(i === j)));
+    el('error').textContent = '';
+    el('number').textContent = 'Study ' + pad(i+1) + ' / ' + pad(films.length);
+    el('name').textContent = film.id;
+    el('prompt').textContent = film.prompt;
+    el('observation').textContent = film.observation;
+    el('mix').textContent = film.lufs + ' LUFS · ' + film.peak + ' dBTP';
+    el('property').textContent = film.title + ' · ' + film.unit;
+    el('jump').textContent = 'Jump to frame ' + film.anchor;
+    video.src = film.src;
+    video.setAttribute('aria-label', film.id + ' with original stereo sound');
+    const points = film.velocity.flat();
+    const min = Math.min(0, ...points), max = Math.max(0, ...points);
+    y = v => 130 - 122*(v-min)/(max-min);
+    for (const key of ['y1','y2']) el('zero').setAttribute(key, y(0));
+    el('guides').setAttribute('d', Array.from({length:7}, (_,j) => 'M'+x(60*(j+1))+' 0v138').join(' '));
+    film.velocity.forEach((row,k) => {
+      const path = row.map((v,f) => (f?'L':'M') + x(f).toFixed(1) + ',' + y(v).toFixed(2)).join('');
+      el(k?'control':'actual').setAttribute('d', path);
+    });
+    paint(0);
+  }
+  function follow() {
+    if (video.requestVideoFrameCallback) {
+      video.requestVideoFrameCallback((now, frame) => {
+        if (!video.seeking) paint(Math.min(479, Math.round(frame.mediaTime * 60)));
+        follow();
+      });
+    } else {
+      if (!video.seeking && !video.paused) paint(Math.min(479, Math.floor(video.currentTime * 60)));
+      requestAnimationFrame(follow);
+    }
+  }
+  video.onerror = () => el('error').textContent = 'Use a browser with H.264 support or open the matching MP4.';
+  video.onended = () => paint(479);
+  video.onseeked = () => paint(Math.min(479, Math.floor(video.currentTime*60)));
+  range.oninput = () => seek(+range.value);
+  el('jump').onclick = () => seek(film.anchor);
+  films.forEach(({id},i) => {
+    const button = document.createElement('button');
+    button.textContent = id;
+    button.onclick = () => load(i);
+    document.querySelector('nav').append(button);
+  });
+  if (films.length) {load(0); follow()}
+</script>
+</html>

@@ -1,7 +1,7 @@
 import type {StoryboardDoc} from './storyboard';
-import type {SfxCue} from './sfx';
+import {defaultSfxDurationSec, isMaterial, SFX_DEFAULTS, SFX_TYPES, type SfxCue} from './sfx';
 
-export const contacts = ['pop', 'snap', 'glass', 'tick', 'impact', 'chime', 'ui_tap', 'silent'] as const;
+export const contacts = ['pop', 'snap', 'glass', 'tick', 'impact', 'chime', 'ui_tap', 'paper', 'water', 'wood', 'silent'] as const;
 export const transitions = ['morph', 'optical', 'iris', 'split', 'wipe'] as const;
 export type Transition = (typeof transitions)[number];
 
@@ -22,7 +22,11 @@ export type Pose = {
   angle: number;
   fill: string;
   state: string;
+  /** Optional single-line copy inside the moving mask. */
+  label?: string;
   sound: (typeof contacts)[number];
+  /** One deliberate contact, without automatic travel, body or chord layers. */
+  foley?: {gain: number; durationSec?: number; pitchHz?: number; seed?: number};
 };
 export type MotionPlan = {
   profile: 'premium-morph';
@@ -31,6 +35,51 @@ export type MotionPlan = {
   sound: 'tactile' | 'accents' | 'off';
   keys: Pose[];
 };
+
+export function soundPlanErrors(doc: StoryboardDoc) {
+  const budget = doc.brief?.sfx;
+  const mode = doc.production?.audio?.mode;
+  const motion = doc.motion?.sound;
+  const errors: string[] = [];
+  if (budget !== undefined && !['tactile', 'accents', 'off'].includes(budget)) {
+    errors.push('Invalid brief.sfx. Choose tactile, accents or off.');
+  }
+  const excluded = doc.brief?.excludeSfx;
+  const scenes = Array.isArray(doc.scenes) ? doc.scenes : [];
+  if (excluded !== undefined) {
+    if (!Array.isArray(excluded) || !excluded.every(type => SFX_TYPES.includes(type))) {
+      errors.push('brief.excludeSfx must list supported effect types.');
+    } else {
+      const keys = motion !== 'off' && Array.isArray(doc.motion?.keys) ? doc.motion.keys.slice(1) : [];
+      for (const type of excluded) {
+        if (keys.some(k => k?.sound === type) ||
+            scenes.some(s => Array.isArray(s?.audioCues) && s.audioCues.some(c => c?.type === type))) {
+          errors.push('Remove the excluded ' + type + ' effect or mark its key silent.');
+        }
+      }
+    }
+  }
+  const protectedVoice = mode === 'voice+music' && budget !== 'accents';
+  if (budget === 'off' || mode === 'silent' || mode === 'music' || protectedVoice) {
+    if (motion && motion !== 'off') errors.push('The audio plan excludes SFX. Set motion.sound to off.');
+    if (mode !== 'silent' && (doc.production?.audio?.cuesPath || scenes.some(s => s?.audioCues?.length))) {
+      errors.push('The audio plan excludes SFX. Remove scene effects and the cue file.');
+    }
+  } else if (budget === 'accents' && motion === 'tactile') {
+    errors.push('brief.sfx protects a lead track. Set motion.sound to accents or off.');
+  }
+  return errors;
+}
+
+function validFoley(f: NonNullable<Pose['foley']>) {
+  return f && typeof f === 'object' && !Array.isArray(f) &&
+    Object.keys(f).every(key => ['gain', 'durationSec', 'pitchHz', 'seed'].includes(key)) &&
+    (f.seed === undefined || Number.isSafeInteger(f.seed)) &&
+    Number.isFinite(f.gain) && f.gain >= 0 && f.gain <= 1.5 &&
+    (f.durationSec === undefined || (Number.isFinite(f.durationSec) && f.durationSec >= 0.02)) &&
+    (f.pitchHz === undefined || (Number.isFinite(f.pitchHz) && f.pitchHz > 0));
+}
+
 export function motionErrors(plan: MotionPlan, frames: number) {
   const errors: string[] = [];
   if (
@@ -46,6 +95,9 @@ export function motionErrors(plan: MotionPlan, frames: number) {
     return ['Invalid premium-morph profile, sharedElement, finish, sound or keys'];
   let last = -1;
   for (const k of plan.keys) {
+    if (k?.foley !== undefined && (!validFoley(k.foley) || k.sound === 'silent' || !k.frame)) {
+      errors.push('Invalid foley on morph key at frame ' + k.frame);
+    }
     if (
       !k ||
       !Number.isInteger(k.frame) ||
@@ -58,6 +110,7 @@ export function motionErrors(plan: MotionPlan, frames: number) {
       k.r < 0 ||
       typeof k.state !== 'string' ||
       !k.state.trim() ||
+      (k.label !== undefined && (typeof k.label !== 'string' || !k.label.trim())) ||
       !/^#[0-9a-f]{6}$/i.test(k.fill) ||
       (k.transition !== undefined && !transitions.includes(k.transition)) ||
       (k.peakAt !== undefined && (!Number.isFinite(k.peakAt) || k.peakAt <= 0 || k.peakAt >= 1)) ||
@@ -135,7 +188,7 @@ export function MorphSequence(keys: Pose[], f: number) {
 export function compileMotion(doc: StoryboardDoc) {
   const p = doc.motion;
   if (!p) throw Error('Missing storyboard.motion');
-  const errors = motionErrors(p, doc.durationInFrames);
+  const errors = [...motionErrors(p, doc.durationInFrames), ...soundPlanErrors(doc)];
   if (errors.length) throw Error(errors.join(', '));
   const cues: SfxCue[] = [];
   let lastHit = -Infinity;
@@ -154,6 +207,7 @@ export function compileMotion(doc: StoryboardDoc) {
       durationSec: number,
       pitchHz?: number,
     ) => {
+      if (doc.brief?.excludeSfx?.includes(type)) return;
       cues.push({
         type,
         anchorFrame: frame,
@@ -163,12 +217,26 @@ export function compileMotion(doc: StoryboardDoc) {
         pan,
         pitchHz,
         intensity: strength,
-        seed: 7919 * i + frame,
+        // Retiming a contact should move the same material take.
+        seed: k.foley?.seed ?? (isMaterial(type) ? 7919 * i : 7919 * i + frame),
       });
     };
     const anchor = motionAnchor(k);
+    const hitAllowed = (anchor - lastHit) / fps >= SFX_DEFAULTS.density.minGapSec;
     const major = k.sound === 'impact' || k.sound === 'chime';
-    if (p.sound === 'accents' && !major) continue;
+    const single = k.foley || isMaterial(k.sound);
+    if (p.sound === 'accents' && !single && !major) continue;
+    // Authored projects play just the named sound. Undirected demo boards
+    // keep their older multi-layer arrangements for backwards compatibility.
+    if (doc.direction || single) {
+      if (k.sound === 'impact') {
+        if (!hitAllowed) continue;
+        lastHit = anchor;
+      }
+      add(k.sound, anchor, k.foley?.gain ?? (p.sound === 'accents' ? 0.2 : 0.45),
+        k.foley?.durationSec ?? defaultSfxDurationSec(k.sound), k.foley?.pitchHz);
+      continue;
+    }
     if (p.sound === 'tactile' && k.sound !== 'tick') {
       const root = p.finish === 'cinematic' ? 55 : p.finish === 'expressive' ? 110 : 165;
       add(
@@ -186,7 +254,7 @@ export function compileMotion(doc: StoryboardDoc) {
         ? peakFrame(k) : k.frame - Math.round(0.6 * k.duration);
       add('air', air, 0.08 + 0.16 * strength, d * 0.8);
     }
-    if (major && (anchor - lastHit) / fps >= 4.5) {
+    if (major && hitAllowed) {
       add('impact', anchor, 0.7, 0.49);
       lastHit = anchor;
     }

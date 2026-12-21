@@ -6,7 +6,7 @@ Tactile analog-meets-digital motion craft blending crisp cutout photography, tor
 
 ## Visual DNA & Mixed-Frame-Rate Tension
 
-- **Palette (`COLOR_GRADES.kodakWarm` or `COLOR_GRADES.editorialPaper`):**
+- **Example for a film print.** Use the actual substrate, ink and source era to choose a grade.
   - Warm Cream Paper / Kodak Obsidian (`#F5F2EB` / `#110E0B`), warm espresso ink (`#1E1813`), burnt ember accent (`#FF3B1D` / `#F59E0B`), off-white cardstock bevel (`#FAF8F3`), contact drop shadow (`0 18px 46px rgba(0,0,0,0.28)`).
 - **12 fps Cutouts Over 60 fps Camera (Mixed Cadence Secret):**
   Quantize decorative stamps, cutouts, highlighter strokes, and tape peels to `12 fps` (`const f12 = Math.floor(f / 5) * 5;` at `60 fps`) while keeping the main `<Stage3D>` camera gliding continuously at **`60 fps`**. That contrast creates authentic handmade mixed-media energy while passing `60 fps` motion smoothness audits effortlessly!
@@ -50,8 +50,8 @@ const cardTilt = evalSpringTrack(f12, [
 
 1. **SVG Highlight Brush Marker:** Sweep an irregular organic marker band (`clipPath` / `scaleX`) behind serif italic keywords on a `12 fps` quantized step curve (`f12`).
 2. **Depth-Parallax Cutouts:** Place 2–3 layered paper notes, tape strips, and monochrome portrait stamps across `z: -30`, `z: +15`, and `z: +56` so gentle `CameraRig3D` pans unlock natural parallax without heavy WebGL geometry.
-3. **SFX Pairing:** Mechanical film/camera `shutter` snaps (`timeSec: sceneStart`, every major `12 fps` cutout stamp reveal), warm soft `whoosh` on long 60 fps camera drifts, and gentle `riser -> impact` on dramatic redactions.
-- **Anti-Patterns:** Stepping the *entire* composition to `12 fps` (can trigger choppy frame-diff variance penalties—always keep the 60 fps camera moving continuously!), flat sharp digital vectors lacking borders/shadows, or neon cyberpunk gradients that clash with warm archival collage aesthetics.
+3. **Sound.** Choose the action that reveals the object. A fold can release a short paper crinkle, a photograph might land with a single shutter sound. Keep secondary stamps quiet.
+- **Cadence.** Step cutouts independently from the camera when appropriate. Inspect the intended exposures in the encoded file. Avoid decorative drift to satisfy a metric.
 
 ## Register the cutout to the paper
 

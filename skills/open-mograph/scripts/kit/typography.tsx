@@ -80,6 +80,8 @@ export const computeAutoFitFontSize = (
 
 export type AutoFitTextProps = {
   text: string;
+  /** Measure the actual copy after useWaitForFonts has resolved. */
+  measureLoadedFont?: boolean;
   maxWidth: number;
   maxFontSize?: number;
   minFontSize?: number;
@@ -99,6 +101,7 @@ export type AutoFitTextProps = {
  */
 export const AutoFitText: React.FC<AutoFitTextProps> = ({
   text,
+  measureLoadedFont = false,
   maxWidth,
   maxFontSize = 64,
   minFontSize = 20,
@@ -111,12 +114,18 @@ export const AutoFitText: React.FC<AutoFitTextProps> = ({
   align = 'center',
   style,
 }) => {
+  // Keep the deterministic estimate for SSR and legacy projects. Measuring
+  // the shaped run accounts for kerning and the selected face's proportions.
+  const avgCharWidthRatio = measureLoadedFont && text && typeof document !== 'undefined'
+    ? measureTextWidth(text, `${style?.fontStyle ?? 'normal'} ${fontWeight} 100px ${fontFamily}`) / (100 * text.length)
+    : undefined;
   const fit = computeAutoFitFontSize(text, {
     maxWidth,
     maxFontSize,
     minFontSize,
     maxLines,
     wdth,
+    avgCharWidthRatio,
     letterSpacingEm,
   });
 
