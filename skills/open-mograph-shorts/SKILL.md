@@ -1,14 +1,14 @@
 ---
 name: open-mograph-shorts
 description: >-
-  Create retention-engineered 9:16 (1080x1920) vertical YouTube Shorts,
-  Instagram Reels, and TikTok edits using open-mograph AE physics, strict
-  platform UI safe zones, kinetic captions, and procedural sound design.
+  Use when planning or making vertical videos, kinetic captions, social edits and 9:16 motion graphics for YouTube Shorts, Instagram Reels and TikTok.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+, open-mograph
 ---
 
 # `open-mograph-shorts` — `9:16` Vertical Shorts & Reels
+
+Before scaffolding, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
 
 Author `1080×1920` (`60 fps`) vertical motion graphics and lyric/OS edits engineered for mobile retention and zero UI obstruction.
 
@@ -27,9 +27,10 @@ Use [premium morph direction](../open-mograph/references/premium-morph.md) by de
    npx open-mograph init ./shorts-edit --template shorts
    cd shorts-edit
    npx open-mograph audio voiceover-or-track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
-   npx open-mograph validate-storyboard storyboard.json
+   # Replace demo content and record direction before validating the new board.
+   npx open-mograph validate-storyboard storyboard.json --require-direction
    ```
-2. **Synthesize Foley & Verify Early/Late Stills:**
+2. **Verify early and late stills.** Use a material contact or a quiet accent only when motivated. Omit the mix steps for silent work or unrequested effects under speech.
    ```bash
    npx open-mograph design-sfx storyboard.json --out src/sfx-cues.json
    npx open-mograph sfx src/sfx-cues.json out/sfx.wav --mix-music public/audio.mp3 --out-mixed out/mix.m4a
@@ -38,6 +39,7 @@ Use [premium morph direction](../open-mograph/references/premium-morph.md) by de
    Inspect every early & late frame to confirm zero captions touch `y > 1480 px` or `x > 900 px`.
 3. **Chunked Render & Strict Beat-Sync Benchmark:**
    ```bash
+   # Include audio and SFX paths only for requested tracks.
    npx open-mograph render src/index.ts MainComp out/shorts.mp4 --gl=auto --chunks=auto --audio public/audio.mp3 --sfx src/sfx-cues.json
    npx open-mograph benchmark out/shorts.mp4 --beat-sync src/beat-sync.json --strict
    ```
