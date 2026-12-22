@@ -303,9 +303,9 @@ test('scaffold: correct styleId per template, references/, brief lock, word cues
     const macro = scaffoldProject(macroDir, 'os-macro');
     const sb = JSON.parse(fs.readFileSync(path.join(macroDir, 'storyboard.json'), 'utf8'));
     assert.equal(sb.styleId, '01-os-bento-ui');
-    assert.equal(sb.width, 1080);
-    assert.equal(sb.height, 1080); // 1:1 default
-    assert.equal(sb.brief.canvas.aspect, '1:1');
+    assert.equal(sb.width, 1920);
+    assert.equal(sb.height, 1080);
+    assert.equal(sb.brief.canvas.aspect, '16:9');
     assert.equal(sb.brief.fps, 60);
     assert.equal(sb.brief.motionBudget, 'burst-hold');
     assert.equal(sb.brief.finishing.grain, false);
@@ -338,6 +338,25 @@ test('scaffold: correct styleId per template, references/, brief lock, word cues
     assert.equal(csb.brief.motionBudget, 'continuous');
     assert.equal(fs.existsSync(path.join(commDir, 'word-cues.json')), false);
     assert.equal(fs.existsSync(path.join(commDir, 'references', 'SOURCES.md')), true);
+  } finally {
+    fs.rmSync(tmp, {recursive: true, force: true});
+  }
+});
+
+test('scaffold canvases agree with delivery conventions', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-scaffold-canvas-'));
+  try {
+    for (const [template, width, height, aspect] of [
+      ['blank', 1920, 1080, '16:9'],
+      ['repo-launch', 1920, 1080, '16:9'],
+      ['shorts', 1080, 1920, '9:16'],
+    ] as const) {
+      const dir = path.join(tmp, template);
+      scaffoldProject(dir, template);
+      const board = JSON.parse(fs.readFileSync(path.join(dir, 'storyboard.json'), 'utf8'));
+      assert.deepEqual([board.width, board.height], [width, height], template);
+      assert.deepEqual(board.brief.canvas, template === 'blank' ? {width, height} : {width, height, aspect}, template);
+    }
   } finally {
     fs.rmSync(tmp, {recursive: true, force: true});
   }
