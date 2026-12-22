@@ -131,7 +131,7 @@ The [research index](./research/README.md) links each question to its method, so
 A compatible agent uses Open Mograph's guidance and tools to turn a brief into an editable motion project.
 
 ```mermaid
-flowchart TD
+flowchart LR
   A["Brief and creative direction"] --> B["References and storyboard"]
   B --> C["Review key stills"]
   C --> D["Author motion and sound"]
