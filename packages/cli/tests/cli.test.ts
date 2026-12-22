@@ -48,6 +48,16 @@ test('CLI validate-composition returns structured success and nonzero exit on in
     const bad = spawnSync('node', [cliBin, 'validate-composition', file, '--json'], {encoding:'utf8'});
     assert.equal(bad.status, 1, bad.stderr);
     assert.match(JSON.parse(bad.stdout).errors[0], /missing composition/);
+    const timed = JSON.parse(fs.readFileSync(fixture,'utf8'));
+    Object.assign(timed.compositions[0],{fps:30000/1001,timebase:{numerator:30000,denominator:1001},pixelAspectRatio:4/3});
+    fs.writeFileSync(file,JSON.stringify(timed));
+    const validClock=spawnSync('node',[cliBin,'validate-composition',file,'--json'],{encoding:'utf8'});
+    assert.equal(validClock.status,0,validClock.stderr);
+    timed.compositions[0].fps=29.97;
+    fs.writeFileSync(file,JSON.stringify(timed));
+    const badClock=spawnSync('node',[cliBin,'validate-composition',file,'--json'],{encoding:'utf8'});
+    assert.equal(badClock.status,1,badClock.stderr);
+    assert.match(JSON.parse(badClock.stdout).errors.join(' '),/timebase/);
   } finally {fs.rmSync(tmp, {recursive:true, force:true});}
 });
 

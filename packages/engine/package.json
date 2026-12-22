@@ -57,6 +57,10 @@
       "types": "./dist/composition.d.ts",
       "default": "./dist/composition.js"
     },
+    "./composition-space": {
+      "types": "./dist/composition-space.d.ts",
+      "default": "./dist/composition-space.js"
+    },
     "./composition.schema.json": "./src/composition.schema.json"
   },
   "files": [

@@ -132,6 +132,7 @@ const ENGINE_KIT_FILES = [
   'storyboard.ts',
   'storyboard.schema.json',
   'composition.ts',
+  'composition-space.ts',
   'composition.schema.json',
   'sfx.ts',
   'index.ts',

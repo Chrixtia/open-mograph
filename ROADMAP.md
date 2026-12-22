@@ -10,6 +10,8 @@ Designer workflow: brief and references → composition and animation → contro
 
 ## How to use this roadmap
 
+Starting a new agent session? Copy the [master development handoff prompt](DEVELOPMENT-HANDOFF.md).
+
 **MANDATORY — update ROADMAP.md before finishing every repository development task.** This applies to AI agents and human contributors. A development PR is not done until this file is updated in the same change. Mark the corresponding checkbox complete only when implementation, regression tests, documentation and evidence meet acceptance criteria; otherwise leave it unchecked and record partial progress, blockers or deferred work. Record the task ID, evidence/results, PR link when available, and next task. For work without an existing task ID, add a dated progress-log entry; never invent completion. Do not report a branch as merged until verified.
 
 - Work on one manageable checklist item (or a small related group) per PR. There is no deadline to complete a phase.
@@ -28,8 +30,8 @@ Native AEP/FFX verification is structural, not a guarantee of visual parity or u
 Dependencies: none. Establish a common vocabulary and avoid duplicate work.
 
 - [x] **FND-01 Capability audit:** [capability matrix](skills/open-mograph/references/capability-matrix.md), [designer workflow](skills/open-mograph/references/designer-workflow.md), [contribution workflow](CONTRIBUTING.md). Baseline scope and evidence recorded in [PR #33](https://github.com/Chrixtia/open-mograph/pull/33), merged; keep the matrix current as capabilities land.
-- [x] **FND-02 Unified composition schema:** [v1 contract, validation and example](skills/open-mograph/references/composition-schema.md). Separate from existing storyboard and renderer paths; validates structure, types, identities, references, key ordering and dependency cycles. CLI/MCP exposed; FND-03/04/05 remain open.
-- [ ] **FND-03 Time and coordinate contract:** frame rate, timebase, seconds/frames, duration, pixel aspect, normalized coordinates, anchor points, 2D/3D spaces, color and alpha conventions.
+- [x] **FND-02 Unified composition schema:** [v1 contract, validation and example](skills/open-mograph/references/composition-schema.md). Separate from existing storyboard and renderer paths; validates structure, types, identities, references, key ordering and dependency cycles. CLI/MCP exposed; merged in [PR #34](https://github.com/Chrixtia/open-mograph/pull/34); renderer and migration tasks remain open.
+- [x] **FND-03 Time and coordinate contract:** [v1 time, space and color contract](skills/open-mograph/references/time-coordinate-contract.md); rational clocks, pixel aspect, source timing, explicit rounding, normalized/sample coordinates, anchor transforms, centered 3D basis and straight/linear-associated SDR conversion. No renderer integration.
 - [ ] **FND-04 Renderer contract:** AE/AEP, Remotion, Three.js and Canvas adapters declare capabilities, map supported properties and report unsupported features.
 - [ ] **FND-05 Versioning and migrations:** schema validation, backwards compatibility, stable IDs, roundtrip checks and deterministic serialization.
 - [ ] **FND-06 QA harness:** shared fixtures, deterministic frame sampling, numeric and perceptual tolerances, licensed golden images, visual regression artifacts and multi-OS CI.
@@ -172,10 +174,12 @@ Exit gate: a designer can use natural language and controls to make, revise and 
 
 ## Recommended first update
 
-FND-01 and FND-02 have implementation evidence. Next implement **FND-03: time and coordinate contract**, then FND-04, FND-05 and ANIM-01 in incremental PRs. An initial vertical slice can be an original logo/title composition with editable curves, a parented vector shape, Trim Paths and text animation, tested in the supported renderers.
+FND-01 through FND-03 have implementation evidence. Next implement **FND-04: renderer contract**, then FND-05 and ANIM-01 in incremental PRs. An initial vertical slice can be an original logo/title composition with editable curves, a parented vector shape, Trim Paths and text animation, tested in the supported renderers.
 
 This roadmap is deliberately not tied to dates or release numbers. Complete the next small item whenever development time is available.
 
 ## Progress log
 
 - 2026-12-22 — FND-01 merged ([PR #33](https://github.com/Chrixtia/open-mograph/pull/33)); FND-02 implemented on [PR #34](https://github.com/Chrixtia/open-mograph/pull/34); local build, typecheck, adapter sync and full suite (212/212 tests) passed. GitHub CI and review pending. Mandatory roadmap-update check added to CI and agent instructions. Renderer/AE visual compatibility is unchanged. Next: FND-03.
+
+- 2026-12-23 — FND-02 merged ([PR #34](https://github.com/Chrixtia/open-mograph/pull/34)); Linux verification and Windows/macOS native jobs passed. FND-03 implemented on [feat/time-coordinate-contract](https://github.com/Chrixtia/open-mograph/tree/feat/time-coordinate-contract); local build, showcase typecheck, adapter sync and 221/221 tests passed (9 new regressions plus CLI/MCP assertions). GitHub CI and review pending. Added the master development handoff prompt. Renderer/AE visual compatibility unchanged. Next: FND-04.

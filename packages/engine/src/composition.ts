@@ -1,5 +1,6 @@
 /** Versioned editable composition data, not a renderer or expression evaluator. */
 import Ajv from 'ajv';
+import {compositionDurationSeconds, type FrameRate, type CompositionCanvas} from './composition-space';
 import schema from './composition.schema.json' with {type: 'json'};
 
 export const COMPOSITION_FORMAT = 'open-mograph-composition' as const;
@@ -50,8 +51,8 @@ export type CompositionLayer = {
   matte?: {layerId: string; mode: 'alpha' | 'alpha-inverted' | 'luma' | 'luma-inverted'};
   controllers?: CompositionProperty[];
 };
-export type Composition = {
-  id: string; name: string; width: number; height: number; fps: number; durationInFrames: number;
+export type Composition = FrameRate & CompositionCanvas & {
+  id: string; name: string; durationInFrames: number;
   /** Ordered front to back. */
   layers: CompositionLayer[];
 };
@@ -158,6 +159,8 @@ export function validateComposition(input: unknown): CompositionValidation {
   const precompEdges = new Map<string, string[]>();
   for (const comp of doc.compositions) {
     const label = 'composition ' + comp.id;
+    try { compositionDurationSeconds(comp); }
+    catch (error) { errors.push(label + ': ' + (error as Error).message); }
     const layers = indexById(comp.layers, label + ' layers', errors);
     const layerEdges = new Map<string, string[]>();
     const propIndexes = new Map<string, Map<string, CompositionProperty>>();
