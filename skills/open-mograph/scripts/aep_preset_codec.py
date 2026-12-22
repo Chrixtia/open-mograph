@@ -14,6 +14,13 @@ from py_aep.data.builtin_effects import BUILTIN_EFFECTS
 from py_aep.data.effect_controls import EXPRESSION_CONTROLS
 
 
+MAX_FFX_BYTES = 64 * 1024 * 1024
+
+
+class NativePresetUnsupported(ValueError):
+    """Valid inspected preset outside the verified native import profile."""
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -259,13 +266,13 @@ def apply_native(app, layer, data, allow_external=False):
     """
     report, blocks = inspect(data)
     if not report["effectOnlyCandidate"] or report["fileFormatVersion"] != app._head.file_format_version:
-        raise ValueError("Native FFX import requires a complete effect-only preset matching the AEP file format")
+        raise NativePresetUnsupported("Native FFX import requires a complete effect-only preset matching the AEP file format")
     if report["fileFormatVersion"] < 92:
-        raise ValueError("Legacy FFX name encoding is not supported for native application")
+        raise NativePresetUnsupported("Legacy FFX name encoding is not supported for native application")
     if type(allow_external) is not bool:
         raise ValueError("allowExternal must be boolean")
     if not allow_external and any(e["dependencyKind"]!="backend-built-in" for e in report["effects"]):
-        raise ValueError("External or pseudo-effect dependency: require explicit allowExternal or use AE host")
+        raise NativePresetUnsupported("External or pseudo-effect dependency: require explicit allowExternal or use AE host")
     # Existing definitions can have a different parameter layout. Fail closed
     # rather than silently combining definitions from different plugin versions.
     existing = set()
@@ -277,7 +284,7 @@ def apply_native(app, layer, data, allow_external=False):
                 continue
     existing.update(app.project.effect_names)
     if existing.intersection(e["matchName"] for e in report["effects"]):
-        raise ValueError("Preset effect already defined in target project; use AE host or a fresh project")
+        raise NativePresetUnsupported("Preset effect already defined in target project; use AE host or a fresh project")
     group = layer.effects
     group._ensure_materialized()
     before = [(name, sha(serialize_chunk(ch))) for name,ch in effect_pairs(group)]
@@ -288,18 +295,18 @@ def apply_native(app, layer, data, allow_external=False):
         raw = block.encode()
         chunk, = read_chunks(BytesIO(raw), len(raw))
         if serialize_chunk(chunk) != raw:
-            raise ValueError("Typed effect chunk parse/serialize changed bytes")
+            raise NativePresetUnsupported("Typed effect chunk parse/serialize changed bytes")
         full = any(getattr(ch,"list_type",None)=="parT" and ch.chunks for ch in chunk.chunks)
         if name not in declared and not full:
-            raise ValueError("First effect instance has no full parameter descriptor")
+            raise NativePresetUnsupported("First effect instance has no full parameter descriptor")
         if name in declared and full:
-            raise ValueError("Repeated effect has multiple definitions; use AE host")
+            raise NativePresetUnsupported("Repeated effect has multiple definitions; use AE host")
         declared.add(name)
         if collect_layer_ref_tdpi_ids(chunk):
-            raise ValueError("Preset contains layer references; use AE host")
+            raise NativePresetUnsupported("Preset contains layer references; use AE host")
         if any(ch._time_base not in (0, layer.containing_comp._cdta.internal_timebase)
                for ch in chunk_leaves(chunk) if ch.chunk_type=="tdb4"):
-            raise ValueError("Preset and target composition timebases differ; use AE host")
+            raise NativePresetUnsupported("Preset and target composition timebases differ; use AE host")
         # Only owner references are rewritten. Key times, values, descriptor
         # bytes, arbitrary plugin data, easing and expressions remain untouched.
         rewrite_owner_tdpi(chunk, layer.id)

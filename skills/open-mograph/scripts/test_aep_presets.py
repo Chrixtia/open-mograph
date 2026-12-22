@@ -143,24 +143,87 @@ class Presets(unittest.TestCase):
         tx.undo(out, tx.native.load(journal), restored, "windows")
         self.assertEqual(restored.read_bytes(), source.read_bytes())
 
+    def prepare(self, **kwargs):
+        return presets.prepare(self.source, self.ffx, self.d/"edited.aep",
+                               self.d/"undo.json", self.d/"apply.jsx", self.cid,
+                               kwargs.pop("lid", self.lid), kwargs.pop("time", 0),
+                               "windows", "desktop-source.aep", "desktop-preset.ffx",
+                               "desktop-edited.aep", **kwargs)
+
+    def test_prepare_native_and_host_time(self):
+        result = self.prepare()
+        self.assertEqual(result["status"], "native-verified")
+        self.assertTrue((self.d/"edited.aep").exists())
+        self.assertTrue((self.d/"undo.json").exists())
+        self.assertFalse((self.d/"apply.jsx").exists())
+        (self.d/"edited.aep").unlink()
+        (self.d/"undo.json").unlink()
+        result = self.prepare(time=1)
+        self.assertEqual(result["status"], "requires-after-effects")
+        self.assertIn("Nonzero", result["reason"])
+        self.assertFalse((self.d/"edited.aep").exists())
+        script = (self.d/"apply.jsx").read_text()
+        self.assertIn(codec.sha(self.source.read_bytes()), script)
+        self.assertIn(codec.sha(self.ffx.read_bytes()), script)
+
+    def test_prepare_legacy_property_only_and_opaque(self):
+        root, tail = codec.read_ffx(self.data)
+        head = next(n for n in root.children if n.tag == b"head")
+        head.body = head.body[:4] + struct.pack(">I",68) + head.body[8:]
+        self.ffx.write_bytes(root.encode()+tail)
+        result = self.prepare()
+        self.assertEqual(result["status"], "requires-after-effects")
+        self.assertEqual(result["fileFormatVersion"],68)
+        (self.d/"apply.jsx").unlink()
+        property_data = chunk(b"RIFX",b"FaFX"+chunk(b"head",struct.pack(">4I",3,93,43,0))+
+                              list_chunk(b"besc",path_chunk("ADBE Transform Group","ADBE Position"),
+                                         path_chunk("ADBE End of path sentinel")))
+        self.ffx.write_bytes(property_data)
+        result = self.prepare()
+        self.assertEqual(result["status"],"requires-after-effects")
+        self.assertEqual(result["requiredDiscoveredEffects"],[])
+        (self.d/"apply.jsx").unlink()
+        self.ffx.write_bytes(b"future opaque Adobe FFX encoding")
+        with self.assertRaises(ValueError):
+            self.prepare()
+        self.assertFalse((self.d/"apply.jsx").exists())
+        result = self.prepare(allow_opaque=True)
+        self.assertEqual(result["inspection"], "opaque")
+        self.assertFalse(result["dependencyDiscoveryComplete"])
+        self.assertFalse(result["aepCreated"])
+        self.assertFalse((self.d/"edited.aep").exists())
+        self.assertFalse((self.d/"undo.json").exists())
+
+    def test_prepare_invalid_target_and_output_refusal(self):
+        with self.assertRaises(ValueError):
+            self.prepare(lid=999999)
+        self.assertFalse((self.d/"apply.jsx").exists())
+        (self.d/"edited.aep").write_bytes(b"untouched")
+        with self.assertRaises(ValueError):
+            self.prepare(host_only=True)
+        self.assertEqual((self.d/"edited.aep").read_bytes(),b"untouched")
+        self.assertFalse((self.d/"apply.jsx").exists())
+
     def test_host_selected_target_and_dependency_refusal(self):
         data = bytes(range(256)) * 257 + b"tail"
-        script=presets.host_script("source.aep","preset.ffx","out.aep",1,2,0,["ADBE Slider Control"],codec.sha(data))
+        script=presets.host_script("source.aep","preset.ffx","out.aep",1,2,0,["ADBE Slider Control"],codec.sha(data),codec.sha(data))
         # Node executes generated ES-compatible code against a tiny test double.
         # This checks selection/dependency behavior, not real After Effects.
         runner=r'''
 const vm=require("vm"),assert=require("assert");
 const src=process.argv[1];
-function run(installed, mismatched, applyFails=false) {
+function run(installed, mismatched, applyFails=false, sourceMismatch=false) {
  let saves=0, calls=0, closed=0;
  let bytes=Buffer.concat([Buffer.from(Array.from({length:256},(_,i)=>i).flatMap(i=>[i])), Buffer.alloc(0)]);
  bytes=Buffer.concat([...Array(257).fill(bytes),Buffer.from("tail")]);
- if(mismatched) bytes[bytes.length-1]^=1;
+
  function File(p) {
-   this.fsName=p;this.exists=p!=="out.aep";this.length=bytes.length;this.pos=0;this.error="";
+   let fileBytes=Buffer.from(bytes);
+   if((p==="preset.ffx" && mismatched) || (p==="source.aep" && sourceMismatch)) fileBytes[fileBytes.length-1]^=1;
+   this.fsName=p;this.exists=p!=="out.aep";this.length=fileBytes.length;this.pos=0;this.error="";
    this.open=()=>{this.pos=0;return true};
    this.seek=(n)=>{this.pos=n;return true};
-   this.read=(n)=>{let data=bytes.subarray(this.pos,this.pos+n);this.pos+=data.length;return data.toString("latin1")};
+   this.read=(n)=>{let data=fileBytes.subarray(this.pos,this.pos+n);this.pos+=data.length;return data.toString("latin1")};
    this.close=()=>{closed++;return true};
    Object.defineProperty(this,"eof",{get:()=>this.pos>=this.length});
  }
@@ -172,12 +235,13 @@ function run(installed, mismatched, applyFails=false) {
  project:{file:{fsName:"source.aep"},dirty:false,numItems:1,item:()=>comp,save:()=>{assert(a.selected&&!b.selected&&comp.time===2);saves++}},beginUndoGroup(){},endUndoGroup(){}};
  let error=null;try{vm.runInNewContext(src,{app,File,CompItem});}catch(e){error=e;}
  assert(a.selected&&!b.selected&&comp.time===2);
- assert.equal(closed,1);return {saves,calls,error:!!error};
+ assert.equal(closed,mismatched?1:2);return {saves,calls,error:!!error};
 }
 assert.deepEqual(run(true),{saves:1,calls:1,error:false});
 assert.deepEqual(run(false),{saves:0,calls:0,error:true});
 assert.deepEqual(run(true,true),{saves:0,calls:0,error:true});
 assert.deepEqual(run(true,false,true),{saves:0,calls:1,error:true});
+assert.deepEqual(run(true,false,false,true),{saves:0,calls:0,error:true});
 '''
         p=subprocess.run(["node","-e",runner,script],capture_output=True,text=True)
         self.assertEqual(p.returncode,0,p.stderr)

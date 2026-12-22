@@ -455,7 +455,7 @@ def operation(app, op, touched, new_ids, effect_states):
             return verify_effect_param
         if kind == "apply-ffx":
             import aep_preset_codec as codec
-            data = Path(string(op["presetPath"])).read_bytes()
+            data = bounded_read(Path(string(op["presetPath"])), codec.MAX_FFX_BYTES)
             if codec.sha(data) != op["presetSha256"]:
                 raise ValueError("FFX checksum mismatch")
             verify, expected, report = codec.apply_native(app, l, data, op.get("allowExternal", False))

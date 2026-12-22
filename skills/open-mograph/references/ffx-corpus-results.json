@@ -22,8 +22,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "607e86752ef03d697a3dbcef5513905bddfbd21f150440a547588927ca1cf69a",
-        "editedSha256": "cadf0c5c6f9de8149152e2f3f0dd2eafe8806007d8b82428b092c3c7f512333e",
+        "sourceSha256": "e9132ba7b31bc17a4df6aacfe627ceb7b590fe2b70b64e695e21685f8026aa42",
+        "editedSha256": "b180e9a7737169019f183edb510a72f1ccb6c555091dcb4ae614117a542b68e0",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 25,
@@ -46,7 +46,10 @@
           "ffxBlockSha256": "055217fa85bdf545dd5dd629acd350ed68c5d7eccc1d80a58b287d052fede9a4",
           "aepBlockSha256": "57939b979d5dc819a026ea40df7dbc06eb290235aed7cb5a94d12736a320eecb"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "nelsondooley--Rainbow_Rumble_1.0.ffx",
@@ -78,8 +81,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "c8eab50b3739870a4bedb71c5e361ed355022d92a940723d11927d30dbae4c12",
-        "editedSha256": "d55369c73afdbedd66f9859c6fcde9a406015980811de44fd70fbf6aedd441cf",
+        "sourceSha256": "81c5eeac9435f13f21be0410376e98ed830afb033061b197a98b53d530f5084c",
+        "editedSha256": "f3217ab07da38672685ac79f5f74dc1109f481bf8886cae61959e7c396228746",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 25,
@@ -142,7 +145,10 @@
           "ffxBlockSha256": "7928c94e37ef860a08fc7ff95ae2d39d03224d6a79086af4791d44104ae2aba5",
           "aepBlockSha256": "fdd2d0eb000a457e89fb6381489ad2dbf029a243d45608b85409af7baf7d175b"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "nelsondooley--boil_lines_1.0.ffx",
@@ -167,8 +173,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "033f7bcaacd1fc0176f370bcb809bf44e0204f10bf5bd07bc930e21465c7be27",
-        "editedSha256": "e57651da8371f18580a5bdf8db84c4946ac54ebe994eca94fc8c236aa6365356",
+        "sourceSha256": "56036608495ae96845fa62b405a7eb31d820ab726656267d70f5e4ba2c6b95d9",
+        "editedSha256": "5ba4f8daf006e415a059f2b2becc3af1f0cb4e41e3ba10ad36b4dd2b54bb9ef7",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 25,
@@ -196,7 +202,10 @@
           "ffxBlockSha256": "e71519a4bf6893a53f07fac00b3cd5f175c0e01a9c73ade0d683c9c4adc09410",
           "aepBlockSha256": "b97cc561fce4c45bea2e4aad0a12a5f5705c8996c8104a8d62b38f62f3cebb3c"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "nelsondooley--shake_1.0.ffx",
@@ -225,8 +234,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "4bf25e6649fa7c901381134f12f72065fdcd057ca5e8441b54386521e383c160",
-        "editedSha256": "7389fc66377853a82aba286db62cf54425b51649f3c879a4bb2a1d74ee7a04d0",
+        "sourceSha256": "c3df54148f1aa2633608be6a426248939e4dd49c55f43269343049f9cf8f000e",
+        "editedSha256": "aeab88abfe45b164f4b5566f4a4b0fa73d2b07fd813bfa88458f70247c266c7c",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 25,
@@ -274,7 +283,10 @@
           "ffxBlockSha256": "0fa849e3af7d4814c767e989e6afbefd00c7dee481b23f7b6267d7806b1ac988",
           "aepBlockSha256": "e5ddc4d030a39348c9f7d0185d18c93c0c439b3d50900a8b4822c4c313ea2b91"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "nelsondooley--slideo_1.0.ffx",
@@ -300,8 +312,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "95bf48196fb3862df42cb2efc0a686f640b05a32aba3eaf6ab1ff5725e9f12b3",
-        "editedSha256": "09e91f13b41d8e4e1b67f8b688330161e79f9fb644562d42bb6ddf591ce6dbcc",
+        "sourceSha256": "65af6bbc590bb3575ccf6ba7aed3260915f7ee21687bc9c14f45eb20edd93b3b",
+        "editedSha256": "62b95052be851c5a2fa5008632e231f7bd8df656d2ee772c68853bfd1bdec769",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 25,
@@ -334,7 +346,10 @@
           "ffxBlockSha256": "4cac83940f92a6380572b05c3b6b087e93529968d8bf77785bfc64a7c6953511",
           "aepBlockSha256": "edfb3111f515615804343db97f92993bfc931a0af86f670b6b8952c81623fab0"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "Matoseb--Extract Offset.ffx",
@@ -347,7 +362,10 @@
       ],
       "keyframeDataChunks": 0,
       "nativeRejected": "Native FFX import requires a complete effect-only preset matching the AEP file format",
-      "noOutputPublished": true
+      "noOutputPublished": true,
+      "prepareRoute": "requires-after-effects",
+      "hostScriptGenerated": true,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "Matoseb--Slider Control [0 1].ffx",
@@ -369,8 +387,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "20ed06d4e87e48565b64c914404b7753295b6abe6e3df4f010316581f18a838b",
-        "editedSha256": "4c979326f2d7f9fb4449e3b22b8819cba915a602fcd6c0adea19c2685071d2cf",
+        "sourceSha256": "4162205112b468e76daf0d9d85d29547fb14fa9bcc912aa5bfb18b782df831e4",
+        "editedSha256": "9e72d983f55910d98deee71e4d1537f168c2a9c640f140c8be8366be9ff1ec71",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 27,
@@ -383,7 +401,10 @@
           "ffxBlockSha256": "215f587a1f6bb9085d7c6d088822600d90eb912f34bcb1fc4135501e746d8fbc",
           "aepBlockSha256": "3d5f41d9be6254d74e738486c45766ffc9d28973a88cd43d631fd9367b1c4056"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     },
     {
       "file": "Matoseb--Lorem Ipsum.ffx",
@@ -405,8 +426,8 @@
           "layer:1:15"
         ],
         "newChunkScopes": [],
-        "sourceSha256": "4e14d60462febd0735c14de25350fb9ec90579e74a171ed6a8cea2e4cd33f120",
-        "editedSha256": "7d40d7f6af97f617d38d55c094038bfe633edc5d84f6d0c1f09701fcc4ce25b4",
+        "sourceSha256": "8c30cc6b0409ca28b58d76527e5623780c16e04922f931eb6c9f02cf94c0a81b",
+        "editedSha256": "59cbe30a5a0ba2d5f1f42ae4bcb2da6e84682e961a30ebcb7902025c43171150",
         "xmpUnchanged": true,
         "exactUndoVerified": true,
         "unchangedRootChunks": 25,
@@ -419,7 +440,10 @@
           "ffxBlockSha256": "5126d2173fee32b0ecc235d2956efb2cd0a41c0ded91f247deeeb43837d66591",
           "aepBlockSha256": "b7ab9a073e38ab797f783cce9e29d63020773387d02acded0e78fd6368da527c"
         }
-      ]
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
     }
   ],
   "realAepIntegration": {
