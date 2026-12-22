@@ -47,7 +47,14 @@ export function secondsToFrames(seconds: number, clock: FrameRate, rounding: Fra
   // Recover exact integer boundaries produced by framesToSeconds despite IEEE rounding.
   // Do not snap distinct authored subframe times merely because they are close.
   const nearest = Math.round(frame);
-  if (seconds === nearest / fps) frame = nearest;
+  const boundary = nearest / fps;
+  if (seconds === boundary) frame = nearest;
+  // Multiplication can also round a distinct subframe to an exact integer.
+  // Compare against its representable boundary before integer quantization.
+  if (Number.isSafeInteger(nearest) && frame === nearest) {
+    if (rounding === 'floor' && seconds < boundary) return nearest - 1;
+    if (rounding === 'ceil' && seconds > boundary) return nearest + 1;
+  }
   if (rounding === 'floor') return finite(Math.floor(frame), 'frame');
   if (rounding === 'ceil') return finite(Math.ceil(frame), 'frame');
   if (rounding === 'nearest') return finite(Math.round(frame), 'frame');
