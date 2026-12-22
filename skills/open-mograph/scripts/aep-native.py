@@ -340,6 +340,22 @@ def equivalent(a, b):
     return a == b
 
 
+def key_metadata(record):
+    """Preserve authored animation metadata, not a linear segment's slope.
+
+    py-aep reports LINEAR temporal speed computed from adjacent values; a
+    legitimate value edit changes that speed without changing interpolation.
+    BEZIER ease (including auto-bezier changes) and spatial tangents remain
+    subject to the same strict read-back checks for every addressing method.
+    """
+    meta = {k: v for k, v in record.items() if k != "value"}
+    for side in ("in", "out"):
+        field = side + "_temporal_ease"
+        if meta.get(side + "Interpolation") == "LINEAR" and field in meta:
+            meta[field] = [{k: v for k, v in ease.items() if k != "speed"} for ease in meta[field]]
+    return meta
+
+
 def edit(source, snapshot, output, platform):
     if (snapshot.get("format") != FORMAT or snapshot.get("sourceSha256") != digest(source)
             or snapshot.get("platform") != platform or not snapshot.get("edits")):
@@ -362,8 +378,8 @@ def edit(source, snapshot, output, platform):
             raise ValueError("Unknown or locked layer")
         prop = resolve(layer, path) if path is not None else (
             None if name == "name" else get_prop(layer, name))
-        current = (read_native(prop) if path is not None else
-                   {"value": layer.name} if name == "name" else read_prop(layer, name))
+        current = ({"value": layer.name} if name == "name" else
+                   read_prop(layer, name) if name == "text" else read_native(prop))
         key = operation.get("keyIndex")
         identity = (cid, lid, id(prop) if prop is not None else "name", key)
         if identity in seen:
@@ -402,15 +418,15 @@ def edit(source, snapshot, output, platform):
             raise ValueError("XMP metadata changed unexpectedly")
         for cid, lid, layer, prop, path, name, key, value, before in tasks:
             after_layer = locate(parsed, cid, lid)
-            after = (read_native(resolve(after_layer, path)) if path is not None else
-                     {"value": after_layer.name} if name == "name" else read_prop(after_layer, name))
+            after = ({"value": after_layer.name} if name == "name" else
+                     read_prop(after_layer, name) if name == "text" else
+                     read_native(resolve(after_layer, path) if path is not None else get_prop(after_layer, name)))
             if key is None:
                 actual = after.get("value")
             else:
                 keys = after.get("keys", [])
                 if len(keys) != len(before["keys"]) or any(
-                        not equivalent({k: v for k, v in x.items() if k != "value"},
-                                       {k: v for k, v in y.items() if k != "value"})
+                        not equivalent(key_metadata(x), key_metadata(y))
                         for x, y in zip(keys, before["keys"])):
                     raise ValueError("Keyframe timing or interpolation changed unexpectedly")
                 actual = keys[key - 1]["value"]

@@ -4,6 +4,8 @@ import tempfile
 from pathlib import Path
 import unittest
 import json
+import os
+import stat
 
 ROOT = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("tx", ROOT / "aep-project.py")
@@ -70,6 +72,18 @@ class ProjectTransactions(unittest.TestCase):
             tx.undo(self.edited, tx.native.load(self.journal), self.source, "windows")
         self.assertFalse((self.d / "no.aep").exists())
         self.assertEqual(self.source.read_bytes(), self.original)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX permission bits")
+    def test_undo_journal_is_private_even_with_permissive_umask(self):
+        previous = os.umask(0)
+        try:
+            self.apply([{"op": "set-comp", "compId": self.c, "field": "comment", "value": "test"}])
+        finally:
+            os.umask(previous)
+        self.assertEqual(stat.S_IMODE(self.journal.stat().st_mode), 0o600)
+        restored = self.d / "restored.aep"
+        tx.undo(self.edited, tx.native.load(self.journal), restored, "windows")
+        self.assertEqual(restored.read_bytes(), self.original)
 
     def test_delta_insertion_deletion_and_noop(self):
         for original, edited in [(b"abc",b"abxc"),(b"abxc",b"abc"),(b"abc",b"abc"),(b"abc",b"xyz")]:

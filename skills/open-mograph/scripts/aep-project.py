@@ -558,7 +558,11 @@ def apply(source, plan, output, undo_file, platform):
         # Stage undo next to its final path, publish both without overwriting.
         with tempfile.TemporaryDirectory(dir=undo_file.parent) as ud:
             journal = Path(ud) / "undo.json"
-            journal.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            # The journal contains original project bytes. Set its mode at
+            # creation, before publishing the hard link (independent of umask).
+            fd = os.open(journal, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(json.dumps(record, indent=2) + "\n")
             os.link(journal, undo_file)
             try:
                 os.link(candidate, output)
