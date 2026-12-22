@@ -196,7 +196,7 @@ def checked_source(app, cid, source_id):
     return item
 
 
-def operation(app, op, touched, new_ids):
+def operation(app, op, touched, new_ids, effect_states):
     """Apply one allowlisted operation, return a read-back verifier."""
     kind = op["op"]
     if kind == "add-comp":
@@ -334,33 +334,46 @@ def operation(app, op, touched, new_ids):
             if p.expression_enabled or p.property_value_type not in native.NUMERIC:
                 raise ValueError("Expected decoded non-expression numeric effect parameter")
             before = native.read_native(p)
-            old_effect_blocks = [(n,codec.sha(codec.serialize_chunk(ch))) for n,ch in codec.effect_pairs(l.effects)]
+            old_effect_blocks = codec.effect_hashes(l.effects)
+            state = effect_states.setdefault((cid, lid), {"blocks": old_effect_blocks, "parameters": {}, "targets": set()})
+            if state["blocks"] != old_effect_blocks:
+                raise ValueError("Effect blocks changed outside verified parameter edits")
             effect_index = path[1]["index"]
             if not 0 <= effect_index < len(old_effect_blocks) or old_effect_blocks[effect_index][0] != path[1]["matchName"]:
                 raise ValueError("Effect instance block/path mismatch")
             if "unsupported" in before:
                 raise ValueError("Unsupported effect parameter")
+            param_id = tuple((segment["index"], segment["matchName"]) for segment in path)
+            if param_id in state["parameters"] and not native.equivalent(before, state["parameters"][param_id]):
+                raise ValueError("Effect parameter metadata changed between edits")
             idx, value = op.get("keyIndex"), op["value"]
+            target = (param_id, idx)
+            if target in state["targets"]:
+                raise ValueError("Duplicate effect parameter edit")
+            state["targets"].add(target)
             if idx is None:
                 if p.keyframes or not native.compatible(before.get("value"),value):
                     raise ValueError("Expected compatible static value")
                 p.value = value
+                before = {"value": value}
             else:
                 keys = before.get("keys",[])
                 if type(idx) is not int or not 1 <= idx <= len(keys) or not native.compatible(keys[idx-1]["value"],value):
                     raise ValueError("Invalid effect key/value")
                 keys[idx-1]["value"] = value
                 p.keyframes[idx-1].value = value
-            expected = [(n,codec.sha(codec.serialize_chunk(ch))) for n,ch in codec.effect_pairs(l.effects)]
+            expected = codec.effect_hashes(l.effects)
             if (len(expected) != len(old_effect_blocks) or
                     any(a != b for i,(a,b) in enumerate(zip(expected,old_effect_blocks)) if i != effect_index)):
                 raise ValueError("Unrelated effect block changed")
+            state["blocks"] = expected
+            state["parameters"][param_id] = before
             def verify_effect_param(a):
                 after_layer = get_layer(a)
-                actual = [(n,codec.sha(codec.serialize_chunk(ch))) for n,ch in codec.effect_pairs(after_layer.effects)]
+                actual = codec.effect_hashes(after_layer.effects)
                 after = native.read_native(native.resolve(after_layer,path))
-                return (actual == expected and
-                        native.equivalent(after, before if idx is not None else {"value":value}))
+                return (actual == state["blocks"] and
+                        native.equivalent(after, state["parameters"][param_id]))
             return verify_effect_param
         if kind == "apply-ffx":
             import aep_preset_codec as codec
@@ -554,7 +567,8 @@ def apply(source, plan, output, undo_file, platform):
     app = py_aep.parse(source, platform=platform)
     before = raw_state(app)
     touched, new_ids = set(), set()
-    checks = [operation(app, op, touched, new_ids) for op in plan["operations"]]
+    effect_states = {}
+    checks = [operation(app, op, touched, new_ids, effect_states) for op in plan["operations"]]
     with tempfile.TemporaryDirectory(dir=output.parent) as d:
         candidate = Path(d) / "edited.aep"
         app.project.save(candidate)
@@ -602,7 +616,11 @@ def apply(source, plan, output, undo_file, platform):
         # Stage undo next to its final path, publish both without overwriting.
         with tempfile.TemporaryDirectory(dir=undo_file.parent) as ud:
             journal = Path(ud) / "undo.json"
-            journal.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            # The journal contains original project bytes. Set its mode at
+            # creation, before publishing the hard link (independent of umask).
+            fd = os.open(journal, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(json.dumps(record, indent=2) + "\n")
             os.link(journal, undo_file)
             try:
                 os.link(candidate, output)

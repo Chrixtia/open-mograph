@@ -66,7 +66,11 @@ run the plug-in. The native method requires:
   matching composition internal timebase on every stamped parameter,
   original effect blocks and a first full parameter descriptor.
 - A known direct Effect Parade path, with one final sentinel, matched
-  effect block count and supported container structure.
+  effect block count and supported container structure. The declared match
+  name must agree with parameter IDs and the ordered descriptor schema;
+  known built-ins must match the pinned backend's clean control types.
+  Repeated instances must match the first descriptor. Mismatches are
+  rejected even with external opt-in.
 - Repeated effects may reuse the first descriptor; multiple conflicting
   descriptors, existing same-match-name definitions in the target project,
   non-owner layer references, property-only presets, legacy formats,
@@ -100,7 +104,9 @@ Inspect with `aep-native.py inspect --deep` to get a full, absolute
 Indices are illustrative; copy exact path from the target. Include a
 1-based `keyIndex` for an existing numeric key. The operation verifies
 all decoded keys and metadata, and all serialized effect blocks against
-the expected post-edit state. Unsupported custom parameter values and
+the expected final transaction state. Independent parameter edits on the same
+layer can be batched; duplicate targets and unplanned effect-block changes
+are rejected. Unsupported custom parameter values and
 expression-driven properties fail closed. Apply and undo using the
 [transaction workflow](aep-transactions.md). Keep journals private;
 they can contain substantial original project bytes.
