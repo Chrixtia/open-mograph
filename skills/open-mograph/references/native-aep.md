@@ -86,6 +86,8 @@ AE renderer and does not convert arbitrary React/Remotion code to native layers.
 
 ## Human-authored and complex projects
 
+For native FFX effect presets and plug-in dependency inspection, importing compatible effect blocks, and editable parameters, see [native presets and plug-ins](aep-presets.md).
+
 For structural editing, expression storage, key insertion/deletion, animated text and gradient edits, and recoverable transactions, use the [advanced AEP transaction guide](aep-transactions.md). The original value-edit workflow below remains available.
 
 Start with a lossless no-op test **before** edits:

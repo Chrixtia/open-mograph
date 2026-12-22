@@ -325,6 +325,50 @@ def operation(app, op, touched, new_ids):
             item = checked_source(app, cid, op["sourceId"])
             l.replace_source(item, fix_expressions=False)
             return lambda a: getattr(get_layer(a).source, "id", None) == item.id
+        if kind == "set-effect-parameter":
+            import aep_preset_codec as codec
+            path = op["propertyPath"]
+            if len(path) < 3 or path[0]["matchName"] != "ADBE Effect Parade":
+                raise ValueError("Expected a nested effect property path")
+            p = native.resolve(l,path)
+            if p.expression_enabled or p.property_value_type not in native.NUMERIC:
+                raise ValueError("Expected decoded non-expression numeric effect parameter")
+            before = native.read_native(p)
+            old_effect_blocks = [(n,codec.sha(codec.serialize_chunk(ch))) for n,ch in codec.effect_pairs(l.effects)]
+            effect_index = path[1]["index"]
+            if not 0 <= effect_index < len(old_effect_blocks) or old_effect_blocks[effect_index][0] != path[1]["matchName"]:
+                raise ValueError("Effect instance block/path mismatch")
+            if "unsupported" in before:
+                raise ValueError("Unsupported effect parameter")
+            idx, value = op.get("keyIndex"), op["value"]
+            if idx is None:
+                if p.keyframes or not native.compatible(before.get("value"),value):
+                    raise ValueError("Expected compatible static value")
+                p.value = value
+            else:
+                keys = before.get("keys",[])
+                if type(idx) is not int or not 1 <= idx <= len(keys) or not native.compatible(keys[idx-1]["value"],value):
+                    raise ValueError("Invalid effect key/value")
+                keys[idx-1]["value"] = value
+                p.keyframes[idx-1].value = value
+            expected = [(n,codec.sha(codec.serialize_chunk(ch))) for n,ch in codec.effect_pairs(l.effects)]
+            if (len(expected) != len(old_effect_blocks) or
+                    any(a != b for i,(a,b) in enumerate(zip(expected,old_effect_blocks)) if i != effect_index)):
+                raise ValueError("Unrelated effect block changed")
+            def verify_effect_param(a):
+                after_layer = get_layer(a)
+                actual = [(n,codec.sha(codec.serialize_chunk(ch))) for n,ch in codec.effect_pairs(after_layer.effects)]
+                after = native.read_native(native.resolve(after_layer,path))
+                return (actual == expected and
+                        native.equivalent(after, before if idx is not None else {"value":value}))
+            return verify_effect_param
+        if kind == "apply-ffx":
+            import aep_preset_codec as codec
+            data = Path(string(op["presetPath"])).read_bytes()
+            if codec.sha(data) != op["presetSha256"]:
+                raise ValueError("FFX checksum mismatch")
+            verify, expected, report = codec.apply_native(app, l, data, op.get("allowExternal", False))
+            return verify
         if kind == "add-effect":
             match = string(op["matchName"])
             before = len(l.effects.properties)

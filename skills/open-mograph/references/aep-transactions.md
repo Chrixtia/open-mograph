@@ -66,6 +66,8 @@ Operations are allowlisted, not arbitrary Python or JSX execution.
 
 | Operation | Additional fields and scope |
 | --- | --- |
+| apply-ffx | presetPath, presetSha256, allowExternal (optional boolean); see [presets guide](aep-presets.md) for strict compatibility gates |
+| set-effect-parameter | absolute effect propertyPath, value, optional keyIndex; verified numeric parameter editing |
 | set-expression | expression string, enabled boolean; stores expression, never evaluates it |
 | insert-key | frame, numeric scalar/vector value; existing key metadata must survive |
 | remove-key | keyIndex; existing keys must survive, last key becomes static |
