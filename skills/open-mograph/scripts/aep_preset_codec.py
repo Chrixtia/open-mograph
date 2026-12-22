@@ -5,6 +5,8 @@ import hashlib
 import json
 import struct
 
+import py_aep
+
 from py_aep.binary.chunk import read_chunks, write_chunk
 from py_aep.binary.mutations import rewrite_owner_tdpi, collect_layer_ref_tdpi_ids
 from py_aep.binary.property_chunks import TdmnChunk
@@ -100,6 +102,77 @@ def read_ffx(data):
     return root, tail
 
 
+def descriptor_signature(part):
+    """Ordered parameter IDs and control types, excluding mutable defaults."""
+    result = []
+    pending = None
+    for node in part.children:
+        if node.tag == b"tdmn":
+            if pending is not None:
+                raise ValueError("Missing effect parameter descriptor")
+            pending = text_field(node.body)
+        elif node.tag == b"pard":
+            if pending is None:
+                raise ValueError("Unpaired effect parameter descriptor")
+            # The pinned typed parser supplies the control type. Decode just
+            # this leaf rather than interpreting arbitrary plug-in payloads.
+            typed, = read_chunks(BytesIO(node.encode()), len(node.encode()))
+            result.append((pending, type(typed).__name__, getattr(typed, "property_control_type", None)))
+            pending = None
+    if pending is not None:
+        raise ValueError("Missing effect parameter descriptor")
+    return result
+
+
+def validate_effect_schema(name, block, schemas, builtin_layer):
+    """Bind the path to the descriptor and stored parameter stream.
+
+    Only the supported complete profile is accepted. Parameter match names
+    identify the effect independently of the localized/display name. Repeated
+    instances must use the exact ordered schema from the first descriptor.
+    """
+    parts = [n for n in block.children if n.form == b"parT"]
+    groups = [n for n in block.children if n.form == b"tdgp"]
+    if len(parts) != 1 or len(groups) != 1:
+        raise ValueError("Effect block must contain one descriptor and parameter group")
+    part, group = parts[0], groups[0]
+    descriptor = [text_field(n.body) for n in part.children if n.tag == b"tdmn"]
+    values = [text_field(n.body) for n in group.children if n.tag == b"tdmn"]
+    if not values or values[-1] != "ADBE Group End":
+        raise ValueError("Effect parameter group has no end marker")
+    values = values[:-1]
+    if (not values or values[0] != name + "-0000" or
+            any(n != "ADBE Effect Built In Params" and
+                not (n.startswith(name + "-") and n[len(name)+1:].isascii()
+                     and n[len(name)+1:].isdigit()) for n in values)):
+        raise ValueError("Effect identity does not match parameter match names")
+    nested = {text_field(n.body) for n in descendants(group) if n.tag == b"tdmn"} - set(values)
+    if not nested <= {"ADBE Group End", "ADBE Effect Mask Parade", "ADBE Effect Mask Opacity", "ADBE Force CPU GPU"}:
+        raise ValueError("Unknown nested effect parameter schema")
+    if part.children:
+        counts = [n for n in part.children if n.tag == b"parn"]
+        if (not descriptor or descriptor != values or len(counts) != 1 or
+                len(counts[0].body) != 4 or
+                struct.unpack(">I", counts[0].body)[0] != len(descriptor) or
+                sum(n.tag == b"pard" for n in part.children) != len(descriptor) or
+                name in schemas):
+            raise ValueError("Effect descriptor does not match parameter schema")
+        signature = descriptor_signature(part)
+        if type_of(name) == "backend-built-in":
+            # Never use the untrusted target project as the reference for a
+            # built-in. Compare with the pinned backend's clean definition.
+            builtin_layer.effects.add_property(name)
+            _, reference = effect_pairs(builtin_layer.effects)[-1]
+            raw = serialize_chunk(reference)
+            nodes = parse_nodes(raw, 0, len(raw))
+            reference_part = next(n for n in nodes[0].children if n.form == b"parT")
+            if signature != descriptor_signature(reference_part):
+                raise ValueError("Effect descriptor differs from known built-in schema")
+        schemas[name] = descriptor
+    elif schemas.get(name) != values:
+        raise ValueError("Repeated effect does not match first descriptor")
+
+
 def inspect(data):
     root, tail = read_ffx(data)
     heads = [x for x in root.children if x.tag == b"head"]
@@ -121,6 +194,17 @@ def inspect(data):
                    and all(len(p)==2 and p[0]=="ADBE Effect Parade" and p[1] for p in real)
                    and paths[-1:] == [["ADBE End of path sentinel"]] and not unknown
                    )
+    if effect_only and version is not None and version >= 92:
+        schemas = {}
+        try:
+            clean = py_aep.new(platform="windows")
+            comp = clean.project.root_folder.add_comp("Schema", 16, 16, 1, 1, 30)
+            builtin_layer = comp.add_solid([0, 0, 0], "Schema", 16, 16)
+            for p, b in zip(real, blocks):
+                validate_effect_schema(p[1], b, schemas, builtin_layer)
+        except (ValueError, AttributeError, KeyError, IndexError, TypeError, NotImplementedError, struct.error) as exc:
+            effect_only = False
+            unknown.append(str(exc))
     if effect_only:
         for p, b in zip(real, blocks):
             effects.append({"matchName": p[1], "dependencyKind": type_of(p[1]),
@@ -152,6 +236,10 @@ def effect_pairs(group):
             result.append((name,ch))
             name = None
     return result
+
+
+def effect_hashes(group):
+    return [(name, sha(serialize_chunk(chunk))) for name, chunk in effect_pairs(group)]
 
 
 def chunk_leaves(chunk):

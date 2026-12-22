@@ -124,7 +124,10 @@ Supported deep edits include finite numeric scalars/vectors/colors and mask or
 vector path geometry (`vertices`, `inTangents`, `outTangents`, `closed` from the
 snapshot; same point count, no feather points). Source text still uses the
 legacy static-text shorthand. This basic editor does not provide custom values, key insertion/deletion, expression modification, relinking, parenting changes, or effect creation. For supported structural changes, use the advanced transaction guide above. The editor rejects changes that fail read-back or
-alter decoded key timing/interpolation/easing on the targeted property. A
+alter decoded key timing/interpolation/easing on the targeted property, for
+both shorthand and deep paths. Linear speed calculated from adjacent values
+may change with a requested value edit; Bézier ease and spatial tangents
+must survive read-back. A
 no-op is lossless for validated files; deliberate edits may materialize default
 chunks or change encoding, so editing a value back is not guaranteed to restore
 the original bytes. Retain the original.
@@ -154,7 +157,7 @@ The test records unchanged binary roundtrip, targeted edit, read-back, edit
 reversal, original-file integrity, and full decoded composition/property
 comparison after reversal. It also records blocked edit attempts and whether
 reversing the edit recovers the exact bytes; the latter is informative, not a
-pass condition. Review the [checked-in compatibility report](aep-corpus-results.json). In the Linux cloud (py-aep 0.21.0), all 18 third-party projects passed unchanged byte identity and one targeted edit/reversal with decoded composition/property identity. Three returned to the same bytes after reversal; 15 did not. Eleven candidate edits were rejected because keyframe metadata changed, then alternate targets passed. The corpus spans AE 14.0–26.5. Adobe itself is
+pass condition. Review the [checked-in compatibility report](aep-corpus-results.json). In the Linux cloud (py-aep 0.21.0), all 18 third-party projects passed unchanged byte identity and one targeted edit/reversal with decoded composition/property identity. Five returned to the same bytes after reversal; 13 did not. The earlier run rejected eleven candidates; the refreshed run distinguishes computed linear speed from authored easing and accepted all preferred candidates. The corpus spans AE 14.0–26.5. Adobe itself is
 not installed, so there is no actual AE opening, rendering or visual-identity
 claim. Unknown features can survive an unchanged binary roundtrip without
 being editable or usable in another AE version.

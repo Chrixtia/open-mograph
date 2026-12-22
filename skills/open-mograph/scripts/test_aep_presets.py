@@ -74,6 +74,75 @@ class Presets(unittest.TestCase):
         self.assertFalse((self.d/"bad.aep").exists())
         self.assertFalse((self.d/"bad.json").exists())
 
+    def test_refuse_mislabeled_effect_descriptor(self):
+        # Keep the payload intact; change only the outer effect identity.
+        root, tail = codec.read_ffx(self.data)
+        path = next(n for n in codec.descendants(root) if n.form == b"tdsp")
+        label = next(n for n in codec.descendants(path) if n.tag == b"tdmn"
+                     and n.body.startswith(b"ADBE Slider Control"))
+        label.body = b"ADBE Angle Control\0".ljust(len(label.body), b"\0")
+        malformed = root.encode() + tail
+        report, _ = codec.inspect(malformed)
+        self.assertFalse(report["effectOnlyCandidate"])
+        self.ffx.write_bytes(malformed)
+        for allow in (False, True):
+            with self.assertRaises(ValueError):
+                presets.apply(self.source, self.ffx, self.cid, self.lid,
+                              self.d / "bad.aep", self.d / "bad.json", "windows", allow)
+        self.assertFalse((self.d / "bad.aep").exists())
+        self.assertFalse((self.d / "bad.json").exists())
+
+    def test_refuse_renamed_parameter_schema(self):
+        # Even rewriting all parameter match names cannot turn an Angle
+        # Control descriptor into a Slider Control's trusted control type.
+        a = tx.py_aep.parse(self.source, platform="windows")
+        l = tx.native.locate(a, self.cid, self.lid)
+        l.effects.add_property("ADBE Angle Control")
+        block = codec.serialize_chunk(codec.effect_pairs(l.effects)[0][1])
+        root, = codec.parse_nodes(block, 0, len(block))
+        for n in codec.descendants(root):
+            if n.tag == b"tdmn" and n.body.startswith(b"ADBE Angle Control-"):
+                name = codec.text_field(n.body).replace("ADBE Angle Control-", "ADBE Slider Control-")
+                n.body = name.encode().ljust(len(n.body), b"\0")
+        r, tail = codec.read_ffx(self.data)
+        besc = next(n for n in r.children if n.form == b"besc")
+        besc.children = [root if n.form == b"sspc" else n for n in besc.children]
+        malformed = r.encode() + tail
+        self.assertFalse(codec.inspect(malformed)[0]["effectOnlyCandidate"])
+        self.ffx.write_bytes(malformed)
+        with self.assertRaises(ValueError):
+            presets.apply(self.source, self.ffx, self.cid, self.lid,
+                          self.d / "bad.aep", self.d / "bad.json", "windows")
+        self.assertFalse((self.d / "bad.aep").exists())
+        self.assertFalse((self.d / "bad.json").exists())
+
+    def test_batch_independent_effect_edits_and_preserve_untouched_block(self):
+        a = tx.py_aep.parse(self.source, platform="windows")
+        l = tx.native.locate(a, self.cid, self.lid)
+        for match in ("ADBE Slider Control", "ADBE Angle Control", "ADBE Checkbox Control"):
+            l.effects.add_property(match).properties[0].value = 1
+        source = self.d / "three.aep"
+        a.project.save(source)
+        a = tx.py_aep.parse(source, platform="windows")
+        l = tx.native.locate(a, self.cid, self.lid)
+        before = codec.effect_hashes(l.effects)
+        paths = [(path, p) for path, p in tx.walk(l.properties)
+                 if p.match_name in {"ADBE Slider Control-0001", "ADBE Angle Control-0001"}]
+        plan = {"format": tx.FORMAT, "platform": "windows", "sourceSha256": tx.native.digest(source),
+                "operations": [{"op": "set-effect-parameter", "compId": self.cid, "layerId": self.lid,
+                                "propertyPath": path, "value": value}
+                               for (path, _), value in zip(paths, [20, 45])]}
+        out, journal = self.d / "batch.aep", self.d / "batch.json"
+        result = tx.apply(source, plan, out, journal, "windows")
+        self.assertEqual(result["operationsVerified"], 2)
+        a = tx.py_aep.parse(out, platform="windows")
+        l = tx.native.locate(a, self.cid, self.lid)
+        self.assertEqual([e.properties[0].value for e in l.effects.properties], [20, 45, 1])
+        self.assertEqual(codec.effect_hashes(l.effects)[2], before[2])
+        restored = self.d / "restored.aep"
+        tx.undo(out, tx.native.load(journal), restored, "windows")
+        self.assertEqual(restored.read_bytes(), source.read_bytes())
+
     def test_host_selected_target_and_dependency_refusal(self):
         script=presets.host_script("source.aep","preset.ffx","out.aep",1,2,0,["ADBE Slider Control"])
         # Node executes generated ES-compatible code against a tiny test double.

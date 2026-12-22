@@ -46,6 +46,8 @@ cmp Client.aep Client-Restored.aep
 
 Use a new filename for each output. Keep the undo journal private: it contains
 compressed original file bytes, potentially substantial portions of the project.
+On POSIX the journal is created with owner-only permissions (0600 or stricter).
+On other platforms use a private directory with appropriate access controls.
 This is a reversible byte splice with SHA-256 binding to the edited file,
 **not** a claim that manually reversing arbitrary semantic changes yields the
 same binary encoding. The original source is not overwritten. Each transaction
