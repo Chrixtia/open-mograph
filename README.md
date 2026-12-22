@@ -133,7 +133,7 @@ A compatible agent uses Open Mograph's guidance and tools to turn a brief into a
 
 ![AI workflow: interpret the brief, resolve blockers, research and storyboard, review stills, author motion, review the draft, then render and deliver. Failed reviews return to the relevant work.](./assets/ai-workflow.webp)
 
-Start with the [designer workflow](./skills/open-mograph/references/designer-workflow.md) and [capability matrix](./skills/open-mograph/references/capability-matrix.md). Existing-file inspection and targeted edits are separate from new creative work. The [unified composition schema](./skills/open-mograph/references/composition-schema.md) is a versioned, validated project-data contract (not a renderer). Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
+Start with the [designer workflow](./skills/open-mograph/references/designer-workflow.md) and [capability matrix](./skills/open-mograph/references/capability-matrix.md). Existing-file inspection and targeted edits are separate from new creative work. The [unified composition schema](./skills/open-mograph/references/composition-schema.md) is a versioned, validated project-data contract (not a renderer); the [time and coordinate contract](./skills/open-mograph/references/time-coordinate-contract.md) defines clocks, units and color. Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
 
 ## After Effects
 
