@@ -130,7 +130,7 @@ The [research index](./research/README.md) links each question to its method, so
 
 A compatible agent uses Open Mograph's guidance and tools to turn a brief into an editable motion project.
 
-![AI workflow: interpret the brief, resolve blockers, research and storyboard, review stills, author motion, review the draft, then render and deliver. Failed reviews return to the relevant work.](./assets/ai-workflow.svg)
+![AI workflow: interpret the brief, resolve blockers, research and storyboard, review stills, author motion, review the draft, then render and deliver. Failed reviews return to the relevant work.](./assets/ai-workflow.webp)
 
 Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
 
