@@ -54,32 +54,6 @@ Read [how the brief is interpreted](./skills/open-mograph/references/intent.md) 
 
 </details>
 
-## How the AI workflow works
-
-Open Mograph gives a compatible AI agent a production playbook and tools. The agent directs the work; the brief helper, CLI and MCP tools assist with specific steps. Review gates depend on approval and inspection, not automated scores alone.
-
-```mermaid
-flowchart TD
-  A["User supplies a brief and constraints"] --> B["Agent interprets brief, locks specs and proposes creative direction"]
-  B --> C{"Blocking information missing?"}
-  C -- Yes --> D["Ask user and resolve blockers"]
-  D --> B
-  C -- No --> E["Research references and choose a style blueprint"]
-  E --> F["Build and validate storyboard"]
-  F --> G["Render key stills and contact sheet"]
-  G --> H{"Gate 1: stills approved?"}
-  H -- No --> F
-  H -- Yes --> I["Author motion and, if requested, sound"]
-  I --> J["Render half-scale, full-fps draft"]
-  J --> K{"Gate 2: full draft approved?"}
-  K -- Revise --> I
-  K -- Yes --> L["Render final once"]
-  L --> M["Run QA and watch the final"]
-  M --> N["Deliver final and requested editable source"]
-```
-
-The draft review allows up to three rounds; if it still fails, the workflow stops instead of rendering a final. The [core skill](./skills/open-mograph/SKILL.md) describes each phase, while the [brief guide](./skills/open-mograph/references/intent.md) explains how explicit requirements, assumptions and defaults are handled.
-
 ## Showcase
 
 ### VFX and CGI
@@ -151,6 +125,23 @@ The [research index](./research/README.md) links each question to its method, so
 | [VFX and CGI](./research/vfx-cgi.md) | The [three shots](#vfx-and-cgi) test a clean plate, light size and a moving matte. A [photographed subject](./research/vfx-cgi.md#external-check-on-a-photographed-subject) tests the key against a published matte. |
 
 [Search the motion library](./skills/open-mograph/references/second-brain/README.md) · [Read the motion guide](./skills/open-mograph/references/motion-direction.md) · [Reproduce the checks](./research/README.md#run-the-checks)
+
+## How the AI workflow works
+
+A compatible agent uses Open Mograph's guidance and tools to turn a brief into an editable motion project.
+
+```mermaid
+flowchart LR
+  A["Brief and creative direction"] --> B["References and storyboard"]
+  B --> C["Review key stills"]
+  C --> D["Author motion and sound"]
+  D --> E["Review full draft"]
+  E --> F["Final render and QA"]
+  C -- Revise --> B
+  E -- Revise --> D
+```
+
+Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
 
 ## After Effects
 
