@@ -25,7 +25,7 @@ Native AEP/FFX verification is structural, not a guarantee of visual parity or u
 
 Dependencies: none. Establish a common vocabulary and avoid duplicate work.
 
-- [ ] **FND-01 Capability audit:** inventory APIs, skill guides, templates, tests and adapters; classify targets as implemented, partial, host-only, planned or unsupported. Publish an evidence-linked compatibility matrix by renderer.
+- [x] **FND-01 Capability audit:** [capability matrix](skills/open-mograph/references/capability-matrix.md), [designer workflow](skills/open-mograph/references/designer-workflow.md), [contribution workflow](CONTRIBUTING.md). Baseline scope and evidence recorded; keep the matrix current as capabilities land.
 - [ ] **FND-02 Unified composition schema:** versioned representation of compositions, precomps, assets, layers, transforms, properties, keyframes, masks, mattes, effects, expressions, controllers, cameras, lights and audio. Reuse the existing storyboard schema where possible.
 - [ ] **FND-03 Time and coordinate contract:** frame rate, timebase, seconds/frames, duration, pixel aspect, normalized coordinates, anchor points, 2D/3D spaces, color and alpha conventions.
 - [ ] **FND-04 Renderer contract:** AE/AEP, Remotion, Three.js and Canvas adapters declare capabilities, map supported properties and report unsupported features.
@@ -170,6 +170,6 @@ Exit gate: a designer can use natural language and controls to make, revise and 
 
 ## Recommended first update
 
-Start with **FND-01: capability audit and compatibility matrix**, a useful small PR on its own. Then implement FND-02/FND-03 incrementally, followed by ANIM-01. An initial vertical slice can be an original logo/title composition with editable curves, a parented vector shape, Trim Paths and text animation, tested in the supported renderers.
+FND-01 baseline audit is complete. Next implement **FND-02: unified composition schema** and FND-03 incrementally, followed by FND-04 and ANIM-01. An initial vertical slice can be an original logo/title composition with editable curves, a parented vector shape, Trim Paths and text animation, tested in the supported renderers.
 
 This roadmap is deliberately not tied to dates or release numbers. Complete the next small item whenever development time is available.
