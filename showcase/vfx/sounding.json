@@ -1,0 +1,68 @@
+{
+  "title": "Sounding",
+  "width": 1080,
+  "height": 1080,
+  "fps": 60,
+  "durationInFrames": 240,
+  "styleId": "hybrid",
+  "brief": {
+    "canvas": "1080x1080",
+    "fps": 60,
+    "durationSec": 4,
+    "motionBudget": "continuous",
+    "sfx": "off"
+  },
+  "palette": {
+    "core": [
+      "#071A34",
+      "#175579",
+      "#91D5C9",
+      "#FFF1C6"
+    ],
+    "accent": "#FFE295"
+  },
+  "references": [
+    {
+      "id": "breach",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "woodcut",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "matte",
+      "path": "references/SOURCES.md"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sounding",
+      "startFrame": 0,
+      "durationInFrames": 240,
+      "heroSurface": "whale and wave crest",
+      "interactionMechanic": "A breach through the traveling waterline",
+      "camera": {
+        "subject": "whale and wave crest",
+        "moveType": "pan"
+      },
+      "stagingMode": "fullBleed",
+      "fx": [
+        "inverted alpha track matte",
+        "separate spray planes",
+        "relief print texture"
+      ],
+      "refs": [
+        "breach",
+        "woodcut",
+        "matte"
+      ]
+    }
+  ],
+  "direction": {
+    "prompt": "Show a whale rising past a full moon and diving behind the crest of a wave.",
+    "visual": "Use dark blue relief lines, pale ink and stationary paper grain. Separate the near spray from the far spray and let the moving wave hide the whale once.",
+    "typography": null,
+    "sound": "Silent. Water contact and spray carry the rhythm of the breach."
+  }
+}

@@ -1,5 +1,7 @@
 # Motion samples
 
+[Project overview](../README.md) · [VFX and CGI](./vfx/README.md) · [Motion and sound](./src/studies/README.md) · [Research index](../research/README.md)
+
 Install dependencies with `npm ci` from the repository root. The root lockfile covers the showcase workspace.
 
 ## Showcase

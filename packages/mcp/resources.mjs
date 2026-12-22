@@ -1,0 +1,26 @@
+// npm ships dist/ only. Preserve the relative paths used by the skill and the server.
+import {chmodSync, cpSync, readdirSync} from 'node:fs';
+
+chmodSync('dist/server.js', 0o755);
+// Include only the guides served by the MCP resources. Private reference
+// downloads and other files from the author's workspace stay out of npm.
+const guides = 'skills/open-mograph/references';
+for (const item of [
+  'skills/open-mograph/SKILL.md',
+  'skills/open-mograph-production-team/SKILL.md',
+  'skills/open-mograph/assets/vfx-studies.jpg',
+  ...['intent', 'creative-direction', 'vfx-cgi', 'threejs-3d-pipeline'].map(name => `${guides}/${name}.md`),
+  ...readdirSync('../../' + guides + '/styles')
+    .filter(name => /^\d\d-[a-z0-9-]+\.md$/.test(name))
+    .map(name => `${guides}/styles/${name}`),
+  'skills/open-mograph/scripts/screen-key.html',
+  'skills/open-mograph/scripts/inspect-shot.jsx',
+  'skills/open-mograph/scripts/light-map.mjs',
+  'skills/open-mograph/scripts/studio-lights.json',
+  'skills/open-mograph/scripts/kit/vfx.ts',
+  'skills/open-mograph/scripts/kit/three/ThreeStage.tsx',
+  'skills/open-mograph-web-canvas/SKILL.md',
+  'packages/engine/src/storyboard.schema.json',
+]) {
+  cpSync('../../' + item, 'dist/resources/' + item);
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Lift",
+  "width": 1080,
+  "height": 1080,
+  "fps": 60,
+  "durationInFrames": 240,
+  "styleId": "hybrid",
+  "brief": {
+    "canvas": "1080x1080",
+    "fps": 60,
+    "durationSec": 4,
+    "motionBudget": "continuous",
+    "sfx": "off"
+  },
+  "palette": {
+    "core": [
+      "#738FA8",
+      "#FFD8AC",
+      "#27364B"
+    ],
+    "accent": "#B11E12"
+  },
+  "references": [
+    {
+      "id": "envelope",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "screen",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "air",
+      "path": "references/SOURCES.md"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "lift",
+      "startFrame": 0,
+      "durationInFrames": 240,
+      "heroSurface": "basket and silhouette",
+      "interactionMechanic": "Heat and ascent above layered ridges",
+      "camera": {
+        "subject": "basket and silhouette",
+        "moveType": "follow"
+      },
+      "stagingMode": "fullBleed",
+      "fx": [
+        "opaque green plate",
+        "color difference key",
+        "distance fog",
+        "linear over"
+      ],
+      "refs": [
+        "envelope",
+        "screen",
+        "air"
+      ]
+    }
+  ],
+  "direction": {
+    "prompt": "Follow a balloon rising through a misty valley. Keep the suspension wires visible against both the pale sky and dark ridges.",
+    "visual": "Composite a warm striped envelope from an uneven green screen. Let a brief burner glow reveal the fabric while the hills separate in depth.",
+    "typography": null,
+    "sound": "Silent. Compare the key at the wires and the burner without an audio cue."
+  }
+}
