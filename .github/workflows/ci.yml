@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   verify:
@@ -79,3 +78,21 @@ jobs:
 
       - name: Compile-check Python fallback CLI
         run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py
+
+  native-aep-platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
+      - run: python -m unittest discover -s skills/open-mograph/scripts -p "test_aep*.py" -v

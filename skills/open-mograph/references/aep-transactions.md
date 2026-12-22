@@ -56,6 +56,9 @@ explicit structural read-back predicates, rejects unexpected changes to
 untouched serialized item/layer scopes and global root chunks, preserves XMP,
 and verifies exact recovery before publishing. Undo can recover the original
 without access to the original source file. The journal is not encryption.
+Transactions limit original and edited projects to 256 MiB; undo also bounds
+encoded and compressed payloads, journal reads and decompression, rejecting
+malformed or oversized records before publishing output.
 
 ## Operation reference
 
@@ -74,8 +77,8 @@ Operations are allowlisted, not arbitrary Python or JSX execution.
 | insert-key | frame, numeric scalar/vector value; existing key metadata must survive |
 | remove-key | keyIndex; existing keys must survive, last key becomes static |
 | set-key-interpolation | keyIndex, inInterpolation/outInterpolation (LINEAR, BEZIER, HOLD as supported by property) |
-| set-text | value string, keyIndex for animated source text; preserves existing TextDocument object, mixed styling not visually verified |
-| set-gradient-stop | keyIndex if animated, stopIndex, color [r,g,b] in 0..1; same topology |
+| set-text | value string, keyIndex for animated source text; verifies authored text and style runs of all keys; refuses mixed-style target documents |
+| set-gradient-stop | keyIndex if animated, stopIndex, color [r,g,b] in 0..1; verifies all key values, alpha stops, topology and key metadata |
 | marker | frame, comment; optional layerId, otherwise composition marker; rejects existing marker |
 | set-layer | field (name, comment, enabled, shy, motion_blur, guide_layer), value |
 | set-comp | field (name, comment, motion_blur, hide_shy_layers), value |
