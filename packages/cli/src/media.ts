@@ -740,6 +740,7 @@ export const scaffoldProject = (
       qa: 'open-mograph qa out/final.mp4 --storyboard storyboard.json --strict',
     },
     dependencies: {
+      ajv: '^8.20.0',
       '@fontsource-variable/inter': '^5.3.2',
       '@fontsource-variable/jetbrains-mono': '^5.3.1',
       '@fontsource-variable/roboto-flex': '^5.3.2',

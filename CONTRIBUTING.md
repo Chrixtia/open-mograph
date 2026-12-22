@@ -7,7 +7,7 @@
 3. Make the smallest coherent change. Prefer typed, versioned contracts and explicit operations; preserve existing projects. Keep licensed inputs, private project files and undo journals out of git.
 4. Add regression tests for success and rejection plus visual evidence for appearance changes. Record the level tested (unit, structural file reopen/undo, mocked host, actual Adobe preview/render).
 5. Update the matrix, skill/reference guide and examples in the same PR. Change generated adapters through their source in packages/cli/src/adapters.ts and skills/open-mograph; regenerate rather than hand editing them.
-6. Mark only verified roadmap tasks complete; link evidence and PR. Run the relevant suite plus full CI. Merge only approved scope. Leave deferred work in ROADMAP.md rather than inflating a PR.
+6. **Mandatory completion gate: update ROADMAP.md in the same change before finishing every development task.** Mark only verified roadmap tasks complete; link evidence and PR. Run the relevant suite plus full CI. Merge only approved scope. Leave deferred work in ROADMAP.md rather than inflating a PR.
 
 ## Local verification
 

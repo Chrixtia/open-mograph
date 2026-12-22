@@ -1,0 +1,56 @@
+{
+  "format": "open-mograph-composition",
+  "version": 1,
+  "title": "Orbit — composition data example",
+  "rootCompositionId": "main",
+  "assets": [
+    {"id": "sound", "kind": "audio", "uri": "assets/example-tone.wav"},
+    {"id": "image", "kind": "image", "uri": "assets/example-art.png"},
+    {"id": "font", "kind": "font", "uri": "assets/example-font.woff2"}
+  ],
+  "compositions": [
+    {
+      "id": "main", "name": "Main", "width": 1080, "height": 1080, "fps": 30, "durationInFrames": 90,
+      "layers": [
+        {
+          "id": "title", "name": "Title", "kind": "text", "inFrame": 0, "outFrame": 90,
+          "parentId": "controls",
+          "transform": {
+            "position": {"id": "position", "valueType": "vector2", "value": [540, 180]},
+            "opacity": {"id": "opacity", "valueType": "number", "value": 0, "keyframes": [
+              {"frame": 0, "value": 0, "interpolation": "linear"},
+              {"frame": 15, "value": 100, "interpolation": "bezier"}
+            ]}
+          },
+          "properties": [{"id": "text", "valueType": "text", "value": "Orbit"}],
+          "effects": [{"id": "effect1", "matchName": "example.glow", "enabled": false, "parameters": [
+            {"id": "strength", "valueType": "number", "value": 0.5,
+             "expression": {"language": "open-mograph", "source": "strength", "enabled": false,
+               "bindings": [{"name": "strength", "layerId": "controls", "propertyId": "amount"}]}}
+          ]}]
+        },
+        {"id": "controls", "name": "Controls", "kind": "null", "inFrame": 0, "outFrame": 90, "properties": [],
+          "controllers": [{"id": "amount", "valueType": "number", "value": 0.5}]},
+        {"id": "badge", "name": "Badge", "kind": "precomp", "inFrame": 0, "outFrame": 90,
+          "source": {"kind": "composition", "id": "badgeComp"}, "properties": [],
+          "matte": {"layerId": "matte", "mode": "alpha"}},
+        {"id": "matte", "name": "Matte", "kind": "shape", "inFrame": 0, "outFrame": 90, "properties": [],
+          "masks": [{"id": "mask1", "mode": "add", "path": {"id": "path1", "valueType": "path", "value": {
+            "closed": true, "vertices": [[0,0],[100,0],[100,100],[0,100]],
+            "inTangents": [[0,0],[0,0],[0,0],[0,0]], "outTangents": [[0,0],[0,0],[0,0],[0,0]]
+          }}}]},
+        {"id": "camera", "name": "Camera", "kind": "camera", "inFrame": 0, "outFrame": 90,
+          "properties": [{"id": "zoom", "valueType": "number", "value": 1000}]},
+        {"id": "light", "name": "Light", "kind": "light", "inFrame": 0, "outFrame": 90,
+          "properties": [{"id": "color", "valueType": "color", "value": [1,1,1,1]}]},
+        {"id": "audio", "name": "Audio", "kind": "audio", "inFrame": 0, "outFrame": 90,
+          "source": {"kind": "asset", "id": "sound"}, "properties": [{"id": "gain", "valueType": "number", "value": -12}]}
+      ]
+    },
+    {
+      "id": "badgeComp", "name": "Badge", "width": 360, "height": 360, "fps": 30, "durationInFrames": 90,
+      "layers": [{"id": "picture", "name": "Picture", "kind": "image", "inFrame": 0, "outFrame": 90,
+        "source": {"kind": "asset", "id": "image"}, "properties": []}]
+    }
+  ]
+}
