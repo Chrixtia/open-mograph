@@ -18,11 +18,11 @@ After uses the same prompt with `parseBrief`. The hand-written `expected` fields
 
 | Shared field on 37 clear briefs | Original starter matches | Parsed matches |
 | --- | ---: | ---: |
-| All requested canvases, exact pixels | 22 | 37 |
+| All requested canvases, exact pixels | 8 | 37 |
 | Master fps | 16 | 37 |
 | Seconds before frame rounding | 8 | 37 |
 | Primary blueprint | 17 | 37 |
-| **Field matches** | **63 / 148** | **148 / 148** |
+| **Field matches** | **49 / 148** | **148 / 148** |
 
 The baseline runtime is the starter's frame count divided by its fps. Comparing seconds separately prevents a frame-rate difference from counting twice. A multi-cut brief earns its canvas point only when every requested size is present. The 27 clarification cases are excluded from **both** columns. Their decisions are assessed below.
 

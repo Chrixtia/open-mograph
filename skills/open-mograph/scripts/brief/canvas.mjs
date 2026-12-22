@@ -68,12 +68,11 @@ export function parseCanvas(text, {ask, sources, notices}) {
       explicit.map(c => c.value.ratio).join(' and ') + '?');
   }
   if (!explicit.length) {
-    const wide = widePlatform || ((launch || scale === 2160) && !verticalPlatform);
     if (!launch && scale === 2160 && !widePlatform && !verticalPlatform) {
       notices.push('Assuming 16:9 UHD for 4K without another aspect or platform.');
     }
     sources.canvas = verticalPlatform || widePlatform ? 'platform' : launch ? 'template' : 'default';
-    add(verticalPlatform ? proportional(9, 16, scale) : wide ? proportional(16, 9, scale) : proportional(1, 1, scale));
+    add(verticalPlatform ? proportional(9, 16, scale) : proportional(16, 9, scale));
     if (verticalPlatform && /\byoutube\b(?! shorts?\b)/.test(text)) {
       if (/\bor\b/.test(text)) ask('canvas', 'Do you need the wide YouTube cut, a vertical social version or both?');
       else add(proportional(16, 9, scale));

@@ -22,7 +22,7 @@ Label each field as requested, supplied, inferred or default. Use explicit final
 
 | Field | Interpretation |
 | --- | --- |
-| Canvas | Keep exact pixels. Otherwise use 1080×1080 square, 1080×1920 for Shorts/Reels/TikTok/Stories, 1920×1080 for standard YouTube or a repo launch, 1080×1350 for 4:5. A specific ratio overrides platform convention. A 4K request on a wide canvas means 3840×2160. Check crop, safe areas and odd encoding dimensions. |
+| Canvas | Keep exact pixels or an explicit ratio first; e.g. 1080×1080 for 1:1 and 1080×1350 for 4:5. Then use the platform or named template: 1080×1920 for Shorts/Reels/TikTok/Stories, 1920×1080 for standard YouTube or a repo launch. With no delivery cues, propose 1920×1080 and state that assumption. A 4K request on a wide canvas means 3840×2160. Check crop, safe areas and odd encoding dimensions. |
 | Time | Take the stated count of frames, total runtime or timed track span. For beats use `beats × 60 / BPM` seconds. Ask for tempo or timing only when essential and unavailable. Check that simultaneous constraints agree. BPM alone does not fix runtime or onset. |
 | Missing runtime | Propose 4s for a seamless cycle, otherwise 3s for a logo, 20s for a software launch, 15s for a vertical, physical product, data or isometric piece, 12s otherwise. These are editable planning choices. Extend for verified narration or reading time. |
 | FPS | Default to 60. Storyboard v2 accepts 24, 30 and 60, at least 30 frames, and sides of at least 320 px. For 25, 29.97 or another required rate, ask about an alternate master or delivery path. Never relabel footage. |
