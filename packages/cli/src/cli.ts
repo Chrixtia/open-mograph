@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
 import {buildAdapters} from './adapters.js';
+import {keyFootage} from './key.js';
 import {
   dissectVideo,
   exportGif,
@@ -52,6 +53,9 @@ Commands:
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   export-ae <storyboard.json> --out <project.jsx>
+  key <movie|image|PNG-dir> <new-dir> --screen RRGGBB [--fps RATE for PNG-dir]
+      [--clean plate.png] [--inside mask.png] [--outside mask.png]
+      [--black 0] [--white 1] [--balance 1] [--despill 1]
   audio <in> <out.mp3> <beat-sync.json> [--fps 60] [--word-cues word-cues.json]
   design-sfx <storyboard.json> --out <cues.json>
   sfx <cues.json> <out.wav> [--fps 60] [--duration SEC] [--mix-music track.mp3 --out-mixed out.m4a]
@@ -103,6 +107,32 @@ try {
     const out = getFlag('out');
     if (!pos[0] || !out) throw Error('Usage: export-ae storyboard.json --out project.jsx');
     console.log(exportAe(pos[0], out));
+  } else if (cmd === 'key') {
+    const keys = ['screen','fps','clean','inside','outside','black','white','balance','despill'];
+    for (const arg of args.slice(1).filter(a => a.startsWith('--'))) {
+      const name = arg.slice(2).split('=')[0];
+      if (!keys.includes(name) || !getFlag(name)) throw new Error('Unknown or incomplete option: ' + arg);
+    }
+    const hex = getFlag('screen', '')!.replace(/^#/, '');
+    if (pos.length !== 2 || !/^[0-9a-f]{6}$/i.test(hex)) {
+      throw new Error('Usage: open-mograph key <local source> <new directory> --screen RRGGBB [--clean empty.png]');
+    }
+    const r = await keyFootage(pos[0], pos[1], {
+      screen: Buffer.from(hex, 'hex'), fps: getFlag('fps'), clean: getFlag('clean'),
+      inside: getFlag('inside'), outside: getFlag('outside'),
+      black: Number(getFlag('black', '0')), white: Number(getFlag('white', '1')),
+      balance: Number(getFlag('balance', '1')), despill: Number(getFlag('despill', '1')),
+    });
+    if (r.cadence === 'nonuniform' || r.cadence === 'unknown') {
+      console.warn('No fixed import rate confirmed. Conform the source or retime with sourceTimesSec from key.json.');
+    }
+    if (r.source.color_transfer && r.source.color_transfer !== 'iec61966-2-1') {
+      console.warn('The key expects sRGB bytes. Verify the input transfer function: ' + r.source.color_transfer);
+    }
+    if (r.source.side_data_list?.some(side => side.rotation)) {
+      console.warn('Stored pixel orientation retained. Check rotation in key.json before import.');
+    }
+    console.log(`Exported ${r.frames} frames (${r.width}x${r.height}) to ${pos[1]}. See key.json for source timing.`);
   } else if (cmd === 'audio') {
     if (pos.length < 3) throw new Error('Usage: open-mograph audio <in> <out.mp3> <out.json> [--fps 60]');
     const fps = Number(getFlag('fps', '60'));

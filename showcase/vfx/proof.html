@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'">
+<title>Three shot studies · Open Mograph</title>
+<style>
+@font-face{font-family:Serif;src:url("__SERIF__") format("woff2")}
+@font-face{font-family:Inter;src:url("__SANS__") format("woff2");font-weight:100 900}
+*{box-sizing:border-box}
+:root{color-scheme:light;--paper:#fbf9f4;--ink:#152521;--text:#465752;--line:#c6cdc5;--accent:#126452}
+body{background:var(--paper);color:var(--ink);font:450 15px/1.45 Inter,system-ui,sans-serif;margin:0}
+body:has(dialog[open]){overflow:hidden}
+button,input,select{font:inherit;accent-color:var(--accent);color:inherit;cursor:pointer}
+button,select{border:none;background:transparent;padding:0;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:38px;font-size:14px;font-weight:575}
+button:hover,select:hover{color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #007b74;outline-offset:4px}
+input{min-width:0;margin:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:400 48px/1.02 Serif,Georgia,serif;letter-spacing:-.01em}
+h1{font-size:clamp(54px,5.6vw,86px)}
+p{color:var(--text);text-wrap:pretty}
+svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7;width:19px;height:19px}
+.wrap{width:min(93%,1420px);margin:auto;padding:22px 0 32px}
+.flex,.meta,.titles,.toolbar,.buttons,.line,.transport,.tabs,footer{display:flex;align-items:center}
+.meta,.titles,.toolbar,.line,footer{justify-content:space-between;gap:16px}
+.meta{border-bottom:1px solid var(--line);padding-bottom:14px}
+.meta div,.kicker{font-size:11.5px;font-weight:680;letter-spacing:.09em;text-transform:uppercase}
+.meta div+div{font-size:12.5px;color:var(--text);letter-spacing:.015em;font-weight:500;text-transform:none}
+.logo{display:inline-flex;align-items:center;gap:10px}
+.logo svg{height:20px;width:26px;fill:currentColor;stroke:none}
+.titles{margin:18px 0;align-items:end}
+.titles>p{max-width:380px;font-size:14px;padding-bottom:6px}
+.toolbar{flex-wrap:wrap;padding-bottom:20px}
+.transport{gap:8px;flex:1;min-width:0}
+#play{white-space:nowrap;flex:none;justify-content:center;min-width:108px;padding:0 15px;border-radius:100px;background:var(--ink);color:white}
+#play:hover{background:var(--accent)}
+#play svg{fill:currentColor;stroke-width:0}
+#play[aria-pressed=true] #triangle,#play[aria-pressed=false] #bars{display:none}
+.step{width:34px}
+#seek{width:0;min-width:24px;flex:1 1 0;max-width:490px;height:28px}
+.clock{font-size:12.5px;letter-spacing:.01em;min-width:66px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
+#rate{font-variant-numeric:tabular-nums;font-size:13px;padding:0 1px}
+.tabs{border:1px solid var(--line);border-radius:100px;padding:3px;gap:1px}
+.tabs button{font-size:13px;min-height:32px;padding:0 15px;border-radius:100px;flex:1}
+.tabs button[aria-pressed=true],.mobile button[aria-pressed=true]{color:white;background:var(--ink)}
+.tabs button:not([aria-pressed=true]):hover{background:#e4ebe5}
+#shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(16px,2vw,32px)}
+.card{min-width:0;display:flex;flex-direction:column}
+.art{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;background:#d7e1df;border-radius:3px}
+.art img,.art canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.art img{background:#d7e1df}
+#shots[data-mode=film] .art img{visibility:hidden}
+.sub{font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:530;color:var(--text);margin-top:9px;gap:6px}
+.card h2{font-size:clamp(38px,3.6vw,56px)}
+.line.head{margin:13px 0 8px;gap:6px}
+.card .kicker{letter-spacing:.06em;font-weight:700;font-size:11.5px;text-align:right;color:var(--accent)}
+.intro{font-size:14px;line-height:1.5;max-width:420px;margin-bottom:6px;flex:1}
+.more{justify-content:start;gap:6px;color:var(--accent);align-self:start;text-decoration:underline;text-underline-offset:4px}
+.more svg{width:16px}
+footer{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:12.5px}
+footer p{max-width:860px}
+footer button{white-space:nowrap}
+#status{font-size:13px;color:#9f3719;margin-top:3px}
+.mobile{display:none}
+video{position:fixed;pointer-events:none;bottom:0;left:0;width:1px;height:1px;opacity:.01}
+dialog{border:0;background:var(--paper);color:inherit;padding:24px;width:min(92vw,1090px);max-width:100%;max-height:94dvh;overscroll-behavior:contain;border-radius:8px}
+dialog::backdrop{background:rgba(12,24,21,.76)}
+dialog .line.top{border-bottom:1px solid var(--line);padding-bottom:12px}
+.close{width:38px;border-radius:50%;border:1px solid var(--line);flex:none}
+.close:hover{background:#e9eee9}
+#inspect .grid{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(260px,1fr);gap:30px;align-items:center;margin-top:18px}
+#inspect .grid>div:first-child{width:100%;max-width:min(71dvh,620px);margin:auto}
+#compare{position:relative;width:100%;aspect-ratio:1;overflow:hidden;--at:50%;background:#d6e2e3;isolation:isolate}
+#compare:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+#compare .frame{position:absolute;inset:0;overflow:hidden}
+#compare img{position:absolute;width:var(--zoom,100%);height:auto;left:var(--x,0);top:var(--y,0);background:#d6e2e3}
+#compare.pixels img{image-rendering:pixelated}
+#compare .before{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#compare .divider{position:absolute;left:var(--at);top:0;bottom:0;width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 5px #0008}
+.grab{position:absolute;top:50%;left:1px;background:white;display:grid;place-items:center;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:100%;box-shadow:0 1px 6px #0004}
+#split{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y;appearance:none}
+#split::-webkit-slider-thumb{appearance:none;width:1px;height:10px}
+#split::-moz-range-thumb{width:1px;height:10px;border:none}
+.legend{font-size:13px;font-weight:620;margin-top:8px;min-height:28px}
+.legend span+span{text-align:right}
+#inspect h3{font-size:clamp(38px,4.5vw,60px);margin:0 0 12px}
+#inspect .kicker{color:var(--accent)}
+#inspect p{font-size:14px;line-height:1.55}
+#inspect .note{font-size:13px;color:var(--text)}
+#inspect .stack{display:flex;flex-direction:column;gap:13px}
+#pair{font-size:15px;padding:8px 30px 8px 10px;width:100%;border:1px solid var(--line);border-radius:4px}
+#detail{width:16px;height:16px}
+.zoom{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:30px}
+#takeaway{padding:13px 16px;color:var(--ink);background:var(--tint);border-radius:4px;font-weight:555}
+#inspect nav{display:flex;align-items:center;gap:20px}
+#inspect nav button{min-height:32px;font-size:13.5px}
+#inspect nav button[aria-pressed=true]{color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+#method{width:min(94vw,680px)}
+#method h2{font-size:42px}
+#method p{margin-top:14px}
+a{color:var(--accent);text-underline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:960px){
+ .toolbar{gap:12px}
+ .transport{gap:4px}
+ .titles>p{max-width:318px}
+ .card .kicker{font-size:10px;max-width:122px}
+ #inspect .grid{gap:20px}
+ .tabs button{padding:0 11px}
+ .sub{font-size:11px}
+}
+@media(max-width:780px){
+ .titles{align-items:start;flex-direction:column;gap:8px;margin:14px 0 9px}
+ .titles>p{max-width:none;font-size:13px}
+ .wrap{width:92%;max-width:540px;padding-top:14px}
+ h1{font-size:clamp(35px,12vw,54px)}
+ .meta{padding-bottom:10px;gap:6px}
+ .meta .logo{font-size:10px;gap:5px}
+ .meta .logo svg{width:20px}
+ .meta div+div{font-size:11px}
+ .transport{flex-basis:100%;gap:4px}
+ #play{min-width:87px;font-size:13px;gap:5px;padding:0 10px}
+ .step{width:24px}
+ .clock{min-width:46px;font-size:11px}
+ .tabs,.mobile{width:100%;display:flex;justify-content:space-evenly}
+ .mobile{border-top:1px solid var(--line);padding:10px 0;gap:4px}
+ .mobile button{border-radius:4px;flex:auto;min-height:34px}
+ .tabs button{font-size:12px}
+ #shots{display:block}
+ .card:not(.active){display:none}
+ .card .kicker{max-width:none;font-size:11px}
+ .toolbar{padding-bottom:10px;gap:10px}
+ .line.head{margin-top:9px}
+ footer{display:block;margin-top:10px}
+ dialog{padding:16px;width:min(95vw,595px)}
+ dialog .line.top{position:sticky;top:-16px;background:var(--paper);z-index:3;padding-top:10px;margin-top:-10px}
+ #inspect .grid{grid-template-columns:1fr;margin-top:12px;gap:6px}
+ #inspect .grid>div:first-child{max-width:min(48dvh,460px)}
+ #inspect .stack{gap:10px}
+ #inspect h3{font-size:38px;margin-bottom:6px}
+ #inspect nav{gap:16px}
+ #pair{font-size:14px;padding:6px 8px}
+ .legend{margin-top:4px;font-size:12px}
+}
+@media(max-width:430px){
+ .transport{display:grid;grid-template-columns:auto 40px 40px 1fr 60px;gap:3px 2px}
+ .step{width:40px}
+ #seek{grid-column:1/-1;grid-row:2;width:100%}
+ .toolbar{gap:5px}
+ .meta .logo,.meta div+div{white-space:nowrap;letter-spacing:.01em}
+}
+@media(max-width:360px){
+ .step svg{width:14px}
+ .tabs button{padding:0 6px}
+ .meta div+div{font-size:10px;letter-spacing:0}
+ .meta .logo{font-size:9px;gap:3px}
+ .meta .logo svg{width:16px}
+ #rate{padding:0;font-size:12px;max-width:56px}
+ #play{min-width:76px;font-size:12px;padding:0 7px}
+ #play svg{width:15px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="meta">
+    <div class="logo">
+      <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M0 5h7v14H0zm10-4h8v22h-8zm11 7h8v8h-8z"/></svg>Open Mograph
+    </div>
+    <div>VFX &amp; CGI &nbsp; / &nbsp; 4 s &nbsp; · &nbsp; 60 fps &nbsp; · &nbsp; Silent</div>
+  </header>
+  <div class="titles">
+    <h1>Three shot studies</h1>
+    <p>Play all three shots in sync. Choose a still to see how each shot was built, or open a frame to compare layers.</p>
+  </div>
+  <section class="toolbar" aria-label="Playback and stills">
+    <div class="transport">
+      <button id="play" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="triangle" d="M6 3l15 9-15 9z"/><path id="bars" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+        <span>Play all</span>
+      </button>
+      <button class="step" id="back" aria-label="Previous frame" title="Previous frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M18 5L9 12l9 7"/></svg></button>
+      <input type="range" min="0" max="239" value="0" step="1" id="seek" aria-label="Movie frame">
+      <button class="step" id="next" aria-label="Next frame" title="Next frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12M6 5l9 7-9 7"/></svg></button>
+      <output for="seek" id="clock" class="clock">0 / 239</output>
+      <select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select>
+    </div>
+    <div class="tabs" role="group" aria-label="Show still images">
+      <button data-mode="hero" aria-pressed="true">Covers</button>
+      <button data-mode="source" aria-pressed="false">Source</button>
+      <button data-mode="pass" aria-pressed="false">Pass</button>
+      <button data-mode="result" aria-pressed="false">Result</button>
+    </div>
+  </section>
+  <div id="status" role="status"></div>
+  <nav id="mobile" class="mobile" aria-label="Choose a study"></nav>
+  <section id="shots" aria-label="Three shots" data-mode="hero"></section>
+  <footer>
+    <p>Original 1080-square shots rendered in Canvas and Blender Cycles. The film shows all three at half size. The comparisons use full-resolution PNGs.</p>
+    <button id="methodLink" class="more">Methods &amp; sources</button>
+  </footer>
+  <noscript>Enable JavaScript to view the embedded films and comparisons. All media are stored in this file.</noscript>
+</main>
+<video id="film" muted playsinline preload="auto" aria-hidden="true" src="__VIDEO__"></video>
+<dialog id="inspect" aria-labelledby="subject">
+  <div class="line top">
+    <nav id="which" aria-label="Choose another study"></nav>
+    <button class="close" aria-label="Close comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+  </div>
+  <div class="grid">
+    <div>
+      <div id="compare">
+        <div class="frame after"><img id="rhs" alt=""></div>
+        <div class="frame before"><img id="lhs" alt=""></div>
+        <div class="divider"><div class="grab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div></div>
+        <input type="range" id="split" min="0" max="100" value="50" aria-label="Reveal more of the left image" aria-describedby="legend">
+      </div>
+      <div id="legend" class="line legend"><span></span><span></span></div>
+    </div>
+    <div class="stack">
+      <div>
+        <div class="kicker" id="number"></div>
+        <h3 id="subject"></h3>
+        <p class="note">Drag the divider or use the arrow keys to compare.</p>
+      </div>
+      <select id="pair" aria-label="Choose a comparison"></select>
+      <label class="zoom"><input type="checkbox" id="detail"><span></span></label>
+      <p id="explanation"></p>
+      <p id="takeaway"></p>
+      <p id="ae"></p>
+    </div>
+  </div>
+</dialog>
+<dialog id="method" aria-labelledby="scope">
+  <div class="line top">
+    <h2 id="scope">Methods &amp; sources</h2>
+    <button class="close" aria-label="Close methods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+  </div>
+  <p>Each four-second study uses 240 frames. The three examples test different ideas. The measurements describe these images and settings, with no ranking of the styles.</p>
+  <p><strong>Lift.</strong> A synthetic green plate retains fine wires. The original silhouette is withheld from the key. We compare opacity on partially covered pixels with and without a precisely aligned empty screen. A separate test varies chroma sampling without a video codec. <a href="__KEY_URL__" target="_blank" rel="noopener">Adobe’s keying tools</a> · <a href="__SAMPLE_URL__" target="_blank" rel="noopener">FFmpeg sampling</a></p>
+  <p><strong>Iris.</strong> Two images keep the power, world, surface materials and camera fixed while the light grows tenfold on each axis. We measure the width from 10% to 90% brightness across the floor shadow. The depth and normal previews come from a multilayer EXR. <a href="__LIGHT_URL__" target="_blank" rel="noopener">Area lights</a> · <a href="__SHADOW_URL__" target="_blank" rel="noopener">AE shadow catchers</a> · <a href="__DATA_URL__" target="_blank" rel="noopener">3D channels</a></p>
+  <p><strong>Sounding.</strong> At a wave opacity of <em>m</em>, the whale contributes its own alpha times (1 − <em>m</em>). We measure how much that contribution would drop under a second application. <a href="__MATTE_URL__" target="_blank" rel="noopener">Adobe’s track mattes</a> · <a href="__OVER_URL__" target="_blank" rel="noopener">Source over</a></p>
+  <p>After Effects steps follow documentation. No native AE render was made. The movie uses H.264. Frame numbers begin at 0. The viewer runs offline. Opening a source link visits the publisher.</p>
+</dialog>
+<script>
+'use strict';
+const images = /* PASSES */ null;
+const $ = id => document.getElementById(id);
+const data = [
+  {
+    name:'Lift', caption:'Landscape composite', technique:'Chroma key', frame:120, cover:120,
+    color:'#9a4225', tint:'#f8ede4', roi:[422,688,6,'suspension lines'],
+    summary:'A burner lights the envelope as the balloon rises past mist and overlapping ridges.',
+    labels:{screen:'Green plate',single:'Single sample',truth:'Original opacity',matte:'Recovered opacity',result:'Valley composite','444':'4:4:4 key','420':'4:2:0 key'},
+    steps:['screen','matte','result'],
+    pairs:[
+      ['Screen replacement','screen','result','Watch the suspension lines as the uneven green screen gives way to the valley. The body receives haze. A separate light pass adds the burner flare.'],
+      ['Clean plate test','single','matte','The same settings are used on both sides. The left key relies on a single patch of green. The right key also uses a registered image of the empty screen. Gray outside the balloon indicates leakage.'],
+      ['Original and recovered edges','truth','matte','The original balloon opacity is reserved for measurement. Compare the partially transparent lines with the recovered key. Solid and empty pixels are measured separately.'],
+      ['Chroma sampling','444','420','Compare the gaps between the wires. Both keys use the same settings and an empty screen. On the right a 2 × 2 block shares each color sample. Luma stays at full resolution.', {
+        roi:[422,675,13,'suspension lines'],
+        finding:'Across 240 frames, mean opacity error at partial edges rose from 2.81 to 11.82 percentage points. Both inputs used the same color conversion without a video codec.',
+        ae:'Compare the original capture and the delivery copy in Screen Matte view. Inspect the fine gaps before adjusting clip levels. An upsampled copy cannot restore discarded detail.'
+      }]
+    ],
+    finding:'Across 240 frames the aligned clean plate reduced mean opacity error on partially covered pixels from 5.71 to 2.78 percentage points.',
+    ae:'In After Effects, apply the Keylight preset. Sample green near the wire, inspect the matte and enable spill suppression only where needed.'
+  },
+  {
+    name:'Iris', caption:'Studio CGI', technique:'Light size', frame:56, cover:56,
+    color:'#62488b', tint:'#eeeaf5', roi:[591,891,4,'floor shadow'],
+    summary:'A strip of light travels across the glass as the barrel extends and the camera turns.',
+    labels:{small:'Small key',key:'Broad key',clay:'Clay model',result:'Full lighting',depth:'Depth',normals:'Surface normals'},
+    steps:['small','key','result'],
+    pairs:[
+      ['Light size test','small','key','Compare the shadow below the lens. Only the rectangular light’s dimensions change, from 0.34 × 0.42 to 3.4 × 4.2 scene units. Its power stays at 610 W.'],
+      ['Surface materials','clay','result','A clay override shows the underlying forms under the same six lights. Restore the glass, metal and shell to see how each surface reflects the studio.'],
+      ['Additional lights','key','result','Both sides have a broad warm key and the same world lighting. A fill, edge, moving strip and two colored sources lift the shadows and add reflections on the right.'],
+      ['Depth and surface direction','depth','normals','White means near in the depth preview. On the right, RGB maps the X, Y and Z components of the surface normal from −1 to 1. Look at the ridges around the lens.', {
+        roi:[550,515,4,'lens barrel'],
+        finding:'The nearest sample is 6.918 scene units away and the farthest is 15.007. Two surfaces at similar distances can face different directions.',
+        ae:'Use EXtractoR for the raw depth and normals in the multilayer EXR. Preserve their data values. Confirm near and far with known objects before driving haze or a focus effect.'
+      }]
+    ],
+    finding:'Across 19 floor profiles the median shadow transition widened from 2.78 to 21.69 pixels when both light dimensions grew tenfold.',
+    ae:'In After Effects, use Advanced 3D to light the GLB. Set a ground solid to Accepts Shadows → Only. Check contact under the foot throughout the turn.'
+  },
+  {
+    name:'Sounding', caption:'Animated print', technique:'Track matte', frame:45, cover:87,
+    color:'#175a77', tint:'#e0eef2', roi:[304,794,4,'waterline'],
+    summary:'A whale breaks the surface between two planes of spray, then disappears behind a wave.',
+    labels:{whale:'Full drawing',matte:'Water coverage',revealed:'Visible whale',result:'Printed frame',hero:'Printed frame',once:'One occlusion',twice:'Two occlusions'},
+    steps:['whale','matte','result'],
+    pairs:[
+      ['Layer assembly','whale','result','The unmasked drawing extends below the crest. The visible wave covers it once. Rear spray belongs to the sky plate, near spray sits in front, and the paper texture stays still.'],
+      ['Moving matte','matte','revealed','White on the left indicates opaque water. The isolated animal on the right keeps only the part above it. The pale blue background shows through transparent areas.'],
+      ['Occlusion at the crest','whale','revealed','Follow the point where the whale enters the water. Inverting the wave’s alpha gives the isolated cutout. Applying that edge again reduces the whale’s contribution a second time.'],
+      ['One matte or two','once','twice','White shows the whale’s contribution. On the right the wave hides the animal twice. Move the divider over the gray pixels. Solid white and black pixels stay unchanged.', {
+        roi:[302.5,800.5,31,'foam edge'],
+        finding:'At column 302, row 800 the wave covers 111 of 255 levels. The whale’s contribution drops from 144 to 81 levels when the same coverage is applied again.',
+        ae:'Toggle the wave and its inverted matte separately. For the full scene, place the wave over the uncut animal. Use the inverted matte when you need the isolated animal.'
+      }]
+    ],
+    finding:'Over 85,238 partial intersections in 197 frames, using the same wave twice would reduce the whale’s contribution by 14.06 percentage points on average.',
+    ae:'In After Effects, use the water as an inverted alpha track matte for the isolated whale. For the full scene place the visible wave over the uncut whale.'
+  }
+];
+const media = $('film'), shots = $('shots'), inspect = $('inspect');
+let current=0, mode='hero', frame=0, callback=null;
+const frameText = n => 'Frame ' + String(n).padStart(3,'0');
+const picture = (d, key) => images[d.name.toLowerCase()+'/'+key];
+const button = (text, fn, parent) => {
+  const el=document.createElement('button');
+  el.innerText=text;
+  el.onclick=fn;
+  parent.append(el);
+  return el;
+};
+const cards=data.map((d,i)=>{
+  const card=document.createElement('article');
+  card.className='card';
+  card.style.setProperty('--accent',d.color);
+  card.innerHTML=`
+    <button class="art" aria-label="Inspect ${d.name} at frame ${d.frame}">
+      <canvas width="540" height="540" aria-hidden="true"></canvas>
+      <img alt="">
+    </button>
+    <div class="line sub"><span></span><span></span></div>
+    <div class="line head"><h2>${d.name}</h2><span class="kicker">${d.technique}</span></div>
+    <p class="intro">${d.summary}</p>
+    <button class="more">Compare layers
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M5 5h14v14"/></svg>
+    </button>`;
+  shots.append(card);
+  card.querySelectorAll('button').forEach(el=>el.onclick=()=>openStudy(i));
+  const mobile=button(d.name,()=>choose(i),$('mobile'));
+  const other=button(d.name,()=>openStudy(i),$('which'));
+  const [left,right]=card.querySelectorAll('.sub span');
+  const ctx=card.querySelector('canvas').getContext('2d',{alpha:false});
+  return {card,ctx,left,right,img:card.querySelector('img'),mobile,other};
+});
+function choose(index){
+  current=index;
+  cards.forEach(({card,mobile,other},i)=>{
+    card.classList.toggle('active',i===index);
+    for(const el of [mobile,other]) el.setAttribute('aria-pressed',String(i===index));
+  });
+}
+function show(next){
+  if(next!=='film') media.pause();
+  mode=shots.dataset.mode=next;
+  $('status').textContent='';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  cards.forEach(({img,left,right},i)=>{
+    const d=data[i];
+    if(mode==='film'){
+      left.textContent=d.caption;
+      right.textContent='Motion';
+      return;
+    }
+    const key=mode==='hero'?(d.cover===d.frame?'result':'hero'):d.steps[['source','pass','result'].indexOf(mode)];
+    img.src=picture(d,key);
+    img.alt=d.name+' · '+d.labels[key];
+    left.textContent=mode==='hero'?d.caption:d.labels[key];
+    right.textContent=frameText(mode==='hero'?d.cover:d.frame);
+  });
+  if(mode!=='film') readout(0);
+}
+for(const b of document.querySelectorAll('.tabs button')) b.onclick=()=>show(b.dataset.mode);
+function readout(n){
+  frame=Math.max(0,Math.min(239,n));
+  $('seek').value=frame;
+  $('clock').value=frame+' / 239';
+}
+function paint(time){
+  if(mode!=='film'||media.readyState<2)return;
+  for(const [i,item] of cards.entries()){
+    item.ctx.drawImage(media,540*i,0,540,540,0,0,540,540);
+  }
+  readout(Math.floor(time*60+.0001));
+}
+const videoCallback=typeof media.requestVideoFrameCallback==='function';
+function animate(){
+  if(callback!==null||media.paused||mode!=='film')return;
+  const draw=(_t,meta)=>{
+    callback=null;
+    if(!media.paused&&mode==='film'){
+      paint(meta?meta.mediaTime:media.currentTime);
+      animate();
+    }
+  };
+  callback=videoCallback?media.requestVideoFrameCallback(draw):requestAnimationFrame(draw);
+}
+function playing(on){
+  $('play').setAttribute('aria-pressed',String(on));
+  $('play').querySelector('span').textContent=on?'Pause':'Play all';
+  if(!on&&callback!==null){
+    if(videoCallback)media.cancelVideoFrameCallback(callback);
+    else cancelAnimationFrame(callback);
+    callback=null;
+  }
+}
+function seek(n){
+  if(media.error)return codecError();
+  media.pause();
+  if(mode!=='film')show('film');
+  readout(n);
+  media.currentTime=(frame+.2)/60;
+}
+function codecError(){
+  show('hero');
+  $('status').textContent='This browser could not play the H.264 film. Try a different browser or use the stills and layer comparisons.';
+  playing(false);
+}
+$('play').onclick=async()=>{
+  if(!media.paused){media.pause();return;}
+  if(media.error)return codecError();
+  if(mode!=='film'||media.ended||frame===239){
+    show('film');
+    media.currentTime=0;
+    readout(0);
+  }
+  try{await media.play()}catch(error){if(error.name!=='AbortError') codecError()}
+};
+$('seek').oninput=e=>seek(+e.target.value);
+$('next').onclick=()=>seek(frame+1);
+$('back').onclick=()=>seek(frame-1);
+$('rate').onchange=e=>media.playbackRate=Number(e.target.value);
+media.onplaying=()=>{playing(true);animate()};
+media.onpause=()=>{playing(false);if(!media.seeking)paint(media.currentTime)};
+media.onended=()=>{playing(false);paint(239/60)};
+media.onseeked=()=>paint(media.currentTime);
+media.onloadeddata=()=>paint(media.currentTime);
+media.onerror=codecError;
+function openStudy(i){
+  media.pause();
+  choose(i);
+  const d=data[i];
+  inspect.style.setProperty('--accent',d.color);
+  inspect.style.setProperty('--tint',d.tint);
+  $('number').textContent=d.technique+'   /   '+frameText(d.frame);
+  $('subject').textContent=d.name;
+  $('pair').replaceChildren(...d.pairs.map(([name],n)=>new Option(name,n)));
+  $('detail').checked=false;
+  $('pair').value=mode==='pass'?[1,0,1][i]:0;
+  pair();
+  if(!inspect.open)inspect.showModal();
+  inspect.scrollTop=0;
+}
+function zoom(){
+  const d=data[current];
+  const [x,y,scale]=(d.pairs[+$('pair').value][4]||d).roi;
+  const k=$('detail').checked?scale:1;
+  const c=$('compare').style;
+  $('compare').classList.toggle('pixels',k>=10);
+  c.setProperty('--zoom',k*100+'%');
+  const start=v=>Math.min(0,Math.max(1-k,.5-k*v/1080))*100+'%';
+  c.setProperty('--x',start(x));
+  c.setProperty('--y',start(y));
+  $('split').value=k>=10?65:k>1?50:Math.round(x/10.8);
+  split();
+}
+function pair(){
+  const d=data[current];
+  const [,before,after,copy,detail]=d.pairs[+$('pair').value];
+  const focus=detail||d;
+  $('detail').nextElementSibling.textContent='Zoom in on the '+focus.roi[3];
+  if(detail)$('detail').checked=true;
+  $('takeaway').textContent=focus.finding;
+  $('ae').textContent=focus.ae;
+  $('explanation').textContent=copy;
+  for(const [i,key] of [before,after].entries()){
+    const img=$(i?'rhs':'lhs');
+    img.src=picture(d,key);
+    img.alt=d.labels[key];
+    $('legend').children[i].textContent=d.labels[key];
+  }
+  zoom();
+}
+function split(){
+  $('compare').style.setProperty('--at',$('split').value+'%');
+}
+$('split').oninput=split;
+$('detail').onchange=zoom;
+$('pair').onchange=pair;
+$('methodLink').onclick=()=>{media.pause();$('method').showModal()};
+for(const d of document.querySelectorAll('dialog')){
+  d.querySelector('.close').onclick=()=>d.close();
+  d.addEventListener('click',e=>{
+    if(e.target===d){
+      const rect=d.getBoundingClientRect();
+      if(e.clientX<rect.left||e.clientY<rect.top||e.clientX>rect.right||e.clientY>rect.bottom)d.close();
+    }
+  });
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)media.pause()});
+choose(0);
+show('hero');
+if(media.error)codecError();
+</script>
+<!-- Fonts and their licenses
+/* LICENSES */
+-->
+</body>
+</html>

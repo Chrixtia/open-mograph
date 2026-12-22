@@ -190,17 +190,21 @@ export type ThreeStageProps = {
   enableVelocityShader?: boolean;
   shutterAngle?: number;
   vignette?: number;
-  background?: string;
+  /** null gives a transparent plate. Defaults to the original opaque stage. */
+  background?: string | null;
+  /** Enable shadow maps. Choose casters and receivers in the scene. */
+  shadows?: boolean;
   children: React.ReactNode;
 };
 
 export const ThreeStage: React.FC<ThreeStageProps> = ({
   camera,
   pixelsPerUnit = 100,
-  enableVelocityShader = true,
   shutterAngle = 180,
   vignette = 0.25,
   background = '#09090B',
+  enableVelocityShader = background !== null,
+  shadows = false,
   children,
 }) => {
   const {width, height} = useVideoConfig();
@@ -211,8 +215,10 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
     <ThreeCanvas
       width={width}
       height={height}
+      shadows={shadows}
       dpr={1}
       gl={{
+        alpha: true,
         antialias: true,
         preserveDrawingBuffer: true,
         powerPreference: 'high-performance',
@@ -224,7 +230,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
         far: 300,
       }}
     >
-      <color attach="background" args={[background]} />
+      {background !== null && <color attach="background" args={[background]} />}
       <ThreeCameraSync
         state={camera.state}
         viewport={viewport}
@@ -237,6 +243,7 @@ export const ThreeStage: React.FC<ThreeStageProps> = ({
           height={height}
           velocity={camera.velocity}
           shutterAngle={shutterAngle}
+          chromaticGain={background === null ? 0 : undefined}
           vignette={vignette}
         />
       )}

@@ -23,13 +23,31 @@ Use `@remotion/three` when an edit calls for real 3D geometry, PBR metallic/glas
 
 ---
 
-## 3. Studio Reflections, Lighting & Beveled Geometry Recipe
+## 3. Choose light and material from the shot
 
-To avoid flat "plastic/void" 3D geometry:
-- **Always mount `<StudioEnvironment intensity={1.2} />`** inside `<ThreeStage>` (`THREE.PMREMGenerator` + `RoomEnvironment`). Without an environment map, metallic and dark clearcoat surfaces reflect dead black outside directional lights.
-- **Pair with `<StudioLighting />`** (diagonal soft key directional light + balanced cool/accent rim lights).
-- **Use beveled geometry (`RoundedBoxGeometry`)** instead of sharp un-chamfered primitives: layer brushed obsidian plates (`metalness: 0.85, roughness: 0.24`), frosted translucent glass slabs (`transmission: 0.65, roughness: 0.18, ior: 1.5, thickness: 0.4`), and subtle glowing core accents.
-- Enable `enableVelocityShader` on `<ThreeStage>` so rapid orbital swings trigger WebGL directional velocity smear and subtle lens chromatic aberration.
+Start with [VFX and CGI](./vfx-cgi.md) for integration, or [03](./styles/03-3d-commercial-product.md) for a studio product example. Match shadow direction, emitter size and reflections. A graphic silhouette can deliberately use an unlit material. A rough dielectric, polished metal and translucent shell respond differently to the same lighting.
+
+- Supply reflection sources for metallic surfaces. A matched environment, authored light cards or `<StudioEnvironment intensity={1.2} />` are options. The included room uses PMREM. Use `<StudioLighting />` only when its fixed arrangement and colored rims fit the brief. Author custom lights for other setups.
+- For a portable HDR set, see [the light map generator](./vfx-cgi.md#7-use-the-bundled-tools). In Three.js r172 use `RGBELoader`, set the texture’s mapping to `EquirectangularReflectionMapping` and attach it to the scene’s `environment`. Keep `background` separate. Compare the object at one fixed pose with each map. A scene environment alone supplies no shadow map for `ShadowMaterial`.
+- Use the [material's texture conventions](https://threejs.org/docs/pages/MeshStandardMaterial.html). Keep roughness, normals and metalness as data. Bevel an edge when the physical object calls for a chamfer. Check the silhouette with a neutral material.
+- For an isolated element, choose `background={null}`. This skips the velocity shader by default and removes the opaque background. Keep a transparent renderer all the way to the output. The default opaque stage retains the existing post effect. Set `enableVelocityShader={false}` for clean opaque plates. The optional smear approximates camera motion, including peripheral color separation on opaque stages. It cannot recover individual object velocities.
+- [Drive animated values by frame](https://www.remotion.dev/docs/three-canvas). A second draw of the same frame must give the same result. For a transparent contact shadow over a separate backplate, adapt the ground position and light extent to the shot. Shadow maps require a shadow-casting light, geometry and a receiver.
+
+```tsx
+<ThreeStage camera={cam} background={null} shadows>
+  <directionalLight castShadow position={[3, 5, 4]} intensity={2} />
+  <mesh castShadow position={[0, 0.5, 0]}>
+    <sphereGeometry args={[0.5, 48, 32]} />
+    <meshStandardMaterial color="white" roughness={0.6} />
+  </mesh>
+  <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
+    <planeGeometry args={[10, 10]} />
+    <shadowMaterial transparent opacity={0.35} />
+  </mesh>
+</ThreeStage>
+```
+
+Inspect the alpha over a contrasting background. Check that hiding the light removes its shadow, the contact patch stays attached, the frame corners are transparent and the plate has no unintended vignette.
 
 ---
 

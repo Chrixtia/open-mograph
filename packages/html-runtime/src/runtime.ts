@@ -33,6 +33,7 @@ import {
 import {verifyViewportVisibility} from '@open-mograph/engine/verifier';
 import {cueDurationSec, synthesizeSfxBuffer, type SfxCue} from '@open-mograph/engine/sfx';
 
+export * from '@open-mograph/engine/vfx';
 export type {FollowTarget2D};
 
 export {

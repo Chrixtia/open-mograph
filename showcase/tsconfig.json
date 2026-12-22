@@ -28,6 +28,7 @@
   },
   "include": [
     "src/**/*",
+    "vfx/*.tsx",
     "tests/**/*",
     "scripts/study-report.ts",
     "../packages/engine/src/**/*"

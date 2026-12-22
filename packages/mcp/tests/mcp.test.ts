@@ -48,6 +48,11 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     const teamSkill = await client.readResource({uri: 'open-mograph://skill/production-team'});
     assert.ok((teamSkill.contents[0].text as string).includes('open-mograph-production-team'));
     assert.ok((teamSkill.contents[0].text as string).includes('gate-1-stills'));
+
+    const guideUri = 'open-mograph://skill/vfx-cgi';
+    assert.ok(resources.resources.some((r) => r.uri === guideUri));
+    const guide = fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/vfx-cgi.md'), 'utf8');
+    assert.equal((await client.readResource({uri: guideUri})).contents[0].text, guide);
     const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, 'packages/engine/src/storyboard.schema.json'), 'utf8'));
     const styles = path.join(repoRoot, 'skills/open-mograph/references/styles');
     const files = fs.readdirSync(styles).filter((file) => /^\d{2}-.*\.md$/.test(file)).sort();
@@ -121,5 +126,36 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     fs.rmSync(tmp, {recursive: true, force: true});
     await client.close();
     await server.close();
+  }
+});
+
+test('published MCP guide and linked examples work away from the repository', async () => {
+  const {createOpenMographMcpServer} = await import('../dist/tools.js');
+  const offline = fs.mkdtempSync(path.join(os.tmpdir(), 'om-mcp-installed-'));
+  const server = createOpenMographMcpServer(offline);
+  const client = new Client({name: 'standalone-test', version: '1.0.0'});
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  try {
+    await Promise.all([client.connect(a), server.connect(b)]);
+    const uri = 'open-mograph://skill/vfx-cgi';
+    const item = (await client.readResource({uri})).contents[0];
+    assert.ok('text' in item);
+    const skill = path.resolve(import.meta.dirname, '../../../skills/open-mograph');
+    const manual = fs.readFileSync(path.join(skill, 'references/vfx-cgi.md'), 'utf8');
+    assert.equal(item.text, manual);
+    const links = [...manual.matchAll(/(?:\(|\]: )(\.\.?\/[^\s)]+)/g)].map(match => match[1]);
+    assert.ok(links.includes('../assets/vfx-studies.jpg') && links.includes('../scripts/screen-key.html'));
+    for (const rel of links) {
+      const asset = (await client.readResource({uri: new URL(rel, uri).href})).contents[0];
+      const file = fs.readFileSync(path.resolve(skill, 'references', rel));
+      if ('blob' in asset) assert.equal(asset.blob, file.toString('base64'));
+      else assert.equal(asset.text, file.toString('utf8'));
+    }
+    const core = (await client.readResource({uri: 'open-mograph://skill/core'})).contents[0];
+    assert.match(String(core.text), /references\/vfx-cgi\.md/);
+  } finally {
+    await client.close();
+    await server.close();
+    fs.rmdirSync(offline);
   }
 });

@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import zlib from 'node:zlib';
+import vm from 'node:vm';
+import * as Vfx from '@open-mograph/engine/vfx';
 import * as EngineMath from '@open-mograph/engine/math';
 import * as EngineCam from '@open-mograph/engine/camera3d';
 import * as HtmlRuntime from '../src/runtime.js';
@@ -125,4 +127,19 @@ test('WebM capture catches up to the sound clock when painting is slower than th
   assert.ok(stopped >= 1000 && stopped <= 1040, 'recorded ' + stopped + 'ms for 1s of sound');
   assert.equal(stage.isPlaying(), false);
   stage.destroy();
+});
+
+test('the browser bundle exposes the same key, matte, depth and over chain as the engine', () => {
+  const scope = {} as {OpenMograph: typeof Vfx};
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '../../../dist/open-mograph-html.min.js'), 'utf8');
+  vm.runInNewContext(src, scope);
+  const example = (fx: typeof Vfx) => {
+    const bytes = new Uint8Array([12, 234, 12, 255, 90, 166, 90, 255]);
+    const bg = fx.decodeRgba(new Uint8Array([0, 0, 248, 255, 220, 80, 23, 255]));
+    const fg = fx.keyScreen(bytes, {screen: [12, 234, 12]});
+    const fogged = fx.depthFog(fg, 0.7, 0.13, [255, 120, 64]);
+    return Array.from(fx.encodeRgba(fx.overLinear(fx.trackMatte(fogged, bg), bg)));
+  };
+  assert.deepEqual(example(scope.OpenMograph), example(Vfx));
+  assert.deepEqual(example(HtmlRuntime), example(Vfx));
 });

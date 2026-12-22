@@ -3,220 +3,286 @@
 </h1>
 
 <p align="center">
-  <strong>Open Mograph</strong> pairs an open-source motion graphics engine with six agent skills. Turn a brief into a storyboard, then animate it with Remotion, Three.js, or HTML Canvas.
+  <strong>From brief to editable motion graphics</strong><br />
+  Six agent skills and an open-source engine for Remotion, Three.js and HTML Canvas.
 </p>
 
 <p align="center">
-  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.8%2B-3178C6?style=for-the-badge&amp;logo=typescript&amp;logoColor=white" alt="TypeScript 5.8+" /></a>
-  <a href="https://www.remotion.dev/"><img src="https://img.shields.io/badge/Remotion-4.0%2B-000000?style=for-the-badge" alt="Remotion 4.0+" /></a>
-  <a href="./packages/mcp"><img src="https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-16A34A?style=for-the-badge" alt="MCP stdio + HTTP" /></a>
+  <a href="#quick-start"><strong>Quick&nbsp;start</strong></a> ·
+  <a href="#showcase">Showcase</a> ·
+  <a href="#research">Research</a> ·
+  <a href="#after-effects">After&nbsp;Effects</a> ·
+  <a href="#skills">Skills</a> ·
+  <a href="#local-development">Development</a>
 </p>
-
-## Showcase
-
-Each six-second GIF loops through three scenes. Select a style to see its Remotion source.
-
-<p align="center">
-  <a href="./showcase/src/gallery/Coast.tsx"><img src="./assets/samples/01-pixel-art.gif" alt="A striped lighthouse overlooks a bright sea, a sunset and a moonlit coast swept by its beam" width="49%" /></a>
-  <a href="./showcase/src/gallery/Twist.tsx"><img src="./assets/samples/02-3d.gif" alt="Blue plates unwind from a twisted ring into a helix and form a ribbed sphere" width="49%" /></a>
-</p>
-
-**[Pixel art](./showcase/src/gallery/Coast.tsx)** — Daylight → Sunset → Night beacon<br />
-**[3D animation](./showcase/src/gallery/Twist.tsx)** — Twisted ring → Helix → Sphere
-
-<p align="center">
-  <a href="./showcase/src/gallery/Glass.tsx"><img src="./assets/samples/03-glassmorphism.gif" alt="A frosted play button stretches into a waveform and folds into a sleeve with a spinning record" width="49%" /></a>
-  <a href="./showcase/src/gallery/Ios.tsx"><img src="./assets/samples/04-ios.gif" alt="A Lock Screen notification opens a Messages conversation and the attached sunset photo fills the screen" width="49%" /></a>
-</p>
-
-**[Glassmorphism](./showcase/src/gallery/Glass.tsx)** — Play button → Waveform → Record sleeve<br />
-**[iOS Messages](./showcase/src/gallery/Ios.tsx)** — Lock Screen → Messages → Photo viewer
-
-[Render the four GIFs](./showcase/README-showcase.md#showcase) · [View the 12-scene storyboard](./showcase/src/gallery/storyboard.json) · [Browse the motion references](./skills/open-mograph/references/second-brain/README.md)
-
-## Three short films from open briefs
-
-An overnight train, a question about water and a pocket instrument call for different ways of moving. The [three briefs](./showcase/src/studies/briefs.json) specify the message and running time. The [motion direction guide](./skills/open-mograph/references/motion-direction.md) shows how to choose a path, set the speed through a key, stage a reveal and protect reading time.
-
-**To judge the timing blind**, [build the offline comparison](./showcase/src/studies/README.md#reproduce-the-review) before viewing the previews. Both sides share the same clock, drawings, key poses and edit points. You can choose A, B or a tie. Only the speed handles change.
-
-<details>
-<summary>Show the three finished treatments · silent 320 px previews at 20 fps</summary>
-
-<p align="center">
-  <a href="./showcase/src/studies/Nightjar.ts"><img src="./assets/studies/Nightjar.webp" width="32%" alt="Nightjar crosses a mountain viaduct between dusk and dawn" /></a>
-  <a href="./showcase/src/studies/Freshwater.ts"><img src="./assets/studies/Freshwater.webp" width="32%" alt="Waves reveal forty equal drops, then one changes color to show the share of fresh water" /></a>
-  <a href="./showcase/src/studies/Cadence.tsx"><img src="./assets/studies/Cadence.webp" width="32%" alt="A four-pad pocket drum machine turns in the light as each drum pad plays" /></a>
-</p>
-
-The [production notes and checks](./showcase/src/studies/README.md) cover all three eight-second films, including the first failed hold audit. Full renders use 1080 × 1080, 60 fps and original stereo sound.
-
-</details>
-
-## What is Open Mograph?
-
-Open Mograph is a motion graphics toolkit for creating product launches, UI animations, data visualizations, kinetic typography, and social video with code.
-
-It gives an AI agent a structured workflow for:
-
-1. Turning a rough brief into a working prompt, a visual idea and a sound plan.
-2. Planning references and a storyboard.
-3. Choosing when to carry speed, make contact or hold still for a read.
-4. Rendering through Remotion or HTML Canvas.
-5. Checking timing, readability, continuity, and visual defects.
-
-The default canvas is `1080×1080` at 60 fps. Templates can use other formats such as `16:9` launch videos or `9:16` Shorts and Reels.
-
-Browse the [motion reference catalog](./CATALOG.md) or [search by style and technique](./skills/open-mograph/references/second-brain/README.md).
-
-## Try a brief
-
-Start with [creative direction](./skills/open-mograph/references/creative-direction.md). The agent preserves exact copy, facts, brand choices and exclusions, then turns vague words into an action and a payoff. It compares different ways to stage and score that action before picking a template. Missing facts or conflicting requirements get a focused question.
-
-```sh
-node skills/open-mograph/scripts/brief.mjs 'A restrained 12s launch Reel for our CLI at 30fps, no audio, plus the editable project'
-node skills/open-mograph/scripts/lookup.mjs 06,07 cursor progress
-```
-
-These offline helpers propose technical settings and retrieve cited motion cues. Review [how the skill interprets a request](./skills/open-mograph/references/intent.md) before using the proposed storyboard fields. The helpers need only Node 22+ and read no video.
-
-On new work, run `open-mograph validate-storyboard storyboard.json --require-direction`. Add `--compare-with previous.json` to flag repeated choices for review. Existing boards still validate without a direction. See the [planning trials, two illustrated studies and reproducible sound checks](./research/mograph/direction/README.md).
-
-Run `npm run eval:brief` for 64 prompt-to-spec regression cases. The [evaluation guide](./research/mograph/eval/README.md) explains the scoring rubric, the original template comparison and how to add a case.
-
-## Why use it?
-
-- **Motion physics:** C¹ through-velocity splines, analytical springs, anticipation curves, morphing containers, and locked optical zoom.
-- **Professional direction:** reusable style blueprints, reference-first planning, typography rules, camera guidance, and anti-slop art direction.
-- **AI-native workflows:** six installable Agent Skills, an MCP server, prompt packs, and synchronized instructions for major coding agents.
-- **Audio tools** include seeded paper, wood and water Foley, frame-based cue sheets and 48 kHz stereo synthesis for video and Canvas.
-- **Flexible output:** Remotion video, optional Three.js scenes, single-file HTML Canvas, MP4, GIF, and WebM workflows.
-- **Quality gates:** Storyboard validation, viewport checks, preflight stills, render QA, benchmark scoring, and adapter drift checks.
-
-## Install the skills
-
-Install all six skills for Claude Code, Codex, Cursor, Gemini CLI, Windsurf, OpenCode, or another compatible agent:
-
-```bash
-npx skills add Chrixtia/open-mograph
-```
-
-For a portable install, run `npm ci`, `npm run build` and `npm run sync`. This builds `dist/open-mograph.skill` locally with the text index and CLI. Git tracks its SHA-256 digest so a clean checkout can verify the build without storing the archive. Run `npm run sync:check` to check the digest and any local package.
-
-The repository also includes synchronized instruction files:
-
-- [`AGENTS.md`](./AGENTS.md)
-- [`CLAUDE.md`](./CLAUDE.md)
-- [`GEMINI.md`](./GEMINI.md)
-- [`.github/copilot-instructions.md`](./.github/copilot-instructions.md)
-
-## The six skills
-
-| Skill | Best for |
-| --- | --- |
-| [`open-mograph`](./skills/open-mograph/SKILL.md) | Motion physics, 3D camera work, storyboards, SFX, rendering, and QA |
-| [`open-mograph-production-team`](./skills/open-mograph-production-team/SKILL.md) | Studio team workflow: producer, director, storyboard, motion, 3D, sound, editor, and QA gates |
-| [`open-mograph-repo-launch`](./skills/open-mograph-repo-launch/SKILL.md) | GitHub, SaaS, CLI, and open-source product launch videos |
-| [`open-mograph-shorts`](./skills/open-mograph-shorts/SKILL.md) | YouTube Shorts, Reels, TikTok, and other vertical videos |
-| [`open-mograph-dataviz`](./skills/open-mograph-dataviz/SKILL.md) | Animated charts, counters, maps, and data-driven explainers |
-| [`open-mograph-web-canvas`](./skills/open-mograph-web-canvas/SKILL.md) | Zero-install HTML Canvas and WebAudio projects for chat-only agents |
 
 ## Quick start
 
-From a checkout, start with an empty stage for an original brief.
+Install the skills in Codex, Claude Code, Cursor or another compatible agent.
 
-```bash
-npm ci
-npm run build
-npm run sync
-node packages/cli/dist/cli.js init my-edit --template blank
-cd my-edit
-npm install
+```sh
+npx skills add Chrixtia/open-mograph
 ```
 
-Set the board and references, then draw the subject in `src/MainComp.tsx`. The blank stage deliberately has no choreography or audio. To explore a worked animation, use [`--template premium-morph`](./skills/open-mograph/references/premium-morph.md) or `--template commercial` during setup. Omitting the flag still selects the commercial example.
+Give your agent a subject, an action and any constraints.
 
-```bash
-node open-mograph.mjs validate-storyboard storyboard.json
-node open-mograph.mjs preflight src/index.ts MainComp storyboard.json
-# Inspect the stills, then render and watch a half-size draft.
-node open-mograph.mjs render src/index.ts MainComp out/draft.mp4 --draft
-# After draft approval, render the master and audit it against the board.
-npm run render
-npm run qa
+> Make a silent 12-second Reel of our CLI turning photos into a contact sheet. Keep one photo in view as the grid forms. End on “Ready to review”.
+
+Check the storyboard and key frames, then watch a half-size draft at full speed. For this brief, the suggested master is **1080 × 1920** at **60 fps** for **720 frames**.
+
+[Build a project locally](#local-development) · [Connect an MCP client](#mcp-server) · [Choose a style](#style-blueprints)
+
+<details>
+<summary><strong>Try the brief offline with Node.js 22+</strong></summary>
+
+From the repository root, try the same brief without installing dependencies. The first script proposes settings. The second finds up to three cited examples of cursor and progress animations.
+
+```sh
+tools=skills/open-mograph/scripts
+node "$tools/brief.mjs" <<'BRIEF'
+Make a silent 12-second Reel
+of our CLI turning photos into
+a contact sheet. Keep one photo
+in view as the grid forms.
+End on “Ready to review”.
+BRIEF
+node "$tools/lookup.mjs" \
+  06,07 cursor progress
 ```
 
-## MCP server
+Read [how the brief is interpreted](./skills/open-mograph/references/intent.md) and [how to choose the picture and sound](./skills/open-mograph/references/creative-direction.md). Both scripts return text.
 
-Open Mograph includes an MCP server for AI clients. It exposes style blueprints, storyboard validation, viewport verification, project scaffolding, audio analysis, SFX generation, preflight rendering, video rendering, QA, and GIF export.
+</details>
 
-```bash
-# stdio
-npx @open-mograph/mcp
+## Showcase
 
-# Streamable HTTP
-npx @open-mograph/mcp --http --port 3333 --token YOUR_SECRET
+### VFX and CGI
+
+[![A balloon rises over a misty valley, light moves across a camera lens and a whale breaches in a moonlit print.](./assets/vfx/three-studies.webp)](./showcase/vfx/README.md)
+
+Three original shots, each compared with a variation of the same scene.
+
+**4 seconds** · **1080 × 1080** · **60 fps** · Silent · Preview at 20 fps
+
+| Shot | What to look for |
+| --- | --- |
+| [**Lift**](./showcase/vfx/lift.js) | Follow the wires against sky and rock. An aligned [empty screen](./research/vfx-cgi.md#moving-screen-test-in-lift) cut mean opacity error at partial edges from **5.71 to 2.78 percentage points**. |
+| [**Iris**](./showcase/vfx/iris.py) | Look under the lens. At fixed power, a [broader light](./research/vfx-cgi.md#2-the-studio-light-floor-and-materials-in-iris) widened the median shadow edge on the floor from **2.78 to 21.69 pixels**. |
+| [**Sounding**](./showcase/vfx/sounding.js) | Trace the crest over the whale. Applying the [wave matte twice](./research/vfx-cgi.md#3-traveling-matte-in-sounding) would reduce the whale’s contribution by **14.06 percentage points** on average at partial overlaps. |
+
+[Compare the original layers](./skills/open-mograph/assets/vfx-studies.jpg) · [Rebuild the shots](./showcase/vfx/README.md) · [Read the measurements](./research/vfx-cgi.md)
+
+### Four motion loops
+
+Select a preview to open its Remotion source. Each loop moves through three scenes in six seconds.
+
+<p align="center">
+  <a href="./showcase/src/gallery/Coast.tsx"><img src="./assets/samples/01-pixel-art.gif" alt="Pixel art of a lighthouse from daylight to sunset and a night beacon" width="49%" /></a>
+  <a href="./showcase/src/gallery/Twist.tsx"><img src="./assets/samples/02-3d.gif" alt="Blue 3D plates unfold from a twisted ring into a helix and a ribbed sphere" width="49%" /></a>
+</p>
+
+<p align="center">
+  <strong><a href="./showcase/src/gallery/Coast.tsx">Pixel coast</a></strong> ·
+  <strong><a href="./showcase/src/gallery/Twist.tsx">3D helix</a></strong>
+</p>
+
+<p align="center">
+  <a href="./showcase/src/gallery/Glass.tsx"><img src="./assets/samples/03-glassmorphism.gif" alt="A glass play button stretches into a waveform and folds into a record sleeve" width="49%" /></a>
+  <a href="./showcase/src/gallery/Ios.tsx"><img src="./assets/samples/04-ios.gif" alt="An iOS notification opens Messages and a sunset photo fills the screen" width="49%" /></a>
+</p>
+
+<p align="center">
+  <strong><a href="./showcase/src/gallery/Glass.tsx">Glass player</a></strong> ·
+  <strong><a href="./showcase/src/gallery/Ios.tsx">iOS Messages</a></strong>
+</p>
+
+[Render the loops](./showcase/README-showcase.md#showcase) · [See the storyboard](./showcase/src/gallery/storyboard.json) · [Explore earlier SVG studies](./showcase/README-showcase.md#earlier-svg-studies)
+
+### Three short films from open briefs
+
+How much can timing change a shot? [Try the blind comparison](./showcase/src/studies/README.md#reproduce-the-review) before opening the previews. Each pair uses the same artwork, key poses and edit points. Only the speed between poses changes.
+
+<details>
+<summary><strong>Watch Nightjar, Freshwater and Cadence</strong> · silent previews</summary>
+
+<p align="center">
+  <a href="./showcase/src/studies/Nightjar.ts"><img src="./assets/studies/Nightjar.webp" width="32%" alt="Nightjar crosses a mountain viaduct between dusk and dawn" /></a>
+  <a href="./showcase/src/studies/Freshwater.ts"><img src="./assets/studies/Freshwater.webp" width="32%" alt="Freshwater highlights one of forty equal drops" /></a>
+  <a href="./showcase/src/studies/Cadence.tsx"><img src="./assets/studies/Cadence.webp" width="32%" alt="A four-pad drum machine lights up in time with its score" /></a>
+</p>
+
+The [three briefs](./showcase/src/studies/briefs.json) set the subject and an eight-second duration. The [production notes](./showcase/src/studies/README.md) cover the camera, original stereo scores, reading time and a failed hold check in *Freshwater*. *Cadence* includes rhythmic lights.
+
+</details>
+
+## Research
+
+The [research index](./research/README.md) links each question to its method, source material and limits. These findings describe the samples tested.
+
+| Study | Finding |
+| --- | --- |
+| [Reference catalog](./CATALOG.md) | The **660 entries** include 374 video placements. Four duplicate pairs leave 370 distinct video files by content. |
+| [Brief evaluation](./research/mograph/eval/README.md) | On 37 clear test briefs the parser matched **148 of 148** scored fields. Another 27 cases test when to ask a question. |
+| [Creative direction](./research/mograph/direction/README.md) | In a trial with two briefs, the same font pairing appeared in **10 of 10** original plans and **0 of 10** plans after revision. |
+| [Local contrast](./research/README.md#contact-sheet-study) | Across 408 contact sheets, **1,156 of 2,013** low-contrast cells had a high-contrast region. The audit now checks smaller areas. |
+| [Motion and audio](./research/README.md#motion-and-audio-study) | Of 29 clips, 27 yielded 351 motion bursts with a median duration of **375 ms**. Audio matches were close to the time-shifted control. |
+| [AE lyric edits](./skills/open-mograph/references/reference-ae-edit-grammar.md) | In five square edits, transitions took **200–400 ms** as each lyric moved into an app that illustrated it. |
+| [Timing review](./showcase/src/studies/README.md#playback-record) | In *Cadence*, all **six** sampled pad lights peaked in the same frames as their audio attacks. |
+| [VFX and CGI](./research/vfx-cgi.md) | The [three shots](#vfx-and-cgi) test a clean plate, light size and a moving matte. A [photographed subject](./research/vfx-cgi.md#external-check-on-a-photographed-subject) tests the key against a published matte. |
+
+[Search the motion library](./skills/open-mograph/references/second-brain/README.md) · [Read the motion guide](./skills/open-mograph/references/motion-direction.md) · [Reproduce the checks](./research/README.md#run-the-checks)
+
+## After Effects
+
+The [compositing guide](./skills/open-mograph/references/vfx-cgi.md) covers Keylight, spill removal, tracking, light matching, shadows, color management and render passes.
+
+- **Pull a key.** Save [Screen Key](./skills/open-mograph/scripts/screen-key.html) locally and open it in a browser. Toggle the clean plate, inspect the wires and export the matte or transparent cutout.
+- **Light a model.** Edit the [studio light layout](./skills/open-mograph/scripts/studio-lights.json) and generate an HDR panorama for an Advanced 3D environment light.
+- **Inspect a composition.** Run [inspect-shot.jsx](./skills/open-mograph/scripts/inspect-shot.jsx) through **File → Scripts → Run Script File** for a read-only report on the camera, layers, effects and mattes.
+
+The shots were rendered in Canvas and Blender Cycles, with a separate Three.js lighting test. The study scripts passed tests with simulated After Effects objects. They still need verification in After Effects.
+
+<details>
+<summary><strong>Try the keyer, light map and editable AE export</strong></summary>
+
+From the repository root after the [local build](#local-development), run these shell commands with the bundled samples. Use a fresh output directory for the key.
+
+```sh
+cli=packages/cli/dist/cli.js
+skill=skills/open-mograph
+tools=$skill/scripts
+out=showcase/out
+
+node "$cli" key \
+  assets/vfx/lift-screen.png \
+  "$out/balloon" --screen 1ad61a \
+  --clean assets/vfx/lift-empty.png \
+  --balance 0.32 \
+  --black 0.009 --white 0.978
+
+node "$tools/light-map.mjs" \
+  "$tools/studio-lights.json" \
+  "$out/studio.hdr"
+
+node "$cli" export-ae \
+  "$skill/references/ae-demo.json" \
+  --out "$out/Orbit.jsx"
 ```
 
-## Style blueprints
+In `showcase/out`, inspect the `balloon/cutout` and `balloon/matte` PNGs, import `studio.hdr` as an environment light or open `Orbit.report.json` to check the export before running the JSX.
 
-The included blueprints cover common motion design formats:
+The [Orbit example](./skills/open-mograph/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [exporter](./skills/open-mograph/references/export-ae.md) supports explicit text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project.
 
-1. [OS and Bento UI](./skills/open-mograph/references/styles/01-os-bento-ui.md)
-2. [Kinetic typography](./skills/open-mograph/references/styles/02-kinetic-type-lyric.md)
-3. [3D commercial product launch](./skills/open-mograph/references/styles/03-3d-commercial-product.md)
-4. [Swiss and neo-brutalist graphic grids](./skills/open-mograph/references/styles/04-swiss-brutalist-grid.md)
-5. [Data visualization and editorial maps](./skills/open-mograph/references/styles/05-data-viz-vox-maps.md)
-6. [SaaS and open-source repo launches](./skills/open-mograph/references/styles/06-saas-repo-launch.md)
-7. [Vertical Shorts and Reels](./skills/open-mograph/references/styles/07-vertical-shorts-reels.md)
-8. [Editorial collage and halation](./skills/open-mograph/references/styles/08-editorial-collage-halation.md)
-9. [Lyric UI edits](./skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md)
-10. [Logo animation](./skills/open-mograph/references/styles/10-logo-animation.md)
-11. [Seamless loops](./skills/open-mograph/references/styles/11-loop-gif-mograph.md)
-12. [Anime music video edits](./skills/open-mograph/references/styles/12-anime-amv-edit.md)
-13. [Sports broadcast packages](./skills/open-mograph/references/styles/13-sports-broadcast-package.md)
-14. [Isometric explainers](./skills/open-mograph/references/styles/14-explainer-isometric.md)
+To assemble the three VFX studies from rendered layers, follow the [study kit instructions](./showcase/vfx/ae/README.md).
 
-## Packages and runtimes
+</details>
 
-- [`@open-mograph/engine`](./packages/engine): motion math, storyboard validation, viewport checks, typography helpers, and SFX synthesis.
-- [`@open-mograph/cli`](./packages/cli): scaffolding, audio, rendering, QA, benchmarking, GIF export, and video inspection.
-- [`@open-mograph/mcp`](./packages/mcp): MCP resources and tools for AI clients.
-- [`@open-mograph/html-runtime`](./packages/html-runtime): zero-install browser runtime for single-file Canvas projects.
-- [`skills/open-mograph/scripts`](./skills/open-mograph/scripts): Python fallback CLI for lightweight environments.
+## Skills
 
-## Quality checks
+| Skill | Use it for |
+| --- | --- |
+| [Open Mograph](./skills/open-mograph/SKILL.md) | Storyboards, animation, VFX, CGI, sound and review |
+| [Production team](./skills/open-mograph-production-team/SKILL.md) | Eight production roles with separate review decisions |
+| [Repo launch](./skills/open-mograph-repo-launch/SKILL.md) | Software demos, command-line tools and launches |
+| [Shorts](./skills/open-mograph-shorts/SKILL.md) | Vertical videos for Shorts, Reels and TikTok |
+| [Data visualization](./skills/open-mograph-dataviz/SKILL.md) | Charts, counters, maps and explainers |
+| [Web Canvas](./skills/open-mograph-web-canvas/SKILL.md) | Single-file browser animations with optional Web Audio |
 
-The CI workflow runs TypeScript builds, workspace tests, showcase type checks, adapter synchronization, storyboard validation, Agent Skills discovery checks, prompt-pack limits, and Python fallback compilation.
+### Style blueprints
 
-The [CI workflow](./.github/workflows/ci.yml) checks code and fixtures. The [film reproduction steps](./showcase/src/studies/README.md#reproduce-the-review) also check the decoded media. Technical checks can catch unintended freezes or unreadable timing. Judge composition and motion in playback.
+Choose one of 14 guides for the action you want to show. Add a second when the format calls for it.
+
+- **Interfaces and products** · [App UI](./skills/open-mograph/references/styles/01-os-bento-ui.md) · [3D products](./skills/open-mograph/references/styles/03-3d-commercial-product.md) · [Software launches](./skills/open-mograph/references/styles/06-saas-repo-launch.md)
+- **Type and identity** · [Kinetic type](./skills/open-mograph/references/styles/02-kinetic-type-lyric.md) · [Swiss grids](./skills/open-mograph/references/styles/04-swiss-brutalist-grid.md) · [Lyric UI](./skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md) · [Logos](./skills/open-mograph/references/styles/10-logo-animation.md)
+- **Explanations** · [Charts and maps](./skills/open-mograph/references/styles/05-data-viz-vox-maps.md) · [Editorial collage](./skills/open-mograph/references/styles/08-editorial-collage-halation.md) · [Isometric scenes](./skills/open-mograph/references/styles/14-explainer-isometric.md)
+- **Formats and edits** · [Vertical video](./skills/open-mograph/references/styles/07-vertical-shorts-reels.md) · [Loops](./skills/open-mograph/references/styles/11-loop-gif-mograph.md) · [Anime edits](./skills/open-mograph/references/styles/12-anime-amv-edit.md) · [Sports broadcasts](./skills/open-mograph/references/styles/13-sports-broadcast-package.md)
 
 ## Local development
 
-```bash
-npm install
+Use **Node.js 22+** and npm. Install FFmpeg and FFprobe for media work. From the repository root, build the packages and the portable skill.
+
+```sh
+npm ci
 npm run build
-npm test
-npm --workspace=showcase run typecheck
-npm run sync:check
+npm run sync
 ```
 
-See [`showcase/README-showcase.md`](./showcase/README-showcase.md) for the GIF timing notes and Remotion render commands.
+To start an edit, create a project and open Remotion Studio.
 
-## Contact & Developer
+```sh
+node packages/cli/dist/cli.js \
+  init my-edit --template blank
+cd my-edit
+npm install
+npm run studio
+```
 
-<div align="center">
+For a new composition, edit `storyboard.json`, `references/` and `src/MainComp.tsx`. For a working demo, choose [`--template premium-morph`](./skills/open-mograph/references/premium-morph.md) or `--template commercial` during setup.
 
-[![GitHub](https://img.shields.io/badge/GitHub-Chrixtia-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Chrixtia)
-&nbsp;
-[![Discord](https://img.shields.io/badge/Discord-Connect-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.com/users/1443584667235389623)
-&nbsp;
-[![Email](https://img.shields.io/badge/Email-Contact_Me-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:christian.pangan.viente@gmail.com)
+<details>
+<summary><strong>Validate, preview and render your project</strong></summary>
 
-</div>
+Run from `my-edit` after filling in the [creative direction](./skills/open-mograph/references/creative-direction.md). Compare with an earlier board by adding `--compare-with previous.json` to validation.
+
+```sh
+node open-mograph.mjs \
+  validate-storyboard \
+  storyboard.json \
+  --require-direction
+node open-mograph.mjs preflight \
+  src/index.ts MainComp \
+  storyboard.json
+```
+
+Review the stills, then render and watch the full draft.
+
+```sh
+node open-mograph.mjs render \
+  src/index.ts MainComp \
+  out/draft.mp4 --draft
+```
+
+Once the draft is approved, run `npm run render` and `npm run qa`. Watch the master to check framing, legibility, timing and sound.
+
+</details>
+
+### MCP server
+
+From the repository root after building, use `node packages/mcp/dist/server.js` for stdio. For Streamable HTTP, set `MCP_TOKEN` to a private value and start the server.
+
+```sh
+node packages/mcp/dist/server.js \
+  --http --port 3333 \
+  --token "${MCP_TOKEN:?}"
+```
+
+Connect to `http://127.0.0.1:3333/mcp` with the same bearer token. Try `open-mograph://skill/vfx-cgi` for the guide or `open-mograph://blueprints/03` for the product workflow.
+
+<details>
+<summary><strong>Packages, portable skill and project checks</strong></summary>
+
+[Engine](./packages/engine) · [CLI](./packages/cli) · [MCP](./packages/mcp) · [Canvas runtime](./packages/html-runtime) · [Python fallback](./skills/open-mograph/scripts/open_mograph_cli.py)
+
+`npm run sync` builds `dist/open-mograph.skill` locally and refreshes the [digest](./dist/open-mograph.skill.sha256), [prompt packs](./dist/prompt-packs), [AGENTS.md](./AGENTS.md), [Claude](./CLAUDE.md), [Gemini](./GEMINI.md) and [Copilot](./.github/copilot-instructions.md) instructions.
+
+Run the [project checks](./.github/workflows/ci.yml) from the repository root after building.
+
+```sh
+npm test
+npm -w showcase run typecheck
+npm run sync:check
+npm run validate:manifest
+npm run eval:brief
+```
+
+</details>
 
 ---
 
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+<p align="center">
+  <a href="https://github.com/Chrixtia">Chrixtia</a> ·
+  <a href="https://discord.com/users/1443584667235389623">Discord</a> ·
+  <a href="mailto:christian.pangan.viente@gmail.com">Email</a> ·
+  <a href="./LICENSE">MIT license</a> ·
+  <a href="#quick-start">Back to quick start ↑</a>
+</p>
