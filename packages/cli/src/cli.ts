@@ -2,6 +2,7 @@
 import {exportAe} from './ae.js';
 import {importAe, applyAe} from './ae-bridge.js';
 import fs from 'node:fs';
+import {inspectRenderer, RENDERER_IDS, type RendererId} from '@open-mograph/engine/renderer-contract';
 import {validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
@@ -54,6 +55,7 @@ Commands:
   init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-composition <composition.json> [--json]
+  inspect-renderer <composition.json> <ae|aep|remotion|three|canvas> [--strict]
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   export-ae <storyboard.json> --out <project.jsx>
   import-ae --out <inspect.jsx>
@@ -100,6 +102,12 @@ try {
       for (const e of res.errors) console.error(`  ERROR: ${e}`);
     }
     if (!res.valid) process.exit(1);
+  } else if (cmd === 'inspect-renderer') {
+    if (!pos[0] || !RENDERER_IDS.includes(pos[1] as RendererId))
+      throw Error('Usage: open-mograph inspect-renderer <composition.json> <ae|aep|remotion|three|canvas>');
+    const report = inspectRenderer(JSON.parse(fs.readFileSync(pos[0], 'utf8')), pos[1] as RendererId);
+    console.log(JSON.stringify(report, null, 2));
+    if (!report.valid || (hasFlag('strict') && report.diagnostics.length)) process.exit(1);
   } else if (cmd === 'validate-storyboard') {
     if (!pos[0]) throw new Error('Usage: open-mograph validate-storyboard <storyboard.json>');
     const doc = JSON.parse(fs.readFileSync(pos[0], 'utf8')) as StoryboardDoc;

@@ -61,6 +61,10 @@
       "types": "./dist/composition-space.d.ts",
       "default": "./dist/composition-space.js"
     },
+    "./renderer-contract": {
+      "types": "./dist/renderer-contract.d.ts",
+      "default": "./dist/renderer-contract.js"
+    },
     "./composition.schema.json": "./src/composition.schema.json"
   },
   "files": [

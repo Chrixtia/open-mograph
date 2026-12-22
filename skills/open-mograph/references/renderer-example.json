@@ -1,0 +1,23 @@
+{
+  "format": "open-mograph-composition",
+  "version": 1,
+  "title": "Orbit — editable pivot mapping",
+  "rootCompositionId": "main",
+  "assets": [],
+  "compositions": [{
+    "id": "main", "name": "Main", "width": 720, "height": 480,
+    "fps": 30, "durationInFrames": 90,
+    "layers": [{
+      "id": "pivot", "name": "Pivot", "kind": "null",
+      "inFrame": -1, "outFrame": 90, "startFrame": 0.5, "properties": [],
+      "transform": {
+        "anchorPoint": {"id": "anchor", "valueType": "vector2", "value": [10, 20]},
+        "position": {"id": "position", "valueType": "vector2", "value": [460, 140],
+          "keyframes": [{"frame": 0.5, "value": [460, 140], "interpolation": "hold"},
+                         {"frame": 30, "value": [560, 140], "interpolation": "linear"}]},
+        "scale": {"id": "scale", "valueType": "vector2", "value": [125, -50]},
+        "rotation": {"id": "rotation", "valueType": "number", "value": 90}
+      }
+    }]
+  }]
+}

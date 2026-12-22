@@ -62,10 +62,10 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; validation is not rendering. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
-> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `inspect-renderer`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
 > [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
@@ -676,7 +676,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. Next: renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. Next: versioning and migrations (FND-05).
 
 ---
 
@@ -712,7 +712,7 @@ The engine exposes validateComposition(input) and CompositionDocument types via 
 - Expressions: source, language, enabled, optional declared local-comp bindings to layer/property IDs. Data only, never evaluated; binding names unique, targets exist, enabled declared dependency graph acyclic. Undeclared AE expression dependencies are not discovered. Controllers are typed properties; no controller execution.
 - Native AEP may contain opaque or unsupported data. Keep the original file and audit unrepresentable fields; do not reconstruct an arbitrary AEP from this schema or discard unknown native chunks.
 
-Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. The [time and coordinate contract](time-coordinate-contract.md) defines time, coordinate and color conversions independently of renderers. No automatic migrations, renderer mappings, expression execution or file export are supplied. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations. Next tasks FND-04/05 cover renderer and migration contracts.
+Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. The [time and coordinate contract](time-coordinate-contract.md) defines time, coordinate and color conversions independently of renderers. The [renderer contract](renderer-contract.md) maps a narrow numeric subset to plans and diagnoses unsupported features; it does not execute expressions or export files. Automatic migrations are not yet supplied. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations. FND-05 covers versioning and migration contracts.
 
 For a new designer request, only use the composition contract where the downstream implementation supports it. Do not replace an existing storyboard or verified edit path just to use the schema.
 
@@ -1998,6 +1998,48 @@ QA compares full-frame luma variation with the strongest region in a 4×4 grid a
 
 ---
 
+<!-- SOURCE: skills/open-mograph/references/renderer-contract.md -->
+
+# Composition renderer mapping contract (FND-04)
+
+This is a **read-only numeric preflight**, not an exporter, renderer, layer factory, expression evaluator or AEP/FFX editor. The [composition schema](composition-schema.md) and its [time/coordinate contract](time-coordinate-contract.md) define authoring data; existing storyboard export and native/desktop AEP edit routes remain independent.
+
+## Inspect an editable composition
+
+From a built repository or the extracted skill, respectively:
+
+    node packages/cli/dist/cli.js inspect-renderer skills/open-mograph/references/renderer-example.json three
+    node scripts/open-mograph.mjs inspect-renderer references/renderer-example.json canvas
+
+This command is Node-based (not available in the Python-only fallback). The engine exports `inspectRenderer(document, renderer)`, `rendererCapability(renderer)` and `RENDERER_IDS` from `@open-mograph/engine/renderer-contract`. MCP exposes `inspect_renderer` (composition, renderer, optional strict), this guide and the [original example](renderer-example.json).
+
+A valid result contains contractVersion 1, renderer, rendered: false, capability declaration, a detached full **source** document, mapped layer timing and transform tracks, and diagnostics. Original IDs, ordering, authored base values, keys, interpolation, expressions, assets and metadata are retained in source. Mapping tracks are separate candidate values, not a substitute editable project. Paths are JSON pointers into source. Invalid documents return validation errors and no mapping. CLI returns 1 for invalid input or an unknown target; add --strict to return 1 if any diagnostic is present (MCP strict behaves equivalently). A zero-diagnostic result means no reported unsupported feature in this narrow mapping scope, **not** runtime compatibility.
+
+## Declared numeric subset
+
+Only explicit 2D transform slots on unparented solid, shape, text, image, video and null layers are eligible. All other layer kinds, parent links, matte links, effects, masks, controllers, generic property slots and visible layer construction/content are diagnosed and retained in source. No missing transform default is invented; no URI is opened, no effect/program is run. Layer interval maps half-open in/out and explicit start offset; enabled/locked state is retained as source metadata, not applied to a host. No clipping or time stretch is applied.
+
+Base values and authored hold/linear keys map independently; keys keep interpolation labels and explicit fractional/negative times. No sampling or interpolation execution occurs. A Bezier track without handle semantics is withheld rather than linearized. An enabled expression blocks its track; a disabled expression is retained and diagnosed while its underlying data can map. Mixed 2D/3D transforms are withheld together. Opacity outside 0–100 is rejected, not clamped. Non-square sample pixels retain numeric AE/AEP fields; web/Three transform mappings are withheld pending explicit resampling. Numeric host range, source/layer identity and actual property availability still require verification.
+
+| Target ID | Clock | Transform value destinations |
+| --- | --- | --- |
+| ae / aep | seconds | ADBE Transform Group / ADBE Anchor Point, Position, Scale, Rotate Z, Opacity; sample pixels, percent, clockwise degrees |
+| remotion | frames | translate (px), rotate (clockwise degrees), scale (ratio), translateLocal (-anchor px), opacity (ratio) |
+| canvas | seconds | ctx.translate (px), ctx.rotate (clockwise radians), ctx.scale (ratio), ctx.translateLocal (-anchor px), ctx.globalAlpha (ratio) |
+| three | seconds | pivot.position (centered world units), pivot.rotation.z (counterclockwise radians), pivot.scale (ratio, z=1), content.position (-anchorX,+anchorY,0)/100; opacity is diagnosed, since group opacity requires material policy |
+
+AE and AEP share match-name **candidates**, not a host path validation promise. Native edits need inspected IDs, match-name/index paths, snapshot validation, read-back and undo from the established [AEP transactions](aep-transactions.md) workflow. Desktop operations still require an actual Adobe host. Neither route automatically consumes this mapping report.
+
+For Remotion and Canvas, apply the mapped transform in this order: position translation, rotation, scale, negative local anchor translation. The Remotion names are an ordered transform-plan vocabulary, not React props; use a top-left transform origin in the DOM. Canvas translateLocal describes a second ctx.translate, inside a saved/restored state. For Three, use an unparented pivot with child content; convert local point (x,y) to (x/100,-y/100,0) and place the pivot in the centered coordinate basis. A camera, projection, geometry and material must be chosen separately. Do not apply the plan to an already-parented layer.
+
+## Example and evidence
+
+The original 720×480 pivot example has position [460,140], anchor [10,20], scale [125,-50] and rotation 90°. Remotion maps to [460,140], [-10,-20], [1.25,-0.5], 90°. Three maps to [1,1,0], [-0.1,0.2,0], [1.25,-0.5,1], -π/2. A composition key at 0.5 frames at 30 fps remains 0.5 in Remotion or 1/60 seconds in the other plans. The plan preserves both authoring keys.
+
+Tests verify numeric mappings for all five targets, actual Three object transform math (not a render), reference 2D transform math, source isolation, diagnostic paths, invalid data, unsupported features, time overflow, CLI/MCP parity and portable discovery. The richer [composition example](composition-example.json) intentionally produces diagnostics. No Adobe, browser, Canvas or Remotion render was verified by this milestone; FND-06/07 address visual/host evidence. FND-05 covers migration and version negotiation.
+
+---
+
 <!-- SOURCE: skills/open-mograph/references/second-brain/camera-transitions.md -->
 
 # Plan one continuous handoff
@@ -2885,7 +2927,7 @@ npx remotion gpu
 
 # Composition v1 time, coordinates and color (FND-03)
 
-This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. A renderer must explicitly map these conventions and report unsupported properties (FND-04). No time-remapping, parent-chain evaluation, 3D projection, color-managed AE import or visual renderer parity is implied.
+This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. The [renderer contract](renderer-contract.md) maps a narrow subset of these conventions and reports unsupported properties. No time-remapping, parent-chain evaluation, 3D projection, color-managed AE import or visual renderer parity is implied.
 
 ## One clock per composition
 
