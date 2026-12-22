@@ -223,8 +223,8 @@ def native_value(value):
     raise ValueError("Unsupported value representation")
 
 
-def key_record(k):
-    row = {"time": k.time, "value": native_value(k.value),
+def key_controls(k):
+    row = {"time": k.time, "label": k.label,
            "inInterpolation": k.in_interpolation_type.name,
            "outInterpolation": k.out_interpolation_type.name}
     for field in ("roving", "spatial_auto_bezier", "spatial_continuous",
@@ -239,6 +239,10 @@ def key_record(k):
         if ease is not None:
             row[field] = [{"speed": e.speed, "influence": e.influence} for e in ease]
     return row
+
+
+def key_record(k):
+    return {**key_controls(k), "value": native_value(k.value)}
 
 
 def read_native(p):
@@ -365,7 +369,7 @@ def edit(source, snapshot, output, platform):
     check_exact(app.project, source, platform)
     # Reparse because serialization may mutate the upstream in-memory model.
     app = py_aep.parse(source, platform=platform)
-    tasks, seen = [], set()
+    tasks, seen, planned_keys = [], set(), {}
     for operation in snapshot["edits"]:
         cid, lid, value = (operation[k] for k in ("compId", "layerId", "value"))
         path, name = operation.get("propertyPath"), operation.get("property")
@@ -397,6 +401,8 @@ def edit(source, snapshot, output, platform):
         if (not compatible(original, value) or (name == "name" and not value.strip()) or
                 (prop is not None and prop.match_name == "ADBE Opacity" and not 0 <= value <= 100)):
             raise ValueError("Invalid property value or missing keyIndex")
+        if key is not None:
+            planned_keys.setdefault(identity[:-1], {})[key] = value
         tasks.append((cid, lid, layer, prop, path, name, key, value, current))
     for cid, lid, layer, prop, path, name, key, value, current in tasks:
         if name == "name":
@@ -429,6 +435,10 @@ def edit(source, snapshot, output, platform):
                         not equivalent(key_metadata(x), key_metadata(y))
                         for x, y in zip(keys, before["keys"])):
                     raise ValueError("Keyframe timing or interpolation changed unexpectedly")
+                intended = planned_keys[(cid, lid, id(prop))]
+                for index, (old, new) in enumerate(zip(before["keys"], keys), 1):
+                    if not equivalent(new["value"], intended.get(index, old["value"])):
+                        raise ValueError("Unexpected keyframe value change")
                 actual = keys[key - 1]["value"]
             if not equivalent(actual, value):
                 raise ValueError("Edited value did not survive serialization")
