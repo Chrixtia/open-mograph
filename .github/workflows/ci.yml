@@ -70,5 +70,10 @@ jobs:
             echo "$clean" | grep -qw "$s"
           done
 
+      - name: Test optional headless binary AEP backend
+        run: |
+          python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
+          python3 skills/open-mograph/scripts/test_aep_native.py -v
+
       - name: Compile-check Python fallback CLI
         run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py

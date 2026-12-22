@@ -1,5 +1,7 @@
 # Editable After Effects projects
 
+For direct binary creation and editing **without After Effects installed**, use the [headless AEP guide](native-aep.md). This page documents the original Adobe-hosted JSX route.
+
 Use only for explicit requests for an editable After Effects project. From the repository root after `npm run build`, generate the three-second Orbit demo with one command.
 
 ```sh
