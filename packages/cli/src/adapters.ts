@@ -147,7 +147,9 @@ Read \`skills/open-mograph/references/motion-direction.md\`. Choose movement fro
 
 For VFX, CGI, chroma key, camera tracking and light matching, read skills/open-mograph/references/vfx-cgi.md first. Use it across styles. Preserve the plate and brief over UI or promo defaults for framing, lighting, timing and finish. Record the host and renderer. Compare input, isolated matte or light pass and output at the same frame, then inspect temporal stability. For local plates use the key command, scripts/screen-key.html or scripts/kit/vfx.ts inside the skill. Use scripts/light-map.mjs to create an HDR environment from an editable lighting layout. In After Effects, scripts/inspect-shot.jsx reports composition settings.
 
-Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (16:9 fallback), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
+Start with skills/open-mograph/references/designer-workflow.md and capability-matrix.md. Route read-only inspection, existing AEP edits, FFX presets and new creative work separately. For repository maintenance follow ROADMAP.md and CONTRIBUTING.md; do not force creative gates on maintenance or targeted edits.
+
+New creative flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (16:9 fallback), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
 
 Before templates, assets, code or rendering, read skills/open-mograph/references/intent.md and skills/open-mograph/references/creative-direction.md. The brief helper extracts technical constraints. Write a working prompt that resolves vague adjectives into subject, visible action, payoff, copy, timing, format and sound. Preserve language, facts, brand, exclusions and explicit final settings. Label assumptions. Ask only about blockers such as missing evidence, an unknown subject or conflicting requirements. Pause affected work until resolved.
 
@@ -279,6 +281,7 @@ ${AGENT_CORE_DIRECTIVES}`;
 export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
+  'Route by designer-workflow.md and capability-matrix.md first; existing AEP edits and inspections do not require a new storyboard. For repository work follow ROADMAP.md and CONTRIBUTING.md.',
   '0. Read skills/open-mograph/references/intent.md and creative-direction.md. Resolve blockers. Preserve constraints and copy. Turn vague language into a working prompt, compare open visual and sound options, then recommend one before choosing a starter. Verify references.',
   'For VFX and CGI read skills/open-mograph/references/vfx-cgi.md first. Match the plate and verify matte, lighting and contact in motion.',
   '1. Scaffold via npx open-mograph init <dir> --template <type>, replace demo assets, record direction and validate new work with validate-storyboard storyboard.json --require-direction.',
@@ -303,6 +306,8 @@ export const steps = [
 > Open-source After Effects-grade motion graphics engine, 6 agent skills, 14 style blueprints, MCP server, procedural SFX synthesizer, and zero-install Single-HTML Canvas runtime.
 
 ## Core Manuals
+- Designer workflow: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/designer-workflow.md
+- Capability matrix: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/capability-matrix.md
 - Plan the picture and sound: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/creative-direction.md
 - Interpret a brief: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/intent.md
 - Direct motion: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-direction.md
@@ -361,7 +366,7 @@ export const steps = [
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Read references/motion-direction.md. Choose motion from the subject and action. Preserve exclusions and leave unspecified style open. Compare two treatments, including a fixed camera. Use \`--template blank\` for original projects. Choose premium-morph when requested or when a shared shape explains the action.
 For VFX and CGI, read references/vfx-cgi.md. Match the plate’s light and optics. Name the renderer and compare source, matte, light pass and result in motion. Try key --screen RRGGBB or scripts/light-map.mjs.
-Flow: Phase 0 brief lock (canvas 16:9 fallback, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
+First route: inspect, edit existing AEP, presets, new work or repo maintenance. Read designer-workflow.md + capability-matrix.md; preserve originals. New work flow: Phase 0 brief lock (canvas 16:9 fallback, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
 Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdicts; production gates approve in order with evidence.
 
 ## Interpret the brief

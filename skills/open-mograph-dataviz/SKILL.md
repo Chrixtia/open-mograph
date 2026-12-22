@@ -8,7 +8,7 @@ compatibility: Remotion 4+, Node.js 22+, open-mograph
 
 # `open-mograph-dataviz` — Editorial Data-Viz & Vox Maps
 
-Before scaffolding, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
+Start with the [designer workflow](../open-mograph/references/designer-workflow.md) and [capability matrix](../open-mograph/references/capability-matrix.md); route existing AEP edits and inspection to the core skill rather than rebuilding the project. Before scaffolding new creative work, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
 
 Use the [motion direction guide](../open-mograph/references/motion-direction.md) to choose a comparison. Preserve units, denominators and scale. Start with a fixed view when position carries meaning.
 
