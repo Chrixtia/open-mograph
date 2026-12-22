@@ -61,6 +61,25 @@ test('CLI validate-composition returns structured success and nonzero exit on in
   } finally {fs.rmSync(tmp, {recursive:true, force:true});}
 });
 
+test('CLI inspect-renderer is read-only, reports diagnostics and supports strict exit', () => {
+  const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/renderer-example.json');
+  const rich = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
+  const original=fs.readFileSync(fixture,'utf8');
+  for(const binary of [cliBin,path.resolve(import.meta.dirname,'../dist/open-mograph.mjs')]){
+    const good=spawnSync('node',[binary,'inspect-renderer',fixture,'three','--strict'],{encoding:'utf8'});
+    assert.equal(good.status,0,good.stderr);
+    const result=JSON.parse(good.stdout);
+    assert.equal(result.rendered,false);
+    assert.deepEqual(result.source,JSON.parse(original));
+    assert.equal(result.diagnostics.length,0);
+    const bad=spawnSync('node',[binary,'inspect-renderer',rich,'canvas','--strict'],{encoding:'utf8'});
+    assert.equal(bad.status,1,bad.stderr);
+    assert.ok(JSON.parse(bad.stdout).diagnostics.length);
+    assert.equal(spawnSync('node',[binary,'inspect-renderer',fixture,'bad']).status,1);
+  }
+  assert.equal(fs.readFileSync(fixture,'utf8'),original);
+});
+
 test('CLI validate-storyboard catches invalid duplicate heroSurface and passes valid docs', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-cli-test-'));
   try {

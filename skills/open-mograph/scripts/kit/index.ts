@@ -14,4 +14,5 @@ export * from './sfx';
 export * from './premium';
 export * from './composition';
 export * from './composition-space';
+export * from './renderer-contract';
 export * from './transitions';

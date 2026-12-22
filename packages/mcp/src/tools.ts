@@ -7,6 +7,7 @@ import {
   type CamMove3D,
   type CameraBase3D,
 } from '@open-mograph/engine/camera3d';
+import {inspectRenderer, RENDERER_IDS} from '@open-mograph/engine/renderer-contract';
 import {validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {verifySceneTimeline} from '@open-mograph/engine/verifier';
@@ -99,6 +100,7 @@ export const createOpenMographMcpServer = (
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
     'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
     'composition-schema': 'Versioned composition data contract, validation, and limitations.',
+    'renderer-contract': 'Read-only numeric mapping reports and unsupported diagnostics for five backends.',
     'time-coordinate-contract': 'Shared composition v1 clock, coordinates, pixel aspect and color conventions.',
     'capability-matrix': 'Evidence-backed scope and limitations by renderer; check before offering an operation.',
     'creative-direction': 'Refine the prompt and choose typography, palette, motion and sound before scaffolding.',
@@ -116,6 +118,8 @@ export const createOpenMographMcpServer = (
       'Composition v1 guide (relative link)'],
     ['time-coordinate-guide-link', 'time-coordinate-contract.md', 'references/time-coordinate-contract.md', 'text/markdown',
       'Time and coordinate guide (relative link)'],
+    ['renderer-guide-link', 'renderer-contract.md', 'references/renderer-contract.md', 'text/markdown', 'Renderer contract (relative link)'],
+    ['renderer-example', 'renderer-example.json', 'references/renderer-example.json', 'application/json', 'Original numeric pivot mapping example'],
     ['composition-example', 'composition-example.json', 'references/composition-example.json', 'application/json',
       'Original unified composition v1 example'],
     ['vfx-cgi', 'vfx-cgi', 'references/vfx-cgi.md', 'text/markdown',
@@ -193,6 +197,15 @@ export const createOpenMographMcpServer = (
   }, async ({composition}) => {
     const res = validateComposition(composition);
     return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}], isError: !res.valid};
+  });
+
+  server.registerTool('inspect_renderer', {
+    description: 'Read-only numeric renderer mapping and unsupported diagnostics; never renders or edits source.',
+    inputSchema: {composition: z.unknown(), renderer: z.enum(RENDERER_IDS), strict: z.boolean().optional()},
+  }, async ({composition, renderer, strict}) => {
+    const res = inspectRenderer(composition, renderer);
+    return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}],
+      isError: !res.valid || (strict === true && res.diagnostics.length > 0)};
   });
 
   // --- Tools ---
