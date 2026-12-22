@@ -178,4 +178,4 @@ This roadmap is deliberately not tied to dates or release numbers. Complete the 
 
 ## Progress log
 
-- 2026-12-22 — FND-01 merged ([PR #33](https://github.com/Chrixtia/open-mograph/pull/33)); FND-02 implemented on [feat/unified-composition-schema](https://github.com/Chrixtia/open-mograph/tree/feat/unified-composition-schema); local build, typecheck, adapter sync and full suite (212/212 tests) passed. GitHub CI and review pending. Mandatory roadmap-update check added to CI and agent instructions. Renderer/AE visual compatibility is unchanged. Next: FND-03.
+- 2026-12-22 — FND-01 merged ([PR #33](https://github.com/Chrixtia/open-mograph/pull/33)); FND-02 implemented on [PR #34](https://github.com/Chrixtia/open-mograph/pull/34); local build, typecheck, adapter sync and full suite (212/212 tests) passed. GitHub CI and review pending. Mandatory roadmap-update check added to CI and agent instructions. Renderer/AE visual compatibility is unchanged. Next: FND-03.
