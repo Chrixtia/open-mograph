@@ -119,7 +119,9 @@ API. It verifies the saved source project, required discovered effect match
 names against app.effects, target IDs, unlocked layer, and unused output.
 It selects exactly one layer before calling applyPreset (the API otherwise
 applies to all selected layers, or creates a solid if none is selected).
-It restores selection and playhead and saves only to the new output path.
+It hashes the desktop FFX in binary mode and refuses a SHA-256 mismatch
+against the inspected preset (64 MiB maximum). It restores selection and
+playhead before saving, and saves only to the new output path.
 The actual FFX, source AEP, and output path must be accessible on the
 desktop; no plugin binary or FFX is installed by the script.
 
@@ -134,11 +136,20 @@ python3 "$p" host-jsx MyPreset.ffx ApplyPreset.jsx \
 Open the exact saved project in AE 22+ and run the script. On error after
 the undo group begins, undo or reopen the unchanged original before
 continuing. The cloud does not run the script in actual AE; a mocked-host
-test checks selection isolation and missing-plugin refusal only. Property
+test checks selection isolation, missing-plugin refusal, FFX hash mismatch,
+restoration on failure and restoration before save. Property
 presets and pseudo-effects may have dependencies not discoverable from
 direct effect paths. Check missing effects, plugin versions, expressions,
 fonts and footage in AE and render reference frames before asserting visual
-fidelity.
+fidelity. Use a trusted preset in a private directory and avoid changing it
+while the host script runs.
+
+Before a production release, repeat the host smoke test on Windows and macOS:
+open the exact source, verify missing-plugin and mismatched-FFX refusal, apply
+the matching preset to a single selected target, reopen the new output, check
+selection/playhead and effect parameters/keyframes, and render reference frames
+with the required plug-ins installed. Record the AE and plug-in versions.
+Headless CI cannot replace this desktop release gate.
 
 ## Reproducible verification
 

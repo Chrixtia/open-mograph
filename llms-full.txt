@@ -224,7 +224,9 @@ API. It verifies the saved source project, required discovered effect match
 names against app.effects, target IDs, unlocked layer, and unused output.
 It selects exactly one layer before calling applyPreset (the API otherwise
 applies to all selected layers, or creates a solid if none is selected).
-It restores selection and playhead and saves only to the new output path.
+It hashes the desktop FFX in binary mode and refuses a SHA-256 mismatch
+against the inspected preset (64 MiB maximum). It restores selection and
+playhead before saving, and saves only to the new output path.
 The actual FFX, source AEP, and output path must be accessible on the
 desktop; no plugin binary or FFX is installed by the script.
 
@@ -239,11 +241,20 @@ python3 "$p" host-jsx MyPreset.ffx ApplyPreset.jsx \
 Open the exact saved project in AE 22+ and run the script. On error after
 the undo group begins, undo or reopen the unchanged original before
 continuing. The cloud does not run the script in actual AE; a mocked-host
-test checks selection isolation and missing-plugin refusal only. Property
+test checks selection isolation, missing-plugin refusal, FFX hash mismatch,
+restoration on failure and restoration before save. Property
 presets and pseudo-effects may have dependencies not discoverable from
 direct effect paths. Check missing effects, plugin versions, expressions,
 fonts and footage in AE and render reference frames before asserting visual
-fidelity.
+fidelity. Use a trusted preset in a private directory and avoid changing it
+while the host script runs.
+
+Before a production release, repeat the host smoke test on Windows and macOS:
+open the exact source, verify missing-plugin and mismatched-FFX refusal, apply
+the matching preset to a single selected target, reopen the new output, check
+selection/playhead and effect parameters/keyframes, and render reference frames
+with the required plug-ins installed. Record the AE and plug-in versions.
+Headless CI cannot replace this desktop release gate.
 
 ## Reproducible verification
 
@@ -328,6 +339,9 @@ explicit structural read-back predicates, rejects unexpected changes to
 untouched serialized item/layer scopes and global root chunks, preserves XMP,
 and verifies exact recovery before publishing. Undo can recover the original
 without access to the original source file. The journal is not encryption.
+Transactions limit original and edited projects to 256 MiB; undo also bounds
+encoded and compressed payloads, journal reads and decompression, rejecting
+malformed or oversized records before publishing output.
 
 ## Operation reference
 
@@ -346,8 +360,8 @@ Operations are allowlisted, not arbitrary Python or JSX execution.
 | insert-key | frame, numeric scalar/vector value; existing key metadata must survive |
 | remove-key | keyIndex; existing keys must survive, last key becomes static |
 | set-key-interpolation | keyIndex, inInterpolation/outInterpolation (LINEAR, BEZIER, HOLD as supported by property) |
-| set-text | value string, keyIndex for animated source text; preserves existing TextDocument object, mixed styling not visually verified |
-| set-gradient-stop | keyIndex if animated, stopIndex, color [r,g,b] in 0..1; same topology |
+| set-text | value string, keyIndex for animated source text; verifies authored text and style runs of all keys; refuses mixed-style target documents |
+| set-gradient-stop | keyIndex if animated, stopIndex, color [r,g,b] in 0..1; verifies all key values, alpha stops, topology and key metadata |
 | marker | frame, comment; optional layerId, otherwise composition marker; rejects existing marker |
 | set-layer | field (name, comment, enabled, shy, motion_blur, guide_layer), value |
 | set-comp | field (name, comment, motion_blur, hide_shy_layers), value |
@@ -1118,8 +1132,8 @@ Supported deep edits include finite numeric scalars/vectors/colors and mask or
 vector path geometry (`vertices`, `inTangents`, `outTangents`, `closed` from the
 snapshot; same point count, no feather points). Source text still uses the
 legacy static-text shorthand. This basic editor does not provide custom values, key insertion/deletion, expression modification, relinking, parenting changes, or effect creation. For supported structural changes, use the advanced transaction guide above. The editor rejects changes that fail read-back or
-alter decoded key timing/interpolation/easing on the targeted property, for
-both shorthand and deep paths. Linear speed calculated from adjacent values
+alter unrequested key values or decoded key timing/interpolation/easing on the targeted property, for
+both shorthand and deep paths (including batches of distinct keys). Linear speed calculated from adjacent values
 may change with a requested value edit; Bézier ease and spatial tangents
 must survive read-back. A
 no-op is lossless for validated files; deliberate edits may materialize default

@@ -144,27 +144,40 @@ class Presets(unittest.TestCase):
         self.assertEqual(restored.read_bytes(), source.read_bytes())
 
     def test_host_selected_target_and_dependency_refusal(self):
-        script=presets.host_script("source.aep","preset.ffx","out.aep",1,2,0,["ADBE Slider Control"])
+        data = bytes(range(256)) * 257 + b"tail"
+        script=presets.host_script("source.aep","preset.ffx","out.aep",1,2,0,["ADBE Slider Control"],codec.sha(data))
         # Node executes generated ES-compatible code against a tiny test double.
         # This checks selection/dependency behavior, not real After Effects.
         runner=r'''
 const vm=require("vm"),assert=require("assert");
 const src=process.argv[1];
-function run(installed) {
- let saves=0, calls=0;
- function File(p) {this.fsName=p;this.exists=p!=="out.aep";}
+function run(installed, mismatched, applyFails=false) {
+ let saves=0, calls=0, closed=0;
+ let bytes=Buffer.concat([Buffer.from(Array.from({length:256},(_,i)=>i).flatMap(i=>[i])), Buffer.alloc(0)]);
+ bytes=Buffer.concat([...Array(257).fill(bytes),Buffer.from("tail")]);
+ if(mismatched) bytes[bytes.length-1]^=1;
+ function File(p) {
+   this.fsName=p;this.exists=p!=="out.aep";this.length=bytes.length;this.pos=0;this.error="";
+   this.open=()=>{this.pos=0;return true};
+   this.seek=(n)=>{this.pos=n;return true};
+   this.read=(n)=>{let data=bytes.subarray(this.pos,this.pos+n);this.pos+=data.length;return data.toString("latin1")};
+   this.close=()=>{closed++;return true};
+   Object.defineProperty(this,"eof",{get:()=>this.pos>=this.length});
+ }
  function CompItem(){this.id=1;this.duration=5;this.time=2;}
  let a={id:1,selected:true},b={id:2,selected:false,locked:false};
  let comp=new CompItem();comp.numLayers=2;comp.layer=i=>i===1?a:b;comp.openInViewer=()=>{};
- b.applyPreset=()=>{assert(!a.selected && b.selected);calls++;};
+ b.applyPreset=()=>{assert(!a.selected && b.selected && comp.time===0);calls++;if(applyFails)throw Error("host failure");};
  let app={effects:installed?[{matchName:"ADBE Slider Control"}]:[],
- project:{file:{fsName:"source.aep"},dirty:false,numItems:1,item:()=>comp,save:()=>saves++},beginUndoGroup(){},endUndoGroup(){}};
+ project:{file:{fsName:"source.aep"},dirty:false,numItems:1,item:()=>comp,save:()=>{assert(a.selected&&!b.selected&&comp.time===2);saves++}},beginUndoGroup(){},endUndoGroup(){}};
  let error=null;try{vm.runInNewContext(src,{app,File,CompItem});}catch(e){error=e;}
  assert(a.selected&&!b.selected&&comp.time===2);
- return {saves,calls,error:!!error};
+ assert.equal(closed,1);return {saves,calls,error:!!error};
 }
 assert.deepEqual(run(true),{saves:1,calls:1,error:false});
 assert.deepEqual(run(false),{saves:0,calls:0,error:true});
+assert.deepEqual(run(true,true),{saves:0,calls:0,error:true});
+assert.deepEqual(run(true,false,true),{saves:0,calls:1,error:true});
 '''
         p=subprocess.run(["node","-e",runner,script],capture_output=True,text=True)
         self.assertEqual(p.returncode,0,p.stderr)
