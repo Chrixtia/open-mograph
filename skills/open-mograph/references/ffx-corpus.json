@@ -1,0 +1,82 @@
+[
+  {
+    "repo": "marbou92/FFX-Compatibility-Tool",
+    "commit": "5b4852741489df20e1e94bc728e67e4fe0b6d6a6",
+    "path": "FfxTool.Core.Tests/fixtures/sample_1.ffx",
+    "file": "marbou92--sample_1.ffx",
+    "url": "https://raw.githubusercontent.com/marbou92/FFX-Compatibility-Tool/5b4852741489df20e1e94bc728e67e4fe0b6d6a6/FfxTool.Core.Tests/fixtures/sample_1.ffx",
+    "license": "MIT",
+    "sha256": "70717f79dfec8526051b9d7e9635b24fb3b957237a6ea82d257e7ebc8a12a1cd",
+    "bytes": 122946
+  },
+  {
+    "repo": "nelsondooley/after-effects-presets",
+    "commit": "f281e259f3a53bae197501b1fead8ae65eb27ae1",
+    "path": "Rainbow_Rumble_1.0.ffx",
+    "file": "nelsondooley--Rainbow_Rumble_1.0.ffx",
+    "url": "https://raw.githubusercontent.com/nelsondooley/after-effects-presets/f281e259f3a53bae197501b1fead8ae65eb27ae1/Rainbow_Rumble_1.0.ffx",
+    "license": "No explicit license; public download offered",
+    "sha256": "681a5f3834a708113a911f6300f26904e969c1f83e341ac7de867a596ed806f7",
+    "bytes": 45084
+  },
+  {
+    "repo": "nelsondooley/after-effects-presets",
+    "commit": "f281e259f3a53bae197501b1fead8ae65eb27ae1",
+    "path": "boil_lines_1.0.ffx",
+    "file": "nelsondooley--boil_lines_1.0.ffx",
+    "url": "https://raw.githubusercontent.com/nelsondooley/after-effects-presets/f281e259f3a53bae197501b1fead8ae65eb27ae1/boil_lines_1.0.ffx",
+    "license": "No explicit license; public download offered",
+    "sha256": "dd4e2f270310b66327d4a5977550a9568add54d9941fe969a20ed58367b0170b",
+    "bytes": 20392
+  },
+  {
+    "repo": "nelsondooley/after-effects-presets",
+    "commit": "f281e259f3a53bae197501b1fead8ae65eb27ae1",
+    "path": "shake_1.0.ffx",
+    "file": "nelsondooley--shake_1.0.ffx",
+    "url": "https://raw.githubusercontent.com/nelsondooley/after-effects-presets/f281e259f3a53bae197501b1fead8ae65eb27ae1/shake_1.0.ffx",
+    "license": "No explicit license; public download offered",
+    "sha256": "6b858c33f1d8ed11989c37acd4f2e1e04e88b3582d814462ef40b5cac18afe5a",
+    "bytes": 31596
+  },
+  {
+    "repo": "nelsondooley/after-effects-presets",
+    "commit": "f281e259f3a53bae197501b1fead8ae65eb27ae1",
+    "path": "slideo_1.0.ffx",
+    "file": "nelsondooley--slideo_1.0.ffx",
+    "url": "https://raw.githubusercontent.com/nelsondooley/after-effects-presets/f281e259f3a53bae197501b1fead8ae65eb27ae1/slideo_1.0.ffx",
+    "license": "No explicit license; public download offered",
+    "sha256": "8ddab5dfe00b94fbf0068c361c722d44d977c5798fb38d2ac01dbd6bbae28f52",
+    "bytes": 25288
+  },
+  {
+    "repo": "Matoseb/after-effects-goodies",
+    "commit": "6a63885e7ed7484f0134211e6ede31c12a5b1218",
+    "path": "Matoseb Presets/Color/Extract Offset.ffx",
+    "file": "Matoseb--Extract Offset.ffx",
+    "url": "https://raw.githubusercontent.com/Matoseb/after-effects-goodies/6a63885e7ed7484f0134211e6ede31c12a5b1218/Matoseb%20Presets/Color/Extract%20Offset.ffx",
+    "license": "No explicit license; public preset collection",
+    "sha256": "864f0eaaf70edfe9cae648e48c9a86e62a90828800a4fb25d3680f90e2533f0d",
+    "bytes": 5434
+  },
+  {
+    "repo": "Matoseb/after-effects-goodies",
+    "commit": "6a63885e7ed7484f0134211e6ede31c12a5b1218",
+    "path": "Matoseb Presets/Expression/Slider Control [0 1].ffx",
+    "file": "Matoseb--Slider Control [0 1].ffx",
+    "url": "https://raw.githubusercontent.com/Matoseb/after-effects-goodies/6a63885e7ed7484f0134211e6ede31c12a5b1218/Matoseb%20Presets/Expression/Slider%20Control%20%5B0%201%5D.ffx",
+    "license": "No explicit license; public preset collection",
+    "sha256": "0e928c092a25e522e029629323db50bf4365cb549aad11bb3937650cd0463481",
+    "bytes": 6532
+  },
+  {
+    "repo": "Matoseb/after-effects-goodies",
+    "commit": "6a63885e7ed7484f0134211e6ede31c12a5b1218",
+    "path": "Matoseb Presets/Text/Lorem Ipsum.ffx",
+    "file": "Matoseb--Lorem Ipsum.ffx",
+    "url": "https://raw.githubusercontent.com/Matoseb/after-effects-goodies/6a63885e7ed7484f0134211e6ede31c12a5b1218/Matoseb%20Presets/Text/Lorem%20Ipsum.ffx",
+    "license": "No explicit license; public preset collection",
+    "sha256": "276e4de1868e74886c39e583aeb9f9202cc93eda0a994435a3b5604a9dfad6c4",
+    "bytes": 8008
+  }
+]
