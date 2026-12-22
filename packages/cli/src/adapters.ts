@@ -121,6 +121,7 @@ const ENGINE_KIT_FILES = [
   'fonts.ts',
   'motion-blur.tsx',
   'ae-fx.tsx',
+  'vfx.ts',
   'typography.tsx',
   'layout3d.tsx',
   'dataviz.tsx',
@@ -143,6 +144,8 @@ const AGENT_CORE_DIRECTIVES = `# open-mograph — After Effects Motion Graphics 
 
 \`open-mograph\` is an open-source, studio-grade motion graphics engine and playbook for **Remotion (+ optional Three.js)** and **Zero-Install Single-HTML Canvas**.
 Read \`skills/open-mograph/references/motion-direction.md\`. Choose movement from the action. Keep unspecified aesthetics open, compare two treatments including a fixed camera, and preserve exclusions. Use \`init <dir> --template blank\` for original work. Choose premium-morph only on request or when a shared shape explains the change.
+
+For VFX, CGI, chroma key, camera tracking and light matching, read skills/open-mograph/references/vfx-cgi.md first. Use it across styles. Preserve the plate and brief over UI or promo defaults for framing, lighting, timing and finish. Record the host and renderer. Compare input, isolated matte or light pass and output at the same frame, then inspect temporal stability. For local plates use the key command, scripts/screen-key.html or scripts/kit/vfx.ts inside the skill. Use scripts/light-map.mjs to create an HDR environment from an editable lighting layout. In After Effects, scripts/inspect-shot.jsx reports composition settings.
 
 Flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (default \`1:1\` \`1080x1080\`), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
 
@@ -252,7 +255,7 @@ ${AGENT_CORE_DIRECTIVES}`;
           'Open-source After Effects–grade motion graphics engine, 6 agent skills, 14 style blueprints, procedural SFX, MCP server, and zero-install HTML Canvas runtime.',
       },
       plugins: [
-        {name: 'open-mograph', source: './skills/open-mograph', description: 'Complete After Effects motion engine & 14 style blueprints for Remotion + Three.js'},
+        {name: 'open-mograph', source: './skills/open-mograph', description: 'After Effects motion, VFX and CGI workflows with 14 style blueprints for Remotion + Three.js'},
         {name: 'open-mograph-production-team', source: './skills/open-mograph-production-team', description: 'Studio production team workflow: producer, director, storyboard, motion, 3D, sound, editor, QA gates'},
         {name: 'open-mograph-repo-launch', source: './skills/open-mograph-repo-launch', description: '15-30s SaaS & GitHub repo launch video workflow'},
         {name: 'open-mograph-shorts', source: './skills/open-mograph-shorts', description: '9:16 vertical TikTok/Reels/Shorts kinetic & OS macro edit workflow'},
@@ -277,6 +280,7 @@ export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
   '0. Read skills/open-mograph/references/intent.md and creative-direction.md. Resolve blockers. Preserve constraints and copy. Turn vague language into a working prompt, compare open visual and sound options, then recommend one before choosing a starter. Verify references.',
+  'For VFX and CGI read skills/open-mograph/references/vfx-cgi.md first. Match the plate and verify matte, lighting and contact in motion.',
   '1. Scaffold via npx open-mograph init <dir> --template <type>, replace demo assets, record direction and validate new work with validate-storyboard storyboard.json --require-direction.',
   '2. Verify 3D viewport lyric/headline bounds using verifyViewportVisibility() across early and late timestamps.',
   '3. Gate 1: render 4-8 key stills (preflight) vs reference board; no render until approved.',
@@ -309,6 +313,7 @@ export const steps = [
 - Anti-AI-Slop Rules: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/anti-ai-slop-art-direction.md
 - Motion Physics & Curves: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-physics-and-curves.md
 - Velocity Blur & Optics: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/velocity-blur-and-optics.md
+- VFX, chroma key, lighting and CGI: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/vfx-cgi.md
 - Three.js 3D Pipeline: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/threejs-3d-pipeline.md
 - Remotion Pitfalls & QA: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/remotion-pitfalls-and-qa.md
 
@@ -355,6 +360,7 @@ export const steps = [
 
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Read references/motion-direction.md. Choose motion from the subject and action. Preserve exclusions and leave unspecified style open. Compare two treatments, including a fixed camera. Use \`--template blank\` for original projects. Choose premium-morph when requested or when a shared shape explains the action.
+For VFX and CGI, read references/vfx-cgi.md. Match the plate’s light and optics. Name the renderer and compare source, matte, light pass and result in motion. Try key --screen RRGGBB or scripts/light-map.mjs.
 Flow: Phase 0 brief lock (canvas default 1:1 1080x1080, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
 Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdicts; production gates approve in order with evidence.
 
@@ -468,11 +474,27 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
     written
   );
 
-  // 6. Deterministic .skill ZIP archive of skills/open-mograph/
-  // Only distribute the source kit and its text references. An ignored local
-  // video or export inside the skill must never become part of the bundle.
+  // 6. Ship a self-contained matte inspector. Sampling a file: URL directly
+  // can taint a canvas, so embed the two small local reference plates too.
+  const keyerPath = 'skills/open-mograph/scripts/screen-key.html';
+  const template = fs.readFileSync(path.join(repoRoot, 'packages/html-runtime/examples/screen-key.html'), 'utf8');
+  const plate = (name: string) =>
+    'data:image/png;base64,' + fs.readFileSync(path.join(repoRoot, 'assets/vfx', name)).toString('base64');
+  if (!htmlRuntimeMin) throw new Error('Build the HTML runtime before syncing the screen key.');
+  const keyer = template
+    .replace('/* OPEN_MOGRAPH_RUNTIME */', () => htmlRuntimeMin)
+    .replace('/* OPEN_MOGRAPH_PLATES */ null', () => JSON.stringify({
+      screen: plate('lift-screen.png'), empty: plate('lift-empty.png'),
+    }));
+  syncTextOrBuf(path.join(repoRoot, keyerPath), keyerPath, keyer, checkOnly, drifted, written);
+
+  // 7. Package source and only the specific, authored media that the guides need.
+  // Keep local exports and downloaded references out of the portable skill.
+  const examples = new Set([
+    'scripts/review.html', 'scripts/screen-key.html', 'scripts/inspect-shot.jsx', 'assets/vfx-studies.jpg',
+  ].map(file => path.join(skillDir, file)));
   const skillFiles = walkSorted(skillDir).filter(full =>
-    /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full) || full === path.join(skillDir, 'scripts', 'review.html')
+    /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full) || examples.has(full)
   ).map((full) => ({
     archivePath: `open-mograph/${path.relative(skillDir, full).replace(/\\/g, '/')}`,
     data: fs.readFileSync(full),
@@ -481,6 +503,7 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
   if (fs.existsSync(bundledCli)) {
     skillFiles.push({archivePath: 'open-mograph/scripts/open-mograph.mjs', data: fs.readFileSync(bundledCli)});
   }
+  skillFiles.push({archivePath: 'open-mograph/scripts/open-mograph-html.min.js', data: Buffer.from(htmlRuntimeMin)});
   const zipBuf = createDeterministicZip(skillFiles);
   const archive = 'dist/open-mograph.skill';
   const digest = createHash('sha256').update(zipBuf).digest('hex');

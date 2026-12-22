@@ -2,7 +2,7 @@
 name: open-mograph
 description: >-
   Use when interpreting rough video prompts, directing original motion graphics, choosing typography, colors or SFX, or creating and
-  reviewing After Effects style edits in Remotion, Three.js or single-file HTML Canvas. Covers kinetic type, app UI, product launches,
+  reviewing After Effects style edits in Remotion, Three.js or single-file HTML Canvas. Covers VFX compositing, chroma key, lighting, camera tracking, CGI, kinetic type, app UI, product launches,
   Swiss grids, data visualization, Shorts, Reels, lyrics, logos, loops, AMVs, sports packages and isometric explainers.
 license: MIT
 compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
@@ -13,12 +13,16 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 Apply After Effects timing and compositing techniques in Remotion, Three.js or HTML5 Canvas. Follow the workflow in order. **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 Only when explicitly asked for an editable After Effects project, use the [native AE export guide](references/export-ae.md) and author scene aeLayers. AE-style requests alone keep the existing render paths.
 
-> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `export-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
 > [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
 
 The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs` from the extracted skill in place of `npx open-mograph`. Inside generated projects with the portable CLI use `node open-mograph.mjs`. This keeps the project on the same engine as the skill.
+
+**Shot selection.** For VFX, chroma key, CGI or plate integration, read [VFX and CGI in After Effects and Open Mograph](./references/vfx-cgi.md) first. Use it with any blueprint. Identify the host and deliverable, inspect the inputs, and choose the least complex method that preserves the required detail. State which steps were actually rendered and tested. Use the [read-only AE inspector](./scripts/inspect-shot.jsx), [HDR light map generator](./scripts/light-map.mjs), [offline screen key](./scripts/screen-key.html) or [decoded frame helpers](./scripts/kit/vfx.ts) where useful.
+
+Treat the brief, plate and reference as the authority for composition, timing, lighting, palette and finish. Preserve intentional stillness, depth cues, texture and lens behavior. Chroma keying is separate from chromatic aberration. Record passes in scene `fx[]` and sources in `refs[]`. Compare the input, isolated matte or lighting pass and result at the same frame. Review motion for edge chatter, contact and drift without ranking styles.
 
 ## Direct the edit before animating
 
