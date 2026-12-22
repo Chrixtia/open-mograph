@@ -99,6 +99,7 @@ export const createOpenMographMcpServer = (
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
     'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
     'composition-schema': 'Versioned composition data contract, validation, and limitations.',
+    'time-coordinate-contract': 'Shared composition v1 clock, coordinates, pixel aspect and color conventions.',
     'capability-matrix': 'Evidence-backed scope and limitations by renderer; check before offering an operation.',
     'creative-direction': 'Refine the prompt and choose typography, palette, motion and sound before scaffolding.',
   })) {
@@ -111,6 +112,10 @@ export const createOpenMographMcpServer = (
 
   // The guide's image and local tool links resolve against open-mograph://skill/vfx-cgi.
   for (const [name, key, file, mimeType, description] of [
+    ['composition-guide-link', 'composition-schema.md', 'references/composition-schema.md', 'text/markdown',
+      'Composition v1 guide (relative link)'],
+    ['time-coordinate-guide-link', 'time-coordinate-contract.md', 'references/time-coordinate-contract.md', 'text/markdown',
+      'Time and coordinate guide (relative link)'],
     ['composition-example', 'composition-example.json', 'references/composition-example.json', 'application/json',
       'Original unified composition v1 example'],
     ['vfx-cgi', 'vfx-cgi', 'references/vfx-cgi.md', 'text/markdown',
