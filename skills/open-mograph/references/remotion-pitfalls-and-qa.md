@@ -33,7 +33,7 @@ Battle-tested engineering guardrails for rendering zero-glitch 30/60 fps motion 
 
 - **Gate 1 — stills approval:** 4–8 key stills at final framing (hero ≥⅓ frame height, transition midpoint, settle, loop-seam pair) + contact sheet vs reference board. No motion render until stills pass.
 - **Gate 2 — draft full-watch:** half-scale, **full-fps** draft (never half-fps — it cannot judge smoothness, 1–2f flash/glitch, or beat hits), watched in full with timestamped notes, motion strips across transitions; max 3 rounds, re-check touched beats only.
-- **Phase D:** estimate render cost from preflight timing, render final **once** at locked canvas/fps (Phase 0 brief lock; default 1:1, 60fps).
+- **Phase D:** estimate render cost from preflight timing, render final **once** at locked canvas/fps (Phase 0 brief lock; 16:9 fallback, 60fps).
 
 ## 3. Honest Anti-PowerPoint QA Protocol
 
