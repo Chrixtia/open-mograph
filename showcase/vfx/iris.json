@@ -1,0 +1,67 @@
+{
+  "title": "Iris",
+  "width": 1080,
+  "height": 1080,
+  "fps": 60,
+  "durationInFrames": 240,
+  "styleId": "03-3d-commercial-product",
+  "brief": {
+    "canvas": "1080x1080",
+    "fps": 60,
+    "durationSec": 4,
+    "motionBudget": "continuous",
+    "sfx": "off"
+  },
+  "palette": {
+    "core": [
+      "#D4C4F3",
+      "#A391DA",
+      "#322847"
+    ],
+    "accent": "#FFB926"
+  },
+  "references": [
+    {
+      "id": "body",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "material",
+      "path": "references/SOURCES.md"
+    },
+    {
+      "id": "contact",
+      "path": "references/SOURCES.md"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "iris",
+      "startFrame": 0,
+      "durationInFrames": 240,
+      "heroSurface": "telescoping lens",
+      "interactionMechanic": "Barrel extension, focus ring and shutter",
+      "camera": {
+        "subject": "telescoping lens",
+        "moveType": "orbit"
+      },
+      "stagingMode": "fullBleed",
+      "fx": [
+        "area lights",
+        "PBR reflections",
+        "contact shadow"
+      ],
+      "refs": [
+        "body",
+        "material",
+        "contact"
+      ]
+    }
+  ],
+  "direction": {
+    "prompt": "Turn a compact camera on a studio floor. Show the lens extending and the reflected strip crossing its glass.",
+    "visual": "A lilac housing and dark grip frame the optical axis. Keep the floor visible for the shadow comparison. Lettering belongs to the modeled body and lens.",
+    "typography": null,
+    "sound": "Silent. The shutter and barrel motion provide the timing cues."
+  }
+}
