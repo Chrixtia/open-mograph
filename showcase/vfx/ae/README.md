@@ -23,7 +23,7 @@ For a read-only snapshot, activate a composition, move to the desired frame and 
 
 Open **Screen Key.html** in a browser for an independent color-difference key. It runs locally. The example uses a half-size frame. Try the full-size `screen.png` with and without `empty.png`. Choose **Inspect a pixel** to check a cable against the matte and the final background. The study uses RGB (26, 214, 26), balance 0.32, black 0.009, white 0.978 and despill 1 in Open Mograph. These values belong to that implementation. Keylight has its own controls.
 
-With Node 22+, FFmpeg and FFprobe, run this command in the motion kit to key all 240 screen frames. In the compact version, replace `Lift/screen --fps 60` with `Lift/screen.png` for one frame.
+With Node 22+, FFmpeg and FFprobe, run this command in the motion kit to key all 240 screen frames. For one frame in the compact kit, use `Lift/screen.png` as the input and omit `--fps 60`. Keep `lift-key` as the output folder.
 
 ```sh
 node open-mograph.mjs key Lift/screen lift-key --fps 60 --screen 1ad61a --clean Lift/empty.png --balance 0.32 --black 0.009 --white 0.978
