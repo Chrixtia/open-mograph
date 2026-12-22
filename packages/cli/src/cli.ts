@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {exportAe} from './ae.js';
+import {importAe, applyAe} from './ae-bridge.js';
 import fs from 'node:fs';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
@@ -53,6 +54,8 @@ Commands:
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   export-ae <storyboard.json> --out <project.jsx>
+  import-ae --out <inspect.jsx>
+  apply-ae <snapshot.json> --out <edit.jsx>
   key <movie|image|PNG-dir> <new-dir> --screen RRGGBB [--fps RATE for PNG-dir]
       [--clean plate.png] [--inside mask.png] [--outside mask.png]
       [--black 0] [--white 1] [--balance 1] [--despill 1]
@@ -107,6 +110,14 @@ try {
     const out = getFlag('out');
     if (!pos[0] || !out) throw Error('Usage: export-ae storyboard.json --out project.jsx');
     console.log(exportAe(pos[0], out));
+  } else if (cmd === 'import-ae') {
+    const out = getFlag('out');
+    if (!out || pos.length) throw Error('Usage: import-ae --out inspect.jsx');
+    console.log(importAe(out));
+  } else if (cmd === 'apply-ae') {
+    const out = getFlag('out');
+    if (pos.length !== 1 || !out) throw Error('Usage: apply-ae snapshot.json --out edit.jsx');
+    console.log(applyAe(pos[0], out));
   } else if (cmd === 'key') {
     const keys = ['screen','fps','clean','inside','outside','black','white','balance','despill'];
     for (const arg of args.slice(1).filter(a => a.startsWith('--'))) {

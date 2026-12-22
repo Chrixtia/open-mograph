@@ -1,0 +1,516 @@
+{
+  "ffxFixtures": [
+    {
+      "file": "marbou92--sample_1.ffx",
+      "sha256": "70717f79dfec8526051b9d7e9635b24fb3b957237a6ea82d257e7ebc8a12a1cd",
+      "fileFormatVersion": 93,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "S_BlurMoCurves",
+        "BCC3Directional Blur",
+        "ADBE Brightness & Contrast 2"
+      ],
+      "keyframeDataChunks": 3,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 3,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "e9132ba7b31bc17a4df6aacfe627ceb7b590fe2b70b64e695e21685f8026aa42",
+        "editedSha256": "b180e9a7737169019f183edb510a72f1ccb6c555091dcb4ae614117a542b68e0",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 25,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "S_BlurMoCurves",
+          "ffxBlockSha256": "7376d89757dc637cf44e3addaa8ba38e244c1fae839417e8b2198d2504b6a384",
+          "aepBlockSha256": "263423190c04840a9108b02d4efb78c4f6f7f0c97e84fc12597fc569ff042420"
+        },
+        {
+          "matchName": "BCC3Directional Blur",
+          "ffxBlockSha256": "5f9341bc48ea5d71c609e5150a0926f18d7bf0183ec90b25625799160cb1c382",
+          "aepBlockSha256": "e41bb19a81ad57016f12d580b7de7365ba70d2e2e77b4e5f0981b7e461145ae0"
+        },
+        {
+          "matchName": "ADBE Brightness & Contrast 2",
+          "ffxBlockSha256": "055217fa85bdf545dd5dd629acd350ed68c5d7eccc1d80a58b287d052fede9a4",
+          "aepBlockSha256": "57939b979d5dc819a026ea40df7dbc06eb290235aed7cb5a94d12736a320eecb"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "nelsondooley--Rainbow_Rumble_1.0.ffx",
+      "sha256": "681a5f3834a708113a911f6300f26904e969c1f83e341ac7de867a596ed806f7",
+      "fileFormatVersion": 93,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "ADBE Checkbox Control",
+        "ADBE Slider Control",
+        "ADBE Slider Control",
+        "ADBE Point Control",
+        "ADBE Slider Control",
+        "ADBE Geometry2",
+        "ADBE Geometry2",
+        "ADBE HUE SATURATION",
+        "CC Composite",
+        "CC Composite",
+        "ADBE Slider Control"
+      ],
+      "keyframeDataChunks": 2,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 11,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "81c5eeac9435f13f21be0410376e98ed830afb033061b197a98b53d530f5084c",
+        "editedSha256": "f3217ab07da38672685ac79f5f74dc1109f481bf8886cae61959e7c396228746",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 25,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "ADBE Checkbox Control",
+          "ffxBlockSha256": "d5fa8333484daa1772be6940b4a3691267c716ab170ffda3eae5dfeee0808594",
+          "aepBlockSha256": "ef1e9b000ceb969438e260f254ef99da048ab2ef503ef45e80063719b4373fcd"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "f38428d2a800021150612230fe465dbc77b37f02f40ca11de627c23e7106b87e",
+          "aepBlockSha256": "9d58ee026df7abcb5d2e9883732321d6122a44d3ebbfb0356548d9c8b544f4d1"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "7dbc2cbeeb36a43fe5721ce671c6abae38a113c67b9a57d057dda7ae3e73d744",
+          "aepBlockSha256": "e09427cb850c022ed1c77e3efcde1a07ca0b1a1eaac2e1346d9887b34b3903b4"
+        },
+        {
+          "matchName": "ADBE Point Control",
+          "ffxBlockSha256": "33b2910c29f0cfad8767c22389548dfe68f141554d2329a69bb7b43513253a97",
+          "aepBlockSha256": "b3f90df92af5b5f9ec209ae949e21012943bc8b80b5d99038a98780747018ae0"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "8c0b63410afce99a70be96cfd2f935e609b910f9519691d914fa551553e40cc3",
+          "aepBlockSha256": "3092f3a67c08826a2a4473b6e406e3da732127fd4e178f9fb2c94458e71cf242"
+        },
+        {
+          "matchName": "ADBE Geometry2",
+          "ffxBlockSha256": "868ba110bd4bc63d8126ec969e23a016956287d4a58fa65554c36766a012039e",
+          "aepBlockSha256": "5cd5f89d4c377188dc60cff7f3d37c86350c0cb4720e273665ecd030d3f6c822"
+        },
+        {
+          "matchName": "ADBE Geometry2",
+          "ffxBlockSha256": "6a362d91c6f9a02239acbb6c26fd95eaec81af3dbd8dbd7551e2a029cc4779e8",
+          "aepBlockSha256": "b816a638ef059b2ed6744ffc2b9e7e17a0fcebce866240e93ac18f2be454499f"
+        },
+        {
+          "matchName": "ADBE HUE SATURATION",
+          "ffxBlockSha256": "28d89265531cc22ce2c7e4a627af726940a54ed6aeb21b7a8a2b037ce8c828e1",
+          "aepBlockSha256": "a9634a1b0eaf4bde46905ee9453a8bc00e0f1d5564aca6333e141e97be1cc447"
+        },
+        {
+          "matchName": "CC Composite",
+          "ffxBlockSha256": "29e5d05842e5db27b320a6ece3faec4517da35dc88331c2db46afc8a62bee9e6",
+          "aepBlockSha256": "e8b72976474bd09e8fd881f4afd43ea65e091ea89656244a0b7bb44d756051f2"
+        },
+        {
+          "matchName": "CC Composite",
+          "ffxBlockSha256": "bb9862ab43aa148edf2ba3409d8412994db1a6b942d45652875eb19d3c2dadb5",
+          "aepBlockSha256": "9b2c9a315710c779560439cb01b259c7570b771b925dd6fe9a6c061109943ff2"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "7928c94e37ef860a08fc7ff95ae2d39d03224d6a79086af4791d44104ae2aba5",
+          "aepBlockSha256": "fdd2d0eb000a457e89fb6381489ad2dbf029a243d45608b85409af7baf7d175b"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "nelsondooley--boil_lines_1.0.ffx",
+      "sha256": "dd4e2f270310b66327d4a5977550a9568add54d9941fe969a20ed58367b0170b",
+      "fileFormatVersion": 93,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "ADBE Slider Control",
+        "ADBE Slider Control",
+        "ADBE Angle Control",
+        "ADBE Turbulent Displace"
+      ],
+      "keyframeDataChunks": 0,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 4,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "56036608495ae96845fa62b405a7eb31d820ab726656267d70f5e4ba2c6b95d9",
+        "editedSha256": "5ba4f8daf006e415a059f2b2becc3af1f0cb4e41e3ba10ad36b4dd2b54bb9ef7",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 25,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "90588dfec30da7e141ec542a96457b19f6a338a6a316558c6ffd3255f9cd97ef",
+          "aepBlockSha256": "d7c2115f35bb52646ff92c2d0bbb83dcbea3f5534ec3a6433d3d364b3dacea32"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "c235f29ff85f6f3dc98055f4756c83de663fab123866ca74e3cdcc4663725f83",
+          "aepBlockSha256": "9b551d52f27e194228ddded471f3992e6c6597487eac275c5dafd1704aa6d182"
+        },
+        {
+          "matchName": "ADBE Angle Control",
+          "ffxBlockSha256": "4ed222b6c80d90a0bf9c8bffb9487930dc31fc93300dc3c4525e95febd93d537",
+          "aepBlockSha256": "246c2e51e31f192ddcfd5d4ab8d2823ce9356bd94f18955c329cce38f5269209"
+        },
+        {
+          "matchName": "ADBE Turbulent Displace",
+          "ffxBlockSha256": "e71519a4bf6893a53f07fac00b3cd5f175c0e01a9c73ade0d683c9c4adc09410",
+          "aepBlockSha256": "b97cc561fce4c45bea2e4aad0a12a5f5705c8996c8104a8d62b38f62f3cebb3c"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "nelsondooley--shake_1.0.ffx",
+      "sha256": "6b858c33f1d8ed11989c37acd4f2e1e04e88b3582d814462ef40b5cac18afe5a",
+      "fileFormatVersion": 93,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "ADBE Slider Control",
+        "ADBE Checkbox Control",
+        "ADBE Slider Control",
+        "ADBE Slider Control",
+        "ADBE Point Control",
+        "ADBE Slider Control",
+        "ADBE Geometry2",
+        "ADBE Geometry2"
+      ],
+      "keyframeDataChunks": 1,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 8,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "c3df54148f1aa2633608be6a426248939e4dd49c55f43269343049f9cf8f000e",
+        "editedSha256": "aeab88abfe45b164f4b5566f4a4b0fa73d2b07fd813bfa88458f70247c266c7c",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 25,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "a6081ee91cff44c9b4f48177709d8908a14496cf9a10e41b60bfd6b7fb80edc6",
+          "aepBlockSha256": "f6d4fdaf70e2f1e0d03209a367f90d4303d9ca24bd00ce36b39dd632b5c18afe"
+        },
+        {
+          "matchName": "ADBE Checkbox Control",
+          "ffxBlockSha256": "ea19efbafe6d48d28ea5e04d81faf8cf7e020554fecf7b42847b9f423ad6e57d",
+          "aepBlockSha256": "a87320639ea5bcd4b7f0f6421d59fe1337d60266692d36ec492c5a824699bf1c"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "c0e53995b2ca417a378fd5fa679c814a00c318db6a522839e8d7f5aadbe11039",
+          "aepBlockSha256": "012d985d607847c222de8a4f33574fff5b49fff42cd1c28c5276e543f1466643"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "86be6b0dfba21035bf91d9544524d91997ae7cd3a25ab239f32ab10463fbe85c",
+          "aepBlockSha256": "63c1342d39141aacc68ab4ce08bf6090572ed8364dfd3a2673d7fb194e8539fe"
+        },
+        {
+          "matchName": "ADBE Point Control",
+          "ffxBlockSha256": "9e196c0ece046bf7ea3c794b0b22fa016ffba82aa14bf5ebd1333d58e3c5b3e2",
+          "aepBlockSha256": "1eeb28c2e41ce64eb01b742fe233459ac2156493b982c46092195c56a7dd645a"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "8ee03d9700af3dec5380c0374277a7cf3b7e31d37b776efeea3807062698b06b",
+          "aepBlockSha256": "ce4a09a5fd6e77179681f373e4ed6d7aab0ae745bdfd4f299292009553f23696"
+        },
+        {
+          "matchName": "ADBE Geometry2",
+          "ffxBlockSha256": "21b9e32ef84654beebdcecf3b8559972ff45e06a149062f54ebaa00da8d085ec",
+          "aepBlockSha256": "46bba1cfae9534e82bc8db38185570fe2d08fd236df48583e00a4eb02ffceae7"
+        },
+        {
+          "matchName": "ADBE Geometry2",
+          "ffxBlockSha256": "0fa849e3af7d4814c767e989e6afbefd00c7dee481b23f7b6267d7806b1ac988",
+          "aepBlockSha256": "e5ddc4d030a39348c9f7d0185d18c93c0c439b3d50900a8b4822c4c313ea2b91"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "nelsondooley--slideo_1.0.ffx",
+      "sha256": "8ddab5dfe00b94fbf0068c361c722d44d977c5798fb38d2ac01dbd6bbae28f52",
+      "fileFormatVersion": 93,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "ADBE Slider Control",
+        "ADBE Slider Control",
+        "ADBE Slider Control",
+        "ADBE Geometry2",
+        "ADBE Geometry2"
+      ],
+      "keyframeDataChunks": 0,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 5,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "65af6bbc590bb3575ccf6ba7aed3260915f7ee21687bc9c14f45eb20edd93b3b",
+        "editedSha256": "62b95052be851c5a2fa5008632e231f7bd8df656d2ee772c68853bfd1bdec769",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 25,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "52bdbfcf357bda8729645d96fdaa74cb4fd0734084546d73660017f178c47493",
+          "aepBlockSha256": "407ca03ffc9a08583758589074c5a84c1794157281fb7a5677daf37f15591a95"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "8a37eca40405b34553b1b986046672f154798d69f54f24af3d2d18699b49ffa3",
+          "aepBlockSha256": "640570d551b052197349fe5040a30b263fc4148276da8da5a32b648332f750a6"
+        },
+        {
+          "matchName": "ADBE Slider Control",
+          "ffxBlockSha256": "a6228bb20228bcf1a3dcf3732cef3bb00141e8b6bef0427037c245a5a3062537",
+          "aepBlockSha256": "fb60fd90344345005ff0f7e0ade3b05a95b22d649daa1e3139bc238f48b4182b"
+        },
+        {
+          "matchName": "ADBE Geometry2",
+          "ffxBlockSha256": "f4924b523a09ecc1eccdb7636a205e28caf2927edd3c0d1ae8e98f6c4779e3bd",
+          "aepBlockSha256": "5e94fb90f1f57b6f7aaa70713d70c867a379aecf0fa82293b9b41fc67a88269b"
+        },
+        {
+          "matchName": "ADBE Geometry2",
+          "ffxBlockSha256": "4cac83940f92a6380572b05c3b6b087e93529968d8bf77785bfc64a7c6953511",
+          "aepBlockSha256": "edfb3111f515615804343db97f92993bfc931a0af86f670b6b8952c81623fab0"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "Matoseb--Extract Offset.ffx",
+      "sha256": "864f0eaaf70edfe9cae648e48c9a86e62a90828800a4fb25d3680f90e2533f0d",
+      "fileFormatVersion": 68,
+      "trailerType": "pseudo-effect-json",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "Pseudo/PEM Extract Offset"
+      ],
+      "keyframeDataChunks": 0,
+      "nativeRejected": "Native FFX import requires a complete effect-only preset matching the AEP file format",
+      "noOutputPublished": true,
+      "prepareRoute": "requires-after-effects",
+      "hostScriptGenerated": true,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "Matoseb--Slider Control [0 1].ffx",
+      "sha256": "0e928c092a25e522e029629323db50bf4365cb549aad11bb3937650cd0463481",
+      "fileFormatVersion": 94,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "Pseudo/509035"
+      ],
+      "keyframeDataChunks": 0,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 1,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "4162205112b468e76daf0d9d85d29547fb14fa9bcc912aa5bfb18b782df831e4",
+        "editedSha256": "9e72d983f55910d98deee71e4d1537f168c2a9c640f140c8be8366be9ff1ec71",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 27,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "Pseudo/509035",
+          "ffxBlockSha256": "215f587a1f6bb9085d7c6d088822600d90eb912f34bcb1fc4135501e746d8fbc",
+          "aepBlockSha256": "3d5f41d9be6254d74e738486c45766ffc9d28973a88cd43d631fd9367b1c4056"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    },
+    {
+      "file": "Matoseb--Lorem Ipsum.ffx",
+      "sha256": "276e4de1868e74886c39e583aeb9f9202cc93eda0a994435a3b5604a9dfad6c4",
+      "fileFormatVersion": 93,
+      "trailerType": "XMP",
+      "roundtripByteIdentical": true,
+      "effectMatchNames": [
+        "Pseudo/877549"
+      ],
+      "keyframeDataChunks": 0,
+      "nativeApplied": true,
+      "verifiedEffectBlocks": 1,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "8c30cc6b0409ca28b58d76527e5623780c16e04922f931eb6c9f02cf94c0a81b",
+        "editedSha256": "59cbe30a5a0ba2d5f1f42ae4bcb2da6e84682e961a30ebcb7902025c43171150",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 25,
+        "changedRootChunks": []
+      },
+      "restoredByteIdentical": true,
+      "appliedBlocks": [
+        {
+          "matchName": "Pseudo/877549",
+          "ffxBlockSha256": "5126d2173fee32b0ecc235d2956efb2cd0a41c0ded91f247deeeb43837d66591",
+          "aepBlockSha256": "b7ab9a073e38ab797f783cce9e29d63020773387d02acded0e78fd6368da527c"
+        }
+      ],
+      "prepareRoute": "native-verified",
+      "hostScriptGenerated": false,
+      "explicitHostRouteVerified": true
+    }
+  ],
+  "realAepIntegration": {
+    "file": "boltframe--Property-01.aep",
+    "sourceSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+    "externalOptInGuard": {
+      "reason": "External or pseudo-effect dependency: require explicit allowExternal or use AE host",
+      "noOutput": true
+    },
+    "import": {
+      "operationsVerified": 1,
+      "unchangedChunkScopes": 3,
+      "changedChunkScopes": [
+        "item:1",
+        "layer:1:14"
+      ],
+      "newChunkScopes": [],
+      "sourceSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+      "editedSha256": "2abe3c4d61d050588e8ae88e246bad0a549e96341cf3f56119a54dea5dbf03f8",
+      "xmpUnchanged": true,
+      "exactUndoVerified": true,
+      "unchangedRootChunks": 26,
+      "changedRootChunks": []
+    },
+    "importUndoIdentical": true,
+    "sapphireStatic": {
+      "old": 1.0,
+      "new": 1.25,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 3,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "2abe3c4d61d050588e8ae88e246bad0a549e96341cf3f56119a54dea5dbf03f8",
+        "editedSha256": "d3b3234b3d08956175f6ecfff40071dd8c5a8b09ed7c4da0a14bd717f178d8db",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 26,
+        "changedRootChunks": []
+      },
+      "undoIdentical": true
+    },
+    "bccAnimated": {
+      "old": 80.0,
+      "new": 75,
+      "audit": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 3,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "d3b3234b3d08956175f6ecfff40071dd8c5a8b09ed7c4da0a14bd717f178d8db",
+        "editedSha256": "9c77bcbc12b7c3c2316a79c731cce47cbf14f6d920439270dc81368255d5ec60",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 26,
+        "changedRootChunks": []
+      },
+      "undoIdentical": true
+    },
+    "catalogInstances": 10,
+    "sourceUnchanged": true
+  },
+  "pluginExecutionVerified": false
+}

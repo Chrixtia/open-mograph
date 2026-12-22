@@ -1,0 +1,2 @@
+# Optional native-AEP backend. MIT, Fortiche Production / Aurore Delaunay.
+py-aep==0.21.0

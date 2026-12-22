@@ -491,7 +491,7 @@ ${htmlRuntimeMin ? `\n<!-- Bundle size available locally: dist/open-mograph-html
   // 7. Package source and only the specific, authored media that the guides need.
   // Keep local exports and downloaded references out of the portable skill.
   const examples = new Set([
-    'scripts/review.html', 'scripts/screen-key.html', 'scripts/inspect-shot.jsx', 'assets/vfx-studies.jpg',
+    'scripts/review.html', 'scripts/screen-key.html', 'scripts/inspect-shot.jsx', 'scripts/aep-requirements.txt', 'assets/vfx-studies.jpg',
   ].map(file => path.join(skillDir, file)));
   const skillFiles = walkSorted(skillDir).filter(full =>
     /\.(md|jsonl?|[cm]?js|tsx?|py)$/.test(full) || examples.has(full)
