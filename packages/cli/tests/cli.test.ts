@@ -36,6 +36,21 @@ import {
 
 const cliBin = path.resolve(import.meta.dirname, '../dist/cli.js');
 
+test('CLI validate-composition returns structured success and nonzero exit on invalid files', () => {
+  const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
+  const ok = spawnSync('node', [cliBin, 'validate-composition', fixture, '--json'], {encoding:'utf8'});
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(JSON.parse(ok.stdout).valid, true);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-composition-'));
+  try {
+    const file = path.join(tmp, 'bad.json');
+    fs.writeFileSync(file, JSON.stringify({...JSON.parse(fs.readFileSync(fixture,'utf8')),rootCompositionId:'missing'}));
+    const bad = spawnSync('node', [cliBin, 'validate-composition', file, '--json'], {encoding:'utf8'});
+    assert.equal(bad.status, 1, bad.stderr);
+    assert.match(JSON.parse(bad.stdout).errors[0], /missing composition/);
+  } finally {fs.rmSync(tmp, {recursive:true, force:true});}
+});
+
 test('CLI validate-storyboard catches invalid duplicate heroSurface and passes valid docs', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-cli-test-'));
   try {

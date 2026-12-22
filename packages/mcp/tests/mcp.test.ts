@@ -39,6 +39,14 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
       const expected = fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/' + name + '.md'), 'utf8');
       assert.equal((await client.readResource({uri})).contents[0].text, expected);
     }
+    assert.ok(names.includes('validate_composition'));
+    const composition = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/composition-example.json'),'utf8'));
+    const validComposition = await client.callTool({name:'validate_composition', arguments:{composition}});
+    assert.equal(validComposition.isError, false);
+    const invalidComposition = await client.callTool({name:'validate_composition', arguments:{composition:{...composition,version:2}}});
+    assert.equal(invalidComposition.isError,true);
+    const compositionSchema = await client.readResource({uri:'open-mograph://schema/composition'});
+    assert.equal(compositionSchema.contents[0].text,fs.readFileSync(path.join(repoRoot,'packages/engine/src/composition.schema.json'),'utf8'));
     const withoutDirection = await client.callTool({
       name: 'validate_storyboard',
       arguments: {storyboard: {title: 'No brief'}, requireDirection: true},
@@ -157,6 +165,14 @@ test('published MCP guide and linked examples work away from the repository', as
       if ('blob' in asset) assert.equal(asset.blob, file.toString('base64'));
       else assert.equal(asset.text, file.toString('utf8'));
     }
+    for (const guide of ['designer-workflow','capability-matrix','composition-schema']) {
+      const resource = (await client.readResource({uri:'open-mograph://skill/'+guide})).contents[0];
+      assert.equal(resource.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
+    }
+    const example = (await client.readResource({uri:'open-mograph://skill/composition-example.json'})).contents[0];
+    assert.equal(example.text,fs.readFileSync(path.join(skill,'references/composition-example.json'),'utf8'));
+    const compositionSchema = (await client.readResource({uri:'open-mograph://schema/composition'})).contents[0];
+    assert.equal(compositionSchema.text,fs.readFileSync(path.resolve(skill,'../../packages/engine/src/composition.schema.json'),'utf8'));
     const core = (await client.readResource({uri: 'open-mograph://skill/core'})).contents[0];
     assert.match(String(core.text), /references\/vfx-cgi\.md/);
   } finally {

@@ -44,4 +44,4 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-Next: define the unified composition schema (FND-02), time/coordinate contract (FND-03), renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. Next: time/coordinate contract (FND-03) and renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.

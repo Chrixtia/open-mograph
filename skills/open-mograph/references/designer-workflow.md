@@ -11,7 +11,7 @@ Use this entry point for any designer request. The designer's approved files, co
 | Apply a preset to an existing AEP | Native or desktop preset route | Exact source and FFX, target comp/layer, application time |
 | Create a new editable AE project | Explicit AE creation | Approved brief, scene layer plan, target AE version |
 | Create a new motion graphic, video or browser animation | Studio production | Brief and deliverable, not an assumed AEP |
-| Develop Open Mograph itself | Repository roadmap | Backlog ID and existing implementation; no creative approval gates |
+| Develop Open Mograph itself | Repository roadmap | Backlog ID and existing implementation; no creative approval gates; update ROADMAP.md before finishing |
 
 When multiple intents are present, separate them into stages. Ask only about a blocker: missing source, ambiguous comp/layer, unsupported property, renderer or output conflict. A specific edit instruction authorizes the named scope; do not ask again merely to repeat that authorization. For open-ended visual redesign, agree on the look before changing it.
 

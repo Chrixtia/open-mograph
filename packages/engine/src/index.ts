@@ -12,3 +12,4 @@ export * from './verifier';
 export * from './storyboard';
 export * from './sfx';
 export * from './premium';
+export * from './composition';

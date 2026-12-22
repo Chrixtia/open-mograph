@@ -7,6 +7,7 @@ import {
   type CamMove3D,
   type CameraBase3D,
 } from '@open-mograph/engine/camera3d';
+import {validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {verifySceneTimeline} from '@open-mograph/engine/verifier';
 import {
@@ -97,6 +98,7 @@ export const createOpenMographMcpServer = (
   for (const [name, description] of Object.entries({
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
     'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
+    'composition-schema': 'Versioned composition data contract, validation, and limitations.',
     'capability-matrix': 'Evidence-backed scope and limitations by renderer; check before offering an operation.',
     'creative-direction': 'Refine the prompt and choose typography, palette, motion and sound before scaffolding.',
   })) {
@@ -109,6 +111,8 @@ export const createOpenMographMcpServer = (
 
   // The guide's image and local tool links resolve against open-mograph://skill/vfx-cgi.
   for (const [name, key, file, mimeType, description] of [
+    ['composition-example', 'composition-example.json', 'references/composition-example.json', 'application/json',
+      'Original unified composition v1 example'],
     ['vfx-cgi', 'vfx-cgi', 'references/vfx-cgi.md', 'text/markdown',
       'Keying, tracking, lighting and CG integration in After Effects and Open Mograph'],
     ['vfx-studies', 'assets/vfx-studies.jpg', 'assets/vfx-studies.jpg', 'image/jpeg',
@@ -173,7 +177,20 @@ export const createOpenMographMcpServer = (
     })
   );
 
-  // --- Tools (10) ---
+  server.registerResource('composition-json-schema', 'open-mograph://schema/composition',
+    {description: 'JSON Schema for unified composition v1 (data, not renderer support)', mimeType: 'application/schema+json'},
+    async uri => ({contents: [{uri: uri.href, mimeType: 'application/schema+json',
+      text: readRepoText(repoRoot, 'packages/engine/src/composition.schema.json')}]}));
+
+  server.registerTool('validate_composition', {
+    description: 'Validate composition v1 shape, identity and graph relations without rendering or evaluating expressions.',
+    inputSchema: {composition: z.unknown()},
+  }, async ({composition}) => {
+    const res = validateComposition(composition);
+    return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}], isError: !res.valid};
+  });
+
+  // --- Tools ---
   server.registerTool(
     'get_style_blueprint',
     {

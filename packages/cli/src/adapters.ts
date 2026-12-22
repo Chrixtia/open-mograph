@@ -131,6 +131,8 @@ const ENGINE_KIT_FILES = [
   'premium.tsx',
   'storyboard.ts',
   'storyboard.schema.json',
+  'composition.ts',
+  'composition.schema.json',
   'sfx.ts',
   'index.ts',
   'three/index.ts',
@@ -147,7 +149,7 @@ Read \`skills/open-mograph/references/motion-direction.md\`. Choose movement fro
 
 For VFX, CGI, chroma key, camera tracking and light matching, read skills/open-mograph/references/vfx-cgi.md first. Use it across styles. Preserve the plate and brief over UI or promo defaults for framing, lighting, timing and finish. Record the host and renderer. Compare input, isolated matte or light pass and output at the same frame, then inspect temporal stability. For local plates use the key command, scripts/screen-key.html or scripts/kit/vfx.ts inside the skill. Use scripts/light-map.mjs to create an HDR environment from an editable lighting layout. In After Effects, scripts/inspect-shot.jsx reports composition settings.
 
-Start with skills/open-mograph/references/designer-workflow.md and capability-matrix.md. Route read-only inspection, existing AEP edits, FFX presets and new creative work separately. For repository maintenance follow ROADMAP.md and CONTRIBUTING.md; do not force creative gates on maintenance or targeted edits.
+Start with skills/open-mograph/references/designer-workflow.md and capability-matrix.md. Route read-only inspection, existing AEP edits, FFX presets and new creative work separately. For repository maintenance follow ROADMAP.md and CONTRIBUTING.md; update ROADMAP.md before finishing every development task (mark only verified work complete); do not force creative gates on maintenance or targeted edits.
 
 New creative flow: **Phase 0 brief lock -> A references -> B storyboard v2 -> Gate 1 stills approval -> C author -> Gate 2 draft full-watch -> D final once + truthful QA.** No gate, no next phase. Brief lock: canvas (16:9 fallback), fps explicit (default 60 final; draft half-scale full-fps), duration/loop beats, \`motionBudget: continuous|burst-hold\`, register.
 
@@ -281,7 +283,7 @@ ${AGENT_CORE_DIRECTIVES}`;
 export const name = 'open-mograph';
 export const description = 'Create, validate, render, and QA benchmark studio-grade AE motion graphics with open-mograph.';
 export const steps = [
-  'Route by designer-workflow.md and capability-matrix.md first; existing AEP edits and inspections do not require a new storyboard. For repository work follow ROADMAP.md and CONTRIBUTING.md.',
+  'Route by designer-workflow.md and capability-matrix.md first; existing AEP edits and inspections do not require a new storyboard. For repository work follow ROADMAP.md and CONTRIBUTING.md; update ROADMAP.md before finishing.',
   '0. Read skills/open-mograph/references/intent.md and creative-direction.md. Resolve blockers. Preserve constraints and copy. Turn vague language into a working prompt, compare open visual and sound options, then recommend one before choosing a starter. Verify references.',
   'For VFX and CGI read skills/open-mograph/references/vfx-cgi.md first. Match the plate and verify matte, lighting and contact in motion.',
   '1. Scaffold via npx open-mograph init <dir> --template <type>, replace demo assets, record direction and validate new work with validate-storyboard storyboard.json --require-direction.',
@@ -343,6 +345,8 @@ export const steps = [
 - Full Prompt Pack: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/prompt-packs/open-mograph-full.md
 - Full Single-File Docs Corpus: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/llms-full.txt
 - Browser Canvas Minified Runtime: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/open-mograph-html.min.js
+- Unified composition schema (data validation only): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/composition.schema.json
+- Composition guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-schema.md
 - Storyboard IR Schema: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/storyboard.schema.json
 `;
   syncTextOrBuf(path.join(repoRoot, 'llms.txt'), 'llms.txt', llmsTxt, checkOnly, drifted, written);
@@ -366,7 +370,7 @@ export const steps = [
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Read references/motion-direction.md. Choose motion from the subject and action. Preserve exclusions and leave unspecified style open. Compare two treatments, including a fixed camera. Use \`--template blank\` for original projects. Choose premium-morph when requested or when a shared shape explains the action.
 For VFX and CGI, read references/vfx-cgi.md. Match the plate’s light and optics. Name the renderer and compare source, matte, light pass and result in motion. Try key --screen RRGGBB or scripts/light-map.mjs.
-First route: inspect, edit existing AEP, presets, new work or repo maintenance. Read designer-workflow.md + capability-matrix.md; preserve originals. New work flow: Phase 0 brief lock (canvas 16:9 fallback, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
+First route: inspect, edit existing AEP, presets, new work or repo maintenance. Read designer-workflow.md + capability-matrix.md; preserve originals. Repo tasks must update ROADMAP.md before finishing. New work flow: Phase 0 brief lock (canvas 16:9 fallback, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
 Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdicts; production gates approve in order with evidence.
 
 ## Interpret the brief
