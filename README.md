@@ -54,6 +54,32 @@ Read [how the brief is interpreted](./skills/open-mograph/references/intent.md) 
 
 </details>
 
+## How the AI workflow works
+
+Open Mograph gives a compatible AI agent a production playbook and tools. The agent directs the work; the brief helper, CLI and MCP tools assist with specific steps. Review gates depend on approval and inspection, not automated scores alone.
+
+```mermaid
+flowchart TD
+  A["User supplies a brief and constraints"] --> B["Agent interprets brief, locks specs and proposes creative direction"]
+  B --> C{"Blocking information missing?"}
+  C -- Yes --> D["Ask user and resolve blockers"]
+  D --> B
+  C -- No --> E["Research references and choose a style blueprint"]
+  E --> F["Build and validate storyboard"]
+  F --> G["Render key stills and contact sheet"]
+  G --> H{"Gate 1: stills approved?"}
+  H -- No --> F
+  H -- Yes --> I["Author motion and, if requested, sound"]
+  I --> J["Render half-scale, full-fps draft"]
+  J --> K{"Gate 2: full draft approved?"}
+  K -- Revise --> I
+  K -- Yes --> L["Render final once"]
+  L --> M["Run QA and watch the final"]
+  M --> N["Deliver final and requested editable source"]
+```
+
+The draft review allows up to three rounds; if it still fails, the workflow stops instead of rendering a final. The [core skill](./skills/open-mograph/SKILL.md) describes each phase, while the [brief guide](./skills/open-mograph/references/intent.md) explains how explicit requirements, assumptions and defaults are handled.
+
 ## Showcase
 
 ### VFX and CGI
