@@ -1,0 +1,12 @@
+{
+  "origin": [0, 1, 0],
+  "ambient": [0.155, 0.142, 0.21],
+  "lights": [
+    {"name": "Warm key", "position": [-3.6, 6.3, 4.6], "size": [3.4, 4.2], "power": 610, "color": "#FFF3E3"},
+    {"name": "Bounce", "position": [4.6, 3.4, 1.6], "size": [3.5, 3.5], "power": 250, "color": "#D7DEFF"},
+    {"name": "Edge", "position": [1.6, 4.6, -3], "size": [4.8, 1.3], "power": 460, "color": "#FFF0F8"},
+    {"name": "Moving strip", "position": [-1.9, 3.48, 4], "target": [0, 1, 1], "size": [0.34, 2.28], "rollDegrees": 23.49127, "power": 32, "color": "#FAF8FF"},
+    {"name": "Blue reflector", "position": [3.1, 2.45, 5.2], "size": [1.68, 0.47], "power": 24, "color": "#89ECFF"},
+    {"name": "Violet reflector", "position": [-3.4, 1.95, 6.5], "size": [1.16, 1.23], "power": 66, "color": "#AB9BFF"}
+  ]
+}

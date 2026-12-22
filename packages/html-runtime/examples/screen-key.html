@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Screen key · Open Mograph</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#162a28;--paper:#f8f7f3;--line:#d6d7ce;--muted:#52615f;--accent:#006954}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1160px;padding:32px min(4.6vw,46px);margin:auto}
+h1{font:500 clamp(38px,5vw,58px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:6px 0 0}
+h2{font-size:16px;margin:0}
+h3{margin:0}
+button,input{accent-color:var(--accent);color:inherit;font:inherit}
+button,.upload{display:inline-flex;align-items:center;justify-content:center;min-height:40px;cursor:pointer;border:1px solid var(--line);border-radius:5px;background:transparent;padding:8px 14px;font-size:14px;font-weight:560}
+button:hover,.upload:hover{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,.upload:focus-within,canvas:focus-visible{outline:3px solid #208699;outline-offset:3px}
+button[aria-pressed=true],.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.primary:hover{background:var(--accent);color:white}
+button:disabled{opacity:.5;cursor:default}
+button.link,.upload.link{padding:5px 0;min-height:30px;border:none;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+button[hidden],.upload input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+header,.row,.actions,.tabs,.readout{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:24px;border-bottom:1px solid var(--line)}
+small,.readout,output,.kicker,code{font:12px/1.5 ui-monospace,monospace;letter-spacing:.018em}
+.kicker{font-weight:600;letter-spacing:.14em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,35%);gap:5%;padding:20px 0}
+.tabs{justify-content:flex-start;gap:5px;margin:0 0 12px}
+.tabs button{flex:auto;padding:6px 9px;min-height:36px}
+.image{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:230px;position:relative;background:#e6e6df}
+canvas{display:block;height:auto;background:repeating-conic-gradient(#ecece6 0 25%,#fff 0 50%) 0/22px 22px}
+#view{--limit:clamp(380px,62vh,660px);width:min(100%,calc(var(--limit)*var(--ratio,1)));object-fit:contain}
+#view.pick,.layout:has(#measure[open]) #view{cursor:crosshair}
+summary{font-weight:570;cursor:pointer;font-size:14px;color:var(--accent);padding:6px 0}
+.probe{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:6px}
+.probe>div:last-child{flex:1;min-width:180px}
+.lens{position:relative;flex:none}
+#crop{width:155px;image-rendering:pixelated;border-radius:4px}
+.lens::after{content:"";position:absolute;inset:75px;box-shadow:0 0 0 1px white,0 0 0 2px black}
+#values{font-size:13px;white-space:pre-line}
+#options{user-select:all;display:block;background:#e8eee8;border-radius:4px;overflow-wrap:anywhere;padding:10px}
+.readout{margin-top:10px;color:var(--muted)}
+p{font-size:14px;margin:6px 0;color:var(--muted)}
+#status{min-height:21px;color:var(--accent)}
+#status.error{color:#ac2814;font-weight:600}
+section{padding:16px 0;border-bottom:1px solid var(--line)}
+section:first-child{padding-top:0}
+section:last-child{border:0}
+input[type=color]{padding:0;width:42px;height:30px;cursor:pointer;border:0;background:transparent}
+input[type=checkbox]{width:17px;height:17px;margin:0}
+label{display:flex;align-items:center;gap:9px}
+.ctrl{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px;font-size:14px}
+.ctrl input{grid-column:1/-1;width:100%;margin:2px 0;height:19px;cursor:pointer}
+output{font-variant-numeric:tabular-nums}
+#buttons{display:flex;gap:8px;flex-wrap:wrap}
+#buttons button{flex:1;white-space:nowrap}
+footer{border-top:1px solid var(--line);padding-top:12px;max-width:850px}
+@media(max-width:740px){main{padding-top:20px}.layout{display:block}.image{min-height:0}.layout>div+div{margin-top:16px}
+header{padding-bottom:12px}.actions{gap:6px}#view{--limit:52vh}.tabs button{font-size:13px;padding:6px 7px}section{padding:10px 0}}
+@media(max-width:400px){.tabs{gap:3px}.tabs button{font-size:12px;padding:6px}button,.upload{padding:8px 10px}}
+</style>
+<main>
+ <header>
+  <div><div class="kicker">OPEN MOGRAPH &nbsp;/&nbsp; VFX</div><h1>Screen key</h1></div>
+  <div class="actions"><button id="example">Use example</button>
+   <label class="upload primary">Open plate<input id="source" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  </div>
+ </header>
+ <div class="layout">
+  <div>
+   <div class="tabs" aria-label="Preview">
+    <button data-view="plate" aria-pressed="false">Source</button>
+    <button data-view="matte" aria-pressed="false">Matte</button>
+    <button data-view="cutout" aria-pressed="false">Cutout</button>
+    <button data-view="over" aria-pressed="true">Composite</button>
+   </div>
+   <div class="image"><canvas id="view" tabindex="0" width="540" height="540" aria-label="Key preview. Arrow keys move the pixel inspector. Enter samples the screen in Source view."></canvas></div>
+   <div class="readout"><span id="label"></span><span id="dimensions"></span></div>
+   <p id="status" role="status">Loading the test plate…</p>
+   <details id="measure">
+    <summary>Inspect a pixel</summary>
+    <div class="probe">
+     <div class="lens"><canvas id="crop" width="31" height="31" aria-hidden="true"></canvas></div>
+     <div>
+      <output id="values"></output>
+      <p>Tap the image or focus it and use the arrow keys. Change views to inspect the same pixel. In Source, click or press Enter to sample the screen.</p>
+     </div>
+    </div>
+   </details>
+  </div>
+  <div>
+   <section>
+    <div class="row"><h2>Screen color</h2><button class="link" id="sample">Pick from source</button></div>
+    <div class="row">
+     <label><input id="color" type="color" value="#1ad61a" aria-label="Sample color"><code id="rgb"></code></label>
+     <button id="reset" class="link">Reset controls</button>
+    </div>
+    <p>Sample an empty patch near a difficult edge. The screen needs one dominant RGB channel.</p>
+   </section>
+   <section>
+    <div class="row">
+     <label><input type="checkbox" id="useEmpty" disabled>Use clean plate</label>
+     <label class="upload link">Load clean plate<input id="empty" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    </div>
+    <p>Use a shot of the empty screen with the same framing, size and lighting.</p>
+    <label class="ctrl">Balance<output for="balance"></output><input type="range" id="balance" min="0" max="1" step="0.01" value="0.32"></label>
+    <label class="ctrl">Black point<output for="black"></output><input type="range" id="black" min="0" max="0.999" step="0.001" value="0.009"></label>
+    <label class="ctrl">White point<output for="white"></output><input type="range" id="white" min="0.001" max="1" step="0.001" value="0.978"></label>
+    <label class="ctrl">Despill<output for="despill"></output><input type="range" id="despill" min="0" max="1" step="0.01" value="1"></label>
+   </section>
+   <section>
+    <div class="row"><h2>Composite over</h2><input type="color" id="back" value="#f8e1bd" aria-label="Background color"></div>
+    <div class="row">
+     <button data-bg="#000000">Black</button><button data-bg="#ffffff">White</button>
+     <label class="upload">Image<input id="location" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    </div>
+   </section>
+   <section>
+    <div id="buttons"><button class="primary" id="save">Save cutout</button><button id="saveMatte">Save matte</button></div>
+    <p>Full-size PNG. The cutout has straight alpha. The matte stores coverage as grayscale.</p>
+    <details>
+     <summary>Use these settings on a movie</summary>
+     <code id="options"></code>
+     <p>Run beside the bundled CLI with Node 22+, FFmpeg and FFprobe. Replace the sample paths and choose a new output folder. When enabled, the empty screen must match the movie’s resolution.</p>
+    </details>
+   </section>
+  </div>
+ </div>
+ <footer>
+  <p>Still images stay in this tab. Use sRGB PNG, JPEG or WebP. The example comes from a synthetic green screen in <em>Lift</em>. Try turning off the clean plate in Matte view to reveal the lighting gradient.</p>
+  <p>This tool uses the Open Mograph color-difference key. Adobe Keylight has its own controls. For a subject with the same color as the screen, protect the subject with a separate matte.</p>
+ </footer>
+</main>
+<!-- Packed by open-mograph build-adapters. -->
+<script>/* OPEN_MOGRAPH_RUNTIME */</script>
+<script>
+'use strict';
+const demo = /* OPEN_MOGRAPH_PLATES */ null;
+const $ = id => document.getElementById(id), view = $('view');
+const tabs = document.querySelectorAll('[data-view]'), ranges = document.querySelectorAll('input[type=range]');
+let plate, empty, background, example, mode='over', ticket=0, drawTask, x=0, y=0;
+const ctx = canvas => canvas.getContext('2d',{willReadFrequently:true});
+function bitmap(w,h) {
+  const c = document.createElement('canvas');
+  c.width=w; c.height=h;
+  return c;
+}
+function message(s, error=false) {
+  $('status').textContent=s;
+  $('status').className=error?'error':'';
+}
+async function decode(url) {
+  const img = new Image();
+  img.src=url;
+  await img.decode();
+  const c=bitmap(img.naturalWidth,img.naturalHeight);
+  ctx(c).drawImage(img,0,0);
+  return c;
+}
+function rgb(hex) {return hex.slice(1).match(/../g).map(v=>parseInt(v,16))}
+function reset() {
+  for(const item of ranges) item.value=example?item.defaultValue:({balance:1,black:0,white:1,despill:1})[item.id];
+  if(example) $('color').value='#1ad61a';
+  $('useEmpty').checked=Boolean(empty);
+  schedule();
+}
+function replacePlate(next,name,clean) {
+  plate=next; empty=clean; background=null; example=Boolean(clean);
+  x=example?207:Math.floor(plate.width/2);
+  y=example?335:Math.floor(plate.height/2);
+  $('useEmpty').disabled=!empty;
+  $('label').textContent=name;
+  $('dimensions').textContent=plate.width+' × '+plate.height;
+  view.style.setProperty('--ratio',plate.width/plate.height);
+  $('back').value='#f8e1bd';
+  reset();
+  select(example?'over':'plate');
+}
+async function loadExample() {
+  const op=++ticket;
+  try {
+    const [sample,clean]=await Promise.all([decode(demo.screen),decode(demo.empty)]);
+    if(op===ticket) replacePlate(sample,'Lift · synthetic plate · frame 120',clean);
+  } catch(e) {message('The example could not be decoded. Open a local image to begin.',true)}
+}
+function select(next) {
+  mode=next;
+  for(const tab of tabs) tab.setAttribute('aria-pressed',String(tab.dataset.view===next));
+  view.classList.toggle('pick',next==='plate');
+  schedule();
+}
+function settings() {
+  const options={screen:rgb($('color').value)};
+  for(const slider of ranges) options[slider.id]=Number(slider.value);
+  return options;
+}
+function draw(target, kind) {
+  const {width:w,height:h}=plate;
+  target.width=w; target.height=h;
+  const dst=ctx(target);
+  if(kind==='plate') {
+    dst.drawImage(plate,0,0);
+    return;
+  }
+  const options=settings();
+  if(kind==='over') {
+    if(background) dst.drawImage(background,0,0);
+    else {dst.fillStyle=$('back').value;dst.fillRect(0,0,w,h)}
+  }
+  // Process horizontal bands so a large photo does not need a full set of float layers.
+  const step=Math.max(1,Math.floor(131072/w));
+  for(let y=0;y<h;y+=step) {
+    const rows=Math.min(step,h-y);
+    const read=c=>ctx(c).getImageData(0,y,w,rows).data;
+    if($('useEmpty').checked && empty) options.cleanPlate=read(empty);
+    const keyed=OpenMograph.keyScreen(read(plate),options);
+    const image=dst.createImageData(w,rows);
+    if(kind==='matte') {
+      for(let i=0;i<keyed.length;i+=4) {
+        image.data[i]=image.data[i+1]=image.data[i+2]=255*keyed[i+3];
+        image.data[i+3]=255;
+      }
+    } else {
+      const out=kind==='over'?OpenMograph.overLinear(keyed,OpenMograph.decodeRgba(read(target))):keyed;
+      image.data.set(OpenMograph.encodeRgba(out));
+    }
+    dst.putImageData(image,0,y);
+  }
+}
+function schedule() {
+  for(const slider of ranges) slider.previousElementSibling.value=Number(slider.value).toFixed(+slider.step<.01?3:2);
+  $('rgb').textContent=$('color').value.toUpperCase();
+  $('options').textContent='node open-mograph.mjs key plate.mov output-key --screen '+$('color').value.slice(1)
+    +Array.from(ranges,s=>' --'+s.id+' '+s.value).join('')+($('useEmpty').checked?' --clean empty.png':'');
+  cancelAnimationFrame(drawTask);
+  drawTask=requestAnimationFrame(() => {
+    if(!plate)return;
+    try {
+      draw(view,mode);
+      const descriptions={
+        plate:'Click a clean patch to sample the screen. You can also set the color manually.',
+        matte:'White stays opaque. Gray preserves partial coverage.',
+        cutout:'The checkerboard marks transparency.',
+        over:background?'Previewing the selected image.':'Check the edge against both black and white.'
+      };
+      message(descriptions[mode]);
+    } catch(e) {
+      draw(view,'plate');
+      message(e.message+' Showing the source.',true);
+    }
+    inspect();
+  });
+}
+function inspect() {
+  if(!plate||!$('measure').open)return;
+  const lens=ctx($('crop'));
+  lens.clearRect(0,0,31,31);
+  lens.drawImage(view,15-x,15-y);
+  const read=canvas=>ctx(canvas).getImageData(x,y,1,1).data;
+  const p=read(plate),options=settings();
+  if(empty&&$('useEmpty').checked)options.cleanPlate=read(empty);
+  let opacity='unavailable';
+  try {opacity=Uint8ClampedArray.of(255*OpenMograph.keyScreen(p,options)[3])[0]+' / 255'} catch(e) {}
+  $('values').textContent='x '+x+'   y '+y+'\nSource RGB  '+p[0]+', '+p[1]+', '+p[2]+'\nKey opacity  '+opacity;
+}
+function point(e) {
+  if(!plate)return false;
+  const r=view.getBoundingClientRect();
+  const scale=Math.min(r.width/plate.width,r.height/plate.height);
+  const nextX=Math.floor((e.clientX-r.left-(r.width-plate.width*scale)/2)/scale);
+  const nextY=Math.floor((e.clientY-r.top-(r.height-plate.height*scale)/2)/scale);
+  if(nextX<0||nextX>=plate.width||nextY<0||nextY>=plate.height)return false;
+  x=nextX;y=nextY;
+  inspect();
+  return true;
+}
+function sample() {
+  const p=ctx(plate).getImageData(x,y,1,1).data;
+  if(p[3]!==255) return message('Sample a fully opaque patch of the screen.',true);
+  $('color').value='#'+Array.from(p.slice(0,3),n=>n.toString(16).padStart(2,'0')).join('');
+  select('matte');
+}
+$('measure').ontoggle=inspect;
+// Keep the chosen pixel while the pointer travels to a different view or slider.
+view.addEventListener('pointermove', e=>{if(e.buttons===1&&$('measure').open&&mode!=='plate') point(e)});
+view.addEventListener('click', e=>{if(point(e)&&mode==='plate')sample()});
+view.addEventListener('keydown', e=>{
+  if(!plate)return;
+  if(e.key==='Enter'&&mode==='plate')return sample();
+  const step={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!step)return;
+  e.preventDefault();
+  x=Math.max(0,Math.min(plate.width-1,x+step[0]));
+  y=Math.max(0,Math.min(plate.height-1,y+step[1]));
+  $('measure').open=true;
+  inspect();
+});
+for(const tab of tabs) tab.onclick=()=>select(tab.dataset.view);
+for(const el of document.querySelectorAll('input[type=file]')) el.onchange=async()=>{
+  const file=el.files[0];
+  if(!file)return;
+  el.value='';
+  const op=++ticket;
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)) return message('Select a PNG, JPEG or WebP image.',true);
+  const url=URL.createObjectURL(file);
+  try {
+    const next=await decode(url);
+    if(op!==ticket)return;
+    if(el.id==='source')return replacePlate(next,file.name,null);
+    if(!plate||next.width!==plate.width||next.height!==plate.height) return message('Choose an image with the same pixel dimensions as the source.',true);
+    if(el.id==='empty') {
+      empty=next;$('useEmpty').disabled=false;$('useEmpty').checked=true;select('matte');
+    } else {background=next;select('over')}
+  } catch(e) {message('The image could not be read. Check its size and format.',true)}
+  finally {URL.revokeObjectURL(url)}
+};
+for(const range of ranges) range.oninput=()=>{
+  if(Number($('black').value)>=Number($('white').value)) {
+    if(range.id==='black') $('white').value=Number(range.value)+.001;
+    else $('black').value=Number(range.value)-.001;
+  }
+  if(mode==='plate')select('matte');
+  else schedule();
+};
+$('color').oninput=()=>mode==='plate'?select('matte'):schedule();
+$('useEmpty').onchange=()=>mode==='plate'?select('matte'):schedule();
+$('back').oninput=()=>{background=null;select('over')};
+for(const btn of document.querySelectorAll('[data-bg]'))btn.onclick=()=>{
+  $('back').value=btn.dataset.bg;$('back').oninput();
+};
+$('example').onclick=loadExample;
+$('sample').onclick=()=>{select('plate');view.focus()};
+$('reset').onclick=reset;
+function save(kind) {
+  if(!plate)return;
+  try {
+    const out=bitmap(plate.width,plate.height);
+    draw(out,kind);
+    out.toBlob(blob=>{
+      if(!blob)return message('PNG encoding failed.',true);
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(blob);link.download=kind+'.png';link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+    },'image/png');
+  } catch(e) {message(e.message,true)}
+}
+$('save').onclick=()=>save('cutout');
+$('saveMatte').onclick=()=>save('matte');
+loadExample();
+</script>
+</html>
