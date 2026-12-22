@@ -2,6 +2,8 @@
 """Verified structural edit transactions for native AE projects; does not render or execute expressions."""
 import argparse
 import base64
+import binascii
+from copy import deepcopy
 import hashlib
 import importlib.util
 import json
@@ -22,6 +24,26 @@ native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
 FORMAT = "open-mograph-aep-transaction/1"
 UNDO = "open-mograph-aep-undo/1"
+# Explicit resource ceiling before allocating, decoding or decompressing.
+MAX_PROJECT_BYTES = 256 * 1024 * 1024
+MAX_COMPRESSED_BYTES = MAX_PROJECT_BYTES + (MAX_PROJECT_BYTES >> 12) + (MAX_PROJECT_BYTES >> 14) + (MAX_PROJECT_BYTES >> 25) + 13
+MAX_ENCODED_BYTES = 4 * ((MAX_COMPRESSED_BYTES + 2) // 3)
+MAX_JOURNAL_BYTES = MAX_ENCODED_BYTES + 1024 * 1024
+
+
+def bounded_read(path, limit):
+    with path.open("rb") as stream:
+        data = stream.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"File exceeds supported {limit}-byte limit")
+    return data
+
+
+def load_undo(path):
+    record = json.loads(bounded_read(path, MAX_JOURNAL_BYTES))
+    if not isinstance(record, dict):
+        raise ValueError("Malformed undo record")
+    return record
 
 
 def sha(data):
@@ -196,7 +218,63 @@ def checked_source(app, cid, source_id):
     return item
 
 
-def operation(app, op, touched, new_ids):
+def validate_value_index(prop, index):
+    if prop.keyframes:
+        if type(index) is not int or not 1 <= index <= len(prop.keyframes):
+            raise ValueError("Expected existing 1-based keyIndex")
+    elif index is not None:
+        raise ValueError("Static property cannot have keyIndex")
+
+
+def sequence_state(prop, value_state):
+    if prop.keyframes:
+        return {"keys": [{**native.key_metadata(native.key_controls(k)),
+                           "value": value_state(k.value)} for k in prop.keyframes]}
+    return {"value": value_state(prop.value)}
+
+
+def sequence_plan(states, prop, value_state, target):
+    # Shared expected state supports independent changes on the same property
+    # without weakening the verification of untouched keys.
+    key = ("sequence", id(prop))
+    current = sequence_state(prop, value_state)
+    state = states.setdefault(key, {"expected": current, "targets": set()})
+    if not native.equivalent(current, state["expected"]):
+        raise ValueError("Property sequence changed outside verified edits")
+    if target in state["targets"]:
+        raise ValueError("Duplicate sequence edit")
+    state["targets"].add(target)
+    return state["expected"]
+
+
+def text_state(doc):
+    # The COS inner document holds text and all authored character/paragraph
+    # runs; the outer composition cache can legitimately be rebuilt by AE.
+    return deepcopy(doc._doc["0"])
+
+
+def text_styles(doc):
+    inner = doc._doc["0"]
+    styles = []
+    for field in ("5", "6"):
+        runs = inner.get(field, {}).get("0", [])
+        if not runs:
+            raise ValueError("Missing text style runs")
+        distinct = [r["0"] for r in runs]
+        if any(r != distinct[0] for r in distinct):
+            raise ValueError("Mixed text styling requires a deliberate style-run mapping")
+        styles.append(deepcopy(distinct[0]))
+    return styles
+
+
+def gradient_state(g):
+    if not isinstance(g, Gradient):
+        raise ValueError("Expected gradient")
+    return {"version": g.version, "colors": [[s.offset, s.midpoint, list(s.color)] for s in g.color_stops],
+            "alphas": [[s.offset, s.midpoint, s.alpha] for s in g.alpha_stops]}
+
+
+def operation(app, op, touched, new_ids, effect_states):
     """Apply one allowlisted operation, return a read-back verifier."""
     kind = op["op"]
     if kind == "add-comp":
@@ -325,6 +403,63 @@ def operation(app, op, touched, new_ids):
             item = checked_source(app, cid, op["sourceId"])
             l.replace_source(item, fix_expressions=False)
             return lambda a: getattr(get_layer(a).source, "id", None) == item.id
+        if kind == "set-effect-parameter":
+            import aep_preset_codec as codec
+            path = op["propertyPath"]
+            if len(path) < 3 or path[0]["matchName"] != "ADBE Effect Parade":
+                raise ValueError("Expected a nested effect property path")
+            p = native.resolve(l,path)
+            if p.expression_enabled or p.property_value_type not in native.NUMERIC:
+                raise ValueError("Expected decoded non-expression numeric effect parameter")
+            before = native.read_native(p)
+            old_effect_blocks = codec.effect_hashes(l.effects)
+            state = effect_states.setdefault((cid, lid), {"blocks": old_effect_blocks, "parameters": {}, "targets": set()})
+            if state["blocks"] != old_effect_blocks:
+                raise ValueError("Effect blocks changed outside verified parameter edits")
+            effect_index = path[1]["index"]
+            if not 0 <= effect_index < len(old_effect_blocks) or old_effect_blocks[effect_index][0] != path[1]["matchName"]:
+                raise ValueError("Effect instance block/path mismatch")
+            if "unsupported" in before:
+                raise ValueError("Unsupported effect parameter")
+            param_id = tuple((segment["index"], segment["matchName"]) for segment in path)
+            if param_id in state["parameters"] and not native.equivalent(before, state["parameters"][param_id]):
+                raise ValueError("Effect parameter metadata changed between edits")
+            idx, value = op.get("keyIndex"), op["value"]
+            target = (param_id, idx)
+            if target in state["targets"]:
+                raise ValueError("Duplicate effect parameter edit")
+            state["targets"].add(target)
+            if idx is None:
+                if p.keyframes or not native.compatible(before.get("value"),value):
+                    raise ValueError("Expected compatible static value")
+                p.value = value
+                before = {"value": value}
+            else:
+                keys = before.get("keys",[])
+                if type(idx) is not int or not 1 <= idx <= len(keys) or not native.compatible(keys[idx-1]["value"],value):
+                    raise ValueError("Invalid effect key/value")
+                keys[idx-1]["value"] = value
+                p.keyframes[idx-1].value = value
+            expected = codec.effect_hashes(l.effects)
+            if (len(expected) != len(old_effect_blocks) or
+                    any(a != b for i,(a,b) in enumerate(zip(expected,old_effect_blocks)) if i != effect_index)):
+                raise ValueError("Unrelated effect block changed")
+            state["blocks"] = expected
+            state["parameters"][param_id] = before
+            def verify_effect_param(a):
+                after_layer = get_layer(a)
+                actual = codec.effect_hashes(after_layer.effects)
+                after = native.read_native(native.resolve(after_layer,path))
+                return (actual == state["blocks"] and
+                        native.equivalent(after, state["parameters"][param_id]))
+            return verify_effect_param
+        if kind == "apply-ffx":
+            import aep_preset_codec as codec
+            data = bounded_read(Path(string(op["presetPath"])), codec.MAX_FFX_BYTES)
+            if codec.sha(data) != op["presetSha256"]:
+                raise ValueError("FFX checksum mismatch")
+            verify, expected, report = codec.apply_native(app, l, data, op.get("allowExternal", False))
+            return verify
         if kind == "add-effect":
             match = string(op["matchName"])
             before = len(l.effects.properties)
@@ -362,52 +497,41 @@ def operation(app, op, touched, new_ids):
             raise ValueError("Expected non-expression source text")
         value = string(op["value"])
         index = op.get("keyIndex")
-        if p.keyframes:
-            if type(index) is not int or not 1 <= index <= len(p.keyframes):
-                raise ValueError("Expected existing 1-based text keyIndex")
-            k = p.keyframes[index - 1]
-            doc = k.value
-            t = k.time
-            doc.text = value
-            k.value = doc
-            return lambda a: (len(get(a).keyframes) > index - 1 and
-                              native.equivalent(get(a).keyframes[index - 1].time, t) and
-                              get(a).keyframes[index - 1].value.text == value)
-        if index is not None:
-            raise ValueError("Static source text")
-        doc = p.value
+        validate_value_index(p, index)
+        before = sequence_plan(effect_states, p, text_state, index)
+        doc = p.keyframes[index-1].value if index is not None else p.value
+        # The pinned backend redistributes runs on text replacement. Refuse
+        # mixed-style target documents until a deliberate run mapping exists.
+        styles = text_styles(doc)
         doc.text = value
-        p.value = doc
-        return lambda a: get(a).value.text == value
+        if doc.text != value or text_styles(doc) != styles:
+            raise ValueError("Text replacement changed authored styles")
+        if index is not None:
+            p.keyframes[index-1].value = doc
+            before["keys"][index-1]["value"] = text_state(doc)
+        else:
+            p.value = doc
+            before["value"] = text_state(doc)
+        return lambda a: native.equivalent(sequence_state(get(a), text_state), before)
     if kind == "set-gradient-stop":
         if p.expression_enabled:
             raise ValueError("Expression-driven gradient")
         index = op.get("keyIndex")
-        if p.keyframes:
-            if type(index) is not int or not 1 <= index <= len(p.keyframes):
-                raise ValueError("Invalid gradient keyIndex")
-        elif index is not None:
-            raise ValueError("Static gradient")
-        def gradient(prop):
-            return prop.keyframes[index-1].value if index is not None else prop.value
-        def gradient_state(g):
-            return {"version": g.version, "colors": [[s.offset,s.midpoint,list(s.color)] for s in g.color_stops],
-                    "alphas": [[s.offset,s.midpoint,s.alpha] for s in g.alpha_stops]}
-        g = gradient(p)
+        validate_value_index(p, index)
+        g = p.keyframes[index-1].value if index is not None else p.value
         stop, value = op["stopIndex"], op["color"]
         if (not isinstance(g, Gradient) or type(stop) is not int or not 1 <= stop <= len(g.color_stops)
                 or not native.vector(value, 3) or not all(0 <= v <= 1 for v in value)):
             raise ValueError("Invalid gradient stop")
-        before = gradient_state(g)
-        before["colors"][stop-1][2] = value
-        times = [k.time for k in p.keyframes]
+        before = sequence_plan(effect_states, p, gradient_state, (index, stop))
+        target = before["keys"][index-1]["value"] if index is not None else before["value"]
+        target["colors"][stop-1][2] = value
         g.color_stops[stop-1].color = tuple(value)
         if index is not None:
             p.keyframes[index-1].value = g
         else:
             p.value = g
-        return lambda a: (native.equivalent(gradient_state(gradient(get(a))), before)
-                          and native.equivalent([k.time for k in get(a).keyframes], times))
+        return lambda a: native.equivalent(sequence_state(get(a), gradient_state), before)
     if kind == "set-key-interpolation":
         if p.expression_enabled or p.property_value_type not in native.NUMERIC:
             raise ValueError("Unsupported key interpolation target")
@@ -456,6 +580,8 @@ def operation(app, op, touched, new_ids):
 
 def delta(before, after):
     """A reversible byte splice, not a claim of inverse semantic serialization."""
+    if max(len(before), len(after)) > MAX_PROJECT_BYTES:
+        raise ValueError("Project exceeds undo size limit")
     prefix = 0
     limit = min(len(before), len(after))
     while prefix < limit and before[prefix] == after[prefix]:
@@ -470,26 +596,37 @@ def delta(before, after):
 
 
 def undo_bytes(edited, record):
-    if record.get("format") != UNDO or sha(edited) != record.get("editedSha256"):
+    if len(edited) > MAX_PROJECT_BYTES:
+        raise ValueError("Edited project exceeds undo size limit")
+    if not isinstance(record, dict) or record.get("format") != UNDO or sha(edited) != record.get("editedSha256"):
         raise ValueError("Undo record does not match edited file")
-    prefix, suffix, size = (record[k] for k in ("prefix", "suffix", "sourceBytes"))
+    prefix, suffix, size = (record.get(k) for k in ("prefix", "suffix", "sourceBytes"))
     if (not all(type(v) is int and v >= 0 for v in (prefix, suffix, size)) or
-            prefix + suffix > min(size, len(edited))):
+            size > MAX_PROJECT_BYTES or prefix + suffix > min(size, len(edited))):
         raise ValueError("Malformed undo record")
     expected = size - prefix - suffix
-    decoder = zlib.decompressobj()
-    middle = decoder.decompress(base64.b64decode(record["originalMiddleZlib"], validate=True), expected+1)
+    encoded = record.get("originalMiddleZlib")
+    if not isinstance(encoded, str) or len(encoded) > MAX_ENCODED_BYTES:
+        raise ValueError("Undo payload exceeds supported size or has invalid encoding")
+    try:
+        compressed = base64.b64decode(encoded, validate=True)
+        if len(compressed) > MAX_COMPRESSED_BYTES:
+            raise ValueError("Compressed undo payload exceeds size limit")
+        decoder = zlib.decompressobj()
+        middle = decoder.decompress(compressed, expected + 1)
+    except (binascii.Error, zlib.error, OverflowError) as exc:
+        raise ValueError("Malformed undo payload") from exc
     if len(middle) != expected or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
         raise ValueError("Malformed undo payload")
     original = edited[:prefix] + middle + (edited[-suffix:] if suffix else b"")
-    if sha(original) != record["sourceSha256"]:
+    if sha(original) != record.get("sourceSha256"):
         raise ValueError("Undo checksum mismatch")
     return original
 
 
 def undo(edited, record, output, platform):
     native.new_output(output, ".aep")
-    restored = undo_bytes(edited.read_bytes(), record)
+    restored = undo_bytes(bounded_read(edited, MAX_PROJECT_BYTES), record)
     with tempfile.TemporaryDirectory(dir=output.parent) as d:
         candidate = Path(d) / "restored.aep"
         candidate.write_bytes(restored)
@@ -499,7 +636,7 @@ def undo(edited, record, output, platform):
 
 
 def apply(source, plan, output, undo_file, platform):
-    original = source.read_bytes()
+    original = bounded_read(source, MAX_PROJECT_BYTES)
     if (plan.get("format") != FORMAT or plan.get("sourceSha256") != sha(original)
             or plan.get("platform") != platform or not plan.get("operations")):
         raise ValueError("Expected matching inventory and explicit operations")
@@ -510,7 +647,8 @@ def apply(source, plan, output, undo_file, platform):
     app = py_aep.parse(source, platform=platform)
     before = raw_state(app)
     touched, new_ids = set(), set()
-    checks = [operation(app, op, touched, new_ids) for op in plan["operations"]]
+    effect_states = {}
+    checks = [operation(app, op, touched, new_ids, effect_states) for op in plan["operations"]]
     with tempfile.TemporaryDirectory(dir=output.parent) as d:
         candidate = Path(d) / "edited.aep"
         app.project.save(candidate)
@@ -525,7 +663,7 @@ def apply(source, plan, output, undo_file, platform):
         collateral = set(changed) - touched
         if collateral:
             raise ValueError("Untouched serialized items/layers changed: " + ", ".join(sorted(collateral)))
-        edited = candidate.read_bytes()
+        edited = bounded_read(candidate, MAX_PROJECT_BYTES)
         root_before, root_after = root_records(original), root_records(edited)
         root_changed = sorted(k for k in set(root_before) | set(root_after)
                               if root_before.get(k) != root_after.get(k))
@@ -598,7 +736,7 @@ def main():
         elif args.command == "apply":
             print(json.dumps(apply(args.source, native.load(args.plan), args.output, args.undo, args.platform), indent=2))
         else:
-            undo(args.edited, native.load(args.journal), args.output, args.platform)
+            undo(args.edited, load_undo(args.journal), args.output, args.platform)
             print(json.dumps({"restoredSha256": native.digest(args.output), "byteIdentical": True}))
     except (ValueError, KeyError, IndexError, AttributeError, TypeError, OSError, NotImplementedError, zlib.error) as exc:
         cli.exit(1, f"AEP transaction rejected: {exc}\n")

@@ -6,6 +6,10 @@ import unittest
 import json
 import os
 import stat
+import base64
+from unittest.mock import patch
+from py_aep.models.text.text_document import TextDocument
+from py_aep.models.properties.gradient import Gradient, GradientColorStop, GradientAlphaStop
 
 ROOT = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("tx", ROOT / "aep-project.py")
@@ -84,6 +88,103 @@ class ProjectTransactions(unittest.TestCase):
         restored = self.d / "restored.aep"
         tx.undo(self.edited, tx.native.load(self.journal), restored, "windows")
         self.assertEqual(restored.read_bytes(), self.original)
+
+    def test_reject_unbounded_and_malformed_undo_payloads(self):
+        record = tx.delta(b"old", b"new")
+        for change in ({"sourceBytes": 2**100},
+                       {"sourceBytes": tx.MAX_PROJECT_BYTES + 1},
+                       {"originalMiddleZlib": "%%%%"},
+                       {"originalMiddleZlib": base64.b64encode(b"invalid zlib").decode()},
+                       {"sourceBytes": True}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                tx.undo_bytes(b"new", {**record, **change})
+        with patch.object(tx, "MAX_ENCODED_BYTES", 4):
+            with self.assertRaisesRegex(ValueError, "size"):
+                tx.undo_bytes(b"new", record)
+        with patch.object(tx, "MAX_COMPRESSED_BYTES", 1):
+            with self.assertRaisesRegex(ValueError, "size"):
+                tx.undo_bytes(b"new", record)
+        self.journal.write_text("x" * 10)
+        with patch.object(tx, "MAX_JOURNAL_BYTES", 5):
+            with self.assertRaisesRegex(ValueError, "limit"):
+                tx.load_undo(self.journal)
+        self.assertFalse(self.edited.exists())
+
+    def animated_fixture(self):
+        app = tx.py_aep.new(version="24.0x55", platform="windows")
+        c = app.project.root_folder.add_comp("Animated", 1920, 1080, 1, 5, 30)
+        text = c.add_text("First")
+        shape = c.add_shape()
+        gradient = shape.contents.add_property("ADBE Vector Graphic - G-Fill").property("ADBE Vector Grad Colors")
+        for time in (0, 1):
+            doc = TextDocument("First" if time == 0 else "Other")
+            text.text.source_text.set_value_at_time(time, doc)
+            text.text.source_text.keyframes[time].value.font_size = 20 + time
+            value = Gradient([GradientColorStop(0, .5, (time,0,0)), GradientColorStop(1,.5,(1,1,1))],
+                             [GradientAlphaStop(0,.5,1),GradientAlphaStop(1,.5,1)])
+            gradient.set_value_at_time(time, value)
+        source = self.d / "animated.aep"
+        app.project.save(source)
+        return source, c.id, text.id, shape.id
+
+    def test_animated_text_verifies_untouched_styles_and_keys(self):
+        source, cid, lid, _ = self.animated_fixture()
+        op = {"op":"set-text","compId":cid,"layerId":lid,"property":"text","keyIndex":1,"value":"Changed"}
+        plan = tx.inventory(source,"windows")
+        plan["operations"] = [op]
+        tx.apply(source,plan,self.edited,self.journal,"windows")
+        app = tx.py_aep.parse(self.edited,platform="windows")
+        p = tx.native.locate(app,cid,lid).text.source_text
+        self.assertEqual([(k.value.text,k.value.font_size) for k in p.keyframes],[("Changed",20),("Other",21)])
+        # Verify the predicate itself detects corruption of an unedited key.
+        app = tx.py_aep.parse(source,platform="windows")
+        check = tx.operation(app,op,set(),set(),{})
+        p = tx.native.locate(app,cid,lid).text.source_text
+        self.assertTrue(check(app))
+        doc = p.keyframes[1].value
+        doc.font_size = 40
+        p.keyframes[1].value = doc
+        self.assertFalse(check(app))
+        # Independent keys can be changed together, including their original styles.
+        plan["operations"] = [op, {**op, "keyIndex": 2, "value": "Second"}]
+        self.edited.unlink()
+        self.journal.unlink()
+        tx.apply(source,plan,self.edited,self.journal,"windows")
+        app = tx.py_aep.parse(self.edited,platform="windows")
+        p = tx.native.locate(app,cid,lid).text.source_text
+        self.assertEqual([(k.value.text,k.value.font_size) for k in p.keyframes],[("Changed",20),("Second",21)])
+
+    def test_animated_gradient_verifies_all_keys_and_metadata(self):
+        source,cid,_,lid = self.animated_fixture()
+        app=tx.py_aep.parse(source,platform="windows")
+        layer=tx.native.locate(app,cid,lid)
+        path,p=next((path,p) for path,p in tx.walk(layer.properties) if p.match_name=="ADBE Vector Grad Colors")
+        op={"op":"set-gradient-stop","compId":cid,"layerId":lid,"propertyPath":path,"keyIndex":1,"stopIndex":1,"color":[.5,.25,0]}
+        plan=tx.inventory(source,"windows")
+        plan["operations"]=[op]
+        tx.apply(source,plan,self.edited,self.journal,"windows")
+        result=tx.py_aep.parse(self.edited,platform="windows")
+        p2=tx.native.resolve(tx.native.locate(result,cid,lid),path)
+        self.assertEqual(tuple(p2.keyframes[0].value.color_stops[0].color),(.5,.25,0))
+        self.assertEqual(tuple(p2.keyframes[1].value.color_stops[0].color),(1,0,0))
+        check=tx.operation(app,op,set(),set(),{})
+        self.assertTrue(check(app))
+        g=p.keyframes[1].value
+        g.color_stops[0].color=(0,1,0)
+        p.keyframes[1].value=g
+        self.assertFalse(check(app))
+        app=tx.py_aep.parse(source,platform="windows")
+        check=tx.operation(app,op,set(),set(),{})
+        p=tx.native.resolve(tx.native.locate(app,cid,lid),path)
+        p.keyframes[1].label=3
+        self.assertFalse(check(app))
+        plan["operations"]=[op,{**op,"keyIndex":2,"color":[.25,.5,0]}]
+        self.edited.unlink()
+        self.journal.unlink()
+        tx.apply(source,plan,self.edited,self.journal,"windows")
+        result=tx.py_aep.parse(self.edited,platform="windows")
+        p2=tx.native.resolve(tx.native.locate(result,cid,lid),path)
+        self.assertEqual(tuple(p2.keyframes[1].value.color_stops[0].color),(.25,.5,0))
 
     def test_delta_insertion_deletion_and_noop(self):
         for original, edited in [(b"abc",b"abxc"),(b"abxc",b"abc"),(b"abc",b"abc"),(b"abc",b"xyz")]:

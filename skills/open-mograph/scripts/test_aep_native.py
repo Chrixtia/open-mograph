@@ -1,5 +1,7 @@
 """Regression tests for the actual binary AEP backend (requires py-aep)."""
 import hashlib
+import importlib.util
+from unittest.mock import patch
 import json
 from pathlib import Path
 import subprocess
@@ -135,6 +137,28 @@ class NativeAepTests(unittest.TestCase):
         self.assertIn("Keyframe timing or interpolation changed", result.stderr)
         self.assertFalse(self.edited.exists())
         self.assertEqual(source.read_bytes(), original)
+
+    def test_unedited_key_value_drift_refused_and_batch_allowed(self):
+        spec = importlib.util.spec_from_file_location("native", SCRIPT)
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        self.patch([{"property": "opacity", "keyIndex": 2, "value": 80}])
+        def corrupt_save(project, output, platform, verify):
+            temp = self.dir / "fault.aep"
+            project.save(temp)
+            parsed = py_aep.parse(temp, platform=platform)
+            l = native.locate(parsed, self.c, self.l)
+            l.transform.opacity.keyframes[0].value = 4
+            verify(temp, parsed)
+        with patch.object(native, "save", side_effect=corrupt_save):
+            with self.assertRaisesRegex(ValueError, "Unexpected keyframe value change"):
+                native.edit(self.aep, self.data, self.edited, "windows")
+        self.assertFalse(self.edited.exists())
+        self.patch([{"property": "opacity", "keyIndex": 1, "value": 10},
+                    {"property": "opacity", "keyIndex": 2, "value": 80}])
+        self.run_cli("edit", self.aep, self.snapshot, self.edited)
+        app = py_aep.parse(self.edited, platform="windows")
+        self.assertEqual([k.value for k in native.locate(app,self.c,self.l).transform.opacity.keyframes], [10,80])
 
     def test_no_silent_unsupported_layers(self):
         board = json.loads(BOARD.read_text())
