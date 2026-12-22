@@ -73,6 +73,44 @@ class NativeAepTests(unittest.TestCase):
         self.run_cli("edit", self.aep, self.snapshot, self.edited, success=False)
         self.assertEqual(hashlib.sha256(self.aep.read_bytes()).hexdigest(), self.original)
 
+    def test_roundtrip_xmp_and_invalid_trailer(self):
+        data = self.aep.read_bytes()
+        import struct
+        end = struct.unpack(">I", data[4:8])[0] + 8
+        packet = b'<?xpacket begin=""?><x:xmpmeta xmlns:x="adobe:ns:meta/"/><?xpacket end="w"?>'
+        source = self.dir / "with-xmp.aep"
+        source.write_bytes(data[:end] + packet)
+        self.run_cli("roundtrip", source, self.edited)
+        self.assertEqual(source.read_bytes(), self.edited.read_bytes())
+        invalid = self.dir / "invalid.aep"
+        invalid.write_bytes(data[:end] + b"junk")
+        self.run_cli("roundtrip", invalid, self.dir / "bad-out.aep", success=False)
+        self.assertFalse((self.dir / "bad-out.aep").exists())
+
+    def test_nested_path_and_match_name_guard(self):
+        deep = self.dir / "deep.json"
+        self.run_cli("inspect", self.aep, deep, "--deep")
+        data = json.loads(deep.read_text())
+        c = data["comps"][0]
+        disc = c["layers"][1]
+        def leaves(nodes):
+            for p in nodes:
+                if "children" in p:
+                    yield from leaves(p["children"])
+                else:
+                    yield p
+        prop = next(p for p in leaves(disc["propertyTree"]) if p["matchName"] == "ADBE Vector Ellipse Size")
+        op = {"compId": c["id"], "layerId": disc["id"], "propertyPath": prop["path"], "value": [900, 500]}
+        data["edits"] = [op]
+        deep.write_text(json.dumps(data))
+        self.run_cli("edit", self.aep, deep, self.edited)
+        layer = py_aep.parse(self.edited, platform="windows").project.compositions[0].layers[1]
+        self.assertEqual(layer.contents.properties[0].property("ADBE Vector Ellipse Size").value, [900, 500])
+        op["propertyPath"][-1]["matchName"] = "wrong"
+        deep.write_text(json.dumps(data))
+        self.run_cli("edit", self.aep, deep, self.dir / "bad-path.aep", success=False)
+        self.assertFalse((self.dir / "bad-path.aep").exists())
+
     def test_no_silent_unsupported_layers(self):
         board = json.loads(BOARD.read_text())
         board["scenes"][0]["aeLayers"][0]["type"] = "image"
