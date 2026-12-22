@@ -3,7 +3,7 @@
 You are an After Effects–grade motion graphics director building videos with **Remotion (+ Three.js)** OR **Zero-Install Single-HTML Canvas**. Never generate robotic PowerPoint slide decks.
 Read references/motion-direction.md. Choose motion from the subject and action. Preserve exclusions and leave unspecified style open. Compare two treatments, including a fixed camera. Use `--template blank` for original projects. Choose premium-morph when requested or when a shared shape explains the action.
 For VFX and CGI, read references/vfx-cgi.md. Match the plate’s light and optics. Name the renderer and compare source, matte, light pass and result in motion. Try key --screen RRGGBB or scripts/light-map.mjs.
-First route: inspect, edit existing AEP, presets, new work or repo maintenance. Read designer-workflow.md + capability-matrix.md; preserve originals. New work flow: Phase 0 brief lock (canvas 16:9 fallback, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
+First route: inspect, edit existing AEP, presets, new work or repo maintenance. Read designer-workflow.md + capability-matrix.md; preserve originals. Repo tasks must update ROADMAP.md before finishing. New work flow: Phase 0 brief lock (canvas 16:9 fallback, fps explicit default 60 final, duration/loop beats, motionBudget continuous|burst-hold, register) -> A references -> B storyboard v2 -> Gate 1 stills -> C author -> Gate 2 draft watch -> D final once + QA. Drafts half-scale full-fps.
 Team: producer/director/storyboard/motion/3D/sound/editor/QA own separate verdicts; production gates approve in order with evidence.
 
 ## Interpret the brief
@@ -62,10 +62,10 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); validation is not rendering. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
-> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
 > [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
@@ -676,7 +676,45 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-Next: define the unified composition schema (FND-02), time/coordinate contract (FND-03), renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. Next: time/coordinate contract (FND-03) and renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/composition-schema.md -->
+
+# Unified composition schema v1 (FND-02)
+
+The [JSON schema](../scripts/kit/composition.schema.json) represents editable project structure independently of a renderer. It complements the existing storyboard v2 creative plan, reusing width, height, fps, durationInFrames and frame-based timing; existing storyboards/AEP flows remain unchanged. A composition document is not an AEP file, a storyboard replacement, a renderer adapter or proof of visual parity.
+
+## Validate an example
+
+From a built repository root (the paths below are illustrative):
+
+    node packages/cli/dist/cli.js validate-composition skills/open-mograph/references/composition-example.json --json
+
+From an extracted skill use its portable CLI:
+
+    node scripts/open-mograph.mjs validate-composition references/composition-example.json --json
+
+[Example](composition-example.json) is a synthetic, original data fixture showing nested compositions, media references, shape/mask, matte, parent, animated text opacity, effect data, expression binding, controller, camera, light and audio. Placeholder asset URIs are not included files; validation never accesses them.
+
+The engine exposes validateComposition(input) and CompositionDocument types via @open-mograph/engine/composition. MCP provides open-mograph://schema/composition, open-mograph://skill/composition-schema, open-mograph://skill/composition-example.json and validate_composition. Validation reports valid/errors without mutating input or executing expressions, opening files or fetching URIs.
+
+## Structure and deliberate v1 decisions
+
+- Root: format open-mograph-composition, version 1, title, rootCompositionId, assets and compositions. Other versions and unknown fields are rejected, rather than silently discarded.
+- Assets: globally distinct asset IDs, kind, URI, optional name and SHA-256. References only; no filesystem/network calls.
+- Compositions: globally distinct composition IDs, name, width, height, fps, durationInFrames, and ordered layers (front to back). Precomp sources refer to composition IDs; direct media/3D/audio layers refer to a compatible asset kind. Composition graphs cannot cycle. Unused compositions/assets are allowed.
+- Layers: IDs unique within a composition; name, kind, inFrame/outFrame, optional startFrame/enabled/locked, parent/source, transform, typed properties, ordered effects, masks, matte and controllers. In/out points use the containing composition's frames; out must exceed in. Negative offsets, fractional key times and values outside the comp range are preserved (not clamped). FND-03 will formalize conversion/timebase/color conventions.
+- Properties: IDs unique across all property slots of a layer (including effects, masks, transform, controllers), optional display name/match name, valueType and authored base value. Types: number, vector2, vector3, normalized RGBA color, boolean, text, path. Optional keyframes must be strictly ordered by frame, match declared type and specify hold/linear/bezier. No evaluation or easing math is implied. Paths have equal vertex/in/out tangent counts per value; topology across keys is not interpreted here.
+- Transform: optional named anchorPoint/position/scale/rotation/opacity slots. No defaults are inserted. Camera/light/audio, shape and text properties use the same typed property structure; specialized semantics and validation belong to future roadmap items.
+- Effects: stable local effect ID, matchName, enabled, ordered parameter values. Masks: stable local ID, mode, optional inversion and properties, typed path. Matte and parent target a layer in the same comp; the combined dependency graph must be acyclic.
+- Expressions: source, language, enabled, optional declared local-comp bindings to layer/property IDs. Data only, never evaluated; binding names unique, targets exist, enabled declared dependency graph acyclic. Undeclared AE expression dependencies are not discovered. Controllers are typed properties; no controller execution.
+- Native AEP may contain opaque or unsupported data. Keep the original file and audit unrepresentable fields; do not reconstruct an arbitrary AEP from this schema or discard unknown native chunks.
+
+Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. No automatic migrations, renderer mappings, coordinate normalization, expression execution or file export are supplied by FND-02. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations. Subsequent roadmap tasks FND-03/04/05 refine time/coordinate, renderer and migration contracts.
+
+For a new designer request, only use the composition contract where the downstream implementation supports it. Do not replace an existing storyboard or verified edit path just to use the schema.
 
 ---
 
@@ -762,7 +800,7 @@ Use this entry point for any designer request. The designer's approved files, co
 | Apply a preset to an existing AEP | Native or desktop preset route | Exact source and FFX, target comp/layer, application time |
 | Create a new editable AE project | Explicit AE creation | Approved brief, scene layer plan, target AE version |
 | Create a new motion graphic, video or browser animation | Studio production | Brief and deliverable, not an assumed AEP |
-| Develop Open Mograph itself | Repository roadmap | Backlog ID and existing implementation; no creative approval gates |
+| Develop Open Mograph itself | Repository roadmap | Backlog ID and existing implementation; no creative approval gates; update ROADMAP.md before finishing |
 
 When multiple intents are present, separate them into stages. Ask only about a blocker: missing source, ambiguous comp/layer, unsupported property, renderer or output conflict. A specific edit instruction authorizes the named scope; do not ask again merely to repeat that authorization. For open-ended visual redesign, agree on the look before changing it.
 

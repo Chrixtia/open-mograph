@@ -1,0 +1,999 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Chrixtia/open-mograph/composition/v1",
+  "title": "Open Mograph Composition v1",
+  "description": "Editable composition data contract, independent of renderer; semantic validation is required.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "open-mograph-composition"
+    },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "rootCompositionId": {
+      "$ref": "#/definitions/id"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/asset"
+      },
+      "maxItems": 10000
+    },
+    "compositions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/composition"
+      },
+      "minItems": 1,
+      "maxItems": 10000
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "title",
+    "rootCompositionId",
+    "assets",
+    "compositions"
+  ],
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "vector2": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "vector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "color": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "closed": {
+          "type": "boolean"
+        },
+        "vertices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/vector2"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "inTangents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/vector2"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "outTangents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/vector2"
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "closed",
+        "vertices",
+        "inTangents",
+        "outTangents"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "layerId": {
+          "$ref": "#/definitions/id"
+        },
+        "propertyId": {
+          "$ref": "#/definitions/id"
+        }
+      },
+      "required": [
+        "name",
+        "layerId",
+        "propertyId"
+      ]
+    },
+    "expression": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "enum": [
+            "after-effects",
+            "open-mograph"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/binding"
+          },
+          "maxItems": 1000
+        }
+      },
+      "required": [
+        "language",
+        "source",
+        "enabled"
+      ]
+    },
+    "property-number": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "number"
+        },
+        "value": {
+          "type": "number"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "type": "number"
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property-vector2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "vector2"
+        },
+        "value": {
+          "$ref": "#/definitions/vector2"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "$ref": "#/definitions/vector2"
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property-vector3": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "vector3"
+        },
+        "value": {
+          "$ref": "#/definitions/vector3"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "$ref": "#/definitions/vector3"
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property-color": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "color"
+        },
+        "value": {
+          "$ref": "#/definitions/color"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "$ref": "#/definitions/color"
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property-boolean": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "boolean"
+        },
+        "value": {
+          "type": "boolean"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "type": "boolean"
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property-text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "text"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 65536
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property-path": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "valueType": {
+          "const": "path"
+        },
+        "value": {
+          "$ref": "#/definitions/path"
+        },
+        "keyframes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frame": {
+                "type": "number"
+              },
+              "value": {
+                "$ref": "#/definitions/path"
+              },
+              "interpolation": {
+                "enum": [
+                  "hold",
+                  "linear",
+                  "bezier"
+                ]
+              }
+            },
+            "required": [
+              "frame",
+              "value",
+              "interpolation"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10000
+        },
+        "expression": {
+          "$ref": "#/definitions/expression"
+        }
+      },
+      "required": [
+        "id",
+        "valueType",
+        "value"
+      ]
+    },
+    "property": {
+      "oneOf": [
+        {
+          "$ref": "#/definitions/property-number"
+        },
+        {
+          "$ref": "#/definitions/property-vector2"
+        },
+        {
+          "$ref": "#/definitions/property-vector3"
+        },
+        {
+          "$ref": "#/definitions/property-color"
+        },
+        {
+          "$ref": "#/definitions/property-boolean"
+        },
+        {
+          "$ref": "#/definitions/property-text"
+        },
+        {
+          "$ref": "#/definitions/property-path"
+        }
+      ]
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "anchorPoint": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/property-vector2"
+            },
+            {
+              "$ref": "#/definitions/property-vector3"
+            }
+          ]
+        },
+        "position": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/property-vector2"
+            },
+            {
+              "$ref": "#/definitions/property-vector3"
+            }
+          ]
+        },
+        "scale": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/property-vector2"
+            },
+            {
+              "$ref": "#/definitions/property-vector3"
+            }
+          ]
+        },
+        "rotation": {
+          "oneOf": [
+            {
+              "$ref": "#/definitions/property-number"
+            },
+            {
+              "$ref": "#/definitions/property-vector3"
+            }
+          ]
+        },
+        "opacity": {
+          "$ref": "#/definitions/property-number"
+        }
+      },
+      "required": []
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "matchName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/property"
+          },
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "matchName",
+        "enabled",
+        "parameters"
+      ]
+    },
+    "mask": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "mode": {
+          "enum": [
+            "add",
+            "subtract",
+            "intersect",
+            "none"
+          ]
+        },
+        "inverted": {
+          "type": "boolean"
+        },
+        "path": {
+          "$ref": "#/definitions/property-path"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/property"
+          },
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "mode",
+        "path"
+      ]
+    },
+    "matte": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layerId": {
+          "$ref": "#/definitions/id"
+        },
+        "mode": {
+          "enum": [
+            "alpha",
+            "alpha-inverted",
+            "luma",
+            "luma-inverted"
+          ]
+        }
+      },
+      "required": [
+        "layerId",
+        "mode"
+      ]
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "composition"
+            },
+            "id": {
+              "$ref": "#/definitions/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "asset"
+            },
+            "id": {
+              "$ref": "#/definitions/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        }
+      ]
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "kind": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "font",
+            "model"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "uri"
+      ]
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "kind": {
+          "enum": [
+            "solid",
+            "shape",
+            "text",
+            "image",
+            "video",
+            "audio",
+            "model",
+            "precomp",
+            "null",
+            "camera",
+            "light",
+            "adjustment"
+          ]
+        },
+        "inFrame": {
+          "type": "number"
+        },
+        "outFrame": {
+          "type": "number"
+        },
+        "startFrame": {
+          "type": "number"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "parentId": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "$ref": "#/definitions/source"
+        },
+        "transform": {
+          "$ref": "#/definitions/transform"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/property"
+          },
+          "maxItems": 10000
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/effect"
+          },
+          "maxItems": 1000
+        },
+        "masks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/mask"
+          },
+          "maxItems": 1000
+        },
+        "matte": {
+          "$ref": "#/definitions/matte"
+        },
+        "controllers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/property"
+          },
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "inFrame",
+        "outFrame",
+        "properties"
+      ]
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "durationInFrames": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/layer"
+          },
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "width",
+        "height",
+        "fps",
+        "durationInFrames",
+        "layers"
+      ]
+    }
+  }
+}

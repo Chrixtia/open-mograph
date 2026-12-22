@@ -10,6 +10,8 @@ Designer workflow: brief and references → composition and animation → contro
 
 ## How to use this roadmap
 
+**MANDATORY — update ROADMAP.md before finishing every repository development task.** This applies to AI agents and human contributors. A development PR is not done until this file is updated in the same change. Mark the corresponding checkbox complete only when implementation, regression tests, documentation and evidence meet acceptance criteria; otherwise leave it unchecked and record partial progress, blockers or deferred work. Record the task ID, evidence/results, PR link when available, and next task. For work without an existing task ID, add a dated progress-log entry; never invent completion. Do not report a branch as merged until verified.
+
 - Work on one manageable checklist item (or a small related group) per PR. There is no deadline to complete a phase.
 - P0 = foundation/correctness; P1 = high-value designer workflow; P2 = specialist or long-term expansion. Priorities are proposed and can change with designer feedback.
 - Unchecked items represent proposed work, including audits/extensions of existing features. Mark an item complete only after implementation, tests, documentation and a designer-facing example. Link the PR.
@@ -25,8 +27,8 @@ Native AEP/FFX verification is structural, not a guarantee of visual parity or u
 
 Dependencies: none. Establish a common vocabulary and avoid duplicate work.
 
-- [x] **FND-01 Capability audit:** [capability matrix](skills/open-mograph/references/capability-matrix.md), [designer workflow](skills/open-mograph/references/designer-workflow.md), [contribution workflow](CONTRIBUTING.md). Baseline scope and evidence recorded; keep the matrix current as capabilities land.
-- [ ] **FND-02 Unified composition schema:** versioned representation of compositions, precomps, assets, layers, transforms, properties, keyframes, masks, mattes, effects, expressions, controllers, cameras, lights and audio. Reuse the existing storyboard schema where possible.
+- [x] **FND-01 Capability audit:** [capability matrix](skills/open-mograph/references/capability-matrix.md), [designer workflow](skills/open-mograph/references/designer-workflow.md), [contribution workflow](CONTRIBUTING.md). Baseline scope and evidence recorded in [PR #33](https://github.com/Chrixtia/open-mograph/pull/33), merged; keep the matrix current as capabilities land.
+- [x] **FND-02 Unified composition schema:** [v1 contract, validation and example](skills/open-mograph/references/composition-schema.md). Separate from existing storyboard and renderer paths; validates structure, types, identities, references, key ordering and dependency cycles. CLI/MCP exposed; FND-03/04/05 remain open.
 - [ ] **FND-03 Time and coordinate contract:** frame rate, timebase, seconds/frames, duration, pixel aspect, normalized coordinates, anchor points, 2D/3D spaces, color and alpha conventions.
 - [ ] **FND-04 Renderer contract:** AE/AEP, Remotion, Three.js and Canvas adapters declare capabilities, map supported properties and report unsupported features.
 - [ ] **FND-05 Versioning and migrations:** schema validation, backwards compatibility, stable IDs, roundtrip checks and deterministic serialization.
@@ -170,6 +172,10 @@ Exit gate: a designer can use natural language and controls to make, revise and 
 
 ## Recommended first update
 
-FND-01 baseline audit is complete. Next implement **FND-02: unified composition schema** and FND-03 incrementally, followed by FND-04 and ANIM-01. An initial vertical slice can be an original logo/title composition with editable curves, a parented vector shape, Trim Paths and text animation, tested in the supported renderers.
+FND-01 and FND-02 have implementation evidence. Next implement **FND-03: time and coordinate contract**, then FND-04, FND-05 and ANIM-01 in incremental PRs. An initial vertical slice can be an original logo/title composition with editable curves, a parented vector shape, Trim Paths and text animation, tested in the supported renderers.
 
 This roadmap is deliberately not tied to dates or release numbers. Complete the next small item whenever development time is available.
+
+## Progress log
+
+- 2026-12-22 — FND-01 merged ([PR #33](https://github.com/Chrixtia/open-mograph/pull/33)); FND-02 implemented on [feat/unified-composition-schema](https://github.com/Chrixtia/open-mograph/tree/feat/unified-composition-schema); local build, typecheck, adapter sync and full suite (212/212 tests) passed. GitHub CI and review pending. Mandatory roadmap-update check added to CI and agent instructions. Renderer/AE visual compatibility is unchanged. Next: FND-03.
