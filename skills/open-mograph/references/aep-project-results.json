@@ -1,0 +1,2075 @@
+[
+  {
+    "file": "airbnb--EmptyState.aep",
+    "sourceSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 13,
+        "changedChunkScopes": [
+          "item:240",
+          "layer:240:261"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "editedSha256": "361db2b5c0aded60d5dde4d9ce4557ea756dbde9c87b48d830724bfc481cee68",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 26886,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 13,
+        "changedChunkScopes": [
+          "item:240",
+          "layer:240:261"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "editedSha256": "9c44b46ca8b1a8aaa1f70e0dfb1a1247822e8e8ce894dd6fb19ab5aa71d737a5",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5622,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 13,
+        "changedChunkScopes": [
+          "item:240",
+          "layer:240:261"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "9c44b46ca8b1a8aaa1f70e0dfb1a1247822e8e8ce894dd6fb19ab5aa71d737a5",
+        "editedSha256": "dc3936c95efa88314554ed7435e282df195bf276ec99204e3a56bbd24ab2a35b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "9c44b46ca8b1a8aaa1f70e0dfb1a1247822e8e8ce894dd6fb19ab5aa71d737a5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5638,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "add_comp": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 15,
+        "changedChunkScopes": [],
+        "newChunkScopes": [
+          "item:334"
+        ],
+        "sourceSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "editedSha256": "00a046d87ac1d9e2d76fbdf33803868cabcf677eae1cc8c0337d8591ad8c9b25",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 16,
+        "changedRootChunks": [
+          "head#1"
+        ],
+        "restoredSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4471,
+        "operations": [
+          "add-comp"
+        ]
+      },
+      "add_text_layer": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 14,
+        "changedChunkScopes": [
+          "item:240"
+        ],
+        "newChunkScopes": [
+          "layer:240:334"
+        ],
+        "sourceSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "editedSha256": "82811216f8cb130a9d8c1b58a07faa14669085c99611a74e440488dfc9c39200",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 16,
+        "changedRootChunks": [
+          "head#1"
+        ],
+        "restoredSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4714,
+        "operations": [
+          "add-layer"
+        ]
+      }
+    },
+    "version": "14.0x5",
+    "comps": 1,
+    "layers": 12,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "airbnb--HamburgerArrow.aep",
+    "sourceSha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 5,
+        "changedChunkScopes": [
+          "item:40",
+          "layer:40:46"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+        "editedSha256": "9d6bec30bbebeecef539cb0c0a8000239fd1602e04cdaec4587287bcb5bb89cd",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 6478,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 5,
+        "changedChunkScopes": [
+          "item:40",
+          "layer:40:46"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+        "editedSha256": "689c45d2b51af5aab2af4c0e6971cd2175b16613f60cdb2f2858cff0f0a692d4",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2898,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 5,
+        "changedChunkScopes": [
+          "item:40",
+          "layer:40:46"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "689c45d2b51af5aab2af4c0e6971cd2175b16613f60cdb2f2858cff0f0a692d4",
+        "editedSha256": "e17e2b488d4230a66ccfdd3bc4dd36d2dd54dd11bda44f1fb46dc5b46145536b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "689c45d2b51af5aab2af4c0e6971cd2175b16613f60cdb2f2858cff0f0a692d4",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2950,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "14.0x5",
+    "comps": 1,
+    "layers": 4,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "airbnb--KeypathTest.aep",
+    "sourceSha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 9,
+        "changedChunkScopes": [
+          "item:17",
+          "layer:17:30"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+        "editedSha256": "c036ff6d2674ef5d13242b7a6739c6d6813fedddcd049017317517e482bf1339",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 19,
+        "changedRootChunks": [],
+        "restoredSha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4566,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 9,
+        "changedChunkScopes": [
+          "item:17",
+          "layer:17:30"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+        "editedSha256": "d1bf19dbcb96f6e3371648eced3674eff920792220dd430ebc911ab81ae81146",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 19,
+        "changedRootChunks": [],
+        "restoredSha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2182,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 9,
+        "changedChunkScopes": [
+          "item:17",
+          "layer:17:30"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "d1bf19dbcb96f6e3371648eced3674eff920792220dd430ebc911ab81ae81146",
+        "editedSha256": "025d128cd472765563fd1f93677ee114dce899ff993a24c2fbe8735e4fbf7202",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 19,
+        "changedRootChunks": [],
+        "restoredSha256": "d1bf19dbcb96f6e3371648eced3674eff920792220dd430ebc911ab81ae81146",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2242,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "15.0x180",
+    "comps": 2,
+    "layers": 9,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "airbnb--PinJump.aep",
+    "sourceSha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 10,
+        "changedChunkScopes": [
+          "item:61",
+          "layer:61:71"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+        "editedSha256": "bd0e2edbd42d29d9f1bd67d1a304f8319d8a8e34bff37eb8489b7b9da2baadfc",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 10654,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 10,
+        "changedChunkScopes": [
+          "item:61",
+          "layer:61:71"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+        "editedSha256": "a1bfe7e1f6c3de56a51810fb79b25d9d44bce417c4e6a53dd6106e5b899e820e",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2771,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 10,
+        "changedChunkScopes": [
+          "item:61",
+          "layer:61:71"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "a1bfe7e1f6c3de56a51810fb79b25d9d44bce417c4e6a53dd6106e5b899e820e",
+        "editedSha256": "d558db42a1d143d4f564651e63b24374c9a996a164409a5173bc134d861ef6eb",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "a1bfe7e1f6c3de56a51810fb79b25d9d44bce417c4e6a53dd6106e5b899e820e",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2831,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "14.0x5",
+    "comps": 1,
+    "layers": 9,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "airbnb--TimeRemap.aep",
+    "sourceSha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 5,
+        "changedChunkScopes": [
+          "item:12",
+          "layer:12:23"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+        "editedSha256": "6f9b61f83b0d04d44aab41beb60d9a7eec8f45f75fcfc55fc2459af544eab153",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 19,
+        "changedRootChunks": [],
+        "restoredSha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3901,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 5,
+        "changedChunkScopes": [
+          "item:12",
+          "layer:12:23"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+        "editedSha256": "537201ac92a80582f329cf3cb3ae030233aa0e119c526190783be467f7b70dfe",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 19,
+        "changedRootChunks": [],
+        "restoredSha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2358,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 5,
+        "changedChunkScopes": [
+          "item:12",
+          "layer:12:23"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "537201ac92a80582f329cf3cb3ae030233aa0e119c526190783be467f7b70dfe",
+        "editedSha256": "cf2fff65288ee1a8176ee679c0b3147760b2eabff11228bde49130698b35524b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 19,
+        "changedRootChunks": [],
+        "restoredSha256": "537201ac92a80582f329cf3cb3ae030233aa0e119c526190783be467f7b70dfe",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2394,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "15.0x180",
+    "comps": 2,
+    "layers": 5,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "airbnb--Walkthrough.aep",
+    "sourceSha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 14,
+        "changedChunkScopes": [
+          "item:12956",
+          "layer:12956:12971"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+        "editedSha256": "c9c828a98e6100d3123929c621d453bb14a578b8fb148ce07c31a31be18acd15",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 25180,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 14,
+        "changedChunkScopes": [
+          "item:12956",
+          "layer:12956:12971"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+        "editedSha256": "3282ba0841161afd114c270f762214f0af6e68b64f9901e4b41cea848b66402b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 6384,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 14,
+        "changedChunkScopes": [
+          "item:12956",
+          "layer:12956:12971"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "3282ba0841161afd114c270f762214f0af6e68b64f9901e4b41cea848b66402b",
+        "editedSha256": "aa859dce49af96245e88f0d3f2af9ef4ea3f6c59b5357d34af90a24eadea328b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 17,
+        "changedRootChunks": [],
+        "restoredSha256": "3282ba0841161afd114c270f762214f0af6e68b64f9901e4b41cea848b66402b",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 6428,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "14.0x5",
+    "comps": 1,
+    "layers": 13,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--multiple_controllers.aep",
+    "sourceSha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:16",
+          "layer:16:28"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+        "editedSha256": "0fea43142c128769123ab537ddd4391ae3b9213d087e4478962449ef6abd5de1",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 9241,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:16",
+          "layer:16:28"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+        "editedSha256": "9c72c5b06243d9ac96a5f255bbab3011450846fc4ad1164bfdf84c6fc1f280b5",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 6570,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:16",
+          "layer:16:28"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "9c72c5b06243d9ac96a5f255bbab3011450846fc4ad1164bfdf84c6fc1f280b5",
+        "editedSha256": "28618ee178819568269ed59ae2390051d62382ba4bbfa85d67631ac17ff42ac9",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "9c72c5b06243d9ac96a5f255bbab3011450846fc4ad1164bfdf84c6fc1f280b5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 6654,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 2,
+    "layers": 2,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--camera_rigs.aep",
+    "sourceSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 16,
+        "changedChunkScopes": [
+          "item:45",
+          "layer:45:58"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+        "editedSha256": "875cc70aee02f435b8666113221c3f355da48d4ec99ec32a1974223468d0b028",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4591,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 16,
+        "changedChunkScopes": [
+          "item:45",
+          "layer:45:59"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+        "editedSha256": "b43381fc0801df0109fa2b1082b18d0aed89f1e9d44f0315c1a8b844ad99d94b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 1975,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 16,
+        "changedChunkScopes": [
+          "item:45",
+          "layer:45:59"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "b43381fc0801df0109fa2b1082b18d0aed89f1e9d44f0315c1a8b844ad99d94b",
+        "editedSha256": "2c5574bff5dc463e9cc5b34375fb773a66ee215bd400652ec9a2ca714c435a28",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "b43381fc0801df0109fa2b1082b18d0aed89f1e9d44f0315c1a8b844ad99d94b",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2047,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "add_camera": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 17,
+        "changedChunkScopes": [
+          "item:45"
+        ],
+        "newChunkScopes": [
+          "layer:45:74"
+        ],
+        "sourceSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+        "editedSha256": "1300862e7bffec8e8e2083d6c4b05a070089f76356773857aacec385522ecacd",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [
+          "head#1"
+        ],
+        "restoredSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 1543,
+        "operations": [
+          "add-layer"
+        ]
+      }
+    },
+    "version": "26.3x87",
+    "comps": 5,
+    "layers": 8,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--reparent_more_v9.aep",
+    "sourceSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 98,
+        "changedChunkScopes": [
+          "item:58",
+          "layer:58:103"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+        "editedSha256": "cbcc04b868c673866ece940452869fb80d5a22cc0337d7856b144b5b8c0de838",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 12645,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 98,
+        "changedChunkScopes": [
+          "item:58",
+          "layer:58:103"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+        "editedSha256": "b19491bc9f207fca2f383ecb80d661135bc8c2a25797fcaca8779b75a9198bf5",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4926,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 98,
+        "changedChunkScopes": [
+          "item:58",
+          "layer:58:103"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "b19491bc9f207fca2f383ecb80d661135bc8c2a25797fcaca8779b75a9198bf5",
+        "editedSha256": "a2ddd4844b6e70eaff8c663c6534946eedccef401fe15a6c72f1093cda0431c2",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "b19491bc9f207fca2f383ecb80d661135bc8c2a25797fcaca8779b75a9198bf5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4982,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "set_parent": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 98,
+        "changedChunkScopes": [
+          "item:58",
+          "layer:58:103"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+        "editedSha256": "f60c07fef0e60a7d60b3df6053a6dc037db2d4214657e953735a6132e9f101a2",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 790,
+        "operations": [
+          "set-parent"
+        ]
+      }
+    },
+    "version": "26.0x67",
+    "comps": 9,
+    "layers": 57,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--track_matte_yes.aep",
+    "sourceSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+        "editedSha256": "a9e59c3d5c415dc43f481b6ce0a448df224d3dc86d4ff6638e3a3430b4328ace",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 41031,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+        "editedSha256": "b0efabd4fc82d74ac525b69c4e411e05306c4586b96024bcb16d7c1f15a45047",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 38451,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "b0efabd4fc82d74ac525b69c4e411e05306c4586b96024bcb16d7c1f15a45047",
+        "editedSha256": "59cc9440b4c08fdc0c573d6f52dc5de91a522bc1e8d89b76334f93e158c42946",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "b0efabd4fc82d74ac525b69c4e411e05306c4586b96024bcb16d7c1f15a45047",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 38535,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "set_track_matte": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+        "editedSha256": "b25a72614c1cc5c6ace264af8b5fa877b11ff63bbc4ecd84c69bf7c9e70fb828",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 783,
+        "operations": [
+          "set-track-matte"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 1,
+    "layers": 2,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--effects.aep",
+    "sourceSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 8,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+        "editedSha256": "c7173da7b94220339a77151a75377774e0235c659abc20c27cb8ceef249c6006",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 6040,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 8,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+        "editedSha256": "2c8f94438bbf9666216a1a008fa979c1cb03ec28aaee446076baa4f1408f1a9e",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3880,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 8,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "2c8f94438bbf9666216a1a008fa979c1cb03ec28aaee446076baa4f1408f1a9e",
+        "editedSha256": "9351797ef027fcbb3f3d6e5595d9270cf775758568d4d1a03d07586befe18466",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "2c8f94438bbf9666216a1a008fa979c1cb03ec28aaee446076baa4f1408f1a9e",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3956,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "add_effect": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 8,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+        "editedSha256": "d0d9831bd747131a4c9befc8b53837b262be8581b70c051a4ffacf8508d894b7",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3716,
+        "operations": [
+          "add-effect"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 3,
+    "layers": 3,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--mask_shape_and_text_layers.aep",
+    "sourceSha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+        "editedSha256": "9fddfe36c71603d3d92065d92465c8b08b1cf9b0398c1841fb0158797e59477c",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 29,
+        "changedRootChunks": [],
+        "restoredSha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 7995,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+        "editedSha256": "01089297a67f013393449dbc4ddb00216e0dfda7e5e13454a7e56033c4e90ddb",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 29,
+        "changedRootChunks": [],
+        "restoredSha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4655,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 4,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:17"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "01089297a67f013393449dbc4ddb00216e0dfda7e5e13454a7e56033c4e90ddb",
+        "editedSha256": "c6d96d2aab9136274bd84935d20e0893dac2fbe57cc4ceb683deb745a6ed87d7",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 29,
+        "changedRootChunks": [],
+        "restoredSha256": "01089297a67f013393449dbc4ddb00216e0dfda7e5e13454a7e56033c4e90ddb",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4719,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "26.5x89",
+    "comps": 1,
+    "layers": 3,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--keyframe_spatial_bezier_3D.aep",
+    "sourceSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+        "editedSha256": "193f85e7de575f47502f26d4658d6ee4ad3a36a324cdd70c48888c0823e611ff",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 40983,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+        "editedSha256": "22cf4c0f551879273783bcec711ce95b13ecbede8d0dce9e698a53d70cbe560a",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 38919,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "22cf4c0f551879273783bcec711ce95b13ecbede8d0dce9e698a53d70cbe560a",
+        "editedSha256": "4b6d43b1db3143a22d186b92bf571324723294ab27e5671fc1dc84f7a5c8d539",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "22cf4c0f551879273783bcec711ce95b13ecbede8d0dce9e698a53d70cbe560a",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 38975,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "key_interpolation": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+        "editedSha256": "003d68c8a13aec99e2356ad2752f1554fcf1c314f79307b64ca80370c889c93f",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 787,
+        "operations": [
+          "set-key-interpolation"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 1,
+    "layers": 1,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--footage_missing.aep",
+    "sourceSha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 1,
+        "changedChunkScopes": [
+          "item:2",
+          "layer:2:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+        "editedSha256": "0ab3423ffecc87d1c6694fcbf18fc7d52841e68ffcd181ffceb8ab3131b28daf",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 8202,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 1,
+        "changedChunkScopes": [
+          "item:2",
+          "layer:2:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+        "editedSha256": "5756ecd484ed9d347f384b2b027cb37d31e14425d5aed2f51c372c539c87e3d3",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5702,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 1,
+        "changedChunkScopes": [
+          "item:2",
+          "layer:2:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "5756ecd484ed9d347f384b2b027cb37d31e14425d5aed2f51c372c539c87e3d3",
+        "editedSha256": "45693855fec21f343eb8e331d365a31b6edc1146500b05e87938db40054be527",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "5756ecd484ed9d347f384b2b027cb37d31e14425d5aed2f51c372c539c87e3d3",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5794,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 1,
+    "layers": 1,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--probe.aep",
+    "sourceSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 191,
+        "changedChunkScopes": [
+          "item:510",
+          "layer:510:524"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+        "editedSha256": "4b35ef2061d84b7229a688e06c9a52aa1acdfa0f6e1f0d6335d6d0e5bf8d6e42",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 11837,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 191,
+        "changedChunkScopes": [
+          "item:510",
+          "layer:510:524"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+        "editedSha256": "cc19f4733fb5aaae32ea9112cb45100951800faced380739dace76e610dbad87",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 9289,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 191,
+        "changedChunkScopes": [
+          "item:510",
+          "layer:510:524"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "cc19f4733fb5aaae32ea9112cb45100951800faced380739dace76e610dbad87",
+        "editedSha256": "d0a65b1a8c0b1fbc822a727049984008f527647af7c60bf5e7d9807fb834cc58",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "cc19f4733fb5aaae32ea9112cb45100951800faced380739dace76e610dbad87",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 9361,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "animated_source_text": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 191,
+        "changedChunkScopes": [
+          "item:440",
+          "layer:440:460"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+        "editedSha256": "df94d6be98feee8f4b58a5b786bb6646a6f11e75b01853a3706b65b3d3b04fc3",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 32,
+        "changedRootChunks": [],
+        "restoredSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 32749,
+        "operations": [
+          "set-text"
+        ]
+      }
+    },
+    "version": "26.0x67",
+    "comps": 25,
+    "layers": 98,
+    "existingExpressions": 4,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "boltframe--Layer-01.aep",
+    "sourceSha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 18,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:53"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+        "editedSha256": "e7411c2d0692311b1ed633e0ecf74dfe8680c92fb87a2a278c89c942013f0c65",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 7080,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 18,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:53"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+        "editedSha256": "2e8a86b31035e132f60d1f535538abef473dbe2fe564e06206354b54f51b7633",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 1773,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 18,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:53"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "2e8a86b31035e132f60d1f535538abef473dbe2fe564e06206354b54f51b7633",
+        "editedSha256": "fd1dc0a1f6471e0f6ac8161c20a22bc763e264f0745587a66d4159d29fb3fc78",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "2e8a86b31035e132f60d1f535538abef473dbe2fe564e06206354b54f51b7633",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 1857,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "16.0x235",
+    "comps": 1,
+    "layers": 17,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "boltframe--Property-01.aep",
+    "sourceSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 3,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+        "editedSha256": "a2686f7a30f46939e5debaa4ddb755f43e73557be4f4ba492fed1cffa8fac392",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 26,
+        "changedRootChunks": [],
+        "restoredSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 7454,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 3,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+        "editedSha256": "26a62168c219ae158e07ce9906a239273ef8b55bb343308f6976d9fb9fa843cf",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 26,
+        "changedRootChunks": [],
+        "restoredSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2958,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 3,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "26a62168c219ae158e07ce9906a239273ef8b55bb343308f6976d9fb9fa843cf",
+        "editedSha256": "d21b54744fa260cf130f0817cdd5bb10d624ca151223ba426dcf511cfe9a96b0",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 26,
+        "changedRootChunks": [],
+        "restoredSha256": "26a62168c219ae158e07ce9906a239273ef8b55bb343308f6976d9fb9fa843cf",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3031,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "22.1x74",
+    "comps": 1,
+    "layers": 2,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "boltframe--Item-01.aep",
+    "sourceSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 11,
+        "changedChunkScopes": [
+          "item:48",
+          "layer:48:79"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+        "editedSha256": "933fdc8acb3b76be5cff71da4ad24f1ce83827b932a7821400373ba614e1d89f",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3898,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 11,
+        "changedChunkScopes": [
+          "item:48",
+          "layer:48:79"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+        "editedSha256": "01582ca8557942f496badc3af2c2d54e1faecaddac151288164604cc4a783894",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 1819,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 11,
+        "changedChunkScopes": [
+          "item:48",
+          "layer:48:79"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "01582ca8557942f496badc3af2c2d54e1faecaddac151288164604cc4a783894",
+        "editedSha256": "b7ec8c4058f02f9ad50a848c34917064b017cd0e0c0f9bbec47f14e89d5264cb",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "01582ca8557942f496badc3af2c2d54e1faecaddac151288164604cc4a783894",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 1899,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "replace_source": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 11,
+        "changedChunkScopes": [
+          "item:48",
+          "layer:48:79"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+        "editedSha256": "7772cc885fa654300af04db5d7279f7796abbcdd58946923377a954ed853562b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 22,
+        "changedRootChunks": [],
+        "restoredSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 794,
+        "operations": [
+          "replace-source"
+        ]
+      }
+    },
+    "version": "16.0x235",
+    "comps": 2,
+    "layers": 2,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--complex_comp.aep",
+    "sourceSha256": "6acf452e2b2cd8891ea760cfe0ffb90a2842e1da0cf8e7bcc1d59f029f1e4bf5",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 26,
+        "changedChunkScopes": [
+          "item:56",
+          "layer:56:83"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "6acf452e2b2cd8891ea760cfe0ffb90a2842e1da0cf8e7bcc1d59f029f1e4bf5",
+        "editedSha256": "0be2f6da0ec1718ebbc2db0902da13b50971baad5f2de19c1dfb97d0eb90ad43",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "6acf452e2b2cd8891ea760cfe0ffb90a2842e1da0cf8e7bcc1d59f029f1e4bf5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 9587,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 26,
+        "changedChunkScopes": [
+          "item:56",
+          "layer:56:83"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "6acf452e2b2cd8891ea760cfe0ffb90a2842e1da0cf8e7bcc1d59f029f1e4bf5",
+        "editedSha256": "7f9f6a4e5ce33aacdcfea96c23f57118ca8d6f0868ca374d4d428ae60754c439",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "6acf452e2b2cd8891ea760cfe0ffb90a2842e1da0cf8e7bcc1d59f029f1e4bf5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5463,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 26,
+        "changedChunkScopes": [
+          "item:56",
+          "layer:56:83"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "7f9f6a4e5ce33aacdcfea96c23f57118ca8d6f0868ca374d4d428ae60754c439",
+        "editedSha256": "dea5eda43f8d9f346505f996c1e0088c7a007b28e5a9cdd77d25be87756a0f1f",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "7f9f6a4e5ce33aacdcfea96c23f57118ca8d6f0868ca374d4d428ae60754c439",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5547,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "26.0x67",
+    "comps": 5,
+    "layers": 12,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--gradient_animated.aep",
+    "sourceSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:13"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+        "editedSha256": "8dab853a40f659c4aa41ff8a3c1655a58504913f77e25dacaa976a337e226b6c",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 5550,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:13"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+        "editedSha256": "73d829e4afaa09b625996dd9c83b94b13d9937f1b0099432cc7b18ca68651e6b",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3462,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:13"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "73d829e4afaa09b625996dd9c83b94b13d9937f1b0099432cc7b18ca68651e6b",
+        "editedSha256": "ea9a6b3bf031914b3c0de309541e2ef0b74fc0f081c3223c286d54c9682ecd9a",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "73d829e4afaa09b625996dd9c83b94b13d9937f1b0099432cc7b18ca68651e6b",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 3506,
+        "operations": [
+          "remove-key"
+        ]
+      },
+      "animated_gradient": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:13"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+        "editedSha256": "06cc38a94a0bfca5c733b0bcaf42714e6301f1f1e628b9971973b59bc627edae",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2742,
+        "operations": [
+          "set-gradient-stop"
+        ]
+      }
+    },
+    "version": "26.0x67",
+    "comps": 1,
+    "layers": 1,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--mask_feather_falloff_smooth.aep",
+    "sourceSha256": "89d5ec2828d54003ac4c694a335fbf20efa2f226fc15d05c4f98729dd09ac4f0",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "89d5ec2828d54003ac4c694a335fbf20efa2f226fc15d05c4f98729dd09ac4f0",
+        "editedSha256": "b5abb59d987593a3844bc95cd0856400106d8cd5916955dc711cb542bb34d779",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "89d5ec2828d54003ac4c694a335fbf20efa2f226fc15d05c4f98729dd09ac4f0",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 40867,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "89d5ec2828d54003ac4c694a335fbf20efa2f226fc15d05c4f98729dd09ac4f0",
+        "editedSha256": "a7a7c1420800cf825c4214f0ec7ff131c19fd2d15f8bded941199d338ffbc705",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "89d5ec2828d54003ac4c694a335fbf20efa2f226fc15d05c4f98729dd09ac4f0",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 38555,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 2,
+        "changedChunkScopes": [
+          "item:1",
+          "layer:1:15"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "a7a7c1420800cf825c4214f0ec7ff131c19fd2d15f8bded941199d338ffbc705",
+        "editedSha256": "bb115723c5a5abefa3822de25b4db549d36529e8585b2797b436d42f00e61002",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [],
+        "restoredSha256": "a7a7c1420800cf825c4214f0ec7ff131c19fd2d15f8bded941199d338ffbc705",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 38639,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 1,
+    "layers": 1,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--media_replacement.aep",
+    "sourceSha256": "dcb61584658d6ec02fa9239c2035a9e7a0e218d367935949166a97ba0d9313e4",
+    "tests": {
+      "expression_marker_metadata": {
+        "operationsVerified": 3,
+        "unchangedChunkScopes": 7,
+        "changedChunkScopes": [
+          "item:2",
+          "layer:2:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "dcb61584658d6ec02fa9239c2035a9e7a0e218d367935949166a97ba0d9313e4",
+        "editedSha256": "03894c4cc84f067f691217c78ebff3a4996c0b67a71fd7d19aa06b6d4d39203f",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "dcb61584658d6ec02fa9239c2035a9e7a0e218d367935949166a97ba0d9313e4",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4684,
+        "operations": [
+          "marker",
+          "set-expression",
+          "set-layer"
+        ]
+      },
+      "insert_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 7,
+        "changedChunkScopes": [
+          "item:2",
+          "layer:2:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "dcb61584658d6ec02fa9239c2035a9e7a0e218d367935949166a97ba0d9313e4",
+        "editedSha256": "2ecb2f967e1df9d7c375d8afb495876068eb3342d3b73f2f26083631b668a11c",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "dcb61584658d6ec02fa9239c2035a9e7a0e218d367935949166a97ba0d9313e4",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2336,
+        "operations": [
+          "insert-key"
+        ]
+      },
+      "remove_key": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 7,
+        "changedChunkScopes": [
+          "item:2",
+          "layer:2:14"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "2ecb2f967e1df9d7c375d8afb495876068eb3342d3b73f2f26083631b668a11c",
+        "editedSha256": "1c58ecc392f20766bc7457be6a149eed0cba078b2f3e02265c08a443b9303fd8",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "2ecb2f967e1df9d7c375d8afb495876068eb3342d3b73f2f26083631b668a11c",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 2416,
+        "operations": [
+          "remove-key"
+        ]
+      }
+    },
+    "version": "26.0x67",
+    "comps": 3,
+    "layers": 3,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--renderer_options_advanced_3d.aep",
+    "sourceSha256": "ff88f450efa3aebf60f36b47c5d844740e1bb4f979abbc21018847a57f36d1db",
+    "tests": {
+      "comp_marker_metadata": {
+        "operationsVerified": 2,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "ff88f450efa3aebf60f36b47c5d844740e1bb4f979abbc21018847a57f36d1db",
+        "editedSha256": "0bb8caf823fd86e0e30257498d7c3e5f19c4b0d12a1842ee61454ba1bec0cfd4",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 29,
+        "changedRootChunks": [],
+        "restoredSha256": "ff88f450efa3aebf60f36b47c5d844740e1bb4f979abbc21018847a57f36d1db",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 4254,
+        "operations": [
+          "marker",
+          "set-comp"
+        ]
+      },
+      "advanced_3d_quality": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "ff88f450efa3aebf60f36b47c5d844740e1bb4f979abbc21018847a57f36d1db",
+        "editedSha256": "2ad3f7b167bfe269336c548f0f8d4eb966b72e214beb2e74e89c8a32e86a6b5e",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 29,
+        "changedRootChunks": [],
+        "restoredSha256": "ff88f450efa3aebf60f36b47c5d844740e1bb4f979abbc21018847a57f36d1db",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 761,
+        "operations": [
+          "set-renderer-quality"
+        ]
+      }
+    },
+    "version": "26.3x87",
+    "comps": 1,
+    "layers": 0,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  },
+  {
+    "file": "forticheprod--format_openexr_sequence.aep",
+    "sourceSha256": "9fbe6620fd0ccb7b357ff35e7fa61aa1e7c42a88afe08785765a5d5bf2eb869f",
+    "tests": {
+      "comp_marker_metadata": {
+        "operationsVerified": 2,
+        "unchangedChunkScopes": 0,
+        "changedChunkScopes": [
+          "item:1"
+        ],
+        "newChunkScopes": [],
+        "sourceSha256": "9fbe6620fd0ccb7b357ff35e7fa61aa1e7c42a88afe08785765a5d5bf2eb869f",
+        "editedSha256": "cf2c799a3fdb0fd1925112bc18cf5e443ebe6186ce04d05d23fba2c60a8d4a56",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 31,
+        "changedRootChunks": [],
+        "restoredSha256": "9fbe6620fd0ccb7b357ff35e7fa61aa1e7c42a88afe08785765a5d5bf2eb869f",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 8022,
+        "operations": [
+          "marker",
+          "set-comp"
+        ]
+      },
+      "render_queue": {
+        "operationsVerified": 1,
+        "unchangedChunkScopes": 1,
+        "changedChunkScopes": [],
+        "newChunkScopes": [],
+        "sourceSha256": "9fbe6620fd0ccb7b357ff35e7fa61aa1e7c42a88afe08785765a5d5bf2eb869f",
+        "editedSha256": "bf8e5fab6d38a3264406433235fa34a297b81ad29a280e176d79c1ed0fd85b05",
+        "xmpUnchanged": true,
+        "exactUndoVerified": true,
+        "unchangedRootChunks": 30,
+        "changedRootChunks": [
+          "LIST:LRdr#1"
+        ],
+        "restoredSha256": "9fbe6620fd0ccb7b357ff35e7fa61aa1e7c42a88afe08785765a5d5bf2eb869f",
+        "restoredBytesIdentical": true,
+        "editedBytesDifferent": true,
+        "undoBytes": 8919,
+        "operations": [
+          "set-render-queue"
+        ]
+      }
+    },
+    "version": "25.6x101",
+    "comps": 1,
+    "layers": 0,
+    "existingExpressions": 0,
+    "noOpByteIdentical": true
+  }
+]

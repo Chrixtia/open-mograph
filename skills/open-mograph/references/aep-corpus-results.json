@@ -1,0 +1,590 @@
+[
+  {
+    "file": "airbnb--EmptyState.aep",
+    "sourceSha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+    "byteIdentical": true,
+    "sha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+    "version": "14.0x5",
+    "containerBytes": 331896,
+    "xmpBytes": 6826,
+    "xmpSha256": "c401fb324a75c17c26c9a57d82d63582291403b9b57118d13d95db6f447fce6e",
+    "comps": 1,
+    "layers": 12,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Vector Shape",
+    "editedPath": [
+      {
+        "index": 1,
+        "matchName": "ADBE Root Vectors Group"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Vectors Group"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Shape - Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Vector Shape"
+      }
+    ],
+    "keyIndex": 1,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "airbnb--HamburgerArrow.aep",
+    "sourceSha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+    "byteIdentical": true,
+    "sha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+    "version": "14.0x5",
+    "containerBytes": 232714,
+    "xmpBytes": 4801,
+    "xmpSha256": "cc11925292a4521cafdd6e936e566eff5e205788ba11d0a9971f65a19488cf78",
+    "comps": 1,
+    "layers": 4,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Vector Trim Start",
+    "editedPath": [
+      {
+        "index": 1,
+        "matchName": "ADBE Root Vectors Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Vector Filter - Trim"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Trim Start"
+      }
+    ],
+    "keyIndex": 1,
+    "restoredByteIdentical": true,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "airbnb--KeypathTest.aep",
+    "sourceSha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+    "byteIdentical": true,
+    "sha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+    "version": "15.0x180",
+    "containerBytes": 180876,
+    "xmpBytes": 4807,
+    "xmpSha256": "a7ee1659958387a793a959998b04f00055e45aa5ea97e2ee774af7625fa0718b",
+    "comps": 2,
+    "layers": 9,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 4,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "airbnb--PinJump.aep",
+    "sourceSha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+    "byteIdentical": true,
+    "sha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+    "version": "14.0x5",
+    "containerBytes": 158760,
+    "xmpBytes": 4807,
+    "xmpSha256": "678d3c3507246cd673b041dbb0903405034e268d09e5468429d3ac8429440661",
+    "comps": 1,
+    "layers": 9,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Vector Shape",
+    "editedPath": [
+      {
+        "index": 1,
+        "matchName": "ADBE Root Vectors Group"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Vectors Group"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Shape - Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Vector Shape"
+      }
+    ],
+    "keyIndex": 1,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "airbnb--TimeRemap.aep",
+    "sourceSha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+    "byteIdentical": true,
+    "sha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+    "version": "15.0x180",
+    "containerBytes": 121524,
+    "xmpBytes": 4807,
+    "xmpSha256": "831e179304c97f91b8af217048c362ea86c29045ebd94c40a113acc9a6889708",
+    "comps": 2,
+    "layers": 5,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 4,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "airbnb--Walkthrough.aep",
+    "sourceSha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+    "byteIdentical": true,
+    "sha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+    "version": "14.0x5",
+    "containerBytes": 591722,
+    "xmpBytes": 11518,
+    "xmpSha256": "47c3bb42d91596157a1305be736fdd12fb2f8faccd6e925d1866d3642f47253b",
+    "comps": 1,
+    "layers": 13,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Vector Trim Start",
+    "editedPath": [
+      {
+        "index": 1,
+        "matchName": "ADBE Root Vectors Group"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Vectors Group"
+      },
+      {
+        "index": 3,
+        "matchName": "ADBE Vector Filter - Trim"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Vector Trim Start"
+      }
+    ],
+    "keyIndex": 1,
+    "restoredByteIdentical": true,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--multiple_controllers.aep",
+    "sourceSha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+    "byteIdentical": true,
+    "sha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+    "version": "25.6x101",
+    "containerBytes": 136780,
+    "xmpBytes": 4223,
+    "xmpSha256": "f89891c58b74464fae36f7abd7b4179be59a7239d6d0dee52e8384c1ba2dae12",
+    "comps": 2,
+    "layers": 2,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--camera_rigs.aep",
+    "sourceSha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+    "byteIdentical": true,
+    "sha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+    "version": "26.3x87",
+    "containerBytes": 336306,
+    "xmpBytes": 4679,
+    "xmpSha256": "076a8c76b8278154a726e1768721ee8080c390f3dd786a5ab33b1f25c00779d6",
+    "comps": 5,
+    "layers": 8,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Camera Zoom",
+    "editedPath": [
+      {
+        "index": 2,
+        "matchName": "ADBE Camera Options Group"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Camera Zoom"
+      }
+    ],
+    "keyIndex": 1,
+    "restoredByteIdentical": true,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--reparent_more_v9.aep",
+    "sourceSha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+    "byteIdentical": true,
+    "sha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+    "version": "26.0x67",
+    "containerBytes": 1196092,
+    "xmpBytes": 6876,
+    "xmpSha256": "74a6f55744976281d145201bf9bfcc7f473d63cb67c92701b6ebf4441cf36400",
+    "comps": 9,
+    "layers": 57,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--track_matte_yes.aep",
+    "sourceSha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+    "byteIdentical": true,
+    "sha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+    "version": "25.6x101",
+    "containerBytes": 119136,
+    "xmpBytes": 5777,
+    "xmpSha256": "16a4e448906b84e1e197f4217acf4cffd25ed6fed1a903b40fd7e6e35f580dbf",
+    "comps": 1,
+    "layers": 2,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--effects.aep",
+    "sourceSha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+    "byteIdentical": true,
+    "sha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+    "version": "25.6x101",
+    "containerBytes": 200614,
+    "xmpBytes": 4223,
+    "xmpSha256": "19f071b4a6aba498b45f498da5f747b5ab1b36054341e8ed22c3f3bf8795c1bd",
+    "comps": 3,
+    "layers": 3,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Lens Flare-0001",
+    "editedPath": [
+      {
+        "index": 4,
+        "matchName": "ADBE Effect Parade"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Lens Flare"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Lens Flare-0001"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--mask_shape_and_text_layers.aep",
+    "sourceSha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+    "byteIdentical": true,
+    "sha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+    "version": "26.5x89",
+    "containerBytes": 101814,
+    "xmpBytes": 4235,
+    "xmpSha256": "c33b493aaab64fc2db22e02b6501c5f79c38568ffcb256818dcc526b43524835",
+    "comps": 1,
+    "layers": 3,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Mask Shape",
+    "editedPath": [
+      {
+        "index": 2,
+        "matchName": "ADBE Mask Parade"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Mask Atom"
+      },
+      {
+        "index": 0,
+        "matchName": "ADBE Mask Shape"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": true,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--keyframe_spatial_bezier_3D.aep",
+    "sourceSha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+    "byteIdentical": true,
+    "sha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+    "version": "25.6x101",
+    "containerBytes": 101242,
+    "xmpBytes": 4223,
+    "xmpSha256": "3109337ae64916687724be3094dbd94e7ba80736f713f3e57ea15f4093faa063",
+    "comps": 1,
+    "layers": 1,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Position",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 1,
+        "matchName": "ADBE Position"
+      }
+    ],
+    "keyIndex": 1,
+    "restoredByteIdentical": true,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--footage_missing.aep",
+    "sourceSha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+    "byteIdentical": true,
+    "sha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+    "version": "25.6x101",
+    "containerBytes": 83196,
+    "xmpBytes": 5327,
+    "xmpSha256": "17cb20c4dae2196e7a698fa5eb70e4043109282e4f3ba0f82128e3381b6fd3d0",
+    "comps": 1,
+    "layers": 1,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "forticheprod--probe.aep",
+    "sourceSha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+    "byteIdentical": true,
+    "sha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+    "version": "26.0x67",
+    "containerBytes": 2501256,
+    "xmpBytes": 4673,
+    "xmpSha256": "03c53bff32d4b9152cc186aac317307ad7614077b062d576fa690db2cfb43f23",
+    "comps": 25,
+    "layers": 98,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 4,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "boltframe--Layer-01.aep",
+    "sourceSha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+    "byteIdentical": true,
+    "sha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+    "version": "16.0x235",
+    "containerBytes": 190356,
+    "xmpBytes": 4305,
+    "xmpSha256": "0f03b3d48c390508d4c0beebf285df73dd65f7d2a14ef8c4e5736c4f4b380e40",
+    "comps": 1,
+    "layers": 17,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 4,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "boltframe--Property-01.aep",
+    "sourceSha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+    "byteIdentical": true,
+    "sha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+    "version": "22.1x74",
+    "containerBytes": 93574,
+    "xmpBytes": 6130,
+    "xmpSha256": "7287ea0d4a62902fe31cecb0b3cf44ac0b3492039a2ff3e34270a17cef7f436a",
+    "comps": 1,
+    "layers": 2,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  },
+  {
+    "file": "boltframe--Item-01.aep",
+    "sourceSha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+    "byteIdentical": true,
+    "sha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+    "version": "16.0x235",
+    "containerBytes": 108222,
+    "xmpBytes": 7127,
+    "xmpSha256": "07b1ce748a088166f94faa1ea45d296459e26bfa7abd90b432088d53dea3b3e9",
+    "comps": 2,
+    "layers": 2,
+    "restoredDecodedIdentical": true,
+    "editVerified": true,
+    "editChanged": true,
+    "editedProperty": "ADBE Opacity",
+    "editedPath": [
+      {
+        "index": 5,
+        "matchName": "ADBE Transform Group"
+      },
+      {
+        "index": 10,
+        "matchName": "ADBE Opacity"
+      }
+    ],
+    "keyIndex": null,
+    "restoredByteIdentical": false,
+    "sourceUnchanged": true,
+    "rejectedEdits": []
+  }
+]

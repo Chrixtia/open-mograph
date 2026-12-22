@@ -1,0 +1,200 @@
+[
+  {
+    "repo": "airbnb/lottie-ios",
+    "commit": "490e6ba62eaa79ff08522908e3eb4599db0c27c0",
+    "license": "Apache-2.0",
+    "path": "_AeFiles/EmptyState.aep",
+    "file": "airbnb--EmptyState.aep",
+    "url": "https://raw.githubusercontent.com/airbnb/lottie-ios/490e6ba62eaa79ff08522908e3eb4599db0c27c0/_AeFiles/EmptyState.aep",
+    "sha256": "82bd238da2dfc69b096cad8e3bce17b2bf6063b092184a36f8ad1f3c8a5a2322",
+    "bytes": 338722,
+    "magic": "524946580005107045676721"
+  },
+  {
+    "repo": "airbnb/lottie-ios",
+    "commit": "490e6ba62eaa79ff08522908e3eb4599db0c27c0",
+    "license": "Apache-2.0",
+    "path": "_AeFiles/HamburgerArrow.aep",
+    "file": "airbnb--HamburgerArrow.aep",
+    "url": "https://raw.githubusercontent.com/airbnb/lottie-ios/490e6ba62eaa79ff08522908e3eb4599db0c27c0/_AeFiles/HamburgerArrow.aep",
+    "sha256": "7cd563bfb945bd16065f46a9fd7ecc4ddf3f602aaf2126351dad0f168527c207",
+    "bytes": 237515,
+    "magic": "5249465800038d0245676721"
+  },
+  {
+    "repo": "airbnb/lottie-ios",
+    "commit": "490e6ba62eaa79ff08522908e3eb4599db0c27c0",
+    "license": "Apache-2.0",
+    "path": "_AeFiles/KeypathTest.aep",
+    "file": "airbnb--KeypathTest.aep",
+    "url": "https://raw.githubusercontent.com/airbnb/lottie-ios/490e6ba62eaa79ff08522908e3eb4599db0c27c0/_AeFiles/KeypathTest.aep",
+    "sha256": "f66d6f9c98762d74cdfebae7c7ac86e2334de371afbefaccc0e4a3d9e298b440",
+    "bytes": 185683,
+    "magic": "524946580002c28445676721"
+  },
+  {
+    "repo": "airbnb/lottie-ios",
+    "commit": "490e6ba62eaa79ff08522908e3eb4599db0c27c0",
+    "license": "Apache-2.0",
+    "path": "_AeFiles/PinJump.aep",
+    "file": "airbnb--PinJump.aep",
+    "url": "https://raw.githubusercontent.com/airbnb/lottie-ios/490e6ba62eaa79ff08522908e3eb4599db0c27c0/_AeFiles/PinJump.aep",
+    "sha256": "060030e43097f32cb4cb1af54a3165835b1b66f54bceee1d4aa5b439b7ca3025",
+    "bytes": 163567,
+    "magic": "5249465800026c2045676721"
+  },
+  {
+    "repo": "airbnb/lottie-ios",
+    "commit": "490e6ba62eaa79ff08522908e3eb4599db0c27c0",
+    "license": "Apache-2.0",
+    "path": "_AeFiles/TimeRemap.aep",
+    "file": "airbnb--TimeRemap.aep",
+    "url": "https://raw.githubusercontent.com/airbnb/lottie-ios/490e6ba62eaa79ff08522908e3eb4599db0c27c0/_AeFiles/TimeRemap.aep",
+    "sha256": "fa0b32ef854c2427de3b3f601bf7d58960d9fb1a08cc74ff9c11db6b059fb9a0",
+    "bytes": 126331,
+    "magic": "524946580001daac45676721"
+  },
+  {
+    "repo": "airbnb/lottie-ios",
+    "commit": "490e6ba62eaa79ff08522908e3eb4599db0c27c0",
+    "license": "Apache-2.0",
+    "path": "_AeFiles/Walkthrough.aep",
+    "file": "airbnb--Walkthrough.aep",
+    "url": "https://raw.githubusercontent.com/airbnb/lottie-ios/490e6ba62eaa79ff08522908e3eb4599db0c27c0/_AeFiles/Walkthrough.aep",
+    "sha256": "72b1eea447b7974460b834a014f8769085dc9c103e60ef09b184b83f67137d71",
+    "bytes": 603240,
+    "magic": "524946580009076245676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/essential_graphics/multiple_controllers.aep",
+    "file": "forticheprod--multiple_controllers.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/essential_graphics/multiple_controllers.aep",
+    "sha256": "df08145c4be5d3547b1bb5650b48be777f8663d0d88dc472f65990f0ac37c6d3",
+    "bytes": 141003,
+    "magic": "524946580002164445676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/layer/camera_rigs.aep",
+    "file": "forticheprod--camera_rigs.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/layer/camera_rigs.aep",
+    "sha256": "160e241d99d5eaaf6fe38d9da8921ff050201b0c0a3fea1018cfc5198b4e12a7",
+    "bytes": 340985,
+    "magic": "52494658000521aa45676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/layer/reparent_more_v9.aep",
+    "file": "forticheprod--reparent_more_v9.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/layer/reparent_more_v9.aep",
+    "sha256": "d57cbaffa4bc5ba99625a87bd537431d13cf60fc5afc1eb76f6a8edde1709d0c",
+    "bytes": 1202968,
+    "magic": "524946580012403445676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/layer/track_matte_yes.aep",
+    "file": "forticheprod--track_matte_yes.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/layer/track_matte_yes.aep",
+    "sha256": "78ac122b6384fbac85610034d6e1eacfe2e9d27681d5648aef15a0445b1b05a8",
+    "bytes": 124913,
+    "magic": "524946580001d15845676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/property/effects.aep",
+    "file": "forticheprod--effects.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/property/effects.aep",
+    "sha256": "3a68d873b29e2bc578c6c8b1ce2bcff89a43965855b74775ab18a0f8249e513d",
+    "bytes": 204837,
+    "magic": "5249465800030f9e45676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/property/mask_shape_and_text_layers.aep",
+    "file": "forticheprod--mask_shape_and_text_layers.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/property/mask_shape_and_text_layers.aep",
+    "sha256": "857d6e5eb55be6518ba2ee8ebacb081e4ffad5bbe510fa93bf1ead30f3dd7cdf",
+    "bytes": 106049,
+    "magic": "5249465800018dae45676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/property/keyframe_spatial_bezier_3D.aep",
+    "file": "forticheprod--keyframe_spatial_bezier_3D.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/property/keyframe_spatial_bezier_3D.aep",
+    "sha256": "8aee5894da84baa1be413bf0045b40cc1261a9bf9c53b32e2926dc96577f52bc",
+    "bytes": 105465,
+    "magic": "5249465800018b7245676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/footage/footage_missing.aep",
+    "file": "forticheprod--footage_missing.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/footage/footage_missing.aep",
+    "sha256": "8ed134b498c1ae4dbb7033d3eef1a43d74de00d9b473e7d219a1e7e5b9468677",
+    "bytes": 88523,
+    "magic": "52494658000144f445676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/expressions/probe.aep",
+    "file": "forticheprod--probe.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/expressions/probe.aep",
+    "sha256": "70ad723524988df37967aa22ab792c556058b47314f23db7a99d0629082714d8",
+    "bytes": 2505929,
+    "magic": "5249465800262a8045676721"
+  },
+  {
+    "repo": "boltframe/aftereffects-aep-parser",
+    "commit": "cdc61856c1dbe035f5a6754c61864a30cd3756b6",
+    "license": "MIT",
+    "path": "data/Layer-01.aep",
+    "file": "boltframe--Layer-01.aep",
+    "url": "https://raw.githubusercontent.com/boltframe/aftereffects-aep-parser/cdc61856c1dbe035f5a6754c61864a30cd3756b6/data/Layer-01.aep",
+    "sha256": "658da9de5485e952da983700130ee3c7c78c4448e6c8a0edc1d2cfe2a0a3363a",
+    "bytes": 194661,
+    "magic": "524946580002e78c45676721"
+  },
+  {
+    "repo": "boltframe/aftereffects-aep-parser",
+    "commit": "cdc61856c1dbe035f5a6754c61864a30cd3756b6",
+    "license": "MIT",
+    "path": "data/Property-01.aep",
+    "file": "boltframe--Property-01.aep",
+    "url": "https://raw.githubusercontent.com/boltframe/aftereffects-aep-parser/cdc61856c1dbe035f5a6754c61864a30cd3756b6/data/Property-01.aep",
+    "sha256": "e84a2ceae2158ae0255bfd5f920f668d292cf46efd6fa6e41562a092a2f048ed",
+    "bytes": 99704,
+    "magic": "5249465800016d7e45676721"
+  },
+  {
+    "repo": "boltframe/aftereffects-aep-parser",
+    "commit": "cdc61856c1dbe035f5a6754c61864a30cd3756b6",
+    "license": "MIT",
+    "path": "data/Item-01.aep",
+    "file": "boltframe--Item-01.aep",
+    "url": "https://raw.githubusercontent.com/boltframe/aftereffects-aep-parser/cdc61856c1dbe035f5a6754c61864a30cd3756b6/data/Item-01.aep",
+    "sha256": "f74f56b88319dc155ff149d6b9a4608121538a125a30e541f1d698be10097951",
+    "bytes": 115349,
+    "magic": "524946580001a6b645676721"
+  }
+]

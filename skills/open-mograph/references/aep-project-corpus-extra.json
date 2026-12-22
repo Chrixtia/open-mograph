@@ -1,0 +1,68 @@
+[
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/import/complex_comp.aep",
+    "file": "forticheprod--complex_comp.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/import/complex_comp.aep",
+    "sha256": "6acf452e2b2cd8891ea760cfe0ffb90a2842e1da0cf8e7bcc1d59f029f1e4bf5",
+    "bytes": 457467,
+    "magic": "524946580006e8b245676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/property/gradient_animated.aep",
+    "file": "forticheprod--gradient_animated.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/property/gradient_animated.aep",
+    "sha256": "b75aa0ca8f4c54ea20992dfbbdbeb022bc7445d3794b7199f9d6e9f08049f3d5",
+    "bytes": 78007,
+    "magic": "524946580001203045676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/property/mask_feather_falloff_smooth.aep",
+    "file": "forticheprod--mask_feather_falloff_smooth.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/property/mask_feather_falloff_smooth.aep",
+    "sha256": "89d5ec2828d54003ac4c694a335fbf20efa2f226fc15d05c4f98729dd09ac4f0",
+    "bytes": 114597,
+    "magic": "524946580001a07645676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/essential_graphics/media_replacement.aep",
+    "file": "forticheprod--media_replacement.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/essential_graphics/media_replacement.aep",
+    "sha256": "dcb61584658d6ec02fa9239c2035a9e7a0e218d367935949166a97ba0d9313e4",
+    "bytes": 201515,
+    "magic": "52494658000302a445676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/composition/renderer_options_advanced_3d.aep",
+    "file": "forticheprod--renderer_options_advanced_3d.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/composition/renderer_options_advanced_3d.aep",
+    "sha256": "ff88f450efa3aebf60f36b47c5d844740e1bb4f979abbc21018847a57f36d1db",
+    "bytes": 64873,
+    "magic": "524946580000e4fc45676721"
+  },
+  {
+    "repo": "forticheprod/py-aep",
+    "commit": "ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc",
+    "license": "MIT",
+    "path": "samples/models/renderqueue/format_openexr_sequence.aep",
+    "file": "forticheprod--format_openexr_sequence.aep",
+    "url": "https://media.githubusercontent.com/media/forticheprod/py-aep/ce835f24ec33ea3a9d7945a116ac19c6b4e3ffdc/samples/models/renderqueue/format_openexr_sequence.aep",
+    "sha256": "9fbe6620fd0ccb7b357ff35e7fa61aa1e7c42a88afe08785765a5d5bf2eb869f",
+    "bytes": 71797,
+    "magic": "524946580000e81a45676721"
+  }
+]
