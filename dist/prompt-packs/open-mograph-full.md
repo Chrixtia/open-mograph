@@ -63,7 +63,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 # Open Mograph · Motion design and sound
 
 Apply After Effects timing and compositing techniques in Remotion, Three.js or HTML5 Canvas. Follow the workflow in order. **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
-Only when explicitly asked for an editable After Effects project, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
+Only when explicitly asked for an editable After Effects project, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
@@ -148,6 +148,352 @@ npx open-mograph benchmark out/final.mp4 --storyboard storyboard.json --strict #
 npx open-mograph sheet out/final.mp4 out/sheet_2fps.png --fps 2
 ```
 *(Python fallback: `python3 scripts/open_mograph_cli.py` for Python-only installs.)*
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/aep-presets.md -->
+
+# Native animation presets and effect plug-in dependencies
+
+## Research and scope
+
+Adobe's [animation preset documentation](https://helpx.adobe.com/after-effects/desktop/apply-effects-and-animation-presets/effects-and-animation-presets/effects-animation-presets-overview.html)
+defines FFX as reusable animation settings. Native FFX uses a RIFX/FaFX
+container rather than AEP's RIFX/Egg! root. The MIT-licensed
+[MarBou92 FFX Compatibility Tool](https://github.com/marbou92/FFX-Compatibility-Tool)
+(pinned tree 5b4852741489df20e1e94bc728e67e4fe0b6d6a6) documents the tdsp
+target paths, sspc effect blocks and sentinel, repeated definitions, and
+property-only preset variants. Its actual multi-plugin fixture is included
+in the reproducible test manifest by reference, not redistributed.
+The independent codec here uses those format observations and Fortiche
+Production's [py-aep](https://github.com/forticheprod/py-aep) 0.21.0's
+typed sspc parser/writer, property API and effect attachment mechanism.
+No external implementation code or preset binaries are bundled.
+
+Adobe's SDK plug-ins are compiled host modules (Windows .aex, macOS .plugin).
+A project's effect blocks are **not** the executable plug-ins. A Linux cloud
+worker can deserialize, preserve, and edit stored effect parameters, but
+cannot execute proprietary plug-ins, validate licenses, evaluate expressions
+or render with Adobe's runtime. Never install or execute downloaded native
+plug-ins on the cloud worker. A real licensed AE installation and matching
+plug-in versions remain necessary for visual/render verification.
+
+Credits: MarBou92 (MIT), Fortiche Production / Aurore Delaunay (MIT),
+and [rendertom/PseudoEffect](https://github.com/rendertom/PseudoEffect) (MIT,
+researched desktop apply pattern; not a dependency). The pinned test
+manifest also references publicly shared preset examples from
+[nelsondooley/after-effects-presets](https://github.com/nelsondooley/after-effects-presets)
+and [Matoseb/after-effects-goodies](https://github.com/Matoseb/after-effects-goodies).
+Those public collections do not state a license; used only to test local
+compatibility, with no source or binaries copied into Open Mograph. Adobe
+and plug-in vendor product/parameter names identify compatibility only.
+
+## Cloud workflow
+
+```sh
+python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
+p=skills/open-mograph/scripts/aep-presets.py
+python3 "$p" inspect MyPreset.ffx Preset.json
+python3 "$p" roundtrip MyPreset.ffx Preset-Copy.ffx
+python3 "$p" catalog Client.aep EffectCatalog.json
+```
+
+Inspection validates chunk lengths, preserves padding, identifies target
+paths, effect-only candidates, file-format version, match names, preset
+dependencies, and XMP or recognized pseudo-effect JSON trailer. It
+re-encodes the tree and requires exact byte identity. Opaque plugin blocks
+remain opaque. A catalog lists stored effect instances, decoded parameters
+and backend built-in match names; **neither list proves a plug-in is
+installed**.
+
+To apply the supported native effect-only FFX profile:
+
+```sh
+python3 "$p" apply Client.aep MyPreset.ffx Client-Edited.aep \
+  --comp-id 1 --layer-id 15 --undo Client-Undo.json
+```
+
+Use actual IDs from native inventory. Opt in to inserting external and
+pseudo-effect descriptors with `--allow-external`. This does not install or
+run the plug-in. The native method requires:
+
+- Complete effect-only FaFX with a matching AEP file-format version (92+),
+  matching composition internal timebase on every stamped parameter,
+  original effect blocks and a first full parameter descriptor.
+- A known direct Effect Parade path, with one final sentinel, matched
+  effect block count and supported container structure. The declared match
+  name must agree with parameter IDs and the ordered descriptor schema;
+  known built-ins must match the pinned backend's clean control types.
+  Repeated instances must match the first descriptor. Mismatches are
+  rejected even with external opt-in.
+- Repeated effects may reuse the first descriptor; multiple conflicting
+  descriptors, existing same-match-name definitions in the target project,
+  non-owner layer references, property-only presets, legacy formats,
+  unknown trailers, and typed binary drift are rejected.
+- The preset is inserted at its stored absolute key times (not shifted to
+  the current-time indicator). Source and destination dimensions may affect
+  normalized point parameter interpretation. Use the AE host if exact
+  Adobe application semantics, timing offsets or context rebinding is needed.
+
+Each effect's full serialized sspc bytes, including keyframe data, parameter
+definitions, expressions and custom opaque plug-in chunks, must survive
+typed parse/write unchanged except explicit owner layer ID remapping. The
+transaction checks all preexisting target-layer effect blocks too, retains
+untouched item/layer scopes and root chunks, verifies the edited file after
+reopening, saves a hash-bound undo journal, and never overwrites source.
+
+### Edit imported effect parameters
+
+Inspect with `aep-native.py inspect --deep` to get a full, absolute
+`propertyPath` (0-based indexes and stable match names). In a new
+`aep-project.py` transaction inventory, add:
+
+```json
+{"op":"set-effect-parameter","compId":1,"layerId":15,
+ "propertyPath":[{"index":4,"matchName":"ADBE Effect Parade"},
+                 {"index":0,"matchName":"S_BlurMoCurves"},
+                 {"index":28,"matchName":"S_BlurMoCurves-0058"}],
+ "value":1.25}
+```
+
+Indices are illustrative; copy exact path from the target. Include a
+1-based `keyIndex` for an existing numeric key. The operation verifies
+all decoded keys and metadata, and all serialized effect blocks against
+the expected final transaction state. Independent parameter edits on the same
+layer can be batched; duplicate targets and unplanned effect-block changes
+are rejected. Unsupported custom parameter values and
+expression-driven properties fail closed. Apply and undo using the
+[transaction workflow](aep-transactions.md). Keep journals private;
+they can contain substantial original project bytes.
+
+## Automatic native/desktop routing
+
+For a preset of any Adobe-supported category, use the preparation command.
+It makes a native AEP and exact undo journal only when the strict importer
+can verify them; otherwise a known compatibility limitation produces a JSX
+for Adobe's native loader, not a simulated AEP.
+
+```sh
+python3 "$p" prepare Client.aep MyPreset.ffx Client-Edited.aep \
+  --undo Client-Undo.json --jsx ApplyPreset.jsx \
+  --desktop-source 'C:/Projects/Client.aep' \
+  --desktop-preset 'C:/Presets/MyPreset.ffx' \
+  --desktop-output 'C:/Projects/Client-edited.aep' \
+  --comp-id 1 --layer-id 15 --allow-external
+```
+
+Use `--host-only` for Adobe's application semantics (including combined,
+property-only, legacy, text, masks, expressions and third-party presets).
+Nonzero `--time` also selects the host. If the local inspector cannot
+decode a trusted FFX, explicitly add `--allow-opaque` to delegate its
+unchanged bytes to After Effects. This never bypasses native safety checks.
+Unknown or malformed files are refused by default; Adobe may still reject
+them. The preparation command binds both the source AEP and the preset to
+SHA-256, validates the target, and returns either `native-verified` or
+`requires-after-effects`. The latter does not create an edited project
+or undo journal. Dependency discovery is partial, and the desktop must
+have the correct Adobe version, compatible layer type and licensed plugins.
+No universal native decoding or guaranteed execution is claimed.
+
+## Actual Adobe fallback for unsupported FFX
+
+The generator emits an ES-compatible JSX that uses Adobe's native
+[Layer.applyPreset](https://ae-scripting.docsforadobe.dev/layer/layer/#layerapplypreset)
+API. It verifies the saved source project, required discovered effect match
+names against app.effects, target IDs, unlocked layer, and unused output.
+It selects exactly one layer before calling applyPreset (the API otherwise
+applies to all selected layers, or creates a solid if none is selected).
+It hashes the desktop FFX in binary mode and refuses a SHA-256 mismatch
+against the inspected preset (64 MiB maximum). It restores selection and
+playhead before saving, and saves only to the new output path.
+The `prepare` route additionally verifies the desktop source SHA-256 (256 MiB maximum).
+The actual FFX, source AEP, and output path must be accessible on the
+desktop; no plugin binary or FFX is installed by the script.
+
+```sh
+python3 "$p" host-jsx MyPreset.ffx ApplyPreset.jsx \
+  --desktop-source 'C:/Projects/Client.aep' \
+  --desktop-preset 'C:/Presets/MyPreset.ffx' \
+  --desktop-output 'C:/Projects/Client-edited.aep' \
+  --comp-id 1 --layer-id 15 --time 1.5
+```
+
+Open the exact saved project in AE 22+ and run the script. On error after
+the undo group begins, undo or reopen the unchanged original before
+continuing. The cloud does not run the script in actual AE; a mocked-host
+test checks selection isolation, missing-plugin refusal, FFX hash mismatch,
+restoration on failure and restoration before save. Property
+presets and pseudo-effects may have dependencies not discoverable from
+direct effect paths. Check missing effects, plugin versions, expressions,
+fonts and footage in AE and render reference frames before asserting visual
+fidelity. Use a trusted preset in a private directory and avoid changing it
+while the host script runs.
+
+Before a production release, repeat the host smoke test on Windows and macOS:
+open the exact source, verify missing-plugin and mismatched-FFX refusal, apply
+the matching preset to a single selected target, reopen the new output, check
+selection/playhead and effect parameters/keyframes, and render reference frames
+with the required plug-ins installed. Record the AE and plug-in versions.
+Headless CI cannot replace this desktop release gate.
+
+## Reproducible verification
+
+```sh
+python3 skills/open-mograph/scripts/aep-presets-test.py /tmp/ffx-cache \
+  --aep-cache /tmp/aep-corpus --download --report ffx-results.json
+python3 skills/open-mograph/scripts/test_aep_presets.py -v
+```
+
+Use the existing AEP corpus test/download instructions for the pinned
+Boltframe AEP target. The [FFX manifest](ffx-corpus.json) pins every URL,
+commit and SHA-256. The [recorded results](ffx-corpus-results.json) include
+eight actual FFX files (eight byte-identical roundtrips), seven compatible
+direct imports (33 complete effect blocks, seven exact undos), and one
+intentional legacy format refusal with no native outputs. The updated corpus
+also exercises automatic routing for all eight presets and explicit desktop
+script generation for all eight, including the legacy preset. The multi-plugin preset
+also imported into the actual Boltframe Property-01 AEP; Sapphire Brightness
+was edited from 1.0 to 1.25 and the first Boris Continuum Directional Blur
+key from 80 to 75, with successful verification and exact undo for each.
+The restored source hash was checked. No third-party plugin execution or
+Adobe-rendered frame was tested. A 100% pass rate is limited to the
+specified structural test cases, not universal FFX/plugin compatibility.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/aep-transactions.md -->
+
+# Advanced native AEP project transactions
+
+This optional Linux-native workflow extends [native-aep.md](native-aep.md).
+It is not an implementation of the After Effects rendering engine. Adobe's
+[AEP documentation](https://helpx.adobe.com/after-effects/using/projects.html)
+describes a binary project with references to media; Fortiche's
+[py-aep documentation](https://forticheprod.github.io/py-aep/) exposes a
+reverse-engineered API, including property/keyframe and structural operations.
+The [upstream feature matrix](https://github.com/forticheprod/py-aep/blob/main/readme.md)
+explicitly excludes expression evaluation and rendering. Proprietary plugin
+payloads, installed fonts, source media and version-specific runtime behavior
+therefore cannot be validated visually without the corresponding AE installation.
+Credit: Fortiche Production / Aurore Delaunay, MIT, py-aep 0.21.0.
+
+## Workflow
+
+Install the optional dependency and inspect the actual file:
+
+```sh
+python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
+tx=skills/open-mograph/scripts/aep-project.py
+python3 "$tx" inventory Client.aep Plan.json
+python3 skills/open-mograph/scripts/aep-native.py inspect Client.aep Deep.json --deep
+```
+
+Inventory records item/comp/layer IDs, parenting/source IDs, expressions,
+gradient stops, renderer names, render queue item IDs, scope hashes and the
+source SHA-256. Use deep inspection for numeric property paths. Preserve
+`format`, `platform`, and `sourceSha256` and populate `operations` in Plan.json.
+For example, replace the illustrative IDs with IDs from the inventory:
+
+```json
+[
+  {"op":"set-expression","compId":1,"layerId":15,"property":"opacity",
+   "expression":"value * 0.9","enabled":true},
+  {"op":"marker","compId":1,"frame":24,"comment":"Scene transition"},
+  {"op":"add-layer","compId":1,"kind":"camera","name":"Transition camera"}
+]
+```
+
+```sh
+python3 "$tx" apply Client.aep Plan.json Client-Edited.aep --undo Client-Undo.json
+python3 "$tx" undo Client-Edited.aep Client-Undo.json Client-Restored.aep
+cmp Client.aep Client-Restored.aep
+```
+
+Use a new filename for each output. Keep the undo journal private: it contains
+compressed original file bytes, potentially substantial portions of the project.
+On POSIX the journal is created with owner-only permissions (0600 or stricter).
+On other platforms use a private directory with appropriate access controls.
+This is a reversible byte splice with SHA-256 binding to the edited file,
+**not** a claim that manually reversing arbitrary semantic changes yields the
+same binary encoding. The original source is not overwritten. Each transaction
+does an exact parse/save/reparse preflight, reopens the edited AEP, evaluates
+explicit structural read-back predicates, rejects unexpected changes to
+untouched serialized item/layer scopes and global root chunks, preserves XMP,
+and verifies exact recovery before publishing. Undo can recover the original
+without access to the original source file. The journal is not encryption.
+Transactions limit original and edited projects to 256 MiB; undo also bounds
+encoded and compressed payloads, journal reads and decompression, rejecting
+malformed or oversized records before publishing output.
+
+## Operation reference
+
+Every operation has explicit `op` and uses `compId`, unless creating a comp.
+Layer operations require `layerId`; property operations require a deep
+`propertyPath` (0-based index + match name per segment) or the shorthand
+`property` (position, scale, rotation, opacity, text). Key/stop/queue indices
+are 1-based; markers and insertion use a 0-based composition frame.
+Operations are allowlisted, not arbitrary Python or JSX execution.
+
+| Operation | Additional fields and scope |
+| --- | --- |
+| apply-ffx | presetPath, presetSha256, allowExternal (optional boolean); see [presets guide](aep-presets.md) for strict compatibility gates |
+| set-effect-parameter | absolute effect propertyPath, value, optional keyIndex; verified numeric parameter editing |
+| set-expression | expression string, enabled boolean; stores expression, never evaluates it |
+| insert-key | frame, numeric scalar/vector value; existing key metadata must survive |
+| remove-key | keyIndex; existing keys must survive, last key becomes static |
+| set-key-interpolation | keyIndex, inInterpolation/outInterpolation (LINEAR, BEZIER, HOLD as supported by property) |
+| set-text | value string, keyIndex for animated source text; verifies authored text and style runs of all keys; refuses mixed-style target documents |
+| set-gradient-stop | keyIndex if animated, stopIndex, color [r,g,b] in 0..1; verifies all key values, alpha stops, topology and key metadata |
+| marker | frame, comment; optional layerId, otherwise composition marker; rejects existing marker |
+| set-layer | field (name, comment, enabled, shy, motion_blur, guide_layer), value |
+| set-comp | field (name, comment, motion_blur, hide_shy_layers), value |
+| set-parent | parentId or null; preserves local transforms with set_parent_with_jump, rejects cycles |
+| set-track-matte | matteId or null, mode (ALPHA, ALPHA_INVERTED, LUMA, LUMA_INVERTED, NO_TRACK_MATTE) |
+| replace-source | sourceId of an existing footage or comp item; no expression rewriting, no recursive comp cycle |
+| add-effect | matchName of an upstream-supported effect, e.g. ADBE Slider Control |
+| add-comp | name, width, height, fps, duration (seconds); root folder |
+| add-layer | kind (text, shape, null, camera, light, source), name; text requires text, source requires sourceId |
+| set-renderer-quality | value integer 0–100, Advanced 3D only |
+| set-render-queue | queueIndex, field (comment or render), value; compId must match |
+
+For structural operations using newly assigned IDs, inventory the saved file
+again before the next transaction. Overlapping dependent operations whose
+final state cannot satisfy all read-back predicates will fail closed.
+For shape geometry and existing numeric-key values, continue to use
+`aep-native.py edit` as documented. This transaction interface does not cover
+all operations in the upstream API; unknown types, custom plugin parameters,
+asset relinking, and unsupported structural operations remain unsupported.
+
+## Verification and scope of proof
+
+The project test uses the [original pinned corpus](aep-corpus.json) and
+[six additional pinned fixtures](aep-project-corpus-extra.json) from Fortiche:
+nested source comps, animated gradients, mask feather falloff, Essential
+Graphics media replacement, Advanced 3D renderer options and OpenEXR render
+queue. Original sources: [Airbnb Lottie iOS](https://github.com/airbnb/lottie-ios)
+(Apache-2.0), [Fortiche py-aep](https://github.com/forticheprod/py-aep) (MIT),
+[Boltframe AEP parser](https://github.com/boltframe/aftereffects-aep-parser)
+(MIT). Source SHA-256 and commit pins are checked. No third-party binaries
+are distributed.
+
+```sh
+python3 skills/open-mograph/scripts/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
+python3 skills/open-mograph/scripts/test_aep_project.py -v
+```
+
+The recorded Linux cloud run passed 24/24 exact no-op round trips (72 compositions, 265 layers), 80/80 edit transactions (126 verified operations), 80/80 byte-exact undos, 1,714 unchanged serialized item/layer scope checks and 2,117 unchanged global root chunk checks. Nine synthetic native/transaction regression tests passed.
+
+See [recorded run](aep-project-results.json) for per-file operation checks,
+byte hashes, exact undo, and raw preservation counts. Global RIFX chunks
+are independently scanned from on-disk bytes; the Fold container contains
+project items, so untouched items and layers are checked with the pinned
+backend's serialized chunk payloads. Folder child payloads are checked
+individually, not double-counted in parent scope hashes. Expected project
+counter/effect table/render-queue changes are allowed only by the relevant
+operation. Changes within a targeted layer or comp scope are not proven
+semantically harmless; plugin execution/rendering, media availability and
+external assets are not proven by a hash. A full Adobe-hosted smoke test and
+frame comparison remain necessary to claim visual equivalence.
 
 ---
 
@@ -830,6 +1176,10 @@ AE renderer and does not convert arbitrary React/Remotion code to native layers.
 
 ## Human-authored and complex projects
 
+For native FFX effect presets and plug-in dependency inspection, importing compatible effect blocks, and editable parameters, see [native presets and plug-ins](aep-presets.md).
+
+For structural editing, expression storage, key insertion/deletion, animated text and gradient edits, and recoverable transactions, use the [advanced AEP transaction guide](aep-transactions.md). The original value-edit workflow below remains available.
+
 Start with a lossless no-op test **before** edits:
 
 ```sh
@@ -863,11 +1213,9 @@ Use `keyIndex` (1-based) for an existing keyframe; omit for a static value.
 Supported deep edits include finite numeric scalars/vectors/colors and mask or
 vector path geometry (`vertices`, `inTangents`, `outTangents`, `closed` from the
 snapshot; same point count, no feather points). Source text still uses the
-legacy static-text shorthand. Unsupported custom values, key insertion/deletion,
-expression modification, relinking, parenting changes, and arbitrary effect
-creation are not provided. The editor rejects changes that fail read-back or
-alter decoded key timing/interpolation/easing on the targeted property, for
-both shorthand and deep paths. Linear speed calculated from adjacent values
+legacy static-text shorthand. This basic editor does not provide custom values, key insertion/deletion, expression modification, relinking, parenting changes, or effect creation. For supported structural changes, use the advanced transaction guide above. The editor rejects changes that fail read-back or
+alter unrequested key values or decoded key timing/interpolation/easing on the targeted property, for
+both shorthand and deep paths (including batches of distinct keys). Linear speed calculated from adjacent values
 may change with a requested value edit; Bézier ease and spatial tangents
 must survive read-back. A
 no-op is lossless for validated files; deliberate edits may materialize default
