@@ -45,6 +45,13 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.equal(validComposition.isError, false);
     const invalidComposition = await client.callTool({name:'validate_composition', arguments:{composition:{...composition,version:2}}});
     assert.equal(invalidComposition.isError,true);
+    const timed = structuredClone(composition);
+    timed.compositions[0].fps=30000/1001;
+    timed.compositions[0].timebase={numerator:30000,denominator:1001};
+    timed.compositions[0].pixelAspectRatio=4/3;
+    assert.equal((await client.callTool({name:'validate_composition',arguments:{composition:timed}})).isError,false);
+    timed.compositions[0].fps=29.97;
+    assert.equal((await client.callTool({name:'validate_composition',arguments:{composition:timed}})).isError,true);
     const compositionSchema = await client.readResource({uri:'open-mograph://schema/composition'});
     assert.equal(compositionSchema.contents[0].text,fs.readFileSync(path.join(repoRoot,'packages/engine/src/composition.schema.json'),'utf8'));
     const withoutDirection = await client.callTool({
@@ -165,9 +172,13 @@ test('published MCP guide and linked examples work away from the repository', as
       if ('blob' in asset) assert.equal(asset.blob, file.toString('base64'));
       else assert.equal(asset.text, file.toString('utf8'));
     }
-    for (const guide of ['designer-workflow','capability-matrix','composition-schema']) {
+    for (const guide of ['designer-workflow','capability-matrix','composition-schema','time-coordinate-contract']) {
       const resource = (await client.readResource({uri:'open-mograph://skill/'+guide})).contents[0];
       assert.equal(resource.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
+    }
+    for (const guide of ['composition-schema','time-coordinate-contract']) {
+      const linked = (await client.readResource({uri:'open-mograph://skill/'+guide+'.md'})).contents[0];
+      assert.equal(linked.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
     }
     const example = (await client.readResource({uri:'open-mograph://skill/composition-example.json'})).contents[0];
     assert.equal(example.text,fs.readFileSync(path.join(skill,'references/composition-example.json'),'utf8'));

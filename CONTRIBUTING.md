@@ -1,5 +1,7 @@
 # Contributing to Open Mograph
 
+For a fresh agent session, use the [master development handoff prompt](DEVELOPMENT-HANDOFF.md).
+
 ## One roadmap item at a time
 
 1. Read [ROADMAP.md](ROADMAP.md) and [the capability matrix](skills/open-mograph/references/capability-matrix.md). Select the next small task ID, check dependencies and inspect related implementation/tests. Extend existing functionality instead of duplicating it.

@@ -62,7 +62,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); validation is not rendering. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; validation is not rendering. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
@@ -676,7 +676,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. Next: time/coordinate contract (FND-03) and renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. Next: renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
 
 ---
 
@@ -704,15 +704,15 @@ The engine exposes validateComposition(input) and CompositionDocument types via 
 
 - Root: format open-mograph-composition, version 1, title, rootCompositionId, assets and compositions. Other versions and unknown fields are rejected, rather than silently discarded.
 - Assets: globally distinct asset IDs, kind, URI, optional name and SHA-256. References only; no filesystem/network calls.
-- Compositions: globally distinct composition IDs, name, width, height, fps, durationInFrames, and ordered layers (front to back). Precomp sources refer to composition IDs; direct media/3D/audio layers refer to a compatible asset kind. Composition graphs cannot cycle. Unused compositions/assets are allowed.
-- Layers: IDs unique within a composition; name, kind, inFrame/outFrame, optional startFrame/enabled/locked, parent/source, transform, typed properties, ordered effects, masks, matte and controllers. In/out points use the containing composition's frames; out must exceed in. Negative offsets, fractional key times and values outside the comp range are preserved (not clamped). FND-03 will formalize conversion/timebase/color conventions.
+- Compositions: globally distinct composition IDs, name, width, height, fps, optional rational timebase and pixelAspectRatio, durationInFrames, and ordered layers (front to back). Precomp sources refer to composition IDs; direct media/3D/audio layers refer to a compatible asset kind. Composition graphs cannot cycle. Unused compositions/assets are allowed.
+- Layers: IDs unique within a composition; name, kind, inFrame/outFrame, optional startFrame/enabled/locked, parent/source, transform, typed properties, ordered effects, masks, matte and controllers. In/out points use the containing composition's frames; out must exceed in. Negative offsets, fractional key times and values outside the comp range are preserved (not clamped). See the [time and coordinate contract](time-coordinate-contract.md) for clock conversion, layer timing and units.
 - Properties: IDs unique across all property slots of a layer (including effects, masks, transform, controllers), optional display name/match name, valueType and authored base value. Types: number, vector2, vector3, normalized RGBA color, boolean, text, path. Optional keyframes must be strictly ordered by frame, match declared type and specify hold/linear/bezier. No evaluation or easing math is implied. Paths have equal vertex/in/out tangent counts per value; topology across keys is not interpreted here.
 - Transform: optional named anchorPoint/position/scale/rotation/opacity slots. No defaults are inserted. Camera/light/audio, shape and text properties use the same typed property structure; specialized semantics and validation belong to future roadmap items.
 - Effects: stable local effect ID, matchName, enabled, ordered parameter values. Masks: stable local ID, mode, optional inversion and properties, typed path. Matte and parent target a layer in the same comp; the combined dependency graph must be acyclic.
 - Expressions: source, language, enabled, optional declared local-comp bindings to layer/property IDs. Data only, never evaluated; binding names unique, targets exist, enabled declared dependency graph acyclic. Undeclared AE expression dependencies are not discovered. Controllers are typed properties; no controller execution.
 - Native AEP may contain opaque or unsupported data. Keep the original file and audit unrepresentable fields; do not reconstruct an arbitrary AEP from this schema or discard unknown native chunks.
 
-Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. No automatic migrations, renderer mappings, coordinate normalization, expression execution or file export are supplied by FND-02. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations. Subsequent roadmap tasks FND-03/04/05 refine time/coordinate, renderer and migration contracts.
+Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. The [time and coordinate contract](time-coordinate-contract.md) defines time, coordinate and color conversions independently of renderers. No automatic migrations, renderer mappings, expression execution or file export are supplied. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations. Next tasks FND-04/05 cover renderer and migration contracts.
 
 For a new designer request, only use the composition contract where the downstream implementation supports it. Do not replace an existing storyboard or verified edit path just to use the schema.
 
@@ -2878,6 +2878,59 @@ npx remotion gpu
 - With GPU / ANGLE support: `--gl=angle`
 - On headless CPU-only Linux VMs / containers: `--gl=swangle` (Remotion 4 software ANGLE/SwiftShader) or `--gl=swiftshader` depending on Remotion minor version.
 - Keep `--concurrency` at or below physical VM core count (e.g., `--concurrency=2` on 2-core VMs).
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/time-coordinate-contract.md -->
+
+# Composition v1 time, coordinates and color (FND-03)
+
+This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. A renderer must explicitly map these conventions and report unsupported properties (FND-04). No time-remapping, parent-chain evaluation, 3D projection, color-managed AE import or visual renderer parity is implied.
+
+## One clock per composition
+
+- `fps` is a positive finite number (at most 1000). Optional `timebase: {numerator, denominator}` denotes an exact rational **frames per second** with positive integers up to 2^31−1. When present, `fps` must equal the numeric quotient (e.g. 30000/1001, not rounded 29.97). It is never guessed from a decimal. Seconds are elapsed time, not drop-frame timecode.
+- All frame positions in one composition (including property keys, layer in/out/start) are zero-based in that containing composition's clock. Subframes and negative times remain authored data. Duration is a positive integer frame **count**; display interval is [0, durationInFrames), and the last displayed frame is count−1.
+- A layer is active at [inFrame, outFrame) unless disabled. It is not automatically clamped to the composition range. Out must exceed in. startFrame is when unstretched source time zero occurs, default 0; trimming inFrame does not shift source timing. A precomp has its own fps; convert via seconds using `compositionToSourceFrame`. Layer stretch/remap and evaluation are future features.
+- Engine helpers `framesToSeconds`, `secondsToFrames`, `convertCompositionFrame` and `compositionDurationSeconds` use IEEE-754 doubles. Explicit rounding modes are exact (default, unquantized), floor, ceil or nearest (ties toward positive infinity). Discrete conversion recognizes exact frame-boundary seconds from the same clock, not an arbitrary epsilon. Floor/ceil also distinguish adjacent representable seconds when multiplication rounds them to the same integer frame. Overflow/non-finite results are errors. Do not treat these helpers as integer timecode or infinite-precision arithmetic.
+
+## Coordinates, anchor and pixel aspect
+
+- Width and height count sample pixels; pixelAspectRatio optionally specifies physical pixel width ÷ height (0.001–1000, default 1). Display extent is width × pixelAspectRatio by height before resampling. Storage coordinates remain sample pixels. Import non-square pixels explicitly; no automatic resampling.
+- Composition edges are (0,0) through (width,height); x right, y down, pixel centers at (i+0.5,j+0.5). Normalized coordinates divide by width/height, not width−1 or display extent; outside-canvas positions are legal and never clamped.
+- Local anchor, path vertices and tangent offsets are authored sample-pixel values in layer-local coordinates. Position is in parent space (composition space if unparented). Scale is a percentage (100 = unchanged, negative = mirror); 2D rotation in degrees, positive clockwise. Opacity is percent, 0 transparent to 100 opaque. Out-of-range authored numeric values are preserved; renderer policy must be explicit, not imposed by data validation.
+- Single 2D transform: position + R(rotation) × (scale / 100) × (point − anchor), evaluated by `transformCompositionPoint2D`. It maps the anchor exactly to position. Parent chains and skew are not evaluated here.
+- 3D composition axes: x right, y down, z away from viewer; z=0 is composition plane. A 3D rotation vector denotes degrees around fixed parent x, y, z axes, applied X then Y then Z in that order (right-hand rule in authored axes); camera orientation/order conversion is a renderer responsibility. Scale components are percentages. A 2D property is not silently promoted to a 3D one.
+- `compositionToCentered3D` and inverse map a point (not a direction or camera rotation) to a right-handed centered space with x right, y up, z toward viewer, via [(x−width/2)×PAR/ppu, (height/2−y)/ppu, −z/ppu]. pixelsPerUnit defaults to 100. This is a basis/units conversion, not the existing camera rig or a projection. A backend must account for origin, PAR, rotations, normals, camera and hierarchy explicitly.
+
+## Color and alpha
+
+- Authored color values are straight (unassociated) normalized SDR sRGB RGBA, each channel in [0,1]. Alpha is linear coverage, not gamma-encoded. This specifies interpretation of v1 data; it does not change the source AE project working space or approximate HDR/profile-managed colors.
+- `compositionColorToLinear` decodes sRGB with the standard piecewise transfer then premultiplies linear channels by alpha, matching the existing [VFX buffer pipeline](../scripts/kit/vfx.ts). `linearToCompositionColor` reverses it for valid associated SDR, returning transparent black at alpha=0 (hidden RGB is lost at association); invalid/HDR/emissive channels are rejected rather than clipped. Keep original authored straight values for editing. The VFX pipeline supports separate over-range float compositing; don't use this strict SDR boundary to represent HDR.
+- Use linear premultiplied buffers for compositing and convert only at the display boundary. Neither this helper nor the schema runs color management, effects, interpolation or renderer adapters.
+
+## Small numeric example
+
+An original 720×480 sample-grid composition with PAR 4/3 and 30000/1001 fps:
+
+```ts
+import {
+  framesToSeconds, compositionDisplaySize, compositionPointToNormalized,
+  compositionToCentered3D, compositionToSourceFrame, transformCompositionPoint2D,
+} from '@open-mograph/engine/composition-space';
+
+const comp = {width:720, height:480, pixelAspectRatio:4/3,
+  fps:30000/1001, timebase:{numerator:30000, denominator:1001}};
+framesToSeconds(30, comp); // 1.001 seconds
+compositionDisplaySize(comp); // [960, 480]
+compositionPointToNormalized([360,240], comp); // [0.5, 0.5]
+compositionToCentered3D([0,0,100], comp); // [-4.8, 2.4, -1]
+compositionToSourceFrame(30, 0, comp, {fps:24}); // 24.024 source frames
+transformCompositionPoint2D([10,20], {anchor:[10,20],position:[360,240],
+  scale:[125,100],rotation:90}); // [360, 240]
+```
+
+The optional clock and PAR fields are additive to v1; original v1 documents without them validate with their original numeric fps and default square pixels. Older strict validators will reject the newly added fields: reader negotiation/migration belongs to FND-05. Tests cover external schema, clock/rounding, coordinate inverses, anchor semantics, color conversion and comparison with existing VFX math. Validate project data with `validate-composition` / MCP `validate_composition`. No renderer behavior is changed.
 
 ---
 
