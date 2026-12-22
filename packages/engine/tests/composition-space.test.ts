@@ -69,6 +69,24 @@ test('explicit rounding preserves subframes and negative tie policy',()=>{
   assert.equal(secondsToFrames(-0.01,clock,'nearest'),0);
 });
 
+test('adjacent representable subframes do not cross integer boundaries when multiplied',()=>{
+  const clock={fps:24};
+  const before=0.20833333333333331;
+  const after=0.04166666666666667;
+  assert.equal(before*clock.fps,5);
+  assert.equal(after*clock.fps,1);
+  assert.equal(secondsToFrames(before,clock,'floor'),4);
+  assert.equal(secondsToFrames(after,clock,'ceil'),2);
+  assert.equal(secondsToFrames(-before,clock,'ceil'),-4);
+  assert.equal(secondsToFrames(-after,clock,'floor'),-2);
+  for(const frame of [-5,-1,1,5]){
+    const time=framesToSeconds(frame,clock);
+    assert.equal(secondsToFrames(time,clock,'floor'),frame);
+    assert.equal(secondsToFrames(time,clock,'ceil'),frame);
+  }
+  assert.throws(()=>secondsToFrames(before,clock,'invalid' as never),RangeError);
+});
+
 test('source clock and half-open layer interval distinguish trimming from source offset',()=>{
   const layer={inFrame:-1.5,outFrame:20,startFrame:10};
   assert.equal(isLayerActiveAtFrame(-1.5,layer),true);
