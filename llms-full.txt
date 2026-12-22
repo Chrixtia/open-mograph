@@ -12,8 +12,8 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-Apply After Effects timing and compositing techniques in Remotion, Three.js or HTML5 Canvas. Follow the workflow in order. **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
-Only when explicitly asked for an editable After Effects project, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
@@ -578,6 +578,58 @@ luminance/saturation extremes deliberately.
 
 ---
 
+<!-- SOURCE: skills/open-mograph/references/capability-matrix.md -->
+
+# Open Mograph capability matrix
+
+Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repository's implemented surfaces, not an assertion of Adobe visual parity. Revisit relevant rows when adding a capability, and pair changes with reproducible evidence.
+
+**S** = supported for the documented scope; **P** = partial or different semantics; **H** = Adobe-hosted script/operation (actual host execution unverified here); **N** = not exposed through this path; **R** = roadmap, not implemented as a common Open Mograph feature. A feature absent from one route might still work when a designer manually uses AE or writes original renderer code. Do not conflate those possibilities with skill support.
+
+| Capability | Native AEP | AE desktop bridge | Remotion | Three.js | HTML Canvas | Evidence / limits |
+| --- | --- | --- | --- | --- | --- | --- |
+| Create editable project / scene | S | H | S | P | S | [Native](native-aep.md), [aeLayers exporter](export-ae.md), [storyboard](../scripts/kit/storyboard.ts); supported explicit layer subsets, Three.js stage not a full project format |
+| Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
+| Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
+| Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [evalTrack](../scripts/kit/math.ts); native metadata preservation is not AE speed graph evaluation |
+| Key insertion, deletion, interpolation | S | N | P | P | P | [Transactions](aep-transactions.md); defined numeric subset, code-authored renderer tracks |
+| Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx); no universal composition graph |
+| Shape paths/geometry, fills and gradients | P | H | P | P | P | [Native](native-aep.md), [transactions](aep-transactions.md), [AE exporter](export-ae.md); supported path edits, no universal shape operator stack |
+| Trim/Repeater/Merge/Wiggle/Offset path operators | R | N | R | R | R | Planned common operator model; not a claim about custom code or manual AE |
+| Text, kinetic type, source text | P | H | S | P | P | [Text helpers](../scripts/kit/typography.tsx), [transactions](aep-transactions.md); uniform style target, no shared AE range selector model |
+| Character/word/line range animators | R | N | P | R | P | [Kinetic type](styles/02-kinetic-type-lyric.md), [lyric grammar](reference-ae-edit-grammar.md); existing recipes, no general AE text animator |
+| Expressions and controllers | P | N | R | R | R | [Transactions](aep-transactions.md): store expression/enabled flag, never execute; common safe evaluator planned |
+| Effects, preset stacking / schema | P | H | P | P | P | [FFX](aep-presets.md), [effect components](../scripts/kit/ae-fx.tsx), [VFX](../scripts/kit/vfx.ts); no uniform effect registry |
+| FFX inspect/roundtrip, native import | P | H | N | N | N | [FFX guide and corpus](aep-presets.md); strict effect-only matching version/timebase, explicit external opt-in; other trusted FFX route to AE |
+| Plugin effect parameters | P | H | N | N | N | [FFX](aep-presets.md): verified numeric subset and opaque preservation; commercial plugin execution not established |
+| Camera, lights, perspective | P | N | S | S | P | [Camera rig](../scripts/kit/camera3d.ts), [Three stage](../scripts/kit/three/ThreeStage.tsx), [transactions](aep-transactions.md); Canvas 2D camera projection, not general 3D |
+| Motion blur and depth of field | P | N | P | P | P | [Velocity/optics](velocity-blur-and-optics.md), [motion blur](../scripts/kit/motion-blur.tsx); renderer-specific approximations, no visual parity claim |
+| Masks, mattes, compositing, chroma key | P | N | P | P | S | [VFX/CGI](vfx-cgi.md), [linear compositing](../scripts/kit/vfx.ts), [transactions](aep-transactions.md); documented key/matte helpers, broader modes and tracking remain planned |
+| Procedural particles, IK, optical flow | R | N | R | R | R | Roadmap specialist capabilities, not verified common features |
+| Time remapping / timeline editing | N | N | P | P | P | [Motion curves](motion-physics-and-curves.md); code-defined time, no general editable time-remap/timeline model |
+| Audio, sound design, sync | N | N | S | P | P | [SFX](../scripts/kit/sfx.ts), [core skill](../SKILL.md); synthesis/analysis and browser Web Audio, no AE audio export promise |
+| Undo and source preservation | S | H | N | N | N | [Transactions](aep-transactions.md): exact undo, bounded journal, new path; desktop copy or undo group, not byte-exact desktop undo |
+| Render / visual QA | N | H | S | P | P | [QA](remotion-pitfalls-and-qa.md), [VFX](vfx-cgi.md), companion web-canvas skill; structural AEP check alone cannot establish visual quality |
+| Original visual editor / curve UI | R | N | R | R | R | Roadmap Phase 5; existing review helpers are not a full editor |
+
+## Discoverable implementation and test inventory
+
+- Engine: packages/engine/src, with math/curves, camera3d, typography, ae-fx, vfx, motion-blur, layout3d, three, storyboard, verifier, sfx, dataviz and premium modules. The portable skill mirrors its public helpers under scripts/kit.
+- HTML runtime: packages/html-runtime/src/runtime.ts, including shared track/camera/VFX helpers, createMotionStage and Web Audio; parity regression suite in packages/html-runtime/tests/parity.test.ts.
+- CLI: packages/cli/src (storyboard, media/render, key, audio, AE bridge, QA, adapters); CLI tests in packages/cli/tests including ae.test.ts and ae-bridge.test.ts. JSX tests use simulated host objects.
+- MCP: packages/mcp/src/tools.ts exposes guidance, storyboard validation, scaffolding, audio/render/QA and other tools; packages/mcp/tests/mcp.test.ts verifies discovery and calls.
+- Python binary workflows: scripts/aep-native.py ([guide](native-aep.md)), scripts/aep-project.py ([guide](aep-transactions.md)), scripts/aep-presets.py ([guide](aep-presets.md)). Unit suites test_aep_native.py, test_aep_project.py, test_aep_presets.py; pinned corpus runners aep-corpus-test.py, aep-project-test.py, aep-presets-test.py.
+- Examples and guides: 14 style blueprints in references/styles, storyboard/AE demo in [ae-demo.json](ae-demo.json), built-in research and showcase studies. Skill family: core, production team, shorts, repo launch, dataviz and web canvas.
+- CI runs the JS/TS suites, optional Python backend, adapter checks and platform-native unit jobs. Link evidence specific to the claimed feature; an overall green suite is not proof of every matrix row.
+
+## Verified baseline and next missing foundations
+
+Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
+
+Next: define the unified composition schema (FND-02), time/coordinate contract (FND-03), renderer contract (FND-04). Until then do not pretend separate renderer-specific APIs form a universal editable AE model.
+
+---
+
 <!-- SOURCE: skills/open-mograph/references/creative-direction.md -->
 
 # Turn intent into a picture and a sound
@@ -642,6 +694,60 @@ This is a fragment. The landing key could carry `"sound": "wood", "foley": {"gai
 Run `open-mograph validate-storyboard storyboard.json --require-direction` for new work or set `requireDirection: true` on MCP `validate_storyboard`. Fix missing decisions, carry over `brief.excludeSfx` and reconcile `brief.sfx` with `motion.sound`. Inspect contrast warnings against actual frames. A valid structure cannot assess originality or grant approval. Continue with both existing review gates.
 
 If a prior project is relevant, append `--compare-with previous.json` or supply its storyboard as MCP `compareWith`. A warning means at least two choices match across the primary typeface, ordered palette, scene actions and sequence of contact types. Review the work side by side. These are exact matches, so a paraphrase or hue shift can escape detection. A shared identity is a good reason to reuse choices. This check reads only the boards you provide and never changes either.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/designer-workflow.md -->
+
+# Designer workflow — choose the route before authoring
+
+Use this entry point for any designer request. The designer's approved files, copy, timing, style, deliverable and exclusions are the authority. Never replace their editable source with a flattened video or rebuild an existing AE project without explicit permission.
+
+## 1. Identify the job
+
+| Intent | Route | First evidence |
+| --- | --- | --- |
+| Inspect an existing AEP/FFX, report capabilities or review a project | Read-only inspection | Actual source, inventory and requested scope |
+| Change something in an existing AEP | Targeted, non-destructive edit | Exact source, IDs, original values, desired changes |
+| Apply a preset to an existing AEP | Native or desktop preset route | Exact source and FFX, target comp/layer, application time |
+| Create a new editable AE project | Explicit AE creation | Approved brief, scene layer plan, target AE version |
+| Create a new motion graphic, video or browser animation | Studio production | Brief and deliverable, not an assumed AEP |
+| Develop Open Mograph itself | Repository roadmap | Backlog ID and existing implementation; no creative approval gates |
+
+When multiple intents are present, separate them into stages. Ask only about a blocker: missing source, ambiguous comp/layer, unsupported property, renderer or output conflict. A specific edit instruction authorizes the named scope; do not ask again merely to repeat that authorization. For open-ended visual redesign, agree on the look before changing it.
+
+## 2. Check capabilities
+
+Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project.
+
+Use an available installed skill CLI or scripts. Do not require the designer to install unrelated tools. An explicit request for a new AEP does not imply all scene effects convert automatically, and the word "AE-style" alone is not a request for an AEP.
+
+## 3. Existing AEP: preserve, inspect, edit, verify, deliver
+
+1. Preserve the source; use a separate output path. Record source checksum, AE version/platform if known, intended comps/layers/properties and external dependencies. Keep project paths, assets, inventory and undo journals private.
+2. Start with the [headless AEP guide](native-aep.md) for supported binary projects: run the exact-byte no-op roundtrip gate, then inspect --deep. For an unsupported binary format use the [desktop inspector](export-ae.md) if available. Read-only requests stop here, with findings and no new project.
+3. Plan the smallest requested edits using actual composition/layer IDs and match-name/index paths from the inventory. Preserve unrequested key values, timing, styles, effect blocks, media, hierarchy and authored decisions. Report known unverified collateral risks rather than promising that every opaque property is unchanged.
+4. For numeric/key/path edits use the native edit command. For structural edits, source text, gradients, expressions (storage only), key insertion/deletion or reversible edits use the [transaction guide](aep-transactions.md) where supported. For FFX use the [preset preparation route](aep-presets.md): native-verified or requires-after-effects. Never pass an unsupported operation through as a native edit. If the operation cannot be performed, retain the original and state the blocker.
+5. Verify the actual generated file after reopen, read back target values and relevant unchanged properties, check source integrity and exact undo when the transaction supports it. Do not confuse decoded checks with visual fidelity. If the AE host is needed, generate and label the fresh JSX and give the designer exact desktop steps; never assert that the script executed. Reopen the resulting AEP and preview/render selected frames on the actual host with its fonts, footage and licensed plugins.
+6. Deliver the editable copy or clearly labeled desktop script, a short change list, any undo/restore instructions and evidence level. The designer can continue deliberately editing the copy. New changes use a fresh snapshot/transaction of that copy; no reuse of a stale plan.
+
+Targeted file edits do not require inventing a new storyboard or creative brief, new references, or mandatory still approval for an unrelated one-value change. A creative redesign follows the applicable studio approval gates before a final render.
+
+## 4. New work: keep the established studio approval gates
+
+Use [core skill](../SKILL.md) Phase 0 → references → storyboard → stills approval → motion authoring → half-scale full-speed draft approval → final render and honest QA. For an explicitly editable AE project, author explicit aeLayers and use [native creation](native-aep.md) or [desktop JSX export](export-ae.md). For web/video use the supported renderer and retain editable source. For VFX, read [VFX/CGI](vfx-cgi.md). Follow the user's chosen canvas, frame rate, references and assets; don't substitute defaults for approved values.
+
+## 5. Handoff — keep it useful and concise
+
+Report only applicable fields:
+
+- **Requested outcome and actual route:** inspect / native edit / transaction / desktop script / new project / video or web.
+- **Delivered:** actual paths or links, version and format; source retained.
+- **Changed / retained:** requested scope, key values and verified preservation; limitations.
+- **Evidence:** generated, reopened and structurally verified, mocked-host only, actual desktop preview/render, full visual review. Distinguish each; "not run" is allowed.
+- **Next action:** edit the copy, run the script on the host, review selected frames, approve a draft, or supply a missing dependency.
+
+Never claim a roadmap item, unsupported mapping, a generated script or a mock test proves a designer can freely edit every AE capability.
 
 ---
 

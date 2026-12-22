@@ -96,6 +96,8 @@ export const createOpenMographMcpServer = (
 
   for (const [name, description] of Object.entries({
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
+    'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
+    'capability-matrix': 'Evidence-backed scope and limitations by renderer; check before offering an operation.',
     'creative-direction': 'Refine the prompt and choose typography, palette, motion and sound before scaffolding.',
   })) {
     server.registerResource(name, 'open-mograph://skill/' + name, {description, mimeType: 'text/markdown'},
