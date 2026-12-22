@@ -47,14 +47,14 @@ Read [Direct motion from the brief](./references/motion-direction.md). Preserve 
 6. **Sound follows the action.** Plan material, force, contact and deliberate silence in Phase 0. Spot cues after picture lock. Silence or unrequested effects under speech/vocals → off. With music, keep accents 6–10 dB below the lead, duck effects and cap cut sounds at one per 4–5s. Anchor attack or peak, seed each cue and review with audio and muted. Metrics alone cannot pass a film.
 7. **Transitions.** Preserve an object's identity with `evalMorphBox` when its geometry carries the change. Otherwise use motivated staging, a matte, a direct state change or a cut. Avoid unrelated slide decks. Declare effect hits such as hard cuts, glitches or whips within `exceptions.effectHits ≤ 2`.
 8. **References first.** Run [reference research](./references/online-reference-research.md) before storyboard/code. Mark invented subjects clearly. Use licensed or original assets. Compose full-bleed or in a declared void with enough context to follow the action. Macro framing and camera drift are optional.
-9. **Default Canvas `1:1` (`1080×1080`):** Unless user/platform/named template specifies otherwise (e.g. `9:16` Shorts, `16:9` launch), author composition, storyboard, scaffold, and Single-HTML canvas square `1:1`.
+9. **Canvas follows delivery.** Honor explicit dimensions or ratio, then platform or named template. If unspecified, propose 16:9 (1920×1080); use 9:16 for short-form vertical and 1:1 only when requested or called for by the destination.
 10. **Specialized grammar.** For app-hopping lyric edits, see [reference-ae-edit-grammar.md](./references/reference-ae-edit-grammar.md) for native containers, masks and word-to-letter escalation. Keep example timings and effects local to their style.
 
 ## Studio Workflow
 
 ### Phase 0 — Intent and creative direction
 Read [brief interpretation](./references/intent.md). Identify what the viewer should see change. Preserve requested copy, assets, exclusions, aesthetic, audio and every deliverable. Separate source footage, props and shot timings from final output settings.
-1. Use explicit finals, then platform/template conventions, then stated defaults. Propose square 1080×1080, 60 fps and MP4 where unspecified. Use 9:16 for Shorts/Reels and 16:9 for repo launches unless overridden. Propose runtime by purpose from the guide.
+1. Use explicit finals, then platform/template conventions, then stated defaults. Where unspecified, propose 1920×1080 (16:9), 60 fps and MP4. Use 9:16 for Shorts/Reels unless overridden. Propose runtime by purpose from the guide.
 2. With Node, run `node scripts/brief.mjs 'request'` from this skill or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
 3. Write the improved prompt with the viewer payoff, opening, action and final read. Set the type, palette roles, staging and sound plan using [creative direction](./references/creative-direction.md). Then choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
 4. State the proposed action, canvas per version, fps, duration/frames, loop, register, `motionBudget`, output formats and assumptions. Copy resolved locks to storyboard v2 only. Keep camera, audio, template and composition aligned. Draft at half scale and full fps.
@@ -360,7 +360,7 @@ Label each field as requested, supplied, inferred or default. Use explicit final
 
 | Field | Interpretation |
 | --- | --- |
-| Canvas | Keep exact pixels. Otherwise use 1080×1080 square, 1080×1920 for Shorts/Reels/TikTok/Stories, 1920×1080 for standard YouTube or a repo launch, 1080×1350 for 4:5. A specific ratio overrides platform convention. A 4K request on a wide canvas means 3840×2160. Check crop, safe areas and odd encoding dimensions. |
+| Canvas | Keep exact pixels or an explicit ratio first; e.g. 1080×1080 for 1:1 and 1080×1350 for 4:5. Then use the platform or named template: 1080×1920 for Shorts/Reels/TikTok/Stories, 1920×1080 for standard YouTube or a repo launch. With no delivery cues, propose 1920×1080 and state that assumption. A 4K request on a wide canvas means 3840×2160. Check crop, safe areas and odd encoding dimensions. |
 | Time | Take the stated count of frames, total runtime or timed track span. For beats use `beats × 60 / BPM` seconds. Ask for tempo or timing only when essential and unavailable. Check that simultaneous constraints agree. BPM alone does not fix runtime or onset. |
 | Missing runtime | Propose 4s for a seamless cycle, otherwise 3s for a logo, 20s for a software launch, 15s for a vertical, physical product, data or isometric piece, 12s otherwise. These are editable planning choices. Extend for verified narration or reading time. |
 | FPS | Default to 60. Storyboard v2 accepts 24, 30 and 60, at least 30 frames, and sides of at least 320 px. For 25, 29.97 or another required rate, ask about an alternate master or delivery path. Never relabel footage. |
@@ -1132,7 +1132,7 @@ Battle-tested engineering guardrails for rendering zero-glitch 30/60 fps motion 
 
 - **Gate 1 — stills approval:** 4–8 key stills at final framing (hero ≥⅓ frame height, transition midpoint, settle, loop-seam pair) + contact sheet vs reference board. No motion render until stills pass.
 - **Gate 2 — draft full-watch:** half-scale, **full-fps** draft (never half-fps — it cannot judge smoothness, 1–2f flash/glitch, or beat hits), watched in full with timestamped notes, motion strips across transitions; max 3 rounds, re-check touched beats only.
-- **Phase D:** estimate render cost from preflight timing, render final **once** at locked canvas/fps (Phase 0 brief lock; default 1:1, 60fps).
+- **Phase D:** estimate render cost from preflight timing, render final **once** at locked canvas/fps (Phase 0 brief lock; 16:9 fallback, 60fps).
 
 ## 3. Honest Anti-PowerPoint QA Protocol
 

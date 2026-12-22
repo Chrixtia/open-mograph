@@ -11,6 +11,23 @@ const conforms = new Ajv({strict: false}).compile({
   required: ['brief', 'fps', 'width', 'height', 'durationInFrames', 'styleId'],
 });
 
+test('canvas selection prefers the requested delivery and only falls back to widescreen', () => {
+  for (const [brief, expected, source] of [
+    ['Make a product demo', [1920, 1080, '16:9'], 'default'],
+    ['Animate a square logo into a wordmark', [1920, 1080, '16:9'], 'default'],
+    ['Make a product demo for Instagram Reels', [1080, 1920, '9:16'], 'platform'],
+    ['Make a product demo for YouTube', [1920, 1080, '16:9'], 'platform'],
+    ['Animate a logo reveal in a square video for Instagram Reels', [1080, 1080, '1:1'], 'explicit'],
+    ['Animate a logo reveal at 800x800', [800, 800, '1:1'], 'explicit'],
+    ['Make a product demo in 4:5', [1080, 1350, '4:5'], 'explicit'],
+  ]) {
+    const spec = parseBrief(brief);
+    assert.deepEqual(spec.canvases.map(({width, height, ratio}) => [width, height, ratio]), [expected], brief);
+    assert.equal(spec.sources.canvas, source, brief);
+    assert.deepEqual(spec.locks.map(({width, height}) => [width, height]), [expected.slice(0, 2)], brief);
+  }
+});
+
 test('a resolved spec yields coherent storyboard fields for each requested cut', () => {
   const spec = parseBrief('Make a 5-second kinetic type spot in 16:9 and 4:5, 24 fps. Output MP4 and editable Remotion.');
   assert.deepEqual(spec.questions, []);

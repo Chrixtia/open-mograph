@@ -725,8 +725,8 @@ export const scaffoldProject = (
   const blank = template === 'blank';
   const premium = ['premium-morph','commercial','shorts','repo-launch'].includes(template);
   const isVertical = template === 'shorts';
-  // Default canvas is 1:1 (1080x1080); only the shorts template opts into 9:16.
-  const width = 1080;
+  // Match the brief's widescreen fallback; Shorts has an explicit vertical preset.
+  const width = isVertical ? 1080 : 1920;
   const height = isVertical ? 1920 : 1080;
 
   const pkg = {
@@ -866,7 +866,7 @@ export const MainComp: React.FC = () => {
     palette: {core: ['#0A0A0C', '#F5F2EB', '#FFFFFF'], accent: '#FF3B1D'},
     // Phase 0 brief lock: everything downstream inherits these.
     brief: {
-      canvas: {width, height, aspect: isVertical ? '9:16' : '1:1'},
+      canvas: {width, height, aspect: isVertical ? '9:16' : '16:9'},
       fps,
       motionBudget: briefCfg.motionBudget,
       register: briefCfg.register,
