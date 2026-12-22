@@ -1,7 +1,7 @@
 ---
 name: open-mograph-web-canvas
 description: >-
-  Use when creating, refining or exporting zero-install HTML Canvas motion graphics, single-file browser animations, WebAudio effects or WebM in chat-only environments.
+  Use when creating, refining or exporting zero-install HTML Canvas motion graphics, single-file browser animations, VFX composites, chroma keys, WebAudio effects or WebM in chat-only environments.
 license: MIT
 compatibility: Any modern browser (no Node.js, Remotion, or Python installation required)
 ---
@@ -11,6 +11,10 @@ compatibility: Any modern browser (no Node.js, Remotion, or Python installation 
 Before scaffolding, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
 
 Produce rich, deterministic 60 fps After Effects motion graphics inside a **single self-contained `.html` file**—zero Node.js, npm, Remotion, or headless Chromium setup required. Ideal for ChatGPT Canvas, Claude Artifacts, Gemini Canvas, Grok Web, and Meta Muse chat environments.
+
+## Composite decoded frames
+
+For VFX, follow the [shot and plate guide](../open-mograph/references/vfx-cgi.md). Let the reference set the look. Apply UI palette and typography defaults only to UI work. The current runtime exposes `keyScreen`, `trackMatte`, `depthFog`, `overLinear`, `decodeRgba` and `encodeRgba`. Use matching dimensions and origin-clean sRGB pixel data. For example, with `om = window.OpenMograph` and an actual three-byte screen sample, `om.encodeRgba(om.overLinear(om.keyScreen(source.data, {screen: sample}), om.decodeRgba(back.data)))` returns straight RGBA bytes. Inspect the matte before the composite. Profile at delivery size and cache static passes.
 
 ## Core Single-HTML Laws
 1. **Use Real AE Math (Zero Linear CSS Slides):** Import the compact [`open-mograph-html.min.js`](../../dist/open-mograph-html.min.js) (`https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js`), or inline `AE_EASE` / `evalTrack` / `evalSpringTrack` / `evalCameraRig3D` directly when completely offline.

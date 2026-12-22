@@ -12,6 +12,7 @@
 - Anti-AI-Slop Rules: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/anti-ai-slop-art-direction.md
 - Motion Physics & Curves: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-physics-and-curves.md
 - Velocity Blur & Optics: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/velocity-blur-and-optics.md
+- VFX, chroma key, lighting and CGI: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/vfx-cgi.md
 - Three.js 3D Pipeline: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/threejs-3d-pipeline.md
 - Remotion Pitfalls & QA: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/remotion-pitfalls-and-qa.md
 

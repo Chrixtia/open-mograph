@@ -38,8 +38,13 @@ const BLUEPRINT_FILES: Record<string, string> = {
   '14': '14-explainer-isometric.md',
 };
 
+const resourceFile = (repoRoot: string, relPath: string): string => {
+  const local = path.join(repoRoot, relPath);
+  return fs.existsSync(local) ? local : path.join(import.meta.dirname, 'resources', relPath);
+};
+
 const readRepoText = (repoRoot: string, relPath: string): string => {
-  const full = path.join(repoRoot, relPath);
+  const full = resourceFile(repoRoot, relPath);
   return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : `Resource not found: ${relPath}`;
 };
 
@@ -98,6 +103,34 @@ export const createOpenMographMcpServer = (
         uri: uri.href, mimeType: 'text/markdown',
         text: readRepoText(repoRoot, 'skills/open-mograph/references/' + name + '.md'),
       }]}));
+  }
+
+  // The guide's image and local tool links resolve against open-mograph://skill/vfx-cgi.
+  for (const [name, key, file, mimeType, description] of [
+    ['vfx-cgi', 'vfx-cgi', 'references/vfx-cgi.md', 'text/markdown',
+      'Keying, tracking, lighting and CG integration in After Effects and Open Mograph'],
+    ['vfx-studies', 'assets/vfx-studies.jpg', 'assets/vfx-studies.jpg', 'image/jpeg',
+      'Three matched inputs, isolated passes and outputs'],
+    ['inspect-shot', 'scripts/inspect-shot.jsx', 'scripts/inspect-shot.jsx', 'text/plain',
+      'Read-only After Effects report on composition settings, lights, sources and mattes'],
+    ['screen-key', 'scripts/screen-key.html', 'scripts/screen-key.html', 'text/html',
+      'Standalone browser tool for sampling a screen and exporting a matte'],
+    ['light-map', 'scripts/light-map.mjs', 'scripts/light-map.mjs', 'text/plain',
+      'Generate a Radiance HDR environment from rectangular sources with Node.js'],
+    ['studio-lights', 'scripts/studio-lights.json', 'scripts/studio-lights.json', 'application/json',
+      'Editable six-light example for image-based lighting'],
+    ['vfx-kit', 'scripts/kit/vfx.ts', 'scripts/kit/vfx.ts', 'text/plain',
+      'Linear compositing and keying helpers'],
+    ['three-stage', 'scripts/kit/three/ThreeStage.tsx', 'scripts/kit/three/ThreeStage.tsx', 'text/plain',
+      'Remotion stage with optional shadows and transparent background'],
+    ['three-guide', 'threejs-3d-pipeline.md', 'references/threejs-3d-pipeline.md', 'text/markdown',
+      'Three.js model, camera and lighting workflow'],
+  ] as const) {
+    server.registerResource(name, `open-mograph://skill/${key}`, {description, mimeType}, async (uri) => {
+      const data = fs.readFileSync(resourceFile(repoRoot, 'skills/open-mograph/' + file));
+      const payload = mimeType === 'image/jpeg' ? {blob: data.toString('base64')} : {text: data.toString('utf8')};
+      return {contents: [{uri: uri.href, mimeType, ...payload}]};
+    });
   }
 
   for (const [id, file] of Object.entries(BLUEPRINT_FILES)) {

@@ -105,6 +105,10 @@ test('CLI sfx + scaffoldProject generate clean WAV and project templates', () =>
     assert.equal(sc.template, 'shorts');
     assert.equal(fs.existsSync(path.join(appDir, 'storyboard.json')), true);
     assert.equal(fs.existsSync(path.join(appDir, 'src', 'MainComp.tsx')), true);
+    assert.equal(
+      fs.readFileSync(path.join(appDir, 'src/kit/vfx.ts'), 'utf8'),
+      fs.readFileSync(path.resolve(import.meta.dirname, '../../engine/src/vfx.ts'), 'utf8')
+    );
   } finally {
     fs.rmSync(tmp, {recursive: true, force: true});
   }

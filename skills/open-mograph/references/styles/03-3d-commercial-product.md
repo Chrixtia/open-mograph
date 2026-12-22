@@ -4,6 +4,8 @@ Built for studio hardware reveals, sleek software-device monoliths, and architec
 
 ---
 
+The dark studio setup below is one example. For a bright sweep, matte surfaces, a plate match or an illustrated scene, choose the light, reflections and finish from the reference. Read [VFX and CGI](../vfx-cgi.md) before compositing a model into footage.
+
 ## Visual DNA & Materials
 
 - **Studio stage.** Use the material, edge contrast and light direction to choose the backdrop. A reflective object needs an environment such as `<StudioEnvironment intensity={1.25} blur={0.04} />`. Check the silhouette in grayscale.
@@ -12,7 +14,7 @@ Built for studio hardware reveals, sleek software-device monoliths, and architec
   - Frosted smoked optical slab (`transmission: 0.65`, `roughness: 0.14`, `clearcoat: 1.0`, `ior: 1.5`)
   - Brushed titanium rails/rings (`metalness: 0.94`, `roughness: 0.18`, `#9CA3AF`)
   - Single vermilion signal core (`#FF3B1D`, restrained `emissiveIntensity: 0.65`)
-- **Geometry Discipline:** Always use `RoundedBoxGeometry` (beveled chamfers catching key/rim glints) and smooth chamfered `TorusGeometry` rings—never bare un-beveled boxes or wireframe octahedrons floating in empty black space.
+- **Geometry Discipline:** For this chamfered hardware use `RoundedBoxGeometry` (beveled chamfers catching key/rim glints) and smooth chamfered `TorusGeometry` rings—never bare un-beveled boxes or wireframe octahedrons floating in empty black space.
 
 ---
 
@@ -45,7 +47,7 @@ const cam = evalCameraRig3D(
 ## Signature Motion & Match-Cut Pipeline
 
 1. **Deterministic Frame-Driven Motion (Zero `useFrame` Timers):** Compute all sub-assembly explosions, rotor orbits, and material emissive pulses straight from Remotion `useCurrentFrame()` (`evalSpringTrack`, `AE_EASE`)—never accumulate `delta` inside R3F `useFrame` hooks.
-2. **Tier 3 GLSL Velocity & Chromatic Shader Pass:** Enable `<ThreeStage enableVelocityShader shutterAngle={210}>` so fast orbital dollies smear highlights radially along `uVelocity` + subtle peripheral RGB separation via [`VelocityShader.ts`](../../scripts/kit/three/VelocityShader.ts).
+2. **Optional velocity and chromatic shader.** Enable `<ThreeStage enableVelocityShader shutterAngle={210}>` so fast orbital dollies smear highlights radially along `uVelocity` + subtle peripheral RGB separation via [`VelocityShader.ts`](../../scripts/kit/three/VelocityShader.ts).
 3. **3D-to-2D Geometric Match Cut:** Drive orbital angles `(rx, ry, rz) -> (0, 0, 0)` on the final 30 frames while aligning a central beveled frame directly with a 2D editorial portal/grid cell of matching pixel ratio (`pixelsPerUnit = 100`).
 4. **CPU-Only Headless VM Rendering:** Always pass `--gl=swangle` (or use `open-mograph render --gl=auto`) and `preserveDrawingBuffer: true` (built into `<ThreeStage>`) so headless Chromium never captures blank WebGL frames.
 
@@ -54,7 +56,7 @@ const cam = evalCameraRig3D(
 ## Procedural SFX & Anti-Patterns
 
 - **SFX.** Spot the actual mechanism. Try a short dry snap on a latch, a low hollow knock on a wood enclosure, or silence during a soft light sweep. Match decay to the room. Retain the [sound plan](../creative-direction.md).
-- **Anti-Patterns:** Missing `<StudioEnvironment />` (makes metallic surfaces look dead black), un-beveled primitive shapes, R3F `useFrame((s, dt) => mesh.rotation.y += dt)` breaking multi-process deterministic chunks, and debug telemetry HUD labels (`3D FRUSTUM PARITY`).
+- **Anti-Patterns:** Missing reflection sources on polished metal, un-beveled primitive shapes, R3F `useFrame((s, dt) => mesh.rotation.y += dt)` breaking multi-process deterministic chunks, and debug telemetry HUD labels (`3D FRUSTUM PARITY`).
 
 ## Connect material to function
 
