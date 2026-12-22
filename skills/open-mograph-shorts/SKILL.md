@@ -8,7 +8,7 @@ compatibility: Remotion 4+, Node.js 22+, open-mograph
 
 # `open-mograph-shorts` — `9:16` Vertical Shorts & Reels
 
-Before scaffolding, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
+Start with the [designer workflow](../open-mograph/references/designer-workflow.md) and [capability matrix](../open-mograph/references/capability-matrix.md); route existing AEP edits and inspection to the core skill rather than rebuilding the project. Before scaffolding new creative work, [refine the brief and choose a direction](../open-mograph/references/creative-direction.md). Keep exact copy, brand and exclusions. Resolve blockers, then give the working prompt and assumptions. Compare different concepts where open. Justify type, color, movement and sound from the subject.
 
 Author `1080×1920` (`60 fps`) vertical motion graphics and lyric/OS edits engineered for mobile retention and zero UI obstruction.
 

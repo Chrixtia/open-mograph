@@ -133,7 +133,7 @@ A compatible agent uses Open Mograph's guidance and tools to turn a brief into a
 
 ![AI workflow: interpret the brief, resolve blockers, research and storyboard, review stills, author motion, review the draft, then render and deliver. Failed reviews return to the relevant work.](./assets/ai-workflow.webp)
 
-Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
+Start with the [designer workflow](./skills/open-mograph/references/designer-workflow.md) and [capability matrix](./skills/open-mograph/references/capability-matrix.md). Existing-file inspection and targeted edits are separate from new creative work. Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
 
 ## After Effects
 
@@ -201,6 +201,8 @@ Choose one of 14 guides for the action you want to show. Add a second when the f
 - **Formats and edits** · [Vertical video](./skills/open-mograph/references/styles/07-vertical-shorts-reels.md) · [Loops](./skills/open-mograph/references/styles/11-loop-gif-mograph.md) · [Anime edits](./skills/open-mograph/references/styles/12-anime-amv-edit.md) · [Sports broadcasts](./skills/open-mograph/references/styles/13-sports-broadcast-package.md)
 
 ## Local development
+
+For future updates, follow the [roadmap](./ROADMAP.md) and [contributor workflow](./CONTRIBUTING.md).
 
 Use **Node.js 22+** and npm. Install FFmpeg and FFprobe for media work. From the repository root, build the packages and the portable skill.
 
