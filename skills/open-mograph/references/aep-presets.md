@@ -111,6 +111,35 @@ expression-driven properties fail closed. Apply and undo using the
 [transaction workflow](aep-transactions.md). Keep journals private;
 they can contain substantial original project bytes.
 
+## Automatic native/desktop routing
+
+For a preset of any Adobe-supported category, use the preparation command.
+It makes a native AEP and exact undo journal only when the strict importer
+can verify them; otherwise a known compatibility limitation produces a JSX
+for Adobe's native loader, not a simulated AEP.
+
+```sh
+python3 "$p" prepare Client.aep MyPreset.ffx Client-Edited.aep \
+  --undo Client-Undo.json --jsx ApplyPreset.jsx \
+  --desktop-source 'C:/Projects/Client.aep' \
+  --desktop-preset 'C:/Presets/MyPreset.ffx' \
+  --desktop-output 'C:/Projects/Client-edited.aep' \
+  --comp-id 1 --layer-id 15 --allow-external
+```
+
+Use `--host-only` for Adobe's application semantics (including combined,
+property-only, legacy, text, masks, expressions and third-party presets).
+Nonzero `--time` also selects the host. If the local inspector cannot
+decode a trusted FFX, explicitly add `--allow-opaque` to delegate its
+unchanged bytes to After Effects. This never bypasses native safety checks.
+Unknown or malformed files are refused by default; Adobe may still reject
+them. The preparation command binds both the source AEP and the preset to
+SHA-256, validates the target, and returns either `native-verified` or
+`requires-after-effects`. The latter does not create an edited project
+or undo journal. Dependency discovery is partial, and the desktop must
+have the correct Adobe version, compatible layer type and licensed plugins.
+No universal native decoding or guaranteed execution is claimed.
+
 ## Actual Adobe fallback for unsupported FFX
 
 The generator emits an ES-compatible JSX that uses Adobe's native
@@ -122,6 +151,7 @@ applies to all selected layers, or creates a solid if none is selected).
 It hashes the desktop FFX in binary mode and refuses a SHA-256 mismatch
 against the inspected preset (64 MiB maximum). It restores selection and
 playhead before saving, and saves only to the new output path.
+The `prepare` route additionally verifies the desktop source SHA-256 (256 MiB maximum).
 The actual FFX, source AEP, and output path must be accessible on the
 desktop; no plugin binary or FFX is installed by the script.
 
@@ -164,7 +194,9 @@ Boltframe AEP target. The [FFX manifest](ffx-corpus.json) pins every URL,
 commit and SHA-256. The [recorded results](ffx-corpus-results.json) include
 eight actual FFX files (eight byte-identical roundtrips), seven compatible
 direct imports (33 complete effect blocks, seven exact undos), and one
-intentional legacy format refusal with no outputs. The multi-plugin preset
+intentional legacy format refusal with no native outputs. The updated corpus
+also exercises automatic routing for all eight presets and explicit desktop
+script generation for all eight, including the legacy preset. The multi-plugin preset
 also imported into the actual Boltframe Property-01 AEP; Sapphire Brightness
 was edited from 1.0 to 1.25 and the first Boris Continuum Directional Blur
 key from 80 to 75, with successful verification and exact undo for each.

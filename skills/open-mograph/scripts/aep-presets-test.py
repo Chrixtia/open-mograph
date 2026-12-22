@@ -80,6 +80,7 @@ def main():
                     c=app.project.root_folder.add_comp("Legacy refusal",1920,1080,1,10,30)
                     l=c.add_solid([.2,.2,.2],"Preset target",1920,1080)
                     app.project.save(source)
+                    cid,lid=c.id,l.id
                     try:
                         presets.apply(source,f,c.id,l.id,d/"edited.aep",d/"undo.json","windows",True)
                     except ValueError as exc:
@@ -99,6 +100,29 @@ def main():
                                           for (n,block),e in zip(codec.effect_pairs(l.effects),info["effects"])]
                     if not row["restoredByteIdentical"]:
                         raise ValueError("Undo mismatch")
+                routed = presets.prepare(source,f,d/"routed.aep",d/"routed.json",d/"routed.jsx",
+                                         cid,lid,0,"windows",str(source),str(f),str(d/"desktop.aep"),
+                                         allow_external=True)
+                row["prepareRoute"] = routed["status"]
+                row["hostScriptGenerated"] = False
+                if routed["status"] == "requires-after-effects":
+                    script=(d/"routed.jsx").read_text()
+                    row["hostScriptGenerated"] = codec.sha(data) in script and tx.native.digest(source) in script
+                    if not row["hostScriptGenerated"] or (d/"routed.aep").exists() or (d/"routed.json").exists():
+                        raise ValueError("Host route published incorrect outputs")
+                elif not undo_check(source,d/"routed.aep",d/"routed.json",d/"routed-restored.aep"):
+                    raise ValueError("Prepare native undo mismatch")
+                # Every known preset also has a desktop-only route, independent
+                # of version and native eligibility. Do not execute it here.
+                host = presets.prepare(source,f,d/"host.aep",d/"host.json",d/"host.jsx",
+                                       cid,lid,1,"windows",str(source),str(f),str(d/"desktop.aep"),
+                                       host_only=True)
+                row["explicitHostRouteVerified"] = (host["status"] == "requires-after-effects"
+                    and codec.sha(data) in (d/"host.jsx").read_text()
+                    and not (d/"host.aep").exists() and not (d/"host.json").exists())
+                if not row["explicitHostRouteVerified"]:
+                    raise ValueError("Explicit host route failed")
+
         except Exception as exc:
             row["error"]=f"{type(exc).__name__}: {exc}"
         rows.append(row)
