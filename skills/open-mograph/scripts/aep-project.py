@@ -1,0 +1,604 @@
+#!/usr/bin/env python3
+"""Verified structural edit transactions for native AE projects; does not render or execute expressions."""
+import argparse
+import base64
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import tempfile
+import struct
+from collections import Counter
+import zlib
+
+import py_aep
+from py_aep.models.properties import Property, PropertyGroup, MarkerValue
+from py_aep.enums import TrackMatteType, KeyframeInterpolationType
+from py_aep.models.properties.gradient import Gradient
+
+spec = importlib.util.spec_from_file_location("native", Path(__file__).with_name("aep-native.py"))
+native = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(native)
+FORMAT = "open-mograph-aep-transaction/1"
+UNDO = "open-mograph-aep-undo/1"
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def root_records(data):
+    """Independent RIFX root scan of on-disk chunks, including pad bytes."""
+    end = struct.unpack_from(">I", data, 4)[0] + 8
+    counts = Counter()
+    result = {}
+    pos = 12
+    while pos < end:
+        if pos + 8 > end:
+            raise ValueError("Truncated RIFX chunk header")
+        tag = data[pos:pos+4]
+        size = struct.unpack_from(">I", data, pos+4)[0]
+        stop = pos + 8 + size + (size & 1)
+        if stop > end:
+            raise ValueError("RIFX chunk exceeds root extent")
+        subtype = data[pos+8:pos+12] if tag == b"LIST" and size >= 4 else b""
+        key = (tag + (b":" + subtype if subtype else b"")).decode("ascii", errors="backslashreplace")
+        counts[key] += 1
+        # Fold contains the project-item hierarchy; item/layer scopes cover it.
+        if key != "LIST:Fold":
+            result[f"{key}#{counts[key]}"] = sha(data[pos:stop])
+        pos = stop
+    return result
+
+
+def raw_state(app):
+    # The upstream chunk APIs are version-pinned. Hash actual serialized chunks,
+    # not just decoded JSON, so opaque effect/plugin payloads in untouched
+    # layers/items are covered too.
+    result = {}
+    for item in app.project.items.values():
+        if item.id and getattr(item, "_item_list", None) is not None:
+            if type(item).__name__ == "FolderItem":
+                # The Sfdr list embeds child item payloads. Each child has its
+                # own scope; including it here would count a legitimate child
+                # edit as a change to every ancestor folder.
+                chunks = [ch for ch in item._item_list.chunks
+                          if getattr(ch, "list_type", None) != "Sfdr"]
+                data = b"".join(ch.tobytes() for ch in chunks)
+            else:
+                data = item._item_list.tobytes()
+            result[f"item:{item.id}"] = sha(data + b"\x00parent:" + str(getattr(item.parent_folder, "id", None)).encode("ascii"))
+    for comp in app.project.compositions:
+        for layer in comp.layers:
+            result[f"layer:{comp.id}:{layer.id}"] = sha(layer._layer_list.tobytes())
+    return result
+
+
+def walk(properties, path=()):
+    for i, p in enumerate(properties):
+        here = [*path, {"index": i, "matchName": p.match_name}]
+        if isinstance(p, PropertyGroup):
+            yield from walk(p.properties, here)
+        elif isinstance(p, Property):
+            yield here, p
+
+
+def inventory(source, platform):
+    native.validate_rifx(source)
+    app = py_aep.parse(source, platform=platform)
+    items = [{"id": i.id, "name": i.name, "type": type(i).__name__}
+             for i in app.project.items.values()]
+    comps = []
+    for c in app.project.compositions:
+        layers = []
+        for l in c.layers:
+            expressions, gradients = [], []
+            for path, p in walk(l.properties):
+                if p.expression:
+                    expressions.append({"propertyPath": path, "expression": p.expression,
+                                        "enabled": p.expression_enabled})
+                if p.match_name == "ADBE Vector Grad Colors":
+                    values = [(i+1, k.value) for i,k in enumerate(p.keyframes)] if p.keyframes else [(None,p.value)]
+                    for index, g in values:
+                        if isinstance(g, Gradient):
+                            gradients.append({"propertyPath": path, "keyIndex": index,
+                                              "colors": [{"offset": x.offset, "midpoint": x.midpoint,
+                                                          "color": list(x.color)} for x in g.color_stops],
+                                              "alpha": [{"offset": x.offset, "midpoint": x.midpoint,
+                                                         "alpha": x.alpha} for x in g.alpha_stops]})
+            layers.append({"id": l.id, "name": l.name, "type": type(l).__name__,
+                           "locked": l.locked, "parentId": getattr(l.parent, "id", None),
+                           "sourceId": getattr(getattr(l, "source", None), "id", None),
+                           "expressions": expressions, "gradients": gradients})
+        comps.append({"id": c.id, "name": c.name, "width": c.width, "height": c.height,
+                      "fps": c.frame_rate, "duration": c.duration, "renderer": c.renderer, "layers": layers,
+                      "markers": [{"time": k.time, "comment": k.value.comment}
+                                  for k in c.marker_property.keyframes]})
+    return {"format": FORMAT, "sourceSha256": native.digest(source), "platform": platform,
+            "version": app.version, "items": items, "comps": comps,
+            "renderQueue": [{"queueIndex": i+1, "compId": rq.comp.id, "comment": rq.comment,
+                             "render": rq.render} for i,rq in enumerate(app.project.render_queue.items)],
+            "chunkHashes": raw_state(app), "operations": []}
+
+
+def comp_by_id(app, cid):
+    if type(cid) is not int:
+        raise ValueError("Invalid compId")
+    c = next((c for c in app.project.compositions if c.id == cid), None)
+    if c is None:
+        raise ValueError("Unknown composition")
+    return c
+
+
+def layer_by_id(app, cid, lid, locked=False):
+    if type(lid) is not int:
+        raise ValueError("Invalid layerId")
+    l = native.locate(app, cid, lid)
+    if l is None or (l.locked and not locked):
+        raise ValueError("Unknown or locked layer")
+    return l
+
+
+def prop_for(layer, op):
+    if "propertyPath" in op:
+        return native.resolve(layer, op["propertyPath"])
+    name = op.get("property")
+    if name not in (*native.TRACKS, "text"):
+        raise ValueError("Specify a propertyPath or supported shorthand")
+    return native.get_prop(layer, name)
+
+
+def string(v):
+    if not isinstance(v, str) or "\x00" in v:
+        raise ValueError("Expected a string without NUL")
+    return v
+
+
+def flag(v):
+    if type(v) is not bool:
+        raise ValueError("Expected boolean")
+    return v
+
+
+def key_time(c, op):
+    frame = op["frame"]
+    if type(frame) is not int or not 0 <= frame < round(c.duration * c.frame_rate):
+        raise ValueError("Frame outside composition")
+    return frame / c.frame_rate
+
+
+def prop_data(p):
+    # Expressions are stored, never evaluated.
+    if p.property_value_type in native.NUMERIC | {native.PropertyValueType.SHAPE}:
+        return ([native.key_record(k) for k in p.keyframes] if p.keyframes
+                else native.native_value(p.value))
+    return None
+
+
+def checked_source(app, cid, source_id):
+    if type(source_id) is not int:
+        raise ValueError("Invalid sourceId")
+    item = app.project.items.get(source_id)
+    if item is None or type(item).__name__ not in ("CompItem", "FootageItem"):
+        raise ValueError("Invalid source item")
+    pending = [item]
+    visited = set()
+    while pending:
+        node = pending.pop()
+        if node.id == cid:
+            raise ValueError("Composition source cycle")
+        if node.id in visited:
+            continue
+        visited.add(node.id)
+        if type(node).__name__ == "CompItem":
+            pending.extend(x for l in node.layers if (x := getattr(l, "source", None)) is not None)
+    return item
+
+
+def operation(app, op, touched, new_ids):
+    """Apply one allowlisted operation, return a read-back verifier."""
+    kind = op["op"]
+    if kind == "add-comp":
+        w, h, fps, duration = (op[k] for k in ("width", "height", "fps", "duration"))
+        if (type(w) is not int or type(h) is not int or not 1 <= w <= 30000 or
+                not 1 <= h <= 30000 or not native.positive(fps) or not 1 <= fps <= 99 or
+                not native.positive(duration) or duration > 10800):
+            raise ValueError("Invalid composition dimensions/timing")
+        c = app.project.root_folder.add_comp(string(op["name"]), w, h, 1, duration, fps)
+        new_ids.add(f"item:{c.id}")
+        cid = c.id
+        return lambda a: (lambda x: x.name == op["name"] and x.width == w and x.height == h
+                          and native.equivalent(x.frame_rate, fps) and native.equivalent(x.duration, duration))(comp_by_id(a, cid))
+    cid = op["compId"]
+    c = comp_by_id(app, cid)
+    if kind == "set-render-queue":
+        index, field, value = op["queueIndex"], op["field"], op["value"]
+        def queue_item(a):
+            items = a.project.render_queue.items
+            if type(index) is not int or not 1 <= index <= len(items) or items[index-1].comp.id != cid:
+                raise ValueError("Render queue index/comp mismatch")
+            return items[index-1]
+        if field == "comment":
+            string(value)
+        elif field == "render":
+            flag(value)
+        else:
+            raise ValueError("Unsupported render queue field")
+        setattr(queue_item(app), field, value)
+        return lambda a: getattr(queue_item(a), field) == value
+    touched.add(f"item:{cid}")
+    if kind == "set-renderer-quality":
+        value = op["value"]
+        if c.renderer != "ADBE Calder" or type(value) is not int or not 0 <= value <= 100:
+            raise ValueError("Expected Advanced 3D renderer and integer quality")
+        c.renderer_options.quality = value
+        return lambda a: comp_by_id(a, cid).renderer_options.quality == value
+    if kind == "set-comp":
+        field, value = op["field"], op["value"]
+        if field in ("name", "comment"):
+            string(value)
+        elif field in ("motion_blur", "hide_shy_layers"):
+            flag(value)
+        else:
+            raise ValueError("Unsupported composition field")
+        setattr(c, field, value)
+        return lambda a: getattr(comp_by_id(a, cid), field) == value
+    if kind == "add-layer":
+        typ = op["kind"]
+        name = string(op["name"])
+        if typ == "text":
+            l = c.add_text(string(op["text"]))
+        elif typ == "shape":
+            l = c.add_shape()
+        elif typ == "null":
+            l = c.add_null()
+        elif typ == "camera":
+            l = c.add_camera(name, [c.width / 2, c.height / 2])
+        elif typ == "light":
+            l = c.add_light(name, [c.width / 2, c.height / 2])
+        elif typ == "source":
+            item = checked_source(app, cid, op["sourceId"])
+            l = c.add(item)
+        else:
+            raise ValueError("Unsupported layer kind")
+        l.name = name
+        lid = l.id
+        new_ids.add(f"layer:{cid}:{lid}")
+        # Adding a null may introduce a solid backing footage/folder. New items
+        # are separately reported, and existing untouched item hashes still checked.
+        expected_type = type(l).__name__
+        source_id = getattr(getattr(l, "source", None), "id", None)
+        def verify_layer(a):
+            x = layer_by_id(a, cid, lid, locked=True)
+            return (x.name == name and type(x).__name__ == expected_type
+                    and getattr(getattr(x, "source", None), "id", None) == source_id
+                    and (typ != "text" or x.text.source_text.value.text == op["text"]))
+        return verify_layer
+    if kind == "marker" and "layerId" not in op:
+        p = c.marker_property
+        get = lambda a: comp_by_id(a, cid).marker_property
+    else:
+        lid = op["layerId"]
+        l = layer_by_id(app, cid, lid)
+        touched.add(f"layer:{cid}:{lid}")
+        get_layer = lambda a: layer_by_id(a, cid, lid, locked=True)
+        if kind == "set-layer":
+            field, value = op["field"], op["value"]
+            if field in ("name", "comment"):
+                string(value)
+            elif field in ("enabled", "shy", "motion_blur", "guide_layer"):
+                flag(value)
+            else:
+                raise ValueError("Unsupported layer field")
+            setattr(l, field, value)
+            return lambda a: getattr(get_layer(a), field) == value
+        if kind == "set-parent":
+            pid = op["parentId"]
+            parent = None if pid is None else layer_by_id(app, cid, pid, locked=True)
+            ancestor = parent
+            while ancestor is not None:
+                if ancestor.id == lid:
+                    raise ValueError("Parent cycle")
+                ancestor = ancestor.parent
+            l.set_parent_with_jump(parent)
+            return lambda a: getattr(get_layer(a).parent, "id", None) == pid
+        if kind == "set-track-matte":
+            mid = op["matteId"]
+            mode = TrackMatteType[op["mode"]]
+            old = getattr(l, "track_matte_layer", None)
+            if old is not None:
+                touched.add(f"layer:{cid}:{old.id}")
+            if mid is None:
+                if mode != TrackMatteType.NO_TRACK_MATTE:
+                    raise ValueError("No matte requires NO_TRACK_MATTE")
+                l.remove_track_matte()
+            else:
+                if mid == lid or mode == TrackMatteType.NO_TRACK_MATTE:
+                    raise ValueError("Invalid matte")
+                matte = layer_by_id(app, cid, mid)
+                touched.add(f"layer:{cid}:{mid}")
+                l.set_track_matte(matte, mode)
+            return lambda a: (getattr(get_layer(a).track_matte_layer, "id", None) == mid
+                              and get_layer(a).track_matte_type == mode)
+        if kind == "replace-source":
+            item = checked_source(app, cid, op["sourceId"])
+            l.replace_source(item, fix_expressions=False)
+            return lambda a: getattr(get_layer(a).source, "id", None) == item.id
+        if kind == "add-effect":
+            match = string(op["matchName"])
+            before = len(l.effects.properties)
+            effect = l.effects.add_property(match)
+            # Match name, not localized display name.
+            actual = effect.match_name
+            if actual != match:
+                raise ValueError("Effect match name mismatch")
+            return lambda a: (len(get_layer(a).effects.properties) == before + 1
+                              and get_layer(a).effects.properties[-1].match_name == match)
+        if kind == "marker":
+            p = l.marker
+            get = lambda a: get_layer(a).marker
+        else:
+            p = prop_for(l, op)
+            get = lambda a: prop_for(get_layer(a), op)
+    if kind == "marker":
+        t, comment = key_time(c, op), string(op["comment"])
+        if any(native.equivalent(k.time, t) for k in p.keyframes):
+            raise ValueError("Existing marker at this frame")
+        p.set_value_at_time(t, MarkerValue(comment=comment))
+        return lambda a: any(native.equivalent(k.time, t) and k.value.comment == comment
+                             for k in get(a).keyframes)
+    if kind == "set-expression":
+        expr, enabled = string(op["expression"]), flag(op["enabled"])
+        if enabled and not expr or not p.can_set_expression:
+            raise ValueError("Expression cannot be set/enabled")
+        before = prop_data(p)
+        p.expression = expr
+        p.expression_enabled = enabled
+        return lambda a: (get(a).expression == expr and get(a).expression_enabled == enabled
+                          and native.equivalent(prop_data(get(a)), before))
+    if kind == "set-text":
+        if p.property_value_type != native.PropertyValueType.TEXT_DOCUMENT or p.expression_enabled:
+            raise ValueError("Expected non-expression source text")
+        value = string(op["value"])
+        index = op.get("keyIndex")
+        if p.keyframes:
+            if type(index) is not int or not 1 <= index <= len(p.keyframes):
+                raise ValueError("Expected existing 1-based text keyIndex")
+            k = p.keyframes[index - 1]
+            doc = k.value
+            t = k.time
+            doc.text = value
+            k.value = doc
+            return lambda a: (len(get(a).keyframes) > index - 1 and
+                              native.equivalent(get(a).keyframes[index - 1].time, t) and
+                              get(a).keyframes[index - 1].value.text == value)
+        if index is not None:
+            raise ValueError("Static source text")
+        doc = p.value
+        doc.text = value
+        p.value = doc
+        return lambda a: get(a).value.text == value
+    if kind == "set-gradient-stop":
+        if p.expression_enabled:
+            raise ValueError("Expression-driven gradient")
+        index = op.get("keyIndex")
+        if p.keyframes:
+            if type(index) is not int or not 1 <= index <= len(p.keyframes):
+                raise ValueError("Invalid gradient keyIndex")
+        elif index is not None:
+            raise ValueError("Static gradient")
+        def gradient(prop):
+            return prop.keyframes[index-1].value if index is not None else prop.value
+        def gradient_state(g):
+            return {"version": g.version, "colors": [[s.offset,s.midpoint,list(s.color)] for s in g.color_stops],
+                    "alphas": [[s.offset,s.midpoint,s.alpha] for s in g.alpha_stops]}
+        g = gradient(p)
+        stop, value = op["stopIndex"], op["color"]
+        if (not isinstance(g, Gradient) or type(stop) is not int or not 1 <= stop <= len(g.color_stops)
+                or not native.vector(value, 3) or not all(0 <= v <= 1 for v in value)):
+            raise ValueError("Invalid gradient stop")
+        before = gradient_state(g)
+        before["colors"][stop-1][2] = value
+        times = [k.time for k in p.keyframes]
+        g.color_stops[stop-1].color = tuple(value)
+        if index is not None:
+            p.keyframes[index-1].value = g
+        else:
+            p.value = g
+        return lambda a: (native.equivalent(gradient_state(gradient(get(a))), before)
+                          and native.equivalent([k.time for k in get(a).keyframes], times))
+    if kind == "set-key-interpolation":
+        if p.expression_enabled or p.property_value_type not in native.NUMERIC:
+            raise ValueError("Unsupported key interpolation target")
+        idx = op["keyIndex"]
+        if type(idx) is not int or not 1 <= idx <= len(p.keyframes):
+            raise ValueError("Invalid keyIndex")
+        before = [native.key_record(k) for k in p.keyframes]
+        k = p.keyframes[idx - 1]
+        k.in_interpolation_type = KeyframeInterpolationType[op["inInterpolation"]]
+        k.out_interpolation_type = KeyframeInterpolationType[op["outInterpolation"]]
+        def verify_interpolation(a):
+            after = [native.key_record(k) for k in get(a).keyframes]
+            return (len(after) == len(before) and
+                    native.equivalent([{"time":k["time"],"value":k["value"]} for k in after],
+                                      [{"time":k["time"],"value":k["value"]} for k in before])
+                    and after[idx-1]["inInterpolation"] == op["inInterpolation"]
+                    and after[idx-1]["outInterpolation"] == op["outInterpolation"])
+        return verify_interpolation
+    if kind in ("insert-key", "remove-key"):
+        if p.expression_enabled or p.property_value_type not in native.NUMERIC or (
+                p.is_separation_leader and p.dimensions_separated):
+            raise ValueError("Only non-expression numeric properties support this key operation")
+        old = [native.key_record(k) for k in p.keyframes]
+        if kind == "insert-key":
+            t, value = key_time(c, op), op["value"]
+            sample = old[0]["value"] if old else native.native_value(p.value)
+            if not native.compatible(sample, value) or any(native.equivalent(k["time"], t) for k in old):
+                raise ValueError("Invalid key value or duplicate frame")
+            p.set_value_at_time(t, value)
+            def verify_key(a):
+                keys = [native.key_record(k) for k in get(a).keyframes]
+                inserted = [k for k in keys if native.equivalent(k["time"], t)]
+                others = [k for k in keys if not native.equivalent(k["time"], t)]
+                return (len(inserted) == 1 and native.equivalent(inserted[0]["value"], value)
+                        and native.equivalent(old, others))
+            return verify_key
+        idx = op["keyIndex"]
+        if type(idx) is not int or not 1 <= idx <= len(old):
+            raise ValueError("Invalid keyIndex")
+        p.remove_key(idx-1)
+        remaining = old[:idx-1] + old[idx:]
+        return lambda a: (native.equivalent([native.key_record(k) for k in get(a).keyframes], remaining)
+                          and (bool(remaining) or native.equivalent(native.native_value(get(a).value), old[0]["value"])))
+    raise ValueError(f"Unsupported operation: {kind}")
+
+
+def delta(before, after):
+    """A reversible byte splice, not a claim of inverse semantic serialization."""
+    prefix = 0
+    limit = min(len(before), len(after))
+    while prefix < limit and before[prefix] == after[prefix]:
+        prefix += 1
+    suffix = 0
+    while suffix < limit-prefix and before[-suffix-1] == after[-suffix-1]:
+        suffix += 1
+    original = before[prefix:len(before)-suffix if suffix else len(before)]
+    return {"format": UNDO, "sourceSha256": sha(before), "editedSha256": sha(after),
+            "prefix": prefix, "suffix": suffix, "sourceBytes": len(before),
+            "originalMiddleZlib": base64.b64encode(zlib.compress(original)).decode("ascii")}
+
+
+def undo_bytes(edited, record):
+    if record.get("format") != UNDO or sha(edited) != record.get("editedSha256"):
+        raise ValueError("Undo record does not match edited file")
+    prefix, suffix, size = (record[k] for k in ("prefix", "suffix", "sourceBytes"))
+    if (not all(type(v) is int and v >= 0 for v in (prefix, suffix, size)) or
+            prefix + suffix > min(size, len(edited))):
+        raise ValueError("Malformed undo record")
+    expected = size - prefix - suffix
+    decoder = zlib.decompressobj()
+    middle = decoder.decompress(base64.b64decode(record["originalMiddleZlib"], validate=True), expected+1)
+    if len(middle) != expected or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+        raise ValueError("Malformed undo payload")
+    original = edited[:prefix] + middle + (edited[-suffix:] if suffix else b"")
+    if sha(original) != record["sourceSha256"]:
+        raise ValueError("Undo checksum mismatch")
+    return original
+
+
+def undo(edited, record, output, platform):
+    native.new_output(output, ".aep")
+    restored = undo_bytes(edited.read_bytes(), record)
+    with tempfile.TemporaryDirectory(dir=output.parent) as d:
+        candidate = Path(d) / "restored.aep"
+        candidate.write_bytes(restored)
+        native.validate_rifx(candidate)
+        py_aep.parse(candidate, platform=platform)
+        os.link(candidate, output)
+
+
+def apply(source, plan, output, undo_file, platform):
+    original = source.read_bytes()
+    if (plan.get("format") != FORMAT or plan.get("sourceSha256") != sha(original)
+            or plan.get("platform") != platform or not plan.get("operations")):
+        raise ValueError("Expected matching inventory and explicit operations")
+    native.new_output(output, ".aep")
+    native.new_output(undo_file, ".json")
+    info = native.validate_rifx(source)
+    native.check_exact(py_aep.parse(source, platform=platform).project, source, platform)
+    app = py_aep.parse(source, platform=platform)
+    before = raw_state(app)
+    touched, new_ids = set(), set()
+    checks = [operation(app, op, touched, new_ids) for op in plan["operations"]]
+    with tempfile.TemporaryDirectory(dir=output.parent) as d:
+        candidate = Path(d) / "edited.aep"
+        app.project.save(candidate)
+        if native.validate_rifx(candidate)["xmpSha256"] != info["xmpSha256"]:
+            raise ValueError("XMP changed")
+        parsed = py_aep.parse(candidate, platform=platform)
+        for i, check in enumerate(checks):
+            if not check(parsed):
+                raise ValueError(f"Operation {i+1} failed read-back verification")
+        after = raw_state(parsed)
+        changed = sorted(k for k in before if before[k] != after.get(k))
+        collateral = set(changed) - touched
+        if collateral:
+            raise ValueError("Untouched serialized items/layers changed: " + ", ".join(sorted(collateral)))
+        edited = candidate.read_bytes()
+        root_before, root_after = root_records(original), root_records(edited)
+        root_changed = sorted(k for k in set(root_before) | set(root_after)
+                              if root_before.get(k) != root_after.get(k))
+        kinds = {op["op"] for op in plan["operations"]}
+        # AE-maintained project counters may change when new objects are created.
+        allowed = {"head", "nhed", "nnhd"}
+        if kinds & {"add-comp", "add-layer"}:
+            allowed |= {"fcid", "LIST:CPPl"}
+        if "add-effect" in kinds:
+            allowed.add("LIST:EfdG")
+        if "set-render-queue" in kinds:
+            allowed.add("LIST:LRdr")
+        unexpected = [k for k in root_changed if k.rsplit("#", 1)[0] not in allowed]
+        if unexpected:
+            raise ValueError("Unexpected global RIFX chunks changed: " + ", ".join(unexpected))
+        if not new_ids <= set(after):
+            raise ValueError("Expected new item/layer missing")
+        if source.read_bytes() != original:
+            raise ValueError("Source changed during transaction")
+        record = delta(original, edited)
+        if undo_bytes(edited, record) != original:
+            raise ValueError("Inverse byte-splice check failed")
+        audit = {"operationsVerified": len(checks), "unchangedChunkScopes": len(before)-len(changed),
+                 "changedChunkScopes": changed, "newChunkScopes": sorted(set(after)-set(before)),
+                 "sourceSha256": sha(original), "editedSha256": sha(edited),
+                 "xmpUnchanged": True, "exactUndoVerified": True,
+                 "unchangedRootChunks": len(root_before)-sum(k in root_before for k in root_changed),
+                 "changedRootChunks": root_changed}
+        record["audit"] = audit
+        # Stage undo next to its final path, publish both without overwriting.
+        with tempfile.TemporaryDirectory(dir=undo_file.parent) as ud:
+            journal = Path(ud) / "undo.json"
+            journal.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+            os.link(journal, undo_file)
+            try:
+                os.link(candidate, output)
+            except OSError:
+                undo_file.unlink()
+                raise
+    return audit
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--platform", choices=["windows", "macos"], default="windows")
+    sub = cli.add_subparsers(dest="command", required=True)
+    scan = sub.add_parser("inventory")
+    scan.add_argument("source", type=Path)
+    scan.add_argument("output", type=Path)
+    edit = sub.add_parser("apply")
+    edit.add_argument("source", type=Path)
+    edit.add_argument("plan", type=Path)
+    edit.add_argument("output", type=Path)
+    edit.add_argument("--undo", type=Path, required=True)
+    restore = sub.add_parser("undo")
+    restore.add_argument("edited", type=Path)
+    restore.add_argument("journal", type=Path)
+    restore.add_argument("output", type=Path)
+    args = cli.parse_args()
+    try:
+        if args.command == "inventory":
+            native.new_output(args.output, ".json")
+            data = inventory(args.source, args.platform)
+            with args.output.open("x", encoding="utf-8") as f:
+                json.dump(data, f, indent=2, ensure_ascii=False, allow_nan=False)
+        elif args.command == "apply":
+            print(json.dumps(apply(args.source, native.load(args.plan), args.output, args.undo, args.platform), indent=2))
+        else:
+            undo(args.edited, native.load(args.journal), args.output, args.platform)
+            print(json.dumps({"restoredSha256": native.digest(args.output), "byteIdentical": True}))
+    except (ValueError, KeyError, IndexError, AttributeError, TypeError, OSError, NotImplementedError, zlib.error) as exc:
+        cli.exit(1, f"AEP transaction rejected: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
