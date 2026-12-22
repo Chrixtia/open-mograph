@@ -86,6 +86,8 @@ AE renderer and does not convert arbitrary React/Remotion code to native layers.
 
 ## Human-authored and complex projects
 
+For native FFX effect presets and plug-in dependency inspection, importing compatible effect blocks, and editable parameters, see [native presets and plug-ins](aep-presets.md).
+
 For structural editing, expression storage, key insertion/deletion, animated text and gradient edits, and recoverable transactions, use the [advanced AEP transaction guide](aep-transactions.md). The original value-edit workflow below remains available.
 
 Start with a lossless no-op test **before** edits:
@@ -122,8 +124,8 @@ Supported deep edits include finite numeric scalars/vectors/colors and mask or
 vector path geometry (`vertices`, `inTangents`, `outTangents`, `closed` from the
 snapshot; same point count, no feather points). Source text still uses the
 legacy static-text shorthand. This basic editor does not provide custom values, key insertion/deletion, expression modification, relinking, parenting changes, or effect creation. For supported structural changes, use the advanced transaction guide above. The editor rejects changes that fail read-back or
-alter decoded key timing/interpolation/easing on the targeted property, for
-both shorthand and deep paths. Linear speed calculated from adjacent values
+alter unrequested key values or decoded key timing/interpolation/easing on the targeted property, for
+both shorthand and deep paths (including batches of distinct keys). Linear speed calculated from adjacent values
 may change with a requested value edit; Bézier ease and spatial tangents
 must survive read-back. A
 no-op is lossless for validated files; deliberate edits may materialize default
