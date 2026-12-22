@@ -2,6 +2,7 @@
 import {exportAe} from './ae.js';
 import {importAe, applyAe} from './ae-bridge.js';
 import fs from 'node:fs';
+import {validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
 import {buildAdapters} from './adapters.js';
@@ -52,6 +53,7 @@ const usage = (): void => {
 Commands:
   init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
     Use blank to author from a brief. Omitting --template opens the commercial example.
+  validate-composition <composition.json> [--json]
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   export-ae <storyboard.json> --out <project.jsx>
   import-ae --out <inspect.jsx>
@@ -89,6 +91,15 @@ try {
     console.log(
       `Final render estimate: ${res.estimate.frames} frames @${res.estimate.width}x${res.estimate.height} ≈ ${res.estimate.estMinutes} min (${res.estimate.basis}); draft is half-scale full-fps.`
     );
+  } else if (cmd === 'validate-composition') {
+    if (!pos[0]) throw new Error('Usage: open-mograph validate-composition <composition.json>');
+    const res = validateComposition(JSON.parse(fs.readFileSync(pos[0], 'utf8')));
+    if (hasFlag('json')) console.log(JSON.stringify(res, null, 2));
+    else {
+      console.log(`Composition [${res.valid ? 'VALID' : 'INVALID'}]`);
+      for (const e of res.errors) console.error(`  ERROR: ${e}`);
+    }
+    if (!res.valid) process.exit(1);
   } else if (cmd === 'validate-storyboard') {
     if (!pos[0]) throw new Error('Usage: open-mograph validate-storyboard <storyboard.json>');
     const doc = JSON.parse(fs.readFileSync(pos[0], 'utf8')) as StoryboardDoc;

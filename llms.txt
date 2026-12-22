@@ -39,4 +39,6 @@
 - Full Prompt Pack: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/prompt-packs/open-mograph-full.md
 - Full Single-File Docs Corpus: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/llms-full.txt
 - Browser Canvas Minified Runtime: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/open-mograph-html.min.js
+- Unified composition schema (data validation only): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/composition.schema.json
+- Composition guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-schema.md
 - Storyboard IR Schema: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/storyboard.schema.json

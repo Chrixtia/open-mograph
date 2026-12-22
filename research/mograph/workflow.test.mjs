@@ -40,7 +40,9 @@ test('workflow separates maintenance and existing edits from creative production
   assert.match(workflow, /do not require inventing a new storyboard/);
   assert.match(workflow, /actual desktop preview\/render/);
   assert.match(roadmap, /- \[x\] \*\*FND-01 Capability audit/);
-  assert.match(roadmap, /- \[ \] \*\*FND-02 Unified composition schema/);
+  assert.match(roadmap, /- \[x\] \*\*FND-02 Unified composition schema/);
+  assert.match(roadmap, /MANDATORY — update ROADMAP.md before finishing every repository development task/);
+  assert.match(roadmap, /- \[ \] \*\*FND-03 Time and coordinate contract/);
   for (const dir of readdirSync(resolve(root, 'skills'))) {
     const skill = 'skills/' + dir + '/SKILL.md';
     if (existsSync(resolve(root, skill))) assert.match(read(skill), /designer-workflow\.md.*capability-matrix\.md/, skill);
