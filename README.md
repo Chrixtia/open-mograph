@@ -13,6 +13,7 @@
   <a href="#research">Research</a> ·
   <a href="#after-effects">After&nbsp;Effects</a> ·
   <a href="#skills">Skills</a> ·
+  <a href="./ROADMAP.md">Roadmap</a> ·
   <a href="#local-development">Development</a>
 </p>
 
