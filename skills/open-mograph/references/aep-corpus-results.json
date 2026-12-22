@@ -191,7 +191,7 @@
     "restoredDecodedIdentical": true,
     "editVerified": true,
     "editChanged": true,
-    "editedProperty": "ADBE Vector Shape",
+    "editedProperty": "ADBE Vector Trim Start",
     "editedPath": [
       {
         "index": 1,
@@ -206,59 +206,18 @@
         "matchName": "ADBE Vectors Group"
       },
       {
-        "index": 0,
-        "matchName": "ADBE Vector Shape - Group"
+        "index": 3,
+        "matchName": "ADBE Vector Filter - Trim"
       },
       {
-        "index": 1,
-        "matchName": "ADBE Vector Shape"
+        "index": 0,
+        "matchName": "ADBE Vector Trim Start"
       }
     ],
     "keyIndex": 1,
-    "restoredByteIdentical": false,
+    "restoredByteIdentical": true,
     "sourceUnchanged": true,
-    "rejectedEdits": [
-      {
-        "property": "ADBE Vector Trim Start",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim End",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim Start",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim End",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim Start",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim End",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim Start",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim End",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim Start",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      },
-      {
-        "property": "ADBE Vector Trim End",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      }
-    ]
+    "rejectedEdits": []
   },
   {
     "file": "forticheprod--multiple_controllers.aep",
@@ -315,15 +274,10 @@
         "matchName": "ADBE Camera Zoom"
       }
     ],
-    "keyIndex": null,
-    "restoredByteIdentical": false,
+    "keyIndex": 1,
+    "restoredByteIdentical": true,
     "sourceUnchanged": true,
-    "rejectedEdits": [
-      {
-        "property": "ADBE Camera Zoom",
-        "reason": "Keyframe timing or interpolation changed unexpectedly"
-      }
-    ]
+    "rejectedEdits": []
   },
   {
     "file": "forticheprod--reparent_more_v9.aep",

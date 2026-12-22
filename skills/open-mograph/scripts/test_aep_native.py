@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 import py_aep
+from py_aep.enums import KeyframeInterpolationType
 
 ROOT = Path(__file__).resolve().parent
 SCRIPT = ROOT / "aep-native.py"
@@ -110,6 +111,30 @@ class NativeAepTests(unittest.TestCase):
         deep.write_text(json.dumps(data))
         self.run_cli("edit", self.aep, deep, self.dir / "bad-path.aep", success=False)
         self.assertFalse((self.dir / "bad-path.aep").exists())
+
+    def test_shorthand_rejects_spatial_keyframe_metadata_drift(self):
+        source = self.dir / "spatial.aep"
+        app = py_aep.new(version="24.0x55", platform="windows")
+        c = app.project.root_folder.add_comp("Spatial", 1920, 1080, 1, 5, 30)
+        l = c.add_solid([0, 0, 0], "Motion", 1920, 1080)
+        p = l.transform.position
+        for time, value in [(0, [0, 0, 0]), (1, [100, 50, 0]), (2, [50, 100, 0])]:
+            p.set_value_at_time(time, value)
+        key = p.keyframes[1]
+        key.in_interpolation_type = key.out_interpolation_type = KeyframeInterpolationType.BEZIER
+        key.spatial_auto_bezier = True
+        app.project.save(source)
+        original = source.read_bytes()
+        self.run_cli("inspect", source, self.dir / "spatial.json")
+        snapshot = self.dir / "spatial.json"
+        data = json.loads(snapshot.read_text())
+        data["edits"] = [{"compId": c.id, "layerId": l.id, "property": "position",
+                          "keyIndex": 1, "value": [10, 0, 0]}]
+        snapshot.write_text(json.dumps(data))
+        result = self.run_cli("edit", source, snapshot, self.edited, success=False)
+        self.assertIn("Keyframe timing or interpolation changed", result.stderr)
+        self.assertFalse(self.edited.exists())
+        self.assertEqual(source.read_bytes(), original)
 
     def test_no_silent_unsupported_layers(self):
         board = json.loads(BOARD.read_text())
