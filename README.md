@@ -145,7 +145,7 @@ The [compositing guide](./skills/open-mograph/references/vfx-cgi.md) covers Keyl
 The shots were rendered in Canvas and Blender Cycles, with a separate Three.js lighting test. The study scripts passed tests with simulated After Effects objects. They still need verification in After Effects.
 
 <details>
-<summary><strong>Try the keyer, light map and editable AE export</strong></summary>
+<summary><strong>Try the keyer, light map and editable AE project bridge</strong></summary>
 
 From the repository root after the [local build](#local-development), run these shell commands with the bundled samples. Use a fresh output directory for the key.
 
@@ -173,7 +173,7 @@ node "$cli" export-ae \
 
 In `showcase/out`, inspect the `balloon/cutout` and `balloon/matte` PNGs, import `studio.hdr` as an environment light or open `Orbit.report.json` to check the export before running the JSX.
 
-The [Orbit example](./skills/open-mograph/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [exporter](./skills/open-mograph/references/export-ae.md) supports explicit text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project.
+The [Orbit example](./skills/open-mograph/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [exporter](./skills/open-mograph/references/export-ae.md) supports explicit text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project. For existing .aep projects, generate an inspector with `open-mograph import-ae --out inspect.jsx`, run it inside After Effects 22.0+ with the saved project open, add explicit edits to the exported JSON, then use `open-mograph apply-ae snapshot.json --out edit.jsx`. Run the edit JSX in AE to save a new .aep copy. This JSX route requires AE. For **direct binary .aep creation, inspection and editing on Linux without AE**, use the optional Python backend in the [headless AEP guide](./skills/open-mograph/references/native-aep.md), powered by the MIT-licensed [py-aep](https://github.com/forticheprod/py-aep) from Fortiche Production and Aurore Delaunay. For existing projects, the native tool supports an exact-byte no-op roundtrip gate, deep match-name/index property selection, and targeted numerical, keyframe and path edits. The [advanced transaction workflow](./skills/open-mograph/references/aep-transactions.md) supports structural edits, expressions (storage only), animated text/gradient edits, insertion/deletion of keys, cameras, track mattes, effect creation and hash-verified exact binary undo. The [native FFX preset and plug-in guide](./skills/open-mograph/references/aep-presets.md) adds direct compatible effect-only FFX imports, effect dependency catalog, verified parameter edits, and Adobe-hosted fallback. The pinned third-party compatibility corpus is documented in the guides; native AE rendering and plugin execution remain unverified.
 
 To assemble the three VFX studies from rendered layers, follow the [study kit instructions](./showcase/vfx/ae/README.md).
 
