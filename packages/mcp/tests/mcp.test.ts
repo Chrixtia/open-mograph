@@ -41,7 +41,17 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     }
     assert.ok(names.includes('validate_composition'));
     assert.ok(names.includes('inspect_renderer'));
+    assert.ok(names.includes('migrate_composition'));
+    assert.ok(resources.resources.some(r => r.uri === 'open-mograph://skill/composition-versioning'));
     const composition = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/composition-example.json'),'utf8'));
+    const migrated = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:1}});
+    assert.equal(migrated.isError,false);
+    const migration = JSON.parse((migrated.content as {text:string}[])[0].text);
+    assert.deepEqual(JSON.parse(migration.canonicalJson),composition);
+    assert.deepEqual(migration.steps,[]);
+    const rejected = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:2}});
+    assert.equal(rejected.isError,true);
+    assert.equal('canonicalJson' in JSON.parse((rejected.content as {text:string}[])[0].text),false);
     const rendererExample = JSON.parse(fs.readFileSync(path.join(repoRoot,'skills/open-mograph/references/renderer-example.json'),'utf8'));
     const mapped = await client.callTool({name:'inspect_renderer',arguments:{composition:rendererExample,renderer:'three',strict:true}});
     assert.equal(mapped.isError,false);
@@ -192,6 +202,15 @@ test('published MCP guide and linked examples work away from the repository', as
     }
     const example = (await client.readResource({uri:'open-mograph://skill/composition-example.json'})).contents[0];
     assert.equal(example.text,fs.readFileSync(path.join(skill,'references/composition-example.json'),'utf8'));
+    const composition = JSON.parse(example.text as string);
+    const migrated = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:1}});
+    assert.equal(migrated.isError,false);
+    const migration = JSON.parse((migrated.content as {text:string}[])[0].text);
+    assert.deepEqual(JSON.parse(migration.canonicalJson),composition);
+    assert.deepEqual(migration.steps,[]);
+    const rejected = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:2}});
+    assert.equal(rejected.isError,true);
+    assert.equal('canonicalJson' in JSON.parse((rejected.content as {text:string}[])[0].text),false);
     const rendererExample = (await client.readResource({uri:'open-mograph://skill/renderer-example.json'})).contents[0];
     assert.equal(rendererExample.text,fs.readFileSync(path.join(skill,'references/renderer-example.json'),'utf8'));
     const compositionSchema = (await client.readResource({uri:'open-mograph://schema/composition'})).contents[0];

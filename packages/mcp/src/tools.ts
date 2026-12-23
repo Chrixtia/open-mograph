@@ -7,6 +7,7 @@ import {
   type CamMove3D,
   type CameraBase3D,
 } from '@open-mograph/engine/camera3d';
+import {migrateComposition} from '@open-mograph/engine/composition-versioning';
 import {inspectRenderer, RENDERER_IDS} from '@open-mograph/engine/renderer-contract';
 import {validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
@@ -100,6 +101,7 @@ export const createOpenMographMcpServer = (
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
     'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
     'composition-schema': 'Versioned composition data contract, validation, and limitations.',
+    'composition-versioning': 'Validated version dispatch, canonical copies and migration policy.',
     'renderer-contract': 'Read-only numeric mapping reports and unsupported diagnostics for five backends.',
     'time-coordinate-contract': 'Shared composition v1 clock, coordinates, pixel aspect and color conventions.',
     'capability-matrix': 'Evidence-backed scope and limitations by renderer; check before offering an operation.',
@@ -118,6 +120,7 @@ export const createOpenMographMcpServer = (
       'Composition v1 guide (relative link)'],
     ['time-coordinate-guide-link', 'time-coordinate-contract.md', 'references/time-coordinate-contract.md', 'text/markdown',
       'Time and coordinate guide (relative link)'],
+    ['versioning-guide-link', 'composition-versioning.md', 'references/composition-versioning.md', 'text/markdown', 'Composition versioning (relative link)'],
     ['renderer-guide-link', 'renderer-contract.md', 'references/renderer-contract.md', 'text/markdown', 'Renderer contract (relative link)'],
     ['renderer-example', 'renderer-example.json', 'references/renderer-example.json', 'application/json', 'Original numeric pivot mapping example'],
     ['composition-example', 'composition-example.json', 'references/composition-example.json', 'application/json',
@@ -197,6 +200,17 @@ export const createOpenMographMcpServer = (
   }, async ({composition}) => {
     const res = validateComposition(composition);
     return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}], isError: !res.valid};
+  });
+
+  server.registerTool('migrate_composition', {
+    description: 'Validate and return canonical composition JSON for an explicit supported target version. No files are written; v1 to v1 only.',
+    inputSchema: {composition: z.unknown(), targetVersion: z.number().int().optional()},
+  }, async ({composition, targetVersion}) => {
+    const res = migrateComposition(composition, targetVersion);
+    // The canonical JSON is the authoritative detached copy; avoid returning it twice.
+    const report = res.valid ? {valid: res.valid, sourceVersion: res.sourceVersion, targetVersion: res.targetVersion,
+      steps: res.steps, canonicalJson: res.canonicalJson, errors: res.errors} : res;
+    return {content: [{type: 'text', text: JSON.stringify(report, null, 2)}], isError: !res.valid};
   });
 
   server.registerTool('inspect_renderer', {

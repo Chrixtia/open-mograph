@@ -3,7 +3,8 @@ import {exportAe} from './ae.js';
 import {importAe, applyAe} from './ae-bridge.js';
 import fs from 'node:fs';
 import {inspectRenderer, RENDERER_IDS, type RendererId} from '@open-mograph/engine/renderer-contract';
-import {validateComposition} from '@open-mograph/engine/composition';
+import {migrateCompositionJson} from '@open-mograph/engine/composition-versioning';
+import {COMPOSITION_VERSION, validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
 import {buildAdapters} from './adapters.js';
@@ -55,6 +56,7 @@ Commands:
   init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-composition <composition.json> [--json]
+  migrate-composition <composition.json> [--to 1] [--out <new.json>]
   inspect-renderer <composition.json> <ae|aep|remotion|three|canvas> [--strict]
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   export-ae <storyboard.json> --out <project.jsx>
@@ -102,6 +104,28 @@ try {
       for (const e of res.errors) console.error(`  ERROR: ${e}`);
     }
     if (!res.valid) process.exit(1);
+  } else if (cmd === 'migrate-composition') {
+    // Strict syntax: the output is never opened until the source validates.
+    if (!pos[0] || pos.length !== 1) throw Error('Usage: migrate-composition <composition.json> [--to 1] [--out <new.json>]');
+    const seen = new Set<string>();
+    for (let i = 1; i < args.length; i++) {
+      if (!args[i].startsWith('--')) continue;
+      const [key, inline] = args[i].split(/=(.*)/s);
+      if (!['--to', '--out'].includes(key) || seen.has(key))
+        throw Error('Unknown or duplicate option: ' + key);
+      seen.add(key);
+      const value = inline ?? args[++i];
+      if (!value || value.startsWith('--')) throw Error('Missing value for ' + key);
+    }
+    const to = getFlag('to', String(COMPOSITION_VERSION))!;
+    if (!/^[1-9][0-9]*$/.test(to) || !Number.isSafeInteger(Number(to))) throw Error('Invalid target version');
+    const result = migrateCompositionJson(new TextDecoder('utf-8', {fatal: true}).decode(fs.readFileSync(pos[0])), Number(to));
+    if (!result.valid) throw Error(result.errors.join('\n'));
+    const out = getFlag('out');
+    if (out) {
+      fs.writeFileSync(out, result.canonicalJson, {encoding: 'utf8', flag: 'wx'});
+      if (!fs.readFileSync(out).equals(Buffer.from(result.canonicalJson, 'utf8'))) throw Error('Canonical output read-back mismatch');
+    } else process.stdout.write(result.canonicalJson);
   } else if (cmd === 'inspect-renderer') {
     if (!pos[0] || !RENDERER_IDS.includes(pos[1] as RendererId))
       throw Error('Usage: open-mograph inspect-renderer <composition.json> <ae|aep|remotion|three|canvas>');
