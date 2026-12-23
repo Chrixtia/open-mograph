@@ -18,7 +18,7 @@
     "test": "npm run test:references && NODE_PATH=./node_modules npx tsx --test packages/engine/tests/*.test.ts packages/html-runtime/tests/*.test.ts packages/cli/tests/*.test.ts packages/mcp/tests/*.test.ts && npm --workspace=showcase run test"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "esbuild": "^0.28.2",
