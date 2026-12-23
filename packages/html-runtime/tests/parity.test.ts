@@ -158,3 +158,20 @@ test('keyframe graph engine, HTML module and packaged browser bundle agree on in
   assert.deepEqual(JSON.parse(result), expected);
   assert.throws(() => vm.runInContext('OpenMograph.compileKeyframeGraph({version: 2, keys: [], segments: []})', scope), /version/);
 });
+
+test('motion path arc-length mapping and roving ship in the minified HTML bundle', () => {
+  const graph = {version:1, keys:[{frame:0,value:[0,0]},{frame:10,value:[100,0]}],
+    segments:[{mode:'spatial-bezier',outOffset:[0,100],inOffset:[0,100],timing:'linear'}]};
+  const evaluator = HtmlRuntime.compileMotionPath(graph);
+  assert.ok(Math.abs(evaluator.length-200)<1e-7);
+  const expected=evaluator.sampleFrame(5);
+  assert.ok(Math.abs(expected.position[0]-50)<1e-7&&Math.abs(expected.position[1]-75)<1e-7);
+  assert.ok(Math.abs(expected.speed-20)<1e-7);
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '../../../dist/open-mograph-html.min.js'), 'utf8');
+  const scope = vm.createContext({});vm.runInContext(src,scope);
+  const expression=`OpenMograph.compileMotionPath(JSON.parse(${JSON.stringify(JSON.stringify(graph))})).sampleFrame(5)`;
+  assert.deepEqual(JSON.parse(vm.runInContext(`JSON.stringify(${expression})`,scope)),expected);
+  const roving={version:1,keys:[{frame:0,value:[0,0]},{frame:5,value:[30,0]},{frame:10,value:[100,0]}],segments:[{mode:'linear'},{mode:'linear'}]};
+  const moved=vm.runInContext(`JSON.stringify(OpenMograph.roveMotionPath(JSON.parse(${JSON.stringify(JSON.stringify(roving))}),[1]))`,scope);
+  assert.deepEqual(JSON.parse(moved).graph.keys.map((k:{frame:number})=>k.frame),[0,3,10]);
+});

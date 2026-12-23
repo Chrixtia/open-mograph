@@ -103,7 +103,7 @@ export function validateKeyframeGraph(input: unknown): KeyframeGraph {
   return {version: 1, keys, segments};
 }
 
-function timing(mode: GraphEase, u: number): {value: number; velocity: number} {
+export function graphTiming(mode: GraphEase, u: number): {value: number; velocity: number} {
   switch (mode) {
     case 'linear': return {value: u, velocity: 1};
     case 'ease-in': return {value: u * u, velocity: 2 * u};
@@ -159,7 +159,7 @@ export function compileKeyframeGraph(input: unknown): {sample: (frame: number, s
         ]);
         value = r.value; velocity = r.velocity;
       } else if (s.mode === 'spatial-bezier') {
-        const t = timing(s.timing, u);
+        const t = graphTiming(s.timing, u);
         // Hermite is exactly the spatial cubic with relative control offsets.
         const r = evalTrackWithVelocity(t.value, [
           {frame: 0, value: start, velocity: 3 * s.outOffset[d]},
@@ -167,7 +167,7 @@ export function compileKeyframeGraph(input: unknown): {sample: (frame: number, s
         ]);
         value = r.value; velocity = r.velocity * t.velocity / dt;
       } else {
-        const t = timing(s.mode, u);
+        const t = graphTiming(s.mode, u);
         value = start + (end - start) * t.value;
         velocity = (end - start) * t.velocity / dt;
       }

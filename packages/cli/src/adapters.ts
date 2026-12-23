@@ -137,6 +137,7 @@ const ENGINE_KIT_FILES = [
   'composition-versioning.ts',
   'frame-qa.ts',
   'keyframe-graph.ts',
+  'motion-path.ts',
   'composition.schema.json',
   'sfx.ts',
   'index.ts',
@@ -353,6 +354,7 @@ export const steps = [
 - Unified composition schema (data validation only): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/composition.schema.json
 - Composition guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-schema.md
 - Composition versioning guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-versioning.md
+- Advanced motion path guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-path.md
 - Keyframe graph guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/keyframe-graph.md
 - Frame QA guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/frame-qa.md
 - Renderer mapping guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/renderer-contract.md
