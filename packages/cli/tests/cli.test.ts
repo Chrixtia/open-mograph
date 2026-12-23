@@ -61,6 +61,40 @@ test('CLI validate-composition returns structured success and nonzero exit on in
   } finally {fs.rmSync(tmp, {recursive:true, force:true});}
 });
 
+test('CLI migrate-composition produces a validated separate copy; rejects overwrite, invalid version or ambiguous JSON', () => {
+  const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-migration-'));
+  try {
+    const source = path.join(tmp,'source.json');
+    const original = fs.readFileSync(fixture,'utf8');
+    fs.writeFileSync(source,original);
+    for(const [i,binary] of [cliBin,path.resolve(import.meta.dirname,'../dist/open-mograph.mjs')].entries()){
+      const out = path.join(tmp,'copy-'+i+'.json');
+      const run = (...args:string[]) => spawnSync('node',[binary,'migrate-composition',source,...args],{encoding:'utf8'});
+      const good = run('--to','1','--out',out);
+      assert.equal(good.status,0,good.stderr);
+      const bytes = fs.readFileSync(out,'utf8');
+      assert.deepEqual(JSON.parse(bytes),JSON.parse(original));
+      assert.equal(run().stdout,bytes);
+      assert.notEqual(run('--out',out).status,0);
+      assert.notEqual(run('--out',source).status,0);
+      const existing = path.join(tmp,'existing-'+i+'.json');
+      fs.linkSync(source,existing);
+      assert.notEqual(run('--out',existing).status,0);
+      for (const flags of [['--to','2'],['--to','0'],['--to'],['--typo','1'],['--to','1','--to','1']]){
+        assert.notEqual(run(...flags).status,0);
+      }
+      const rejected = path.join(tmp,'invalid-'+i+'.json');
+      fs.writeFileSync(source,original.replace('"version": 1','"version": 1, "version": 1'));
+      assert.notEqual(run('--out',rejected).status,0);
+      assert.equal(fs.existsSync(rejected),false);
+      fs.writeFileSync(source,original);
+      assert.equal(fs.readFileSync(out,'utf8'),bytes);
+      assert.equal(fs.readFileSync(source,'utf8'),original);
+    }
+  } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+});
+
 test('CLI inspect-renderer is read-only, reports diagnostics and supports strict exit', () => {
   const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/renderer-example.json');
   const rich = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
