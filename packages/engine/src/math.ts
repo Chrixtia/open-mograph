@@ -403,7 +403,7 @@ const evaluateHermiteSegment = (
   return {value, velocity, acceleration};
 };
 
-const computeSplineTangents = (knots: Keyframe[]): number[] => {
+export const computeSplineTangents = (knots: Keyframe[]): number[] => {
   const n = knots.length;
   const m = new Array<number>(n).fill(0);
   if (n < 2) return m;

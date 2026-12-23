@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "keys": [
+    {"frame": 0, "value": [0, 0]},
+    {"frame": 10, "value": [100, 0]}
+  ],
+  "segments": [
+    {"mode": "spatial-bezier", "outOffset": [0, 100], "inOffset": [0, 100], "timing": "linear"}
+  ]
+}
