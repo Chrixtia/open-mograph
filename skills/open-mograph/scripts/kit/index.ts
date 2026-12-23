@@ -16,4 +16,5 @@ export * from './composition';
 export * from './composition-space';
 export * from './renderer-contract';
 export * from './composition-versioning';
+export * from './frame-qa';
 export * from './transitions';

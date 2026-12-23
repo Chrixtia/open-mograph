@@ -3,7 +3,8 @@ import {exportAe} from './ae.js';
 import {importAe, applyAe} from './ae-bridge.js';
 import fs from 'node:fs';
 import {inspectRenderer, RENDERER_IDS, type RendererId} from '@open-mograph/engine/renderer-contract';
-import {migrateCompositionJson} from '@open-mograph/engine/composition-versioning';
+import {compareQaFrames, qaFramePlan} from '@open-mograph/engine/frame-qa';
+import {migrateCompositionJson, parseUniqueJson} from '@open-mograph/engine/composition-versioning';
 import {COMPOSITION_VERSION, validateComposition} from '@open-mograph/engine/composition';
 import {validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
@@ -57,6 +58,8 @@ Commands:
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-composition <composition.json> [--json]
   migrate-composition <composition.json> [--to 1] [--out <new.json>]
+  qa-frame-plan <durationInFrames> <sampleCount>
+  compare-qa-frames <reference.json> <candidate.json> <tolerances.json>
   inspect-renderer <composition.json> <ae|aep|remotion|three|canvas> [--strict]
   validate-storyboard <storyboard.json> [--require-direction] [--compare-with previous.json] [--json]
   export-ae <storyboard.json> --out <project.jsx>
@@ -126,6 +129,16 @@ try {
       fs.writeFileSync(out, result.canonicalJson, {encoding: 'utf8', flag: 'wx'});
       if (!fs.readFileSync(out).equals(Buffer.from(result.canonicalJson, 'utf8'))) throw Error('Canonical output read-back mismatch');
     } else process.stdout.write(result.canonicalJson);
+  } else if (cmd === 'qa-frame-plan') {
+    if (args.length !== 3 || pos.length !== 2 || !pos.every(v => /^[1-9][0-9]*$/.test(v)))
+      throw Error('Usage: qa-frame-plan <durationInFrames> <sampleCount>');
+    console.log(JSON.stringify(qaFramePlan(Number(pos[0]), Number(pos[1]))));
+  } else if (cmd === 'compare-qa-frames') {
+    if (args.length !== 4 || pos.length !== 3) throw Error('Usage: compare-qa-frames <reference.json> <candidate.json> <tolerances.json>');
+    const [reference,candidate,tolerances] = pos.map(file => parseUniqueJson(new TextDecoder('utf-8', {fatal: true}).decode(fs.readFileSync(file))));
+    const report = compareQaFrames(reference,candidate,tolerances);
+    console.log(JSON.stringify(report,null,2));
+    if (!report.passed) process.exit(1);
   } else if (cmd === 'inspect-renderer') {
     if (!pos[0] || !RENDERER_IDS.includes(pos[1] as RendererId))
       throw Error('Usage: open-mograph inspect-renderer <composition.json> <ae|aep|remotion|three|canvas>');
