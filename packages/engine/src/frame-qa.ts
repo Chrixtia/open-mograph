@@ -31,48 +31,80 @@ export function qaFramePlan(durationInFrames: number, count: number): number[] {
   return Array.from({length: count}, (_, i) => Math.floor(i * (durationInFrames - 1) / (count - 1)));
 }
 
-function object(v: unknown): v is Record<string, unknown> {
-  return v !== null && typeof v === 'object' && !Array.isArray(v) &&
-    (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null);
+// Read only enumerable own data descriptors. Never invoke getters or reuse caller
+// objects after validation. This is a JSON-data contract, not a sandbox for proxies.
+function dataValue(value: object, key: string): unknown {
+  const descriptor = Object.getOwnPropertyDescriptor(value, key);
+  if (!descriptor?.enumerable || !('value' in descriptor)) throw Error('Expected an enumerable JSON data property');
+  return descriptor.value;
 }
-function shape(v: unknown, keys: readonly string[]): v is Record<string, unknown> {
-  return object(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
+
+function record(value: unknown, min: number, max: number, required?: readonly string[]): Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value))
+    throw Error('Expected a plain JSON object');
+  const proto = Object.getPrototypeOf(value);
+  if (proto !== Object.prototype && proto !== null) throw Error('Expected a plain JSON object');
+  const keys = Reflect.ownKeys(value);
+  if (keys.length < min || keys.length > max) throw Error('Unexpected JSON object property count');
+  const result: Record<string, unknown> = Object.create(null);
+  for (const key of keys) {
+    if (typeof key !== 'string' || (required && !required.includes(key))) throw Error('Unexpected JSON object property');
+    result[key] = dataValue(value, key);
+  }
+  if (required && required.some(key => !Object.hasOwn(result, key))) throw Error('Missing required JSON object property');
+  return result;
 }
+
+function fixedRecord(value: unknown, keys: readonly string[]): Record<string, unknown> {
+  return record(value, keys.length, keys.length, keys);
+}
+
+function arraySnapshot<T>(value: unknown, length: number, parse: (item: unknown, i: number) => T): T[] {
+  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype ||
+      Object.getOwnPropertyDescriptor(value, 'length')?.value !== length ||
+      Reflect.ownKeys(value).length !== length + 1)
+    throw Error('Expected a dense JSON array of the required length');
+  const result: T[] = [];
+  for (let i = 0; i < length; i++) result.push(parse(dataValue(value, String(i)), i));
+  return result;
+}
+
 function readSet(input: unknown): QaFrameSet {
-  if (!shape(input, ['version','width','height','durationInFrames','sampleCount','source','frames']) || input.version !== 1)
-    throw Error('Expected version 1 QA frame set');
-  const {width, height, durationInFrames, sampleCount, source, frames} = input;
+  const {version, width, height, durationInFrames, sampleCount, source, frames} =
+    fixedRecord(input, ['version','width','height','durationInFrames','sampleCount','source','frames']);
+  if (version !== 1) throw Error('Expected version 1 QA frame set');
   if (!boundedInt(width, 1, 2048) || !boundedInt(height, 1, 2048) ||
       !boundedInt(durationInFrames, 1, 2147483647) || !boundedInt(sampleCount, 1, 256) ||
       width * height * sampleCount > 1000000)
     throw Error('Invalid QA dimensions, duration, sample count or total pixel budget');
   if (typeof source !== 'string' || !source.trim() || source.length > 512) throw Error('Missing or invalid frame provenance');
   const plan = qaFramePlan(durationInFrames, sampleCount);
-  if (!Array.isArray(frames) || frames.length !== plan.length) throw Error('Frame count differs from plan');
-  for (let i = 0; i < plan.length; i++) {
-    const f: unknown = frames[i];
-    if (!shape(f, ['frame','numeric','rgb']) || f.frame !== plan[i]) throw Error('Unexpected or out-of-order frame at index ' + i);
-    if (!object(f.numeric) || Object.keys(f.numeric).length < 1 || Object.keys(f.numeric).length > 256)
-      throw Error('Expected 1–256 numeric samples for frame ' + f.frame);
-    for (const [name, value] of Object.entries(f.numeric)) {
+  const snapshot = arraySnapshot(frames, plan.length, (item, i): QaFrame => {
+    const f = fixedRecord(item, ['frame','numeric','rgb']);
+    if (f.frame !== plan[i]) throw Error('Unexpected or out-of-order frame at index ' + i);
+    const numeric: Record<string, number> = Object.create(null);
+    for (const [name, value] of Object.entries(record(f.numeric, 1, 256))) {
       if (!name.trim() || name.length > 512 || typeof value !== 'number' || !Number.isFinite(value))
         throw Error('Invalid numeric sample for frame ' + f.frame);
+      numeric[name] = value;
     }
-    if (!Array.isArray(f.rgb) || f.rgb.length !== width * height * 3) throw Error('Invalid RGB length at frame ' + f.frame);
-    for (let p = 0; p < f.rgb.length; p++) if (!boundedInt(f.rgb[p], 0, 255))
-      throw Error('Invalid RGB byte at frame ' + f.frame);
-  }
-  return input as QaFrameSet;
+    const rgb = arraySnapshot(f.rgb, width * height * 3, value => {
+      if (!boundedInt(value, 0, 255)) throw Error('Invalid RGB byte at frame ' + f.frame);
+      return value;
+    });
+    return {frame: plan[i], numeric, rgb};
+  });
+  return {version, width, height, durationInFrames, sampleCount, source, frames: snapshot};
 }
+
 function readTolerances(input: unknown): QaFrameTolerances {
-  if (!shape(input, ['numericAbsolute','numericRelative','maxChannelDelta','weightedRgbRmse','changedPixelFraction']))
-    throw Error('Expected all five explicit QA tolerances');
-  for (const [k, n] of Object.entries(input)) {
+  const values = fixedRecord(input, ['numericAbsolute','numericRelative','maxChannelDelta','weightedRgbRmse','changedPixelFraction']);
+  for (const [k, n] of Object.entries(values)) {
     const max = k === 'numericRelative' || k === 'changedPixelFraction' ? 1 :
       k === 'maxChannelDelta' || k === 'weightedRgbRmse' ? 255 : Number.MAX_VALUE;
     if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > max) throw Error('Invalid tolerance: ' + k);
   }
-  return input as QaFrameTolerances;
+  return values as QaFrameTolerances;
 }
 
 /** Compare a same-size aligned, opaque 8-bit RGB frame pair. This is not a color-managed renderer. */
@@ -121,6 +153,6 @@ export function compareQaFrames(reference: unknown, candidate: unknown, toleranc
     return {valid: true, passed: frames.every(f => f.passed), evidence: 'aligned-frame-comparison-only',
       referenceSource: a.source, candidateSource: b.source, frames, errors: []};
   } catch (error) {
-    return {valid: false, passed: false, errors: [(error as Error).message]};
+    return {valid: false, passed: false, errors: [error instanceof Error ? error.message : 'Invalid QA input']};
   }
 }

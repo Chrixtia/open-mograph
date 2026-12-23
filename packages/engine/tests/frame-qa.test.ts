@@ -96,3 +96,53 @@ test('rejects malformed, unaligned, mismatched or over-budget frame sets and inv
   for(const bad of [null,{...t,extra:0},{...t,numericAbsolute:-1},{...t,numericRelative:2},{...t,maxChannelDelta:256},{...t,weightedRgbRmse:Infinity},{...t,changedPixelFraction:-0.01}])
     assert.equal(compareQaFrames(a,a,bad).valid,false);
 });
+
+test('rejects hidden, extra, symbol and accessor tolerances without a false pass or getter execution',()=>{
+  const a=golden(), b=structuredClone(a);
+  a.frames[0].rgb.fill(0); b.frames[0].rgb.fill(255);
+  const t={...limits(),maxChannelDelta:0,weightedRgbRmse:255,changedPixelFraction:1};
+  const baseline=compareQaFrames(a,b,t);
+  assert.ok(baseline.valid && !baseline.passed);
+  assert.equal(baseline.frames[0].maxChannelDelta,255);
+  const hidden={...t,extra:0};
+  Object.defineProperty(hidden,'maxChannelDelta',{value:NaN,enumerable:false});
+  const symbol={...t,[Symbol('extra')]:0};
+  let calls=0;
+  const accessor={...t};
+  Object.defineProperty(accessor,'maxChannelDelta',{enumerable:true,get(){calls++;return calls===1?0:NaN;}});
+  for(const bad of [hidden,symbol,accessor,{...t,extra:0}]){
+    const r=compareQaFrames(a,b,bad);assert.equal(r.valid,false);assert.equal(r.passed,false);
+  }
+  assert.equal(calls,0);
+});
+
+test('rejects non-JSON frame descriptors and detaches validated frame data before using the next input',()=>{
+  const a=golden(), t=limits();
+  let calls=0;
+  for(const target of ['frames','frame','numeric','rgb'] as const){
+    const b=golden();
+    const object=target==='frames'?b:target==='frame'?b.frames:target==='numeric'?b.frames[0].numeric:b.frames[0].rgb;
+    const key=target==='frames'?'frames':target==='numeric'?'pivot.position.x':'0';
+    Object.defineProperty(object,key,{enumerable:true,get(){calls++;return undefined;}});
+    const r=compareQaFrames(a,b,t);assert.equal(r.valid,false);assert.equal(r.passed,false);
+  }
+  assert.equal(calls,0);
+  for(const bad of [
+    Object.assign(golden(),{[Symbol('extra')]:0}),
+    Object.assign(golden(),{extra:true}),
+  ]) assert.equal(compareQaFrames(a,bad,t).valid,false);
+  const extraRgb=golden();Object.assign(extraRgb.frames[0].rgb,{extra:0});
+  assert.equal(compareQaFrames(a,extraRgb,t).valid,false);
+  const badRgb=golden();Object.defineProperty(badRgb.frames[0].rgb,'0',{enumerable:false,value:0});
+  assert.equal(compareQaFrames(a,badRgb,t).valid,false);
+  const badNumeric=golden();Object.defineProperty(badNumeric.frames[0].numeric,'hidden',{value:1});
+  assert.equal(compareQaFrames(a,badNumeric,t).valid,false);
+  const b=golden();b.frames[0].rgb[0]=255;
+  // A descriptor trap can run arbitrary caller code; changing the previously
+  // validated reference must not change the snapshot used by the comparison.
+  const candidate=new Proxy(b,{getOwnPropertyDescriptor(target,key){
+    a.frames[0].rgb[0]=255;return Reflect.getOwnPropertyDescriptor(target,key);
+  }});
+  const r=compareQaFrames(a,candidate,{...t,maxChannelDelta:0});
+  assert.ok(r.valid && !r.passed);
+});
