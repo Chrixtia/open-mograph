@@ -18,3 +18,4 @@ export * from './renderer-contract';
 export * from './composition-versioning';
 export * from './frame-qa';
 export * from './keyframe-graph';
+export * from './motion-path';
