@@ -50,3 +50,6 @@ showcase/public/generated/
 **/references/**/*.[jJ][pP][gG]
 **/references/**/*.[jJ][pP][eE][gG]
 **/references/**/*.[wW][eE][bB][pP]
+
+# Local frame QA artifacts (CI uploads these separately).
+qa-fixture-output/

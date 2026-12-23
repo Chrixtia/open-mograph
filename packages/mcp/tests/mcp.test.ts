@@ -43,6 +43,17 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.ok(names.includes('inspect_renderer'));
     assert.ok(names.includes('migrate_composition'));
     assert.ok(resources.resources.some(r => r.uri === 'open-mograph://skill/composition-versioning'));
+    const plan = await client.callTool({name:'plan_qa_frames',arguments:{durationInFrames:5,sampleCount:3}});
+    assert.equal(plan.isError ?? false,false);
+    assert.deepEqual(JSON.parse((plan.content as {text:string}[])[0].text),[0,2,4]);
+    const invalidPlan=await client.callTool({name:'plan_qa_frames',arguments:{durationInFrames:2,sampleCount:3}});
+    assert.equal(invalidPlan.isError,true);
+    const golden=JSON.parse((await client.readResource({uri:'open-mograph://skill/qa-golden.json'})).contents[0].text as string);
+    const tolerances=JSON.parse((await client.readResource({uri:'open-mograph://skill/qa-tolerances.json'})).contents[0].text as string);
+    const compare=(candidate:unknown)=>client.callTool({name:'compare_qa_frames',arguments:{reference:golden,candidate,tolerances}});
+    assert.equal((await compare(golden)).isError,false);
+    const badFrame=structuredClone(golden);badFrame.frames[0].rgb[0]=255;
+    assert.equal((await compare(badFrame)).isError,true);
     const composition = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/composition-example.json'),'utf8'));
     const migrated = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:1}});
     assert.equal(migrated.isError,false);

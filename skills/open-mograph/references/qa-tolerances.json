@@ -1,0 +1,7 @@
+{
+  "numericAbsolute": 1e-09,
+  "numericRelative": 0,
+  "maxChannelDelta": 1,
+  "weightedRgbRmse": 0.25,
+  "changedPixelFraction": 0.1
+}

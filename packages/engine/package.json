@@ -57,6 +57,10 @@
       "types": "./dist/composition.d.ts",
       "default": "./dist/composition.js"
     },
+    "./frame-qa": {
+      "types": "./dist/frame-qa.d.ts",
+      "default": "./dist/frame-qa.js"
+    },
     "./composition-versioning": {
       "types": "./dist/composition-versioning.d.ts",
       "default": "./dist/composition-versioning.js"

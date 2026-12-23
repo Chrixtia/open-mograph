@@ -7,6 +7,7 @@ import {
   type CamMove3D,
   type CameraBase3D,
 } from '@open-mograph/engine/camera3d';
+import {compareQaFrames, qaFramePlan} from '@open-mograph/engine/frame-qa';
 import {migrateComposition} from '@open-mograph/engine/composition-versioning';
 import {inspectRenderer, RENDERER_IDS} from '@open-mograph/engine/renderer-contract';
 import {validateComposition} from '@open-mograph/engine/composition';
@@ -101,6 +102,7 @@ export const createOpenMographMcpServer = (
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
     'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
     'composition-schema': 'Versioned composition data contract, validation, and limitations.',
+    'frame-qa': 'Aligned sampled-frame numeric and RGB regression comparison, not a renderer.',
     'composition-versioning': 'Validated version dispatch, canonical copies and migration policy.',
     'renderer-contract': 'Read-only numeric mapping reports and unsupported diagnostics for five backends.',
     'time-coordinate-contract': 'Shared composition v1 clock, coordinates, pixel aspect and color conventions.',
@@ -120,6 +122,9 @@ export const createOpenMographMcpServer = (
       'Composition v1 guide (relative link)'],
     ['time-coordinate-guide-link', 'time-coordinate-contract.md', 'references/time-coordinate-contract.md', 'text/markdown',
       'Time and coordinate guide (relative link)'],
+    ['frame-qa-guide-link', 'frame-qa.md', 'references/frame-qa.md', 'text/markdown', 'Frame QA guide (relative link)'],
+    ['qa-golden', 'qa-golden.json', 'references/qa-golden.json', 'application/json', 'Original MIT-licensed frame QA reference'],
+    ['qa-tolerances', 'qa-tolerances.json', 'references/qa-tolerances.json', 'application/json', 'Explicit QA fixture tolerances'],
     ['versioning-guide-link', 'composition-versioning.md', 'references/composition-versioning.md', 'text/markdown', 'Composition versioning (relative link)'],
     ['renderer-guide-link', 'renderer-contract.md', 'references/renderer-contract.md', 'text/markdown', 'Renderer contract (relative link)'],
     ['renderer-example', 'renderer-example.json', 'references/renderer-example.json', 'application/json', 'Original numeric pivot mapping example'],
@@ -211,6 +216,24 @@ export const createOpenMographMcpServer = (
     const report = res.valid ? {valid: res.valid, sourceVersion: res.sourceVersion, targetVersion: res.targetVersion,
       steps: res.steps, canonicalJson: res.canonicalJson, errors: res.errors} : res;
     return {content: [{type: 'text', text: JSON.stringify(report, null, 2)}], isError: !res.valid};
+  });
+
+  server.registerTool('plan_qa_frames', {
+    description: 'Plan deterministic displayed frame indices for a duration and sample count.',
+    inputSchema: {durationInFrames: z.number().int(), sampleCount: z.number().int()},
+  }, async ({durationInFrames, sampleCount}) => {
+    try {
+      return {content: [{type: 'text', text: JSON.stringify(qaFramePlan(durationInFrames,sampleCount))}]};
+    } catch (error) {
+      return {content: [{type: 'text', text: (error as Error).message}], isError: true};
+    }
+  });
+  server.registerTool('compare_qa_frames', {
+    description: 'Compare aligned opaque RGB frame sets and stable numeric sample IDs using explicit tolerances. No files or rendering.',
+    inputSchema: {reference: z.unknown(), candidate: z.unknown(), tolerances: z.unknown()},
+  }, async ({reference,candidate,tolerances}) => {
+    const report = compareQaFrames(reference,candidate,tolerances);
+    return {content: [{type: 'text', text: JSON.stringify(report,null,2)}], isError: !report.passed};
   });
 
   server.registerTool('inspect_renderer', {
