@@ -57,6 +57,10 @@
       "types": "./dist/composition.d.ts",
       "default": "./dist/composition.js"
     },
+    "./keyframe-graph": {
+      "types": "./dist/keyframe-graph.d.ts",
+      "default": "./dist/keyframe-graph.js"
+    },
     "./frame-qa": {
       "types": "./dist/frame-qa.d.ts",
       "default": "./dist/frame-qa.js"
