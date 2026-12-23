@@ -150,6 +150,19 @@ export function inspectRenderer(input: unknown, renderer: RendererId): RendererR
         if (slot==='opacity' && values.some(v=>(v as number)<0||(v as number)>100)) {
           warn(path,'range','Opacity outside [0,100] cannot be mapped without clamping.');continue;
         }
+        // Keep authored multi-turn rotations intact, but reject radian tracks whose
+        // trigonometric phase no longer matches the normalized degree reference.
+        if (slot === 'rotation' && (renderer === 'canvas' || renderer === 'three') &&
+            values.some(v => {
+              const degrees = v as number;
+              const radians = degrees * (Math.PI / 180);
+              const phase = (degrees % 360) * (Math.PI / 180);
+              return Math.hypot(Math.cos(radians) - Math.cos(phase),
+                Math.sin(radians) - Math.sin(phase)) > 1e-9;
+            })) {
+          warn(path,'range','Radian conversion loses rotation phase; track withheld, authored degrees preserved.');
+          continue;
+        }
         let value: Numeric, mappedKeys: MappedProperty['keys'];
         try {
           value = convertValue(renderer,slot,values[0],comp);
