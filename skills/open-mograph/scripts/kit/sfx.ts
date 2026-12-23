@@ -141,7 +141,8 @@ const NOTE_SEMITONES: Record<string, number> = {C: 0, D: 2, E: 4, F: 5, G: 7, A:
  * voiced in octave 6 so key 'C' preserves the legacy C6 = 1046.5Hz.
  */
 export const chimeFreqForKey = (key: string): number => {
-  const m = /^\s*([A-Ga-g])([#b♯♭]?)\s*(major|minor|min|maj|m)?\s*$/.exec(key);
+  // Trim once to avoid overlapping whitespace quantifiers when the mode is absent.
+  const m = /^([A-Ga-g])([#b♯♭]?)(?:\s*(major|minor|min|maj|m))?$/.exec(key.trim());
   if (!m) throw new RangeError(`Unparseable musical key '${key}'. Expected e.g. 'C', 'Eb major', 'F#m'.`);
   const accidental = m[2] === '#' || m[2] === '♯' ? 1 : m[2] === 'b' || m[2] === '♭' ? -1 : 0;
   const midi = 84 + NOTE_SEMITONES[m[1].toUpperCase()] + accidental; // C6 = 84
