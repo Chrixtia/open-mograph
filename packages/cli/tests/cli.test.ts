@@ -95,6 +95,33 @@ test('CLI migrate-composition produces a validated separate copy; rejects overwr
   } finally {fs.rmSync(tmp,{recursive:true,force:true});}
 });
 
+test('CLI frame QA plans deterministic samples and rejects mismatches instead of overwriting references', () => {
+  const base=path.resolve(import.meta.dirname,'../../../skills/open-mograph/references');
+  const reference=path.join(base,'qa-golden.json'), tolerances=path.join(base,'qa-tolerances.json');
+  const original=fs.readFileSync(reference,'utf8');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'om-frame-qa-cli-'));
+  try {
+    for(const binary of [cliBin,path.resolve(import.meta.dirname,'../dist/open-mograph.mjs')]){
+      const run=(...args:string[])=>spawnSync('node',[binary,...args],{encoding:'utf8'});
+      assert.deepEqual(JSON.parse(run('qa-frame-plan','5','3').stdout),[0,2,4]);
+      assert.notEqual(run('qa-frame-plan','2','3').status,0);
+      const good=run('compare-qa-frames',reference,reference,tolerances);
+      assert.equal(good.status,0,good.stderr);
+      assert.ok(JSON.parse(good.stdout).passed);
+      const changed=JSON.parse(original);
+      changed.frames[0].rgb[0]=255;
+      const candidate=path.join(tmp,'candidate.json');
+      fs.writeFileSync(candidate,JSON.stringify(changed));
+      const bad=run('compare-qa-frames',reference,candidate,tolerances);
+      assert.equal(bad.status,1,bad.stderr);
+      assert.equal(JSON.parse(bad.stdout).passed,false);
+      fs.writeFileSync(candidate,original.replace('"version":1','"version":1,"version":1'));
+      assert.notEqual(run('compare-qa-frames',reference,candidate,tolerances).status,0);
+      assert.equal(fs.readFileSync(reference,'utf8'),original);
+    }
+  } finally {fs.rmSync(tmp,{recursive:true,force:true});}
+});
+
 test('CLI inspect-renderer is read-only, reports diagnostics and supports strict exit', () => {
   const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/renderer-example.json');
   const rich = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');

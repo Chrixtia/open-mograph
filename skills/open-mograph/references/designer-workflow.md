@@ -36,6 +36,8 @@ Targeted file edits do not require inventing a new storyboard or creative brief,
 
 Use [core skill](../SKILL.md) Phase 0 → references → storyboard → stills approval → motion authoring → half-scale full-speed draft approval → final render and honest QA. For an explicitly editable AE project, author explicit aeLayers and use [native creation](native-aep.md) or [desktop JSX export](export-ae.md). For web/video use the supported renderer and retain editable source. For VFX, read [VFX/CGI](vfx-cgi.md). Follow the user's chosen canvas, frame rate, references and assets; don't substitute defaults for approved values.
 
+For regression comparisons, use [frame QA](frame-qa.md) with aligned independently sampled frames and explicit numeric/visual tolerances. It supplements the visual review, not evidence of a host run.
+
 ## 5. Handoff — keep it useful and concise
 
 Report only applicable fields:

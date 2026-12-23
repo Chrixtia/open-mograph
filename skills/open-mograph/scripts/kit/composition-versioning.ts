@@ -79,35 +79,39 @@ export function migrateComposition(input: unknown, targetVersion: number = COMPO
  * JSON file entry point rejects ambiguous duplicate member names (including escaped
  * spellings) before canonicalizing. JSON.parse alone would silently keep the last.
  */
+export function parseUniqueJson(text: string): unknown {
+  const document: unknown = JSON.parse(text);
+  const stack: (Set<string> | null)[] = [];
+  // JSON.parse above has already checked syntax. Walk each string once, skipping
+  // escaped code units, instead of searching with an unanchored backtracking regex.
+  for (let i = 0; i < text.length; i++) {
+    const token = text[i];
+    if (token === '{') stack.push(new Set());
+    else if (token === '[') stack.push(null);
+    else if (token === '}' || token === ']') stack.pop();
+    else if (token === '"') {
+      const start = i++;
+      while (i < text.length && text[i] !== '"') {
+        if (text[i] === '\\') i++;
+        i++;
+      }
+      // Only JSON whitespace can separate an object member name and its colon.
+      let next = i + 1;
+      while (next < text.length && ' \t\r\n'.includes(text[next])) next++;
+      if (text[next] !== ':') continue;
+      const names = stack[stack.length - 1]!;
+      const key: string = JSON.parse(text.slice(start, i + 1));
+      if (names.has(key)) throw Error('Duplicate JSON member name: ' + key);
+      names.add(key);
+    }
+    if (stack.length > 65) throw Error('Document exceeds validation limits');
+  }
+  return document;
+}
+
 export function migrateCompositionJson(text: string, targetVersion: number = COMPOSITION_VERSION): CompositionMigrationResult {
   try {
-    const document: unknown = JSON.parse(text);
-    const stack: (Set<string> | null)[] = [];
-    // JSON.parse above has already checked syntax. Walk each string once, skipping
-    // escaped code units, instead of searching with an unanchored backtracking regex.
-    for (let i = 0; i < text.length; i++) {
-      const token = text[i];
-      if (token === '{') stack.push(new Set());
-      else if (token === '[') stack.push(null);
-      else if (token === '}' || token === ']') stack.pop();
-      else if (token === '"') {
-        const start = i++;
-        while (i < text.length && text[i] !== '"') {
-          if (text[i] === '\\') i++;
-          i++;
-        }
-        // Only JSON whitespace can separate an object member name and its colon.
-        let next = i + 1;
-        while (next < text.length && ' \t\r\n'.includes(text[next])) next++;
-        if (text[next] !== ':') continue;
-        const names = stack[stack.length - 1]!;
-        const key: string = JSON.parse(text.slice(start, i + 1));
-        if (names.has(key)) throw Error('Duplicate JSON member name: ' + key);
-        names.add(key);
-      }
-      if (stack.length > 65) throw Error('Document exceeds validation limits');
-    }
-    return migrateComposition(document, targetVersion);
+    return migrateComposition(parseUniqueJson(text), targetVersion);
   } catch (error) {
     return {valid: false, sourceVersion: null, targetVersion, errors: [(error as Error).message]};
   }
