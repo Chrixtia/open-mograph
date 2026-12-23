@@ -114,3 +114,19 @@ test('JSON text migration rejects malformed and duplicate member names rather th
   assert.equal(migrateCompositionJson('{bad').valid,false);
   assert.ok(migrateCompositionJson(fixtureText).valid);
 });
+
+test('JSON scanner walks long escaped strings and rejects nested escaped duplicate names', () => {
+  const doc = fixture();
+  doc.title = ('"\\:{},[]\u2028').repeat(20);
+  const result = migrateCompositionJson(JSON.stringify(doc));
+  assert.ok(result.valid);
+  assert.equal(result.document.title, doc.title);
+  assert.equal(migrateCompositionJson(result.canonicalJson).valid, true);
+  const escaped = JSON.stringify(doc.title.repeat(1000));
+  const duplicate = '{"array":[{"' + 'x'.repeat(10000) + '":' + escaped
+    + ',"' + 'x'.repeat(9999) + '\\u0078":0}]}';
+  const rejected = migrateCompositionJson(duplicate);
+  assert.ok(!rejected.valid);
+  assert.match(rejected.errors.join(' '), /Duplicate JSON member/);
+  assert.equal(migrateCompositionJson('{"title":' + escaped.slice(0, -1)).valid, false);
+});

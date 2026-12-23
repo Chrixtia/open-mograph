@@ -83,17 +83,25 @@ export function migrateCompositionJson(text: string, targetVersion: number = COM
   try {
     const document: unknown = JSON.parse(text);
     const stack: (Set<string> | null)[] = [];
-    for (const match of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]:,]/g)) {
-      const token = match[0];
+    // JSON.parse above has already checked syntax. Walk each string once, skipping
+    // escaped code units, instead of searching with an unanchored backtracking regex.
+    for (let i = 0; i < text.length; i++) {
+      const token = text[i];
       if (token === '{') stack.push(new Set());
       else if (token === '[') stack.push(null);
       else if (token === '}' || token === ']') stack.pop();
-      else if (token.startsWith('"')) {
-        let next = match.index! + token.length;
-        while (next < text.length && /\s/.test(text[next])) next++;
+      else if (token === '"') {
+        const start = i++;
+        while (i < text.length && text[i] !== '"') {
+          if (text[i] === '\\') i++;
+          i++;
+        }
+        // Only JSON whitespace can separate an object member name and its colon.
+        let next = i + 1;
+        while (next < text.length && ' \t\r\n'.includes(text[next])) next++;
         if (text[next] !== ':') continue;
         const names = stack[stack.length - 1]!;
-        const key: string = JSON.parse(token);
+        const key: string = JSON.parse(text.slice(start, i + 1));
         if (names.has(key)) throw Error('Duplicate JSON member name: ' + key);
         names.add(key);
       }
