@@ -62,10 +62,10 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
-> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `inspect-renderer`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
+> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
 > **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
 > [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
@@ -676,7 +676,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. Next: versioning and migrations (FND-05).
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. FND-05 adds [composition versioning](composition-versioning.md): explicit v1 dispatch, validated canonical copies, preserved stable IDs and graph references, deterministic serialization and strict rejection of unknown versions. No actual cross-version conversion exists until a successor schema is published. Next: QA harness (FND-06).
 
 ---
 
@@ -712,9 +712,46 @@ The engine exposes validateComposition(input) and CompositionDocument types via 
 - Expressions: source, language, enabled, optional declared local-comp bindings to layer/property IDs. Data only, never evaluated; binding names unique, targets exist, enabled declared dependency graph acyclic. Undeclared AE expression dependencies are not discovered. Controllers are typed properties; no controller execution.
 - Native AEP may contain opaque or unsupported data. Keep the original file and audit unrepresentable fields; do not reconstruct an arbitrary AEP from this schema or discard unknown native chunks.
 
-Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. The [time and coordinate contract](time-coordinate-contract.md) defines time, coordinate and color conversions independently of renderers. The [renderer contract](renderer-contract.md) maps a narrow numeric subset to plans and diagnoses unsupported features; it does not execute expressions or export files. Automatic migrations are not yet supplied. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations. FND-05 covers versioning and migration contracts.
+Structural JSON Schema checks shape; the engine also validates identity, references, ordering, paths, dependency cycles and bounded JSON structure. The [time and coordinate contract](time-coordinate-contract.md) defines time, coordinate and color conversions independently of renderers. The [renderer contract](renderer-contract.md) maps a narrow numeric subset to plans and diagnoses unsupported features; it does not execute expressions or export files. Use the [versioning and migration contract](composition-versioning.md) to create canonical, validated v1 copies; no earlier or later published format is supported. See the [capability matrix](capability-matrix.md), [designer workflow](designer-workflow.md) and [native AEP guide](native-aep.md) for actual operations.
 
 For a new designer request, only use the composition contract where the downstream implementation supports it. Do not replace an existing storyboard or verified edit path just to use the schema.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/composition-versioning.md -->
+
+# Composition versioning and migrations (FND-05)
+
+Use the [composition schema](composition-schema.md) when working with the editable composition JSON format. A storyboard, AEP or FFX is not a composition document. The native AEP/FFX tools and their source/undo rules are unchanged.
+
+## Make a verified editable copy
+
+For the original [composition example](composition-example.json), from a built repository:
+
+    node packages/cli/dist/cli.js migrate-composition skills/open-mograph/references/composition-example.json --to 1 --out composition-copy.json
+    node packages/cli/dist/cli.js validate-composition composition-copy.json --json
+    node packages/cli/dist/cli.js inspect-renderer composition-copy.json canvas
+
+With an extracted skill, replace the command prefix with `node scripts/open-mograph.mjs`. Omit --out to print canonical JSON to stdout. Use a new file path rather than redirecting stdout onto an existing source. The CLI exclusively creates a new output, refuses existing paths (including the input), checks the written bytes, and never writes on validation failure. Keep the original if writing is interrupted; this is not a transactional file editor or a byte-for-byte source copy.
+
+The engine subpath `@open-mograph/engine/composition-versioning` and portable kit expose:
+
+- `SUPPORTED_COMPOSITION_VERSIONS`, currently [1].
+- `migrateComposition(input, targetVersion?)` for plain JSON data.
+- `migrateCompositionJson(text, targetVersion?)` for JSON text with duplicate-name detection.
+
+MCP `migrate_composition` accepts a composition and optional targetVersion, returns source/target versions, applied steps, errors and the canonical JSON on success; it never writes files. The engine also returns a detached document. Unsupported versions or validation errors produce no destination document; MCP signals an error and CLI exits nonzero.
+
+## Version policy and guarantees
+
+- Composition v1 is the first published schema. Its sole supported path is v1 → v1, a validated canonical copy with no migration steps. No historical v0 format is invented, no future version is guessed, and package semver does not determine document version.
+- Preserve stable asset, composition, layer, effect, mask, controller and property IDs, references, layer/effect/keyframe order, authored values, optional fields and stored expression source. Do not insert defaults, rename IDs, re-time tracks, flatten layers, access assets or execute expressions.
+- Canonical serialization sorts object member names by JavaScript UTF-16 code-unit order, preserves array order, uses JSON string escaping and finite IEEE-754 numbers (including signed zero), emits compact UTF-8 JSON with one final newline. It is specific to the Open Mograph JSON value model, not RFC 8785, a preservation of original whitespace, key order or decimal spelling, or a binary format. Source supplied as JSON text rejects duplicate names, including escaped aliases; an already-parsed object cannot recover duplicates lost by an upstream parser.
+- Validate the detached document using both schema and graph validation, check canonical read-back, and require byte-idempotence on re-migration. Unknown fields, versions, non-JSON values, duplicated IDs and broken bindings are rejected instead of discarded. Text input follows the finite double model already used by v1; it is not arbitrary-precision decimal storage.
+
+When a genuine v2 or other successor is introduced, retain its predecessor's schema/validator and fixtures. Define an explicit version-to-version transformation, validate before and after each step, report every applied step and any unsupported/lossy field; refuse conversions that cannot preserve authored data. Add predecessor/successor roundtrip, stable-ID and rejection tests before enabling that path. A downgrade is a separate explicit capability and is never inferred.
+
+This milestone provides version dispatch, validation and stable serialization, not conversion from old storyboards, arbitrary Adobe projects, or interoperability/visual parity. See the [renderer contract](renderer-contract.md) for bounded mapping diagnostics.
 
 ---
 
@@ -806,7 +843,7 @@ When multiple intents are present, separate them into stages. Ask only about a b
 
 ## 2. Check capabilities
 
-Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project.
+Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project. For unified composition JSON, use [versioning](composition-versioning.md) to make a validated canonical copy with stable IDs; it does not migrate a storyboard or native Adobe file.
 
 Use an available installed skill CLI or scripts. Do not require the designer to install unrelated tools. An explicit request for a new AEP does not imply all scene effects convert automatically, and the word "AE-style" alone is not a request for an AEP.
 

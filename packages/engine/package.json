@@ -57,6 +57,10 @@
       "types": "./dist/composition.d.ts",
       "default": "./dist/composition.js"
     },
+    "./composition-versioning": {
+      "types": "./dist/composition-versioning.d.ts",
+      "default": "./dist/composition-versioning.js"
+    },
     "./composition-space": {
       "types": "./dist/composition-space.d.ts",
       "default": "./dist/composition-space.js"
