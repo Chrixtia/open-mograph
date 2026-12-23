@@ -2,7 +2,10 @@
   <img src="./assets/open-mograph-banner.svg" alt="Open Mograph" width="100%" />
 </h1>
 
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chrixtia-open-mograph-52a45b8e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chrixtia-open-mograph-52a45b8e)
+<!-- Add future index badges inside this centered paragraph so they wrap together. -->
+<p align="center">
+  <a href="https://www.tensorblock.co/mcp/servers/github-chrixtia-open-mograph-52a45b8e"><img src="https://mcp-index.tensorblock.co/v1/servers/github-chrixtia-open-mograph-52a45b8e/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+</p>
 
 <p align="center">
   <strong>From brief to editable motion graphics</strong><br />
