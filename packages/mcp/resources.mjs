@@ -9,7 +9,7 @@ for (const item of [
   'skills/open-mograph/SKILL.md',
   'skills/open-mograph-production-team/SKILL.md',
   'skills/open-mograph/assets/vfx-studies.jpg',
-  ...['intent', 'creative-direction', 'designer-workflow', 'capability-matrix', 'composition-schema', 'time-coordinate-contract', 'vfx-cgi', 'threejs-3d-pipeline'].map(name => `${guides}/${name}.md`),
+  ...['intent', 'creative-direction', 'designer-workflow', 'capability-matrix', 'composition-schema', 'time-coordinate-contract', 'renderer-contract', 'vfx-cgi', 'threejs-3d-pipeline'].map(name => `${guides}/${name}.md`),
   ...readdirSync('../../' + guides + '/styles')
     .filter(name => /^\d\d-[a-z0-9-]+\.md$/.test(name))
     .map(name => `${guides}/styles/${name}`),
@@ -23,6 +23,7 @@ for (const item of [
   'packages/engine/src/storyboard.schema.json',
   'packages/engine/src/composition.schema.json',
   'skills/open-mograph/references/composition-example.json',
+  'skills/open-mograph/references/renderer-example.json',
 ]) {
   cpSync('../../' + item, 'dist/resources/' + item);
 }

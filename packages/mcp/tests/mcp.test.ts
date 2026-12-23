@@ -40,7 +40,15 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
       assert.equal((await client.readResource({uri})).contents[0].text, expected);
     }
     assert.ok(names.includes('validate_composition'));
+    assert.ok(names.includes('inspect_renderer'));
     const composition = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/composition-example.json'),'utf8'));
+    const rendererExample = JSON.parse(fs.readFileSync(path.join(repoRoot,'skills/open-mograph/references/renderer-example.json'),'utf8'));
+    const mapped = await client.callTool({name:'inspect_renderer',arguments:{composition:rendererExample,renderer:'three',strict:true}});
+    assert.equal(mapped.isError,false);
+    assert.equal(JSON.parse((mapped.content as {text:string}[])[0].text).rendered,false);
+    const unsupported = await client.callTool({name:'inspect_renderer',arguments:{composition,renderer:'canvas',strict:true}});
+    assert.equal(unsupported.isError,true);
+    assert.ok(JSON.parse((unsupported.content as {text:string}[])[0].text).diagnostics.length);
     const validComposition = await client.callTool({name:'validate_composition', arguments:{composition}});
     assert.equal(validComposition.isError, false);
     const invalidComposition = await client.callTool({name:'validate_composition', arguments:{composition:{...composition,version:2}}});
@@ -52,6 +60,8 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.equal((await client.callTool({name:'validate_composition',arguments:{composition:timed}})).isError,false);
     timed.compositions[0].fps=29.97;
     assert.equal((await client.callTool({name:'validate_composition',arguments:{composition:timed}})).isError,true);
+    const rendererResource = (await client.readResource({uri:'open-mograph://skill/renderer-example.json'})).contents[0];
+    assert.equal(rendererResource.text,fs.readFileSync(path.join(repoRoot,'skills/open-mograph/references/renderer-example.json'),'utf8'));
     const compositionSchema = await client.readResource({uri:'open-mograph://schema/composition'});
     assert.equal(compositionSchema.contents[0].text,fs.readFileSync(path.join(repoRoot,'packages/engine/src/composition.schema.json'),'utf8'));
     const withoutDirection = await client.callTool({
@@ -172,16 +182,18 @@ test('published MCP guide and linked examples work away from the repository', as
       if ('blob' in asset) assert.equal(asset.blob, file.toString('base64'));
       else assert.equal(asset.text, file.toString('utf8'));
     }
-    for (const guide of ['designer-workflow','capability-matrix','composition-schema','time-coordinate-contract']) {
+    for (const guide of ['designer-workflow','capability-matrix','composition-schema','time-coordinate-contract','renderer-contract']) {
       const resource = (await client.readResource({uri:'open-mograph://skill/'+guide})).contents[0];
       assert.equal(resource.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
     }
-    for (const guide of ['composition-schema','time-coordinate-contract']) {
+    for (const guide of ['composition-schema','time-coordinate-contract','renderer-contract']) {
       const linked = (await client.readResource({uri:'open-mograph://skill/'+guide+'.md'})).contents[0];
       assert.equal(linked.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
     }
     const example = (await client.readResource({uri:'open-mograph://skill/composition-example.json'})).contents[0];
     assert.equal(example.text,fs.readFileSync(path.join(skill,'references/composition-example.json'),'utf8'));
+    const rendererExample = (await client.readResource({uri:'open-mograph://skill/renderer-example.json'})).contents[0];
+    assert.equal(rendererExample.text,fs.readFileSync(path.join(skill,'references/renderer-example.json'),'utf8'));
     const compositionSchema = (await client.readResource({uri:'open-mograph://schema/composition'})).contents[0];
     assert.equal(compositionSchema.text,fs.readFileSync(path.resolve(skill,'../../packages/engine/src/composition.schema.json'),'utf8'));
     const core = (await client.readResource({uri: 'open-mograph://skill/core'})).contents[0];
