@@ -41,5 +41,6 @@
 - Browser Canvas Minified Runtime: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/dist/open-mograph-html.min.js
 - Unified composition schema (data validation only): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/composition.schema.json
 - Composition guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-schema.md
+- Composition versioning guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-versioning.md
 - Renderer mapping guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/renderer-contract.md
 - Storyboard IR Schema: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/storyboard.schema.json
