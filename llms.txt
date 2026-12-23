@@ -42,5 +42,6 @@
 - Unified composition schema (data validation only): https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/composition.schema.json
 - Composition guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-schema.md
 - Composition versioning guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-versioning.md
+- Frame QA guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/frame-qa.md
 - Renderer mapping guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/renderer-contract.md
 - Storyboard IR Schema: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/packages/engine/src/storyboard.schema.json
