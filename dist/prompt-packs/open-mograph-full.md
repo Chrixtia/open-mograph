@@ -3373,4 +3373,4 @@ For chat-only use, inline the runtime. Replace all sample copy, colors, type, ti
 </html>
 ```
 
-<!-- Bundle size available locally: dist/open-mograph-html.min.js (25594 bytes) -->
+<!-- Bundle size available locally: dist/open-mograph-html.min.js (25599 bytes) -->
