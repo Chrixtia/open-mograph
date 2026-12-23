@@ -145,3 +145,21 @@ test('support for opacity is numeric percent or unit coverage, not inferred from
   }
   assert.ok(report(doc,'three').diagnostics.some(d=>d.code==='transform-slot'));
 });
+
+test('radian mapping rejects phase-unsafe rotations without discarding authored turns',()=>{
+  const doc=fixture(), rotation=doc.compositions[0].layers[0].transform!.rotation!;
+  rotation.value=1080+90;
+  for(const target of ['canvas','three'] as const){
+    const r=report(doc,target);
+    const mapped=r.compositions[0].layers[0].properties.find(p=>p.propertyId==='rotation')!;
+    near(mapped.value as number,(target==='three'?-1:1)*1170*(Math.PI/180));
+  }
+  rotation.keyframes=[{frame:1,value:1e18,interpolation:'linear'}];
+  for(const target of ['canvas','three'] as const){
+    const r=report(doc,target);
+    assert.ok(r.diagnostics.some(d=>d.code==='range' && d.path.endsWith('/rotation')));
+    assert.ok(!r.compositions[0].layers[0].properties.some(p=>p.propertyId==='rotation'));
+    assert.deepEqual(r.source,doc);
+  }
+  assert.ok(report(doc,'ae').compositions[0].layers[0].properties.some(p=>p.propertyId==='rotation'));
+});

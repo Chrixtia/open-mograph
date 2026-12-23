@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, writeFileSync, rmSync} from 'node:fs';
+import {mkdtempSync, writeFileSync, rmSync, mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {checkRoadmapUpdate} from './roadmap-check.mjs';
+import {checkRoadmapUpdate, checkDependabotDependencyUpdate} from './roadmap-check.mjs';
 
 test('roadmap completion gate requires a change made on the PR, not inherited progress', t => {
   const dir = mkdtempSync(join(tmpdir(), 'om-roadmap-'));
@@ -33,4 +33,31 @@ test('roadmap completion gate requires a change made on the PR, not inherited pr
   git('rm','ROADMAP.md'); git('commit','-m','remove');
   assert.equal(checkRoadmapUpdate(newBase, git('rev-parse','HEAD'), dir), false);
   assert.throws(() => checkRoadmapUpdate('--all', base, dir), /SHAs/);
+});
+
+test('Dependabot exemption only accepts nonempty dependency-only additions or modifications', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'om-dependabot-'));
+  t.after(() => rmSync(dir, {recursive: true, force: true}));
+  const git = (...args) => execFileSync('git', args, {cwd: dir, encoding: 'utf8', stdio: ['ignore','pipe','pipe']}).trim();
+  git('init', '-b', 'main');
+  git('config', 'user.email', 'test@example.invalid');
+  git('config', 'user.name', 'Test');
+  writeFileSync(join(dir, 'package.json'), '{}');
+  git('add', '.'); git('commit', '-m', 'base');
+  const base = git('rev-parse', 'HEAD');
+  assert.equal(checkDependabotDependencyUpdate(base, base, dir), false);
+  writeFileSync(join(dir, 'package.json'), '{"dependencies":{"test":"1.0.0"}}');
+  mkdirSync(join(dir, '.github/workflows'), {recursive: true});
+  writeFileSync(join(dir, '.github/workflows/ci.yml'), 'name: CI\n');
+  git('add', '.'); git('commit', '-m', 'dependencies');
+  const dep = git('rev-parse','HEAD');
+  assert.equal(checkDependabotDependencyUpdate(base, dep, dir), true);
+  assert.equal(checkRoadmapUpdate(base, dep, dir), false);
+  writeFileSync(join(dir, 'source.ts'), 'export const a = 1;');
+  git('add', '.'); git('commit', '-m', 'source change');
+  assert.equal(checkDependabotDependencyUpdate(base, git('rev-parse','HEAD'), dir), false);
+  git('reset', '--hard', dep);
+  git('rm', 'package.json'); git('commit','-m','delete manifest');
+  assert.equal(checkDependabotDependencyUpdate(dep, git('rev-parse','HEAD'), dir), false);
+  assert.throws(() => checkDependabotDependencyUpdate('--all', base, dir), /SHAs/);
 });

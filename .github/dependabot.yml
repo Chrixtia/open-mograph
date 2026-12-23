@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # All npm workspaces share the root package-lock.json.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      npm-patch-and-minor:
+        update-types:
+          - patch
+          - minor
+  # Optional native After Effects backend (aep-requirements.txt).
+  - package-ecosystem: pip
+    directory: /skills/open-mograph/scripts
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+  # Includes CI and security workflow action pins.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      action-updates:
+        update-types:
+          - patch
+          - minor

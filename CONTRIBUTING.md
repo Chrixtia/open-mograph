@@ -11,6 +11,8 @@ For a fresh agent session, use the [master development handoff prompt](DEVELOPME
 5. Update the matrix, skill/reference guide and examples in the same PR. Change generated adapters through their source in packages/cli/src/adapters.ts and skills/open-mograph; regenerate rather than hand editing them.
 6. **Mandatory completion gate: update ROADMAP.md in the same change before finishing every development task.** Mark only verified roadmap tasks complete; link evidence and PR. Run the relevant suite plus full CI. Merge only approved scope. Leave deferred work in ROADMAP.md rather than inflating a PR.
 
+Automated, same-repository Dependabot PRs containing only allowed dependency manifest and GitHub Actions updates are exempt from the manual roadmap entry; the full test and security checks still run. Application changes and all other PRs retain the roadmap requirement. Report vulnerabilities privately using [SECURITY.md](SECURITY.md).
+
 ## Local verification
 
 From repository root:
