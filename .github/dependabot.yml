@@ -7,6 +7,11 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Keep ambient API types aligned with the supported Node.js 22 runtime.
+    # Review major runtime/type upgrades together in a dedicated migration.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-patch-and-minor:
         update-types:
