@@ -118,3 +118,19 @@ test('non-planar 3D cubic agrees with independently subdivided polyline length a
   const h=1e-5, a=point(p.parameter-h),b=point(p.parameter+h),d=b.map((v,i)=>v-a[i]),m=Math.hypot(...d);
   vector(p.tangent,d.map(v=>v/m),1e-7);
 });
+
+
+test('asymmetric analytic reversal resolves the exact cusp and both nearby sides',()=>{
+  // x(t)=(3t-1)^2; x=0 at t=1/3, arc length 1+4=5.
+  const path=compileMotionPath({version:1,keys:[{frame:0,value:[1,0]},{frame:10,value:[4,0]}],
+    segments:[{mode:'spatial-bezier',outOffset:[-2,0],inOffset:[-4,0],timing:'linear'}]});
+  close(path.length,5,1e-10);
+  for(const cusp of [path.sampleDistance(1),path.sampleFrame(2),path.sampleProgress(.2)]){
+    close(cusp.parameter,1/3,1e-10);vector(cusp.position,[0,0],1e-10);
+    assert.equal(cusp.tangent,null);assert.equal(cusp.angleDegrees,null);
+  }
+  assert.equal(path.sampleFrame(2).velocity,null);
+  for(const [distance,tangent] of [[.9999,[-1,0]],[1.0001,[1,0]]] as const){
+    const p=path.sampleDistance(distance);vector(p.position,[.0001,0],1e-9);vector(p.tangent,[...tangent]);
+  }
+});

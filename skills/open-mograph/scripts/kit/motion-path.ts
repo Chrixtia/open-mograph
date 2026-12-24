@@ -9,6 +9,7 @@ export type MotionPathFrame = MotionPathPoint & {frame: number; speed: number; v
 type Segment = {
   start: number[]; end: number[]; delta: number[]; out: number[]; incoming: number[];
   linear: boolean; timing: GraphEase; scale: number; length: number;
+  stationary: number[]; stationaryDistances: number[];
 };
 const reject = (message: string): never => {throw new RangeError(message);};
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -25,6 +26,32 @@ function position(s: Segment, t: number): number[] {
   const q = 1-t;
   return s.start.map((v,i) => v+(s.linear ? t*s.delta[i] :
     3*q*q*t*s.out[i]+3*q*t*t*(s.delta[i]+s.incoming[i])+t*t*t*s.delta[i]));
+}
+
+// Split at interior zeros of the vector derivative. Quadrature alone can miss
+// a narrow reversal near an interval boundary, falsely converging across a cusp.
+function stationaryParameters(s: Segment): number[] {
+  if (s.linear) return [];
+  const coefficients=s.delta.map((d,i)=>{
+    const a=s.out[i], b=d+s.incoming[i]-a, c=-s.incoming[i];
+    return [a-2*b+c,2*(b-a),a];
+  });
+  const largest=(v:number[])=>Math.max(...v.map(Math.abs));
+  const [a,b,c]=coefficients.reduce((best,v)=>largest(v)>largest(best)?v:best);
+  const size=Math.max(Math.abs(a),Math.abs(b),Math.abs(c));
+  if(size===0)return [];
+  // The stable quadratic formula avoids cancellation at roots near endpoints.
+  let roots:number[]=[];
+  if(Math.abs(a)<=Number.EPSILON*size){if(b!==0)roots=[-c/b];}
+  else {
+    const discriminant=b*b-4*a*c;
+    if(discriminant>=0){
+      const q=-.5*(b+(b<0?-1:1)*Math.sqrt(discriminant));
+      roots=q===0?[-b/(2*a)]:[q/a,c/q];
+    }
+  }
+  return [...new Set(roots.filter(t=>t>0&&t<1&&
+    Math.hypot(...derivative(s,t))<=64*Number.EPSILON*s.scale))].sort((x,y)=>x-y);
 }
 
 // Eight-point Gaussian quadrature, adaptive comparison against two half intervals.
@@ -47,7 +74,13 @@ function integrate(s: Segment, end: number): number {
     if (depth === 40) return reject('Path arc-length integration did not converge');
     return solve(a,m,l,tol/2,depth+1)+solve(m,b,r,tol/2,depth+1);
   };
-  return solve(0,end,quad(0,end),s.scale*1e-10,0);
+  const bounds=[0,...s.stationary.filter(t=>t<end),end];
+  let length=0;
+  for(let i=1;i<bounds.length;i++){
+    const a=bounds[i-1],b=bounds[i];
+    length+=solve(a,b,quad(a,b),s.scale*1e-10/(bounds.length-1),0);
+  }
+  return length;
 }
 function prepare(input: unknown) {
   const graph = validateKeyframeGraph(input);
@@ -61,8 +94,10 @@ function prepare(input: unknown) {
     const out=spec.mode==='spatial-bezier'?spec.outOffset:delta.map(d=>d/3);
     const incoming=spec.mode==='spatial-bezier'?spec.inOffset:delta.map(d=>-d/3);
     const scale=linear?Math.hypot(...delta):Math.hypot(...out)+Math.hypot(...delta.map((v,d)=>v+incoming[d]-out[d]))+Math.hypot(...incoming);
-    const s: Segment={start,end,delta,out,incoming,linear,timing:spec.mode==='spatial-bezier'?spec.timing:'linear',scale,length:0};
+    const s: Segment={start,end,delta,out,incoming,linear,timing:spec.mode==='spatial-bezier'?spec.timing:'linear',scale,length:0,stationary:[],stationaryDistances:[]};
+    s.stationary=stationaryParameters(s);
     s.length=integrate(s,1);
+    s.stationaryDistances=s.stationary.map(t=>integrate(s,t));
     if (!Number.isFinite(s.length) || s.length < 1e-8 || cumulative[i]+s.length<=cumulative[i])
       return reject('Path segment length is zero or below supported numeric resolution');
     cumulative.push(cumulative[i]+s.length);
@@ -75,6 +110,11 @@ function invert(s: Segment,d: number): number {
   if (d<=0) return 0;
   if (d>=s.length) return 1;
   if (s.linear) return d/s.length;
+  // Snap only at roundoff-scale distance from a known stationary point.
+  // An inverse arc-length search is ill-conditioned exactly at these points.
+  for(let i=0;i<s.stationary.length;i++){
+    if(Math.abs(d-s.stationaryDistances[i])<=64*Number.EPSILON*s.scale)return s.stationary[i];
+  }
   let lo=0,hi=1, t=d/s.length;
   for (let i=0;i<48;i++) {
     const length=integrate(s,t);
