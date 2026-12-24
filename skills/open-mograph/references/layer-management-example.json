@@ -1,0 +1,145 @@
+{
+  "format": "open-mograph-composition",
+  "version": 1,
+  "title": "Original editorial layer stack fixture",
+  "rootCompositionId": "main",
+  "assets": [
+    {
+      "id": "plate",
+      "kind": "image",
+      "uri": "media/plate.png"
+    },
+    {
+      "id": "clip",
+      "kind": "video",
+      "uri": "media/clip.mp4"
+    }
+  ],
+  "compositions": [
+    {
+      "id": "main",
+      "name": "main",
+      "width": 640,
+      "height": 360,
+      "fps": 30,
+      "durationInFrames": 60,
+      "layers": [
+        {
+          "id": "folder",
+          "name": "folder",
+          "kind": "group",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "shy": true
+        },
+        {
+          "id": "title",
+          "name": "title",
+          "kind": "text",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "groupId": "folder",
+          "solo": true,
+          "markers": [
+            {
+              "id": "hit",
+              "frame": 12,
+              "label": "Title enters"
+            }
+          ]
+        },
+        {
+          "id": "shape",
+          "name": "shape",
+          "kind": "shape",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "groupId": "folder",
+          "shy": true
+        },
+        {
+          "id": "grade",
+          "name": "grade",
+          "kind": "adjustment",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": []
+        },
+        {
+          "id": "instance",
+          "name": "instance",
+          "kind": "precomp",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "source": {
+            "kind": "composition",
+            "id": "nested"
+          }
+        },
+        {
+          "id": "plate",
+          "name": "plate",
+          "kind": "image",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "source": {
+            "kind": "asset",
+            "id": "plate"
+          },
+          "locked": true
+        },
+        {
+          "id": "clip",
+          "name": "clip",
+          "kind": "video",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "source": {
+            "kind": "asset",
+            "id": "clip"
+          }
+        },
+        {
+          "id": "background",
+          "name": "background",
+          "kind": "solid",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": []
+        }
+      ],
+      "markers": [
+        {
+          "id": "intro",
+          "frame": 0,
+          "durationInFrames": 12,
+          "label": "Intro"
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "name": "nested",
+      "width": 640,
+      "height": 360,
+      "fps": 30,
+      "durationInFrames": 60,
+      "layers": [
+        {
+          "id": "nested-title",
+          "name": "nested-title",
+          "kind": "text",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": []
+        }
+      ]
+    }
+  ]
+}

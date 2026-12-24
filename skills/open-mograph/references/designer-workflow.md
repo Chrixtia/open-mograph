@@ -17,7 +17,7 @@ When multiple intents are present, separate them into stages. Ask only about a b
 
 ## 2. Check capabilities
 
-Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project. For unified composition JSON, use [versioning](composition-versioning.md) to make a validated canonical copy with stable IDs; it does not migrate a storyboard or native Adobe file.
+Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project. For unified composition JSON, use [versioning](composition-versioning.md) to make a validated canonical copy with stable IDs; it does not migrate a storyboard or native Adobe file. For structural JSON edits use [layer management](layer-management.md), not a native AEP transaction.
 
 Use an available installed skill CLI or scripts. Do not require the designer to install unrelated tools. An explicit request for a new AEP does not imply all scene effects convert automatically, and the word "AE-style" alone is not a request for an AEP.
 

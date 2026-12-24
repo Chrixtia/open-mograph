@@ -877,7 +877,8 @@
             "null",
             "camera",
             "light",
-            "adjustment"
+            "adjustment",
+            "group"
           ]
         },
         "inFrame": {
@@ -934,6 +935,22 @@
             "$ref": "#/definitions/property"
           },
           "maxItems": 10000
+        },
+        "solo": {
+          "type": "boolean"
+        },
+        "shy": {
+          "type": "boolean"
+        },
+        "groupId": {
+          "$ref": "#/definitions/id"
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/marker"
+          },
+          "maxItems": 10000
         }
       },
       "required": [
@@ -976,10 +993,21 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "numerator": {"type": "integer", "minimum": 1, "maximum": 2147483647},
-            "denominator": {"type": "integer", "minimum": 1, "maximum": 2147483647}
+            "numerator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
           },
-          "required": ["numerator", "denominator"]
+          "required": [
+            "numerator",
+            "denominator"
+          ]
         },
         "pixelAspectRatio": {
           "type": "number",
@@ -997,6 +1025,13 @@
             "$ref": "#/definitions/layer"
           },
           "maxItems": 10000
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/marker"
+          },
+          "maxItems": 10000
         }
       },
       "required": [
@@ -1007,6 +1042,30 @@
         "fps",
         "durationInFrames",
         "layers"
+      ]
+    },
+    "marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "frame": {
+          "type": "number"
+        },
+        "durationInFrames": {
+          "type": "number",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "id",
+        "frame"
       ]
     }
   }

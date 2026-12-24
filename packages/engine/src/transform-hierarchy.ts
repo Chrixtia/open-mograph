@@ -106,6 +106,7 @@ export function compileTransformHierarchy(input: unknown) {
     const {comp,layers}=get(compositionId);
     const layer=layers.get(layerId);
     if (!layer) throw Error('Unknown layer: '+layerId);
+    if (layer.kind==='group') throw Error('Editorial group has no transform: '+layerId);
     // Iterative instead of recursion, including deeply nested valid parent chains.
     const own=localTransform(layer,frame);
     let world=own.local;
