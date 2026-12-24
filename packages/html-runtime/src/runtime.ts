@@ -35,6 +35,7 @@ import {cueDurationSec, synthesizeSfxBuffer, type SfxCue} from '@open-mograph/en
 
 export * from '@open-mograph/engine/vfx';
 export * from '@open-mograph/engine/keyframe-graph';
+export * from '@open-mograph/engine/motion-path';
 export type {FollowTarget2D};
 
 export {
