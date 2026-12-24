@@ -175,3 +175,15 @@ test('motion path arc-length mapping and roving ship in the minified HTML bundle
   const moved=vm.runInContext(`JSON.stringify(OpenMograph.roveMotionPath(JSON.parse(${JSON.stringify(JSON.stringify(roving))}),[1]))`,scope);
   assert.deepEqual(JSON.parse(moved).graph.keys.map((k:{frame:number})=>k.frame),[0,3,10]);
 });
+
+
+test('packaged motion path resolves an asymmetric reversal without inventing a heading', () => {
+  const graph={version:1,keys:[{frame:0,value:[1,0]},{frame:10,value:[4,0]}],
+    segments:[{mode:'spatial-bezier',outOffset:[-2,0],inOffset:[-4,0],timing:'linear'}]};
+  const src=fs.readFileSync(path.resolve(import.meta.dirname,'../../../dist/open-mograph-html.min.js'),'utf8');
+  const scope=vm.createContext({});vm.runInContext(src,scope);
+  const result=JSON.parse(vm.runInContext(`JSON.stringify(OpenMograph.compileMotionPath(JSON.parse(${JSON.stringify(JSON.stringify(graph))})).sampleFrame(2))`,scope));
+  assert.ok(Math.abs(result.parameter-1/3)<1e-10&&Math.abs(result.position[0])<1e-10);
+  assert.equal(result.tangent,null);assert.equal(result.velocity,null);assert.equal(result.angleDegrees,null);
+  assert.deepEqual(result,HtmlRuntime.compileMotionPath(graph).sampleFrame(2));
+});
