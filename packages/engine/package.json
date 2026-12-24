@@ -108,10 +108,18 @@
     "three": ">=0.160.0"
   },
   "peerDependenciesMeta": {
-    "@react-three/fiber": { "optional": true },
-    "@remotion/motion-blur": { "optional": true },
-    "@remotion/three": { "optional": true },
-    "three": { "optional": true }
+    "@react-three/fiber": {
+      "optional": true
+    },
+    "@remotion/motion-blur": {
+      "optional": true
+    },
+    "@remotion/three": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/react": "^19.0.10",
@@ -126,5 +134,24 @@
   },
   "dependencies": {
     "ajv": "^8.20.0"
-  }
+  },
+  "homepage": "https://github.com/Chrixtia/open-mograph#readme",
+  "bugs": {
+    "url": "https://github.com/Chrixtia/open-mograph/issues"
+  },
+  "author": "Christian Viente (Chrixtia)",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "motion-graphics",
+    "remotion",
+    "threejs",
+    "animation",
+    "ai-agents"
+  ]
 }
