@@ -1,0 +1,22 @@
+{
+  "name": "open-mograph",
+  "displayName": "Open Mograph",
+  "version": "2.0.0",
+  "description": "From brief to editable motion graphics: six agent skills and an MCP server for Remotion, Three.js and HTML Canvas.",
+  "author": {
+    "name": "Chrixtia",
+    "url": "https://github.com/Chrixtia"
+  },
+  "homepage": "https://github.com/Chrixtia/open-mograph",
+  "repository": "https://github.com/Chrixtia/open-mograph",
+  "license": "MIT",
+  "keywords": [
+    "motion-graphics",
+    "remotion",
+    "threejs",
+    "video",
+    "animation"
+  ],
+  "skills": "./skills",
+  "mcpServers": "./mcp.json"
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Chrixtia/open-mograph",
+  "title": "open-mograph",
+  "description": "Motion-graphics MCP server: scaffold, validate, render and QA Remotion/Three.js/Canvas videos.",
+  "repository": {
+    "url": "https://github.com/Chrixtia/open-mograph",
+    "source": "github"
+  },
+  "version": "2.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@open-mograph/mcp",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

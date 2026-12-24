@@ -22,6 +22,30 @@
     "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.chmodSync('dist/cli.js', 0o755)\" && node standalone.mjs"
   },
   "dependencies": {
-    "@open-mograph/engine": "*"
-  }
+    "@open-mograph/engine": "^2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Chrixtia/open-mograph.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Chrixtia/open-mograph#readme",
+  "bugs": {
+    "url": "https://github.com/Chrixtia/open-mograph/issues"
+  },
+  "author": "Christian Viente (Chrixtia)",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "motion-graphics",
+    "remotion",
+    "threejs",
+    "animation",
+    "ai-agents"
+  ]
 }
