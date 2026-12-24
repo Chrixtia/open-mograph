@@ -176,3 +176,171 @@ export function compileKeyframeGraph(input: unknown): {sample: (frame: number, s
     return result(frame, exact ? keys[lo].value : values, velocities);
   }};
 }
+
+/** ANIM-03 operations are applied in order to the current detached v1 graph. */
+export type GraphEdit =
+  | {op: 'add'; key: GraphKey; segments: GraphSegment[]}
+  | {op: 'duplicate'; index: number; frame: number; segments: GraphSegment[]}
+  | {op: 'delete'; index: number; segments: GraphSegment[]}
+  | {op: 'move'; indices: number[]; frames: number[]}
+  | {op: 'offset'; indices: number[]; delta: number}
+  | {op: 'snap'; indices: number[]; step: number; origin: number}
+  | {op: 'stretch'; numerator: number; denominator: number; origin: number}
+  | {op: 'reverse'};
+
+const integer = (value: unknown, min: number, max: number): number => {
+  const n = numeric(value, min, max);
+  if (!Number.isSafeInteger(n)) return fail('Expected integer edit parameter');
+  return n;
+};
+const keyFrame = (v: unknown) => integer(v, 0, MAX_FRAME);
+const scaleVelocity = (v: number[], factor: number) => v.map(n => {
+  if (n === 0) return n;
+  const result = n * factor;
+  if (result === 0) return fail('Scaled velocity underflow');
+  return numeric(result,-MAX_COMPONENT,MAX_COMPONENT);
+});
+const reverseEase = (mode: GraphEase): GraphEase => mode === 'ease-in' ? 'ease-out' : mode === 'ease-out' ? 'ease-in' : mode;
+
+function editIndex(input: unknown, graph: KeyframeGraph): number {
+  return integer(input, 0, graph.keys.length - 1);
+}
+function editIndices(input: unknown, graph: KeyframeGraph): number[] {
+  let previous = -1;
+  return dense(input, 1, graph.keys.length, v => {
+    const i = editIndex(v, graph);
+    if (i <= previous) return fail('Edit indices must be distinct and increasing');
+    previous = i;
+    return i;
+  });
+}
+function insertGraphKey(graph: KeyframeGraph, key: GraphKey, replacements: unknown): void {
+  if (graph.keys.length === MAX_KEYS) return fail('Graph key limit reached');
+  const frame = keyFrame(key.frame);
+  let i = graph.keys.findIndex(k => k.frame >= frame);
+  if (i === -1) i = graph.keys.length;
+  if (graph.keys[i]?.frame === frame) return fail('Key frame collision');
+  const interior = i > 0 && i < graph.keys.length;
+  const count = interior ? 2 : 1;
+  // The caller must supply both affected segments rather than guessing how to
+  // split a cubic or discard a pre-existing handle. Validate against new keys.
+  const segments = dense(replacements, count, count, v => v as GraphSegment);
+  graph.keys.splice(i, 0, key);
+  graph.segments.splice(Math.max(0, i - 1), interior ? 1 : 0, ...segments);
+}
+function reverseGraph(graph: KeyframeGraph): void {
+  // A start-hold with a jump is right-continuous; its time reversal would need
+  // an end-hold with a jump at the start, which v1 cannot represent exactly.
+  if (graph.segments.some((s, i) => s.mode === 'hold' && graph.keys[i].value.some((v,d) => v !== graph.keys[i+1].value[d])))
+    return fail('Cannot exactly reverse a discontinuous hold in graph v1');
+  const sum = graph.keys[0].frame + graph.keys[graph.keys.length - 1].frame;
+  graph.keys.reverse();
+  for (const key of graph.keys) {
+    key.frame = sum - key.frame;
+    if (key.velocity) key.velocity = scaleVelocity(key.velocity, -1);
+  }
+  graph.segments = graph.segments.reverse().map(s => {
+    switch (s.mode) {
+      case 'temporal-bezier': return {mode:s.mode, outVelocity:scaleVelocity(s.inVelocity,-1), inVelocity:scaleVelocity(s.outVelocity,-1), outInfluence:s.inInfluence, inInfluence:s.outInfluence};
+      case 'spatial-bezier': return {mode:s.mode, outOffset:s.inOffset, inOffset:s.outOffset, timing:reverseEase(s.timing)};
+      case 'ease-in': case 'ease-out': return {mode:reverseEase(s.mode)};
+      default: return s;
+    }
+  });
+}
+
+/** Atomic, non-mutating graph edits. A rejected operation returns no partial result.
+ * Selections use current zero-based indices; no implicit sorting or overwrites.
+ * Add/delete/duplicate require explicit replacements for affected segments.
+ */
+export function editKeyframeGraph(input: unknown, operations: readonly GraphEdit[]): KeyframeGraph {
+  let graph = validateKeyframeGraph(input);
+  const ops = dense(operations, 0, 256, v => record(v, ['op'], ['key','segments','index','frame','indices','frames','delta','step','origin','numerator','denominator']));
+  for (const raw of ops) {
+    switch (raw.op) {
+      case 'add': {
+        const op = record(raw,['op','key','segments']);
+        const key = record(op.key,['frame','value'],['velocity']);
+        // The graph validator will detach and validate key values and handles.
+        insertGraphKey(graph,key as GraphKey,op.segments);
+        break;
+      }
+      case 'duplicate': {
+        const op = record(raw,['op','index','frame','segments']);
+        const source = graph.keys[editIndex(op.index,graph)];
+        insertGraphKey(graph,{...source,frame:keyFrame(op.frame)},op.segments);
+        break;
+      }
+      case 'delete': {
+        const op = record(raw,['op','index','segments']);
+        if (graph.keys.length === 1) return fail('Cannot delete the last key');
+        const i = editIndex(op.index,graph), interior = i > 0 && i < graph.keys.length - 1;
+        const count = interior ? 1 : 0;
+        const segments = dense(op.segments,count,count,v => v as GraphSegment);
+        graph.keys.splice(i,1);
+        graph.segments.splice(Math.max(0,i-1),interior ? 2 : 1,...segments);
+        break;
+      }
+      case 'move': {
+        const op = record(raw,['op','indices','frames']);
+        const indices = editIndices(op.indices,graph);
+        const frames = dense(op.frames,indices.length,indices.length,keyFrame);
+        indices.forEach((i,j) => {graph.keys[i].frame = frames[j];});
+        break;
+      }
+      case 'offset': {
+        const op = record(raw,['op','indices','delta']);
+        const delta = integer(op.delta,-MAX_FRAME,MAX_FRAME);
+        for (const i of editIndices(op.indices,graph)) graph.keys[i].frame = keyFrame(graph.keys[i].frame + delta);
+        break;
+      }
+      case 'snap': {
+        const op = record(raw,['op','indices','step','origin']);
+        const step = integer(op.step,1,MAX_FRAME), origin = keyFrame(op.origin);
+        for (const i of editIndices(op.indices,graph)) {
+          const d = graph.keys[i].frame - origin;
+          // Exact integer remainder; ties choose the later frame, including d<0.
+          const q = Math.floor(d/step), remainder = d - q*step;
+          graph.keys[i].frame = keyFrame(origin+(q+(2*remainder >= step ? 1 : 0))*step);
+        }
+        break;
+      }
+      case 'stretch': {
+        const op = record(raw,['op','numerator','denominator','origin']);
+        const n = integer(op.numerator,1,MAX_FRAME), d = integer(op.denominator,1,MAX_FRAME), origin = keyFrame(op.origin);
+        // Compute the frame transform exactly; reject fractions instead of
+        // rounding and destroying ordering or uniform derivative scaling.
+        for (const key of graph.keys) {
+          const scaled = BigInt(key.frame-origin)*BigInt(n);
+          if (scaled % BigInt(d) !== 0n) return fail('Stretch requires exact integer output frames');
+          const target = BigInt(origin)+scaled/BigInt(d);
+          if (target < 0n || target > BigInt(MAX_FRAME)) return fail('Stretched key frame out of range');
+          key.frame = Number(target);
+          if (key.velocity) key.velocity = scaleVelocity(key.velocity,d/n);
+        }
+        graph.segments = graph.segments.map(s => s.mode === 'temporal-bezier' ?
+          {...s,outVelocity:scaleVelocity(s.outVelocity,d/n),inVelocity:scaleVelocity(s.inVelocity,d/n)} : s);
+        break;
+      }
+      case 'reverse': record(raw,['op']); reverseGraph(graph); break;
+      default: return fail('Unsupported graph edit operation');
+    }
+    // Also checks ordering, vector dimensions, velocity adjacency and handle
+    // bounds. No mutation of caller-owned arrays, even on mid-batch failure.
+    graph = validateKeyframeGraph(graph);
+  }
+  return graph;
+}
+
+/** Offset each graph by its input index times step (frames), preserving order,
+ * original timing, authored values/handles and independent graph identities. */
+export function staggerKeyframeGraphs(input: unknown, step: number): KeyframeGraph[] {
+  const delta = integer(step,-MAX_FRAME,MAX_FRAME);
+  return dense(input,1,256,(value,i) => {
+    const graph = validateKeyframeGraph(value);
+    const offset = i*delta;
+    if (Math.abs(offset) > MAX_FRAME) return fail('Stagger offset out of range');
+    for (const key of graph.keys) key.frame = keyFrame(key.frame+offset);
+    return graph;
+  });
+}

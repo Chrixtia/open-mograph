@@ -57,12 +57,13 @@ test('html-runtime matches @open-mograph/engine pure math to < 1e-6 across track
   }
 });
 
-test('open-mograph-html.min.js exists and stays compact (< 15 KB gzipped)', () => {
+test('open-mograph-html.min.js exists and stays compact (< 16 KiB gzipped)', () => {
   const bundlePath = path.resolve(import.meta.dirname, '../../../dist/open-mograph-html.min.js');
   assert.equal(fs.existsSync(bundlePath), true, `Missing bundle at ${bundlePath}`);
   const raw = fs.readFileSync(bundlePath);
   const gz = zlib.gzipSync(raw);
-  assert.ok(gz.byteLength < 15 * 1024, `Gzip bundle too large: ${gz.byteLength} bytes`);
+  // ANIM-03 adds the complete graph editor (~1.2 KiB compressed); retain a tight cap.
+  assert.ok(gz.byteLength < 16 * 1024, `Gzip bundle too large: ${gz.byteLength} bytes`);
 });
 
 test('a Canvas contact uses the same 48 kHz take as the CLI, independently of device rate', async () => {
@@ -186,4 +187,15 @@ test('packaged motion path resolves an asymmetric reversal without inventing a h
   assert.ok(Math.abs(result.parameter-1/3)<1e-10&&Math.abs(result.position[0])<1e-10);
   assert.equal(result.tangent,null);assert.equal(result.velocity,null);assert.equal(result.angleDegrees,null);
   assert.deepEqual(result,HtmlRuntime.compileMotionPath(graph).sampleFrame(2));
+});
+
+test('keyframe edits and stagger ship in the minified bundle and match independent fixture', () => {
+  const fixture = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname,'../../../skills/open-mograph/references/keyframe-edit-example.json'),'utf8'));
+  const src=fs.readFileSync(path.resolve(import.meta.dirname,'../../../dist/open-mograph-html.min.js'),'utf8');
+  const scope=vm.createContext({});vm.runInContext(src,scope);
+  const result=JSON.parse(vm.runInContext(`const fixture=JSON.parse(${JSON.stringify(JSON.stringify(fixture))});const edited=OpenMograph.editKeyframeGraph(fixture.graph,fixture.operations);JSON.stringify({edited,stagger:OpenMograph.staggerKeyframeGraphs([edited,edited],3),samples:fixture.samples.map(s=>OpenMograph.compileKeyframeGraph(edited).sample(s.frame))})`,scope));
+  assert.deepEqual(result.edited,fixture.expected);assert.deepEqual(HtmlRuntime.editKeyframeGraph(fixture.graph,fixture.operations),fixture.expected);
+  assert.deepEqual(result.stagger[1].keys.map((k:{frame:number})=>k.frame),[3,19,27,43]);
+  assert.deepEqual(result.samples.map(({frame,value,velocity}:{frame:number;value:number[];velocity:number[]})=>({frame,value,velocity})),fixture.samples);
+  assert.throws(()=>vm.runInContext('OpenMograph.editKeyframeGraph(fixture.graph,[{op:"move",indices:[1],frames:[20]}])',scope),/strictly increase/);
 });

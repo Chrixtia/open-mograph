@@ -43,6 +43,7 @@
 - Composition guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-schema.md
 - Composition versioning guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-versioning.md
 - Advanced motion path guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-path.md
+- Keyframe editing guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/keyframe-edit.md
 - Keyframe graph guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/keyframe-graph.md
 - Frame QA guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/frame-qa.md
 - Renderer mapping guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/renderer-contract.md

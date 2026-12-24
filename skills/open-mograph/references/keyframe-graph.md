@@ -53,4 +53,6 @@ Run from the repository root after `npm ci` and `npm run build`:
 node --import tsx --test packages/engine/tests/keyframe-graph.test.ts packages/html-runtime/tests/parity.test.ts
 ```
 
+For explicit non-destructive key insertion, duplication, deletion and retiming see [keyframe editing](keyframe-edit.md).
+
 The tests compare known temporal and spatial cubics, signed velocity, finite differences, named eases, shared/independent derivatives, hold discontinuities, malformed inputs, repeat/out-of-order samples, and the shipped minified HTML bundle in an isolated JS context. These are numeric and packaging tests, not actual rendered footage or native AE desktop validation.
