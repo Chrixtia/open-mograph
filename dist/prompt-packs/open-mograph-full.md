@@ -62,7 +62,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [keyframe editing](references/keyframe-edit.md) for explicit non-destructive graph edits and retiming; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [keyframe editing](references/keyframe-edit.md) for explicit non-destructive graph edits and retiming; use [transform hierarchy](references/transform-hierarchy.md) for read-only local/world matrices and explicit precomp instances; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `qa-frame-plan`, `compare-qa-frames`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
@@ -643,7 +643,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
 | Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [arc-length motion paths](motion-path.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
 | Key insertion, deletion, interpolation | S | N | S | S | S | [Transactions](aep-transactions.md), [keyframe editing](keyframe-edit.md); detached graph v1 edit and retiming helpers for code-authored renderer tracks, not a native timeline |
-| Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx); no universal composition graph |
+| Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx), [transform hierarchy](transform-hierarchy.md); numeric local/world engine/portable kit, explicit 2D nested instances, no automatic mapping or standalone HTML evaluator |
 | Shape paths/geometry, fills and gradients | P | H | P | P | P | [Native](native-aep.md), [transactions](aep-transactions.md), [AE exporter](export-ae.md); supported path edits, no universal shape operator stack |
 | Trim/Repeater/Merge/Wiggle/Offset path operators | R | N | R | R | R | Planned common operator model; not a claim about custom code or manual AE |
 | Text, kinetic type, source text | P | H | S | P | P | [Text helpers](../scripts/kit/typography.tsx), [transactions](aep-transactions.md); uniform style target, no shared AE range selector model |
@@ -3175,7 +3175,7 @@ npx remotion gpu
 
 # Composition v1 time, coordinates and color (FND-03)
 
-This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. The [renderer contract](renderer-contract.md) maps a narrow subset of these conventions and reports unsupported properties. No time-remapping, parent-chain evaluation, 3D projection, color-managed AE import or visual renderer parity is implied.
+This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. The [renderer contract](renderer-contract.md) maps a narrow subset of these conventions and reports unsupported properties. The separate [transform hierarchy](transform-hierarchy.md) evaluates parent chains and precomp instances numerically. No time-remapping, 3D projection, color-managed AE import or visual renderer parity is implied.
 
 ## One clock per composition
 
@@ -3221,6 +3221,44 @@ transformCompositionPoint2D([10,20], {anchor:[10,20],position:[360,240],
 ```
 
 The optional clock and PAR fields are additive to v1; original v1 documents without them validate with their original numeric fps and default square pixels. Older strict validators will reject the newly added fields: reader negotiation/migration belongs to FND-05. Tests cover external schema, clock/rounding, coordinate inverses, anchor semantics, color conversion and comparison with existing VFX math. Validate project data with `validate-composition` / MCP `validate_composition`. No renderer behavior is changed.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/transform-hierarchy.md -->
+
+# Transform hierarchy (ANIM-04)
+
+Use the [composition v1](composition-schema.md) document for read-only numeric hierarchy evaluation. The engine subpath `@open-mograph/engine/transform-hierarchy` and portable `scripts/kit/transform-hierarchy.ts` expose `compileTransformHierarchy` and `mapHierarchyPoint`. Compilation validates and detaches authored JSON; it does not mutate, reparent, bake, or export a project.
+
+## Contract
+
+- `sample(compositionId, layerId, frame)` returns local (layer to parent) and world (layer to containing composition) row-major 3×4 affine matrices acting on column points [x,y,z,1]. For 2D, use z=0. Local = T(position) × Rz × Ry × Rx × S(scale/100) × T(−anchor). World = parent world × local. See [time and coordinate contract](time-coordinate-contract.md).
+- Missing anchor/position/rotation are zero; scale is 100%; opacity is 100%. Explicit vector3 slots or vector3 rotation define 3D; otherwise layer defaults to 2D. All authored spatial slots and parent-chain dimensions must agree. No silent 2D/3D promotion. A 3D null with no other transform should explicitly author e.g. 3D position [0,0,0].
+- Transform keys use containing-composition frames (including fractional frames); static value when no keys, first/last key clamps, outgoing hold and component-wise linear interpolation. Keep authored multi-turn rotation degrees, no shortest-arc interpolation. An enabled transform expression or Bézier without handles is rejected when that property is needed. The separate keyframe graph is not automatically linked.
+- Rotation is clockwise for positive 2D Z; 3D fixed parent axes X then Y then Z, x right/y down/z away. Forward mapping supports negative and zero scale. No inverse, camera projection, orientation/quaternion, skew, perspective, or renderer-dependent pivot correction. Matrices are sample-grid coordinates, not physical display coordinates. Non-finite numeric results fail.
+- Null parents contribute geometry regardless of enabled flag, in/out, or opacity. Parent opacity is not inherited. Returned opacity is the layer's own sampled [0,100] percentage; invalid sampled opacity is rejected, not clamped. `active` is only the layer and composition half-open timing/enabled test, not an occlusion/render prediction.
+- `sampleInstance(path, layerId, rootFrame)` follows explicit precomp layer IDs from the document root. Each instance maps the containing frame to source frame by elapsed seconds from startFrame (default zero), not inFrame. Source coordinates and anchor are sample pixels; origin is source top-left. Repeated source instances have distinct placement and time. `world` maps into root composition coordinates; `local` remains layer-to-parent in the source. `instances` reports outer-to-inner opacity and clock metadata; do not multiply these as a substitute for compositing overlapping layers. The active flag also includes all instance/source composition intervals.
+- Nested evaluation is restricted to 2D square-pixel comp instances and 2D target chains; no collapsed transformations, mixed-dimensional hierarchy, time stretch/remap, or camera crossing. Unknown IDs, invalid paths, malformed graphs and cycles fail. Unrelated unsupported layers do not prevent sampling valid chains.
+
+## Reproducible example
+
+The [original fixture](transform-hierarchy-example.json) is independently calculated and tested.
+
+```ts
+import {compileTransformHierarchy, mapHierarchyPoint} from '@open-mograph/engine/transform-hierarchy';
+// Load transform-hierarchy-example.json as doc.
+const hierarchy = compileTransformHierarchy(doc);
+const title = hierarchy.sample('root', 'title', 5);
+mapHierarchyPoint(title.local, [2, 3, 0]); // approximately [20, 10, 0]
+mapHierarchyPoint(title.world, [2, 3, 0]); // approximately [90, 90, 0]
+const a = hierarchy.sampleInstance(['instance-a'], 'child', 12);
+const b = hierarchy.sampleInstance(['instance-b'], 'child', 12);
+// a.frame = 4; b.frame = 6 (root fps 30, source fps 15).
+mapHierarchyPoint(a.world, [0, 0, 0]); // [108, 20, 0]
+mapHierarchyPoint(b.world, [0, 0, 0]); // [212, 30, 0]
+```
+
+Regression suite: `node --import tsx --test packages/engine/tests/transform-hierarchy.test.ts`. Engine and portable kit only; not bundled in the standalone HTML runtime, nor wired into automatic renderer mapping. The [renderer contract](renderer-contract.md) still withholds unsupported parented mappings. Native AEP operations, Adobe desktop rendering, visual parity, and a timeline UI are not established here.
 
 ---
 
