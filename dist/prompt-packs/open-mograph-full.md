@@ -62,7 +62,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [keyframe editing](references/keyframe-edit.md) for explicit non-destructive graph edits and retiming; use [transform hierarchy](references/transform-hierarchy.md) for read-only local/world matrices and explicit precomp instances; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [keyframe editing](references/keyframe-edit.md) for explicit non-destructive graph edits and retiming; use [transform hierarchy](references/transform-hierarchy.md) for read-only local/world matrices and explicit precomp instances; use [layer management](references/layer-management.md) for atomic composition/stack edits and timeline metadata; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `qa-frame-plan`, `compare-qa-frames`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
@@ -643,7 +643,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
 | Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [arc-length motion paths](motion-path.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
 | Key insertion, deletion, interpolation | S | N | S | S | S | [Transactions](aep-transactions.md), [keyframe editing](keyframe-edit.md); detached graph v1 edit and retiming helpers for code-authored renderer tracks, not a native timeline |
-| Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx), [transform hierarchy](transform-hierarchy.md); numeric local/world engine/portable kit, explicit 2D nested instances, no automatic mapping or standalone HTML evaluator |
+| Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx), [transform hierarchy](transform-hierarchy.md); numeric local/world engine/portable kit, explicit 2D nested instances; [layer management](layer-management.md) adds atomic JSON structure/stack/timing edits and editorial markers/groups/solo/shy; no automatic mapping or standalone HTML evaluator |
 | Shape paths/geometry, fills and gradients | P | H | P | P | P | [Native](native-aep.md), [transactions](aep-transactions.md), [AE exporter](export-ae.md); supported path edits, no universal shape operator stack |
 | Trim/Repeater/Merge/Wiggle/Offset path operators | R | N | R | R | R | Planned common operator model; not a claim about custom code or manual AE |
 | Text, kinetic type, source text | P | H | S | P | P | [Text helpers](../scripts/kit/typography.tsx), [transactions](aep-transactions.md); uniform style target, no shared AE range selector model |
@@ -706,6 +706,7 @@ The engine exposes validateComposition(input) and CompositionDocument types via 
 - Assets: globally distinct asset IDs, kind, URI, optional name and SHA-256. References only; no filesystem/network calls.
 - Compositions: globally distinct composition IDs, name, width, height, fps, optional rational timebase and pixelAspectRatio, durationInFrames, and ordered layers (front to back). Precomp sources refer to composition IDs; direct media/3D/audio layers refer to a compatible asset kind. Composition graphs cannot cycle. Unused compositions/assets are allowed.
 - Layers: IDs unique within a composition; name, kind, inFrame/outFrame, optional startFrame/enabled/locked, parent/source, transform, typed properties, ordered effects, masks, matte and controllers. In/out points use the containing composition's frames; out must exceed in. Negative offsets, fractional key times and values outside the comp range are preserved (not clamped). See the [time and coordinate contract](time-coordinate-contract.md) for clock conversion, layer timing and units.
+- Additive ANIM-05 metadata: composition/layer markers, layer solo/shy, editorial group kind and groupId. See [layer management](layer-management.md) for semantics and atomic edits. Older strict v1 readers reject new metadata; do not silently discard it.
 - Properties: IDs unique across all property slots of a layer (including effects, masks, transform, controllers), optional display name/match name, valueType and authored base value. Types: number, vector2, vector3, normalized RGBA color, boolean, text, path. Optional keyframes must be strictly ordered by frame, match declared type and specify hold/linear/bezier. No evaluation or easing math is implied. Paths have equal vertex/in/out tangent counts per value; topology across keys is not interpreted here.
 - Transform: optional named anchorPoint/position/scale/rotation/opacity slots. No defaults are inserted. Camera/light/audio, shape and text properties use the same typed property structure; specialized semantics and validation belong to future roadmap items.
 - Effects: stable local effect ID, matchName, enabled, ordered parameter values. Masks: stable local ID, mode, optional inversion and properties, typed path. Matte and parent target a layer in the same comp; the combined dependency graph must be acyclic.
@@ -843,7 +844,7 @@ When multiple intents are present, separate them into stages. Ask only about a b
 
 ## 2. Check capabilities
 
-Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project. For unified composition JSON, use [versioning](composition-versioning.md) to make a validated canonical copy with stable IDs; it does not migrate a storyboard or native Adobe file.
+Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project. For unified composition JSON, use [versioning](composition-versioning.md) to make a validated canonical copy with stable IDs; it does not migrate a storyboard or native Adobe file. For structural JSON edits use [layer management](layer-management.md), not a native AEP transaction.
 
 Use an available installed skill CLI or scripts. Do not require the designer to install unrelated tools. An explicit request for a new AEP does not imply all scene effects convert automatically, and the word "AE-style" alone is not a request for an AEP.
 
@@ -1213,6 +1214,58 @@ node --import tsx --test packages/engine/tests/keyframe-graph.test.ts packages/h
 For explicit non-destructive key insertion, duplication, deletion and retiming see [keyframe editing](keyframe-edit.md).
 
 The tests compare known temporal and spatial cubics, signed velocity, finite differences, named eases, shared/independent derivatives, hold discontinuities, malformed inputs, repeat/out-of-order samples, and the shipped minified HTML bundle in an isolated JS context. These are numeric and packaging tests, not actual rendered footage or native AE desktop validation.
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/layer-management.md -->
+
+# Composition and layer management (ANIM-05)
+
+Use the engine subpath `@open-mograph/engine/layer-management` or portable `scripts/kit/layer-management.ts`. These APIs operate on editable, validated [composition JSON v1](composition-schema.md), not native AEP, not a timeline UI, and not a renderer. They never access declared asset URIs.
+
+## Structural operations
+
+`editCompositionDocument(document, edits)` returns a detached, validated document, or throws and leaves both inputs untouched. It takes 1–1000 ordered data-only operations. Each intermediate document must validate: add sources before references, and remove or clear dependents before deleting their sources. No operation silently changes IDs, rewrites an expression, converts assets, cascades deletion, retimes keys or relinks a reference.
+
+| Operation | Required fields besides op |
+| --- | --- |
+| add-composition / remove-composition | composition / compositionId |
+| set-root | compositionId |
+| set-composition | compositionId, patch (name, markers) |
+| add-asset / remove-asset | asset / assetId |
+| add-layer | compositionId, full layer, index |
+| remove-layer | compositionId, layerId |
+| move-layer | compositionId, layerId, index (final index) |
+| set-layer | compositionId, layerId, patch (see below) |
+
+- Layer kinds include precomp, solid, shape, text, image/video/audio/model footage, adjustment, null, camera, light and editorial group. Properties remain authored typed JSON. A precomp must refer to an existing composition, footage to a matching asset kind. Adding a precomp instance is not a destructive precompose operation (moving contents and rewriting dependencies is not implemented).
+- The ordered array is front to back. Add index ranges from zero through current layer count; move index is in the final array from zero through count minus one. No implicit stacking based on type, group or source.
+- The layer patch allows name, inFrame, outFrame, startFrame, enabled, locked, solo, shy, groupId, parentId, source, matte and markers. Explicit null removes an optional field only; absent fields remain unchanged. Timing uses the containing composition's frames, preserves negative/fractional offsets, and requires outFrame > inFrame. It never shifts keys or markers. Composition clock changes and remapping belong to ANIM-06.
+- Locked layers cannot be directly edited, removed or moved unless first explicitly unlocked with a single-field `{locked:false}` patch. Removing a composition with locked layers fails. Other layers' insertions/moves may change a locked layer's numeric index; locking is not an entire-stack freeze.
+- Markers on a composition or layer use containing-composition frames, unique IDs in that marker list, optional nonnegative durationInFrames, optional label. Fractional/outside-range markers and authored list ordering are preserved; marker intervals are not clamped.
+- Groups are editorial placeholders (kind group). A groupId references a group in the same composition; nesting is allowed and cycles are rejected. Groups have no render properties or solo flag, cannot serve as transform parent/matte, and have no transform evaluation. Group membership does not change stacking, timing, opacity, parenting or visibility. It is not shape geometry, a precomp, a collapsed-transform group, or a layout group.
+
+## Inspect timeline metadata
+
+`inspectLayerStack(document, compositionId, frame, hideShy=false)` reports stable IDs, front-to-back indices, group IDs, lock/solo/shy flags, listed, active and previewCandidate. Active means enabled and inside both layer and composition half-open intervals. Any non-group solo flag selects only solo non-group layers in that composition, even if the solo layer is disabled or outside its interval. Shy affects listing only when hideShy is true. Groups are never preview candidates; no filtering propagates through group membership or across precomp sources. This is intentional metadata semantics, not an assertion about AE host behavior or final raster visibility (matte, content, opacity, effects and audio are not rendered).
+
+## Reproducible example
+
+Use the [original editable fixture](layer-management-example.json). Asset URIs are placeholders, not supplied media.
+
+```ts
+import {editCompositionDocument, inspectLayerStack} from '@open-mograph/engine/layer-management';
+// Load layer-management-example.json as doc.
+const updated = editCompositionDocument(doc, [
+  {op:'move-layer', compositionId:'main', layerId:'background', index:0},
+  {op:'set-layer', compositionId:'main', layerId:'title',
+    patch:{solo:false, inFrame:2.5, outFrame:48.5}},
+]);
+const stack = inspectLayerStack(updated,'main',12,true);
+// background is index 0; folder and shape are unlisted; shape remains a preview candidate.
+```
+
+Run `node --import tsx --test packages/engine/tests/layer-management.test.ts` from the repository. The additive v1 fields and group kind validate old v1 documents unchanged; older strict readers reject documents using new fields/kind. Keep originals and negotiate reader version; do not strip authored metadata to force compatibility. The renderer contract reports new metadata as retained/unmapped. No automatic native AEP transfer, shader/effect execution, layer visual parity, standalone HTML evaluator or timeline UI is established.
 
 ---
 
