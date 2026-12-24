@@ -1,0 +1,6 @@
+{
+  "graph": {"version": 1, "keys": [{"frame": 0, "value": [0, 0]}, {"frame": 10, "value": [30, 0]}, {"frame": 20, "value": [30, 40]}], "segments": [{"mode": "linear"}, {"mode": "linear"}]},
+  "operations": [{"op": "move", "indices": [1], "frames": [12]}, {"op": "add", "key": {"frame": 6, "value": [15, 0]}, "segments": [{"mode": "linear"}, {"mode": "linear"}]}, {"op": "offset", "indices": [1], "delta": 1}, {"op": "snap", "indices": [1], "step": 4, "origin": 0}, {"op": "stretch", "numerator": 2, "denominator": 1, "origin": 0}, {"op": "reverse"}],
+  "expected": {"version": 1, "keys": [{"frame": 0, "value": [30, 40]}, {"frame": 16, "value": [30, 0]}, {"frame": 24, "value": [15, 0]}, {"frame": 40, "value": [0, 0]}], "segments": [{"mode": "linear"}, {"mode": "linear"}, {"mode": "linear"}]},
+  "samples": [{"frame": 8, "value": [30, 20], "velocity": [0, -2.5]}, {"frame": 20, "value": [22.5, 0], "velocity": [-1.875, 0]}, {"frame": 32, "value": [7.5, 0], "velocity": [-0.9375, 0]}]
+}

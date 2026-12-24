@@ -62,7 +62,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [keyframe editing](references/keyframe-edit.md) for explicit non-destructive graph edits and retiming; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `qa-frame-plan`, `compare-qa-frames`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
@@ -642,7 +642,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
 | Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [arc-length motion paths](motion-path.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
-| Key insertion, deletion, interpolation | S | N | P | P | P | [Transactions](aep-transactions.md); defined numeric subset, code-authored renderer tracks |
+| Key insertion, deletion, interpolation | S | N | S | S | S | [Transactions](aep-transactions.md), [keyframe editing](keyframe-edit.md); detached graph v1 edit and retiming helpers for code-authored renderer tracks, not a native timeline |
 | Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx); no universal composition graph |
 | Shape paths/geometry, fills and gradients | P | H | P | P | P | [Native](native-aep.md), [transactions](aep-transactions.md), [AE exporter](export-ae.md); supported path edits, no universal shape operator stack |
 | Trim/Repeater/Merge/Wiggle/Offset path operators | R | N | R | R | R | Planned common operator model; not a claim about custom code or manual AE |
@@ -656,7 +656,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | Motion blur and depth of field | P | N | P | P | P | [Velocity/optics](velocity-blur-and-optics.md), [motion blur](../scripts/kit/motion-blur.tsx); renderer-specific approximations, no visual parity claim |
 | Masks, mattes, compositing, chroma key | P | N | P | P | S | [VFX/CGI](vfx-cgi.md), [linear compositing](../scripts/kit/vfx.ts), [transactions](aep-transactions.md); documented key/matte helpers, broader modes and tracking remain planned |
 | Procedural particles, IK, optical flow | R | N | R | R | R | Roadmap specialist capabilities, not verified common features |
-| Time remapping / timeline editing | N | N | P | P | P | [Motion curves](motion-physics-and-curves.md); code-defined time, no general editable time-remap/timeline model |
+| Time remapping / timeline editing | N | N | P | P | P | [Motion curves](motion-physics-and-curves.md), [keyframe editing](keyframe-edit.md); graph-level timing operations, no general editable time-remap/timeline model |
 | Audio, sound design, sync | N | N | S | P | P | [SFX](../scripts/kit/sfx.ts), [core skill](../SKILL.md); synthesis/analysis and browser Web Audio, no AE audio export promise |
 | Undo and source preservation | S | H | N | N | N | [Transactions](aep-transactions.md): exact undo, bounded journal, new path; desktop copy or undo group, not byte-exact desktop undo |
 | Render / visual QA | N | H | S | P | P | [QA](remotion-pitfalls-and-qa.md), [VFX](vfx-cgi.md), companion web-canvas skill; structural AEP check alone cannot establish visual quality |
@@ -676,7 +676,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. FND-05 adds [composition versioning](composition-versioning.md): explicit v1 dispatch, validated canonical copies, preserved stable IDs and graph references, deterministic serialization and strict rejection of unknown versions. No actual cross-version conversion exists until a successor schema is published. FND-06 adds [frame QA](frame-qa.md), shared deterministic frame sampling, numeric and opaque RGB comparison with explicit tolerances and original analytical golden images; CPU fixture evidence only, not renderer or desktop output. Desktop interoperability (FND-07) remains open pending a genuine Adobe host. ANIM-01 adds [keyframe graph v1](keyframe-graph.md): original JSON scalar/2D/3D graph, linear/hold/ease/auto/continuous, independent temporal and spatial Bézier handles, signed derivatives and sampled speed; numeric fixture and bundle tests, not a visual editor, universal composition mapping or Adobe parity. ANIM-02 extends the linear/spatial graph subset with 2D/3D arc-length sampling, distance easing, tangent orientation, path following and integer-frame roving; 3D roll/up and native Adobe behavior remain separate.
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. FND-05 adds [composition versioning](composition-versioning.md): explicit v1 dispatch, validated canonical copies, preserved stable IDs and graph references, deterministic serialization and strict rejection of unknown versions. No actual cross-version conversion exists until a successor schema is published. FND-06 adds [frame QA](frame-qa.md), shared deterministic frame sampling, numeric and opaque RGB comparison with explicit tolerances and original analytical golden images; CPU fixture evidence only, not renderer or desktop output. Desktop interoperability (FND-07) remains open pending a genuine Adobe host. ANIM-01 adds [keyframe graph v1](keyframe-graph.md): original JSON scalar/2D/3D graph, linear/hold/ease/auto/continuous, independent temporal and spatial Bézier handles, signed derivatives and sampled speed; numeric fixture and bundle tests, not a visual editor, universal composition mapping or Adobe parity. ANIM-02 extends the linear/spatial graph subset with 2D/3D arc-length sampling, distance easing, tangent orientation, path following and integer-frame roving; 3D roll/up and native Adobe behavior remain separate. ANIM-03 adds [atomic graph editing](keyframe-edit.md): explicit affected-segment replacements, selected key retiming, exact uniform stretch/reversal and ordered graph staggering with regression fixtures. No native AEP operation, timeline UI or reverse of discontinuous holds.
 
 ---
 
@@ -1097,6 +1097,62 @@ The helper is a deterministic English-language aid. Review its result against th
 
 ---
 
+<!-- SOURCE: skills/open-mograph/references/keyframe-edit.md -->
+
+# Keyframe editing operations (ANIM-03)
+
+Edit a detached [graph v1](keyframe-graph.md) without mutating the original. The same functions are exported from `@open-mograph/engine/keyframe-graph`, the engine root, the portable kit and `OpenMograph` in the HTML bundle. This is a standalone JSON graph editor, not a timeline UI, composition migration or native AEP edit. For actual Adobe files use the separate native transaction route.
+
+```ts
+import {editKeyframeGraph, staggerKeyframeGraphs, compileKeyframeGraph} from '@open-mograph/engine/keyframe-graph';
+const graph = {version: 1, keys: [{frame: 0, value: [0]}, {frame: 10, value: [100]}], segments: [{mode: 'linear'}]};
+const extended = editKeyframeGraph(graph, [
+  {op:'add', key:{frame:5, value:[50]}, segments:[{mode:'linear'},{mode:'linear'}]},
+  {op:'stretch', numerator:2, denominator:1, origin:0},
+]);
+const threeTracks = staggerKeyframeGraphs([extended, extended, extended], 3);
+// Frames: [0,10,20], [3,13,23], [6,16,26]. Original graph unchanged.
+const preview = compileKeyframeGraph(threeTracks[1]).sample(8); // value [25], velocity [5]
+```
+
+Use `editKeyframeGraph(input, operations)` with 0–256 operations in order, each applied to the result of the previous operation. `indices` are unique increasing zero-based indices in that current graph (not durable IDs). All intermediate graphs must satisfy the graph v1 contract; no implicit sorting, collision overwrite, key crossing or coercion. A rejected batch throws `RangeError` and returns no partial result; the original and operation objects remain untouched. Retain the original graph for undo; an undo journal, multi-layer transaction and persistent IDs are not provided. Outputs and duplicated keys have independent arrays. Same-realm JSON-only data: sparse, accessor, hidden, symbol and unexpected fields are rejected; executable Proxies are outside this contract.
+
+| Operation | Parameters and semantics |
+| --- | --- |
+| `add` | `key`, `segments`; insert unique frame and explicit value/optional velocity. At an interior insertion supply two replacement segments in timeline order; at either endpoint supply one. |
+| `duplicate` | `index`, `frame`, `segments`; copy value and explicit velocity to a new frame. Same replacement rule as add. |
+| `delete` | `index`, `segments`; at an interior deletion supply one bridge segment, at an endpoint supply `[]`. Cannot delete the last key. |
+| `move` | `indices`, `frames`; set selected key times in a single operation, preserving order. |
+| `offset` | `indices`, signed integer `delta` in frames; translate selected times. |
+| `snap` | `indices`, positive integer `step`, integer `origin`; nearest grid frame `origin+k*step`, ties choose later. Reject collisions and out-of-range frames. |
+| `stretch` | positive integer `numerator`, `denominator`, integer `origin`; scale the **whole graph** by their ratio around origin. Exact integer output frames required; reject fractional frames instead of rounding. |
+| `reverse` | no additional fields; reflect the whole graph within its first and last frames. |
+| `staggerKeyframeGraphs` | separate function `(graphs, step)`; 1–256 graphs in supplied order, translate graph `i` by `i*step` frames. Negative steps supported; all graph frames must remain valid. |
+
+The add/duplicate/delete replacement rule is deliberate: geometry, interpolation and handle choices in the affected intervals are explicit, not guessed. Unaffected segments and key values/velocities are retained. Invalid velocity adjacency (e.g. removing the last continuous neighbor of an explicit velocity) is rejected rather than silently dropping velocity metadata. Move/offset/snap preserve explicit handle numbers; speeds and auto tangents can change when timing changes, including adjacent auto segments. They do not promise shape preservation. A graph's dimension does not change. Frames and component bounds are the same as v1; indices, steps, origins and ratio parts are bounded integers.
+
+Uniform stretch preserves normalized curve shape by scaling explicit temporal/key velocities by `denominator/numerator`; influences, spatial offsets and timing modes remain unchanged. The frame calculation uses exact integer arithmetic; floating point derivatives remain numeric approximations and unrepresentable scaled velocities are rejected. Reverse swaps ease-in/out, temporal incoming/outgoing influences and negated velocities, and spatial incoming/outgoing control offsets without sign-flipping them. At an interior key, compare the left derivative with the reversed right derivative (and vice versa). A nonconstant start-hold cannot be reversed exactly in v1 (it would require an end-hold), so reversal of that graph is explicitly rejected; constant holds are supported. All other modes, including auto/continuous and arc-length timing, retain the reversed curve. Uniform retiming does not change geometry.
+
+## Independent proof
+
+The original [editable fixture](keyframe-edit-example.json) applies move, add, offset, snap, 2× stretch and reverse to a three-key 2D graph. Frames `[0,10,20]` → `[0,12,20]` → `[0,6,12,20]` → `[0,7,12,20]` → `[0,8,12,20]` → `[0,16,24,40]`; reversal reflects within `[0,40]` and reverses values. The resulting linear segments independently predict:
+
+| Frame | x | y | vx | vy |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 30 | 20 | 0 | -2.5 |
+| 20 | 22.5 | 0 | -1.875 | 0 |
+| 32 | 7.5 | 0 | -0.9375 | 0 |
+
+After installing dependencies and building:
+
+```sh
+node --import tsx --test packages/engine/tests/keyframe-edit.test.ts packages/html-runtime/tests/parity.test.ts
+```
+
+Tests also cover selection collisions, handle metadata, detached copies, malformed operations, exact frame arithmetic, reversed samples and derivative/time scaling against the pre-edit evaluator. The shipping bundle is tested in an isolated JS context, not an Adobe host, a rendered video or a native AEP operation.
+
+---
+
 <!-- SOURCE: skills/open-mograph/references/keyframe-graph.md -->
 
 # Keyframe graph v1 (ANIM-01)
@@ -1153,6 +1209,8 @@ Run from the repository root after `npm ci` and `npm run build`:
 ```sh
 node --import tsx --test packages/engine/tests/keyframe-graph.test.ts packages/html-runtime/tests/parity.test.ts
 ```
+
+For explicit non-destructive key insertion, duplication, deletion and retiming see [keyframe editing](keyframe-edit.md).
 
 The tests compare known temporal and spatial cubics, signed velocity, finite differences, named eases, shared/independent derivatives, hold discontinuities, malformed inputs, repeat/out-of-order samples, and the shipped minified HTML bundle in an isolated JS context. These are numeric and packaging tests, not actual rendered footage or native AE desktop validation.
 
@@ -3487,4 +3545,4 @@ For chat-only use, inline the runtime. Replace all sample copy, colors, type, ti
 </html>
 ```
 
-<!-- Bundle size available locally: dist/open-mograph-html.min.js (36211 bytes) -->
+<!-- Bundle size available locally: dist/open-mograph-html.min.js (39844 bytes) -->
