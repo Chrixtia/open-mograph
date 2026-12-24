@@ -33,7 +33,7 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/production-team'));
     const manual = await client.readResource({uri: 'open-mograph://skill/creative-direction'});
     assert.equal(manual.contents[0].text, fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/creative-direction.md'), 'utf8'));
-    for (const name of ['designer-workflow', 'capability-matrix']) {
+    for (const name of ['designer-workflow', 'capability-matrix', 'keyframe-graph']) {
       const uri = 'open-mograph://skill/' + name;
       assert.ok(resources.resources.some(r => r.uri === uri));
       const expected = fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/' + name + '.md'), 'utf8');
@@ -203,14 +203,16 @@ test('published MCP guide and linked examples work away from the repository', as
       if ('blob' in asset) assert.equal(asset.blob, file.toString('base64'));
       else assert.equal(asset.text, file.toString('utf8'));
     }
-    for (const guide of ['designer-workflow','capability-matrix','composition-schema','time-coordinate-contract','renderer-contract']) {
+    for (const guide of ['designer-workflow','capability-matrix','composition-schema','time-coordinate-contract','renderer-contract','keyframe-graph']) {
       const resource = (await client.readResource({uri:'open-mograph://skill/'+guide})).contents[0];
       assert.equal(resource.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
     }
-    for (const guide of ['composition-schema','time-coordinate-contract','renderer-contract']) {
+    for (const guide of ['composition-schema','time-coordinate-contract','renderer-contract','keyframe-graph']) {
       const linked = (await client.readResource({uri:'open-mograph://skill/'+guide+'.md'})).contents[0];
       assert.equal(linked.text,fs.readFileSync(path.join(skill,'references',guide+'.md'),'utf8'));
     }
+    const graphExample = (await client.readResource({uri:'open-mograph://skill/keyframe-graph-example.json'})).contents[0];
+    assert.equal(graphExample.text,fs.readFileSync(path.join(skill,'references/keyframe-graph-example.json'),'utf8'));
     const example = (await client.readResource({uri:'open-mograph://skill/composition-example.json'})).contents[0];
     assert.equal(example.text,fs.readFileSync(path.join(skill,'references/composition-example.json'),'utf8'));
     const composition = JSON.parse(example.text as string);
