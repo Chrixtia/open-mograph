@@ -1,0 +1,221 @@
+{
+  "format": "open-mograph-composition",
+  "version": 1,
+  "title": "Original transform hierarchy analytical fixture",
+  "rootCompositionId": "root",
+  "assets": [],
+  "compositions": [
+    {
+      "id": "root",
+      "name": "root",
+      "fps": 30,
+      "width": 320,
+      "height": 240,
+      "durationInFrames": 60,
+      "layers": [
+        {
+          "id": "rig",
+          "name": "rig",
+          "kind": "null",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "transform": {
+            "position": {
+              "id": "p",
+              "valueType": "vector2",
+              "value": [
+                100,
+                50
+              ]
+            },
+            "scale": {
+              "id": "s",
+              "valueType": "vector2",
+              "value": [
+                200,
+                100
+              ]
+            },
+            "rotation": {
+              "id": "r",
+              "valueType": "number",
+              "value": 90
+            },
+            "opacity": {
+              "id": "o",
+              "valueType": "number",
+              "value": 0
+            }
+          },
+          "enabled": false
+        },
+        {
+          "id": "title",
+          "name": "title",
+          "kind": "shape",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "transform": {
+            "anchorPoint": {
+              "id": "a",
+              "valueType": "vector2",
+              "value": [
+                2,
+                3
+              ]
+            },
+            "position": {
+              "id": "p",
+              "valueType": "vector2",
+              "value": [
+                10,
+                10
+              ],
+              "keyframes": [
+                {
+                  "frame": 0,
+                  "value": [
+                    10,
+                    10
+                  ],
+                  "interpolation": "linear"
+                },
+                {
+                  "frame": 10,
+                  "value": [
+                    30,
+                    10
+                  ],
+                  "interpolation": "hold"
+                },
+                {
+                  "frame": 20,
+                  "value": [
+                    50,
+                    10
+                  ],
+                  "interpolation": "linear"
+                }
+              ]
+            },
+            "opacity": {
+              "id": "o",
+              "valueType": "number",
+              "value": 70
+            }
+          },
+          "parentId": "rig"
+        },
+        {
+          "id": "instance-a",
+          "name": "instance-a",
+          "kind": "precomp",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "transform": {
+            "position": {
+              "id": "p",
+              "valueType": "vector2",
+              "value": [
+                100,
+                20
+              ]
+            },
+            "opacity": {
+              "id": "o",
+              "valueType": "number",
+              "value": 60
+            }
+          },
+          "source": {
+            "kind": "composition",
+            "id": "sub"
+          },
+          "startFrame": 4
+        },
+        {
+          "id": "instance-b",
+          "name": "instance-b",
+          "kind": "precomp",
+          "inFrame": 0,
+          "outFrame": 60,
+          "properties": [],
+          "transform": {
+            "position": {
+              "id": "p",
+              "valueType": "vector2",
+              "value": [
+                200,
+                30
+              ]
+            },
+            "opacity": {
+              "id": "o",
+              "valueType": "number",
+              "value": 40
+            }
+          },
+          "source": {
+            "kind": "composition",
+            "id": "sub"
+          },
+          "startFrame": 0
+        }
+      ]
+    },
+    {
+      "id": "sub",
+      "name": "sub",
+      "fps": 15,
+      "width": 320,
+      "height": 240,
+      "durationInFrames": 20,
+      "layers": [
+        {
+          "id": "child",
+          "name": "child",
+          "kind": "shape",
+          "inFrame": 0,
+          "outFrame": 20,
+          "properties": [],
+          "transform": {
+            "position": {
+              "id": "p",
+              "valueType": "vector2",
+              "value": [
+                0,
+                0
+              ],
+              "keyframes": [
+                {
+                  "frame": 0,
+                  "value": [
+                    0,
+                    0
+                  ],
+                  "interpolation": "linear"
+                },
+                {
+                  "frame": 20,
+                  "value": [
+                    40,
+                    0
+                  ],
+                  "interpolation": "linear"
+                }
+              ]
+            },
+            "opacity": {
+              "id": "o",
+              "valueType": "number",
+              "value": 80
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

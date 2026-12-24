@@ -1,6 +1,6 @@
 # Composition v1 time, coordinates and color (FND-03)
 
-This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. The [renderer contract](renderer-contract.md) maps a narrow subset of these conventions and reports unsupported properties. No time-remapping, parent-chain evaluation, 3D projection, color-managed AE import or visual renderer parity is implied.
+This contract applies only to the [unified composition data](composition-schema.md), not retroactively to existing storyboard, camera-rig, AE or renderer APIs. The [renderer contract](renderer-contract.md) maps a narrow subset of these conventions and reports unsupported properties. The separate [transform hierarchy](transform-hierarchy.md) evaluates parent chains and precomp instances numerically. No time-remapping, 3D projection, color-managed AE import or visual renderer parity is implied.
 
 ## One clock per composition
 
