@@ -57,6 +57,10 @@
       "types": "./dist/composition.d.ts",
       "default": "./dist/composition.js"
     },
+    "./motion-path": {
+      "types": "./dist/motion-path.d.ts",
+      "default": "./dist/motion-path.js"
+    },
     "./keyframe-graph": {
       "types": "./dist/keyframe-graph.d.ts",
       "default": "./dist/keyframe-graph.js"

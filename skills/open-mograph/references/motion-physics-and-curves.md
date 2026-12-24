@@ -1,6 +1,6 @@
 # Motion Physics, AE Speed Graphs & Continuous Keyframes
 
-For serializable scalar/vector graphs, sampled speed/value curves and spatial Bézier paths, use [keyframe graph v1](keyframe-graph.md); the original evalTrack API remains available.
+For serializable scalar/vector graphs, sampled speed/value curves and spatial Bézier paths, use [keyframe graph v1](keyframe-graph.md); the original evalTrack API remains available. For constant-distance travel, path following, tangent orientation and roving times see [advanced motion paths](motion-path.md).
 
 Decide where momentum should continue and where the viewer needs a stop. See [motion direction](./motion-direction.md) for signed Bézier handles, exposure, references and review.
 

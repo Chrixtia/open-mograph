@@ -33,7 +33,7 @@ Use one explicit segment per adjacent pair. Keys are strictly increasing integer
 
 At a key, the sampled value is always the exact authored value. Internal key velocity defaults to the outgoing segment; use `sample(frame, 'left')` for the incoming slope. At first/last keys only the available segment derivative is returned. Adjacent auto/continuous segments share the knot derivative; other mixed modes need not be continuous. For an actual hold jump, derivatives/speed are undefined: `velocity: null, speed: null, discontinuous: true`. Plot a break, not a fabricated spike or zero speed. An authored key velocity is only legal when adjoining auto/continuous.
 
-Temporal handles use signed velocities per component and influence as a percentage of the segment duration; overshoot and equal-value arcs are allowed. Spatial timing controls progression through the cubic parameter, **not arc length**. Constant path speed/roving keys and path editing are ANIM-02/03 follow-ups. The v1 graph does not execute expressions, write AEP keys, infer Adobe native tangents or promise native AE interpolation equivalence.
+Temporal handles use signed velocities per component and influence as a percentage of the segment duration; overshoot and equal-value arcs are allowed. Spatial timing controls progression through the cubic parameter, **not arc length**. Use [advanced motion paths](motion-path.md) for arc-length speed, orientation and integer-frame roving; general path/key editing remains ANIM-03. The v1 graph does not execute expressions, write AEP keys, infer Adobe native tangents or promise native AE interpolation equivalence.
 
 ## Original fixture / evidence
 

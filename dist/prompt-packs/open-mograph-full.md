@@ -62,7 +62,7 @@ compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp),
 
 # Open Mograph · Motion design and sound
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
+First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `qa-frame-plan`, `compare-qa-frames`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
@@ -641,7 +641,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | Create editable project / scene | S | H | S | P | S | [Native](native-aep.md), [aeLayers exporter](export-ae.md), [storyboard](../scripts/kit/storyboard.ts); supported explicit layer subsets, Three.js stage not a full project format |
 | Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
-| Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
+| Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [arc-length motion paths](motion-path.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
 | Key insertion, deletion, interpolation | S | N | P | P | P | [Transactions](aep-transactions.md); defined numeric subset, code-authored renderer tracks |
 | Parenting, precomps, layer structure | P | N | P | P | P | [Transactions](aep-transactions.md), [3D layout](../scripts/kit/layout3d.tsx); no universal composition graph |
 | Shape paths/geometry, fills and gradients | P | H | P | P | P | [Native](native-aep.md), [transactions](aep-transactions.md), [AE exporter](export-ae.md); supported path edits, no universal shape operator stack |
@@ -676,7 +676,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 Recorded prior local testing: 177 JS/TS tests and 24 Python tests, 18 real AEP roundtrips/edits, 24 transaction projects with 80 transactions and byte-exact undos, eight FFX fixtures with seven compatible native imports and one desktop route. The [FFX report](ffx-corpus-results.json), [AEP report](aep-corpus-results.json) and [transactions report](aep-project-results.json) record structural evidence. Desktop Adobe rendering and actual plugin behavior remain unverified.
 
-FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. FND-05 adds [composition versioning](composition-versioning.md): explicit v1 dispatch, validated canonical copies, preserved stable IDs and graph references, deterministic serialization and strict rejection of unknown versions. No actual cross-version conversion exists until a successor schema is published. FND-06 adds [frame QA](frame-qa.md), shared deterministic frame sampling, numeric and opaque RGB comparison with explicit tolerances and original analytical golden images; CPU fixture evidence only, not renderer or desktop output. Desktop interoperability (FND-07) remains open pending a genuine Adobe host. ANIM-01 adds [keyframe graph v1](keyframe-graph.md): original JSON scalar/2D/3D graph, linear/hold/ease/auto/continuous, independent temporal and spatial Bézier handles, signed derivatives and sampled speed; numeric fixture and bundle tests, not a visual editor, universal composition mapping or Adobe parity.
+FND-02 adds the [unified composition schema v1](composition-schema.md) with data validation and a fixture, not renderer implementation. FND-03 adds the [shared time and coordinate contract](time-coordinate-contract.md) and tested pure conversion helpers, not changes to renderer clocks or host behavior. FND-04 adds a [read-only renderer contract](renderer-contract.md) for AE/AEP, Remotion, Three.js and Canvas: numeric 2D transform/timing mappings, source preservation and explicit unsupported-feature diagnostics. No automatic project creation, expression evaluation, render execution or visual/desktop compatibility is implied. FND-05 adds [composition versioning](composition-versioning.md): explicit v1 dispatch, validated canonical copies, preserved stable IDs and graph references, deterministic serialization and strict rejection of unknown versions. No actual cross-version conversion exists until a successor schema is published. FND-06 adds [frame QA](frame-qa.md), shared deterministic frame sampling, numeric and opaque RGB comparison with explicit tolerances and original analytical golden images; CPU fixture evidence only, not renderer or desktop output. Desktop interoperability (FND-07) remains open pending a genuine Adobe host. ANIM-01 adds [keyframe graph v1](keyframe-graph.md): original JSON scalar/2D/3D graph, linear/hold/ease/auto/continuous, independent temporal and spatial Bézier handles, signed derivatives and sampled speed; numeric fixture and bundle tests, not a visual editor, universal composition mapping or Adobe parity. ANIM-02 extends the linear/spatial graph subset with 2D/3D arc-length sampling, distance easing, tangent orientation, path following and integer-frame roving; 3D roll/up and native Adobe behavior remain separate.
 
 ---
 
@@ -1134,7 +1134,7 @@ Use one explicit segment per adjacent pair. Keys are strictly increasing integer
 
 At a key, the sampled value is always the exact authored value. Internal key velocity defaults to the outgoing segment; use `sample(frame, 'left')` for the incoming slope. At first/last keys only the available segment derivative is returned. Adjacent auto/continuous segments share the knot derivative; other mixed modes need not be continuous. For an actual hold jump, derivatives/speed are undefined: `velocity: null, speed: null, discontinuous: true`. Plot a break, not a fabricated spike or zero speed. An authored key velocity is only legal when adjoining auto/continuous.
 
-Temporal handles use signed velocities per component and influence as a percentage of the segment duration; overshoot and equal-value arcs are allowed. Spatial timing controls progression through the cubic parameter, **not arc length**. Constant path speed/roving keys and path editing are ANIM-02/03 follow-ups. The v1 graph does not execute expressions, write AEP keys, infer Adobe native tangents or promise native AE interpolation equivalence.
+Temporal handles use signed velocities per component and influence as a percentage of the segment duration; overshoot and equal-value arcs are allowed. Spatial timing controls progression through the cubic parameter, **not arc length**. Use [advanced motion paths](motion-path.md) for arc-length speed, orientation and integer-frame roving; general path/key editing remains ANIM-03. The v1 graph does not execute expressions, write AEP keys, infer Adobe native tangents or promise native AE interpolation equivalence.
 
 ## Original fixture / evidence
 
@@ -1239,11 +1239,62 @@ Open the resulting HTML in an H.264-capable browser. It embeds both drafts, so k
 
 ---
 
+<!-- SOURCE: skills/open-mograph/references/motion-path.md -->
+
+# Advanced motion paths (ANIM-02)
+
+The [keyframe graph v1](keyframe-graph.md) keeps spatial controls and key timing editable. The motion-path engine consumes its linear and spatial Bézier subset, reparameterizing geometry by physical arc length for uniform travel, distance easing, follower offsets and tangent-based orientation. The legacy graph still evaluates raw cubic parameter timing; choose this path evaluator explicitly.
+
+```ts
+import {compileMotionPath, roveMotionPath} from '@open-mograph/engine/motion-path';
+// In an offline HTML template: OpenMograph.compileMotionPath(graph).
+const graph = {
+  version: 1,
+  keys: [{frame: 0, value: [0,0]}, {frame: 10, value: [100,0]}],
+  segments: [{mode:'spatial-bezier', outOffset:[0,100], inOffset:[0,100], timing:'linear'}],
+};
+const path = compileMotionPath(graph);
+const leader = path.sampleFrame(5);
+const follower = path.sampleDistance(leader.distance - 20);
+// Set 2D position to leader.position and rotate to leader.angleDegrees.
+// For 3D use leader.tangent as a forward vector with an authored up/roll.
+```
+
+- Spatial offsets are relative to the start and end positions, as in ANIM-01. Graphs must be 2D/3D and have 2–257 strictly ordered keys; linear and spatial Bézier only. Missing/invalid/zero-length segments and lengths below 1e-8 are rejected. Loops with coincident endpoints can still have nonzero length.
+- Arc length uses adaptive 8-point Gaussian quadrature with a relative control-polygon tolerance of 1e-10, bounded work and explicit failure on nonconvergence; integration intervals split at interior stationary points; inversion uses a bracketed search and resolves stationary distances at floating-point roundoff scale. This is a numeric approximation, not an exact symbolic or Adobe native solver. Extreme numeric geometry can be rejected.
+- `length`, `segmentLengths`, `sampleDistance(distance, side?)`, `sampleProgress(0..1, side?)` expose geometry independently of key time. Distance and progress clamp at endpoints; repeated and out-of-order calls are supported. These methods return distance, segment index, cubic parameter, position, unit tangent and 2D heading.
+- `sampleFrame(frame, side?)` preserves key times and applies each segment's timing curve to **distance**, rather than the raw geometric parameter. It additionally returns speed in units/frame and signed velocity. Outside the key range the position clamps and velocity is zero. Multiply speed/velocity by fps for units/sec. Linear timing gives constant speed within each segment; easing varies that speed. Interior corner speeds/tangents can differ across sides; default to outgoing, use `'left'` for incoming.
+- The heading uses atan2(dy,dx) in authored axes (positive clockwise for Y-down). In 3D angleDegrees is null, and the forward tangent is provided; roll, up selection, full 3D orientation transport and bank are separate authored choices. A collapsed endpoint uses the first nonzero one-sided control displacement. At an interior cusp or numerically degenerate tangent, tangent/heading are null and nonzero-speed velocity is null instead of inventing a direction. Zero-speed velocity is zero.
+- `roveMotionPath(graph, [index1,index2,...])` returns a detached graph and the largest absolute frame rounding error. Selected interior key indices must be ordered and distinct. Unselected keys/endpoints remain fixed; selected frame times are allocated proportionally to lengths between fixed anchors, rounding to strictly increasing integer frames. Nonlinear distance timing inside a roving interval is rejected. Integer rounding can prevent perfectly continuous speed; the reported deviation is in frames, not a native AE compatibility guarantee. Path geometry is unchanged.
+
+## Independent analytical reference and proof
+
+The original [arch fixture](keyframe-graph-example.json) has cubic controls (0,0), (0,100), (100,100), (100,0). Its exact derivative magnitude is 300(2t²−2t+1), so the analytical arc length is 100(2t³−3t²+3t). Total length = 200 units; with 10 frames of linear distance timing, speed = 20 units/frame.
+
+| Parameter t | Exact distance | Position | Frame at constant speed |
+| ---: | ---: | --- | ---: |
+| 0 | 0 | (0,0) | 0 |
+| 0.25 | 59.375 | (15.625,56.25) | 2.96875 |
+| 0.5 | 100 | (50,75) | 5 |
+| 0.75 | 140.625 | (84.375,56.25) | 7.03125 |
+| 1 | 200 | (100,0) | 10 |
+
+A second reference uses three collinear positions 0,30,100 over frames 0,5,10. Roving the middle key moves it to frame 3; signed velocity is 10 units/frame on both sides. A 3D line (0,0,0)→(3,4,12) has length 13 and normalized forward direction (3,4,12)/13.
+
+After building, reproduce:
+```sh
+node --import tsx --test packages/engine/tests/motion-path.test.ts packages/html-runtime/tests/parity.test.ts
+```
+
+The tests also compare an independent densely subdivided nonplanar cubic, reversal length, cusp handling, subframe derivatives, fixed anchors/rounding, detached data and the shipped browser bundle. This is numeric CPU and bundle evidence, not actual rendered footage, native Adobe behavior or a curve editor.
+
+---
+
 <!-- SOURCE: skills/open-mograph/references/motion-physics-and-curves.md -->
 
 # Motion Physics, AE Speed Graphs & Continuous Keyframes
 
-For serializable scalar/vector graphs, sampled speed/value curves and spatial Bézier paths, use [keyframe graph v1](keyframe-graph.md); the original evalTrack API remains available.
+For serializable scalar/vector graphs, sampled speed/value curves and spatial Bézier paths, use [keyframe graph v1](keyframe-graph.md); the original evalTrack API remains available. For constant-distance travel, path following, tangent orientation and roving times see [advanced motion paths](motion-path.md).
 
 Decide where momentum should continue and where the viewer needs a stop. See [motion direction](./motion-direction.md) for signed Bézier handles, exposure, references and review.
 
@@ -3436,4 +3487,4 @@ For chat-only use, inline the runtime. Replace all sample copy, colors, type, ti
 </html>
 ```
 
-<!-- Bundle size available locally: dist/open-mograph-html.min.js (30696 bytes) -->
+<!-- Bundle size available locally: dist/open-mograph-html.min.js (36211 bytes) -->
