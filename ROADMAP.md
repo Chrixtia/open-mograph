@@ -10,7 +10,7 @@ Designer workflow: brief and references → composition and animation → contro
 
 ## How to use this roadmap
 
-Starting a new agent session? Copy the [master development handoff prompt](DEVELOPMENT-HANDOFF.md).
+Starting a new agent session? Read [AGENTS.md](AGENTS.md) and [CONTRIBUTING.md](CONTRIBUTING.md), then select the next roadmap task whose dependencies are met.
 
 **MANDATORY — update ROADMAP.md before finishing every repository development task.** This applies to AI agents and human contributors. A development PR is not done until this file is updated in the same change. Mark the corresponding checkbox complete only when implementation, regression tests, documentation and evidence meet acceptance criteria; otherwise leave it unchecked and record partial progress, blockers or deferred work. Record the task ID, evidence/results, PR link when available, and next task. For work without an existing task ID, add a dated progress-log entry; never invent completion. Do not report a branch as merged until verified.
 
@@ -234,3 +234,5 @@ This roadmap is deliberately not tied to dates or release numbers. Complete the 
 - 2026-12-24 — ANIM-01 ([PR #50](https://github.com/Chrixtia/open-mograph/pull/50)) verified merged at `2a8b186` following independent 261/261 local tests, Linux/Windows CI, CodeQL and dependency review. macOS CI rerun remained queued; owner explicitly authorized proceeding despite pending macOS checks. ANIM-02 ([PR #51](https://github.com/Chrixtia/open-mograph/pull/51)) retargeted to main; correction `5678527` passed 272/272 local tests and Linux/Windows CI. Fresh main-target security and non-macOS CI required before merge; macOS exception applies only to pending checks. FND-07 remains deferred until genuine Adobe host evidence; next ANIM-03 after ANIM-02 merges.
 
 - 2026-12-24 — ANIM-02 ([PR #51](https://github.com/Chrixtia/open-mograph/pull/51)) verified merged into main at `e388de9` after 272/272 local tests on the corrected code and fresh main-target [Linux/Windows CI](https://github.com/Chrixtia/open-mograph/actions/runs/51470804270), [CodeQL](https://github.com/Chrixtia/open-mograph/actions/runs/51470804347), and [dependency review](https://github.com/Chrixtia/open-mograph/actions/runs/51470804266) passed. macOS job was still queued and the owner explicitly approved that exception for both animation PRs; no other check was waived. No native Adobe parity or desktop rendering claim. FND-07 remains open; next ANIM-03, contingent on no available genuine Adobe host.
+
+- 2026-12-24 — Documentation maintenance: removed the standalone development handoff document at the owner’s request and redirected agent onboarding to AGENTS.md, CONTRIBUTING.md and this roadmap. Reference suite passed 53/53; no runtime, capability or test contract changes. Next: ANIM-03 unless genuine Adobe host evidence is available for FND-07.
