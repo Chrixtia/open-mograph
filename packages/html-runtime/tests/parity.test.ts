@@ -143,3 +143,18 @@ test('the browser bundle exposes the same key, matte, depth and over chain as th
   assert.deepEqual(example(scope.OpenMograph), example(Vfx));
   assert.deepEqual(example(HtmlRuntime), example(Vfx));
 });
+
+test('keyframe graph engine, HTML module and packaged browser bundle agree on independently known samples', () => {
+  const graph = {version: 1, keys: [{frame: 0, value: [0,0]}, {frame: 10, value: [100,0]}],
+    segments: [{mode: 'spatial-bezier', outOffset: [0,100], inOffset: [0,100], timing: 'linear'}]};
+  const expected = {frame: 5, value: [50,75], velocity: [15,0], speed: 15, discontinuous: false};
+  const evaluator = HtmlRuntime.compileKeyframeGraph(graph);
+  assert.deepEqual(evaluator.sample(5), expected);
+  const src = fs.readFileSync(path.resolve(import.meta.dirname, '../../../dist/open-mograph-html.min.js'), 'utf8');
+  const scope = vm.createContext({});
+  vm.runInContext(src, scope);
+  // Parse in the bundle's realm, just as a browser reads a JSON graph.
+  const result = vm.runInContext(`JSON.stringify(OpenMograph.compileKeyframeGraph(JSON.parse(${JSON.stringify(JSON.stringify(graph))})).sample(5))`, scope);
+  assert.deepEqual(JSON.parse(result), expected);
+  assert.throws(() => vm.runInContext('OpenMograph.compileKeyframeGraph({version: 2, keys: [], segments: []})', scope), /version/);
+});
