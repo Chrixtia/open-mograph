@@ -77,6 +77,10 @@
       "types": "./dist/composition-space.d.ts",
       "default": "./dist/composition-space.js"
     },
+    "./layer-management": {
+      "types": "./dist/layer-management.d.ts",
+      "default": "./dist/layer-management.js"
+    },
     "./transform-hierarchy": {
       "types": "./dist/transform-hierarchy.d.ts",
       "default": "./dist/transform-hierarchy.js"
