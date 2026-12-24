@@ -5,6 +5,7 @@
 <!-- Add future index badges inside this centered paragraph so they wrap together. -->
 <p align="center">
   <a href="https://www.tensorblock.co/mcp/servers/github-chrixtia-open-mograph-52a45b8e"><img src="https://mcp-index.tensorblock.co/v1/servers/github-chrixtia-open-mograph-52a45b8e/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+  <a href="https://github.com/Sagargupta16/awesome-mcp-servers"><img src="https://sagargupta.online/awesome-mcp-servers/badge.svg" alt="Listed in Awesome MCP Servers" /></a>
 </p>
 
 <p align="center">
