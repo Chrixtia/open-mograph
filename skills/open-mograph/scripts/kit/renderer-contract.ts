@@ -59,7 +59,7 @@ export type RendererDiagnostic = {
   path: string;
   code: 'pixel-aspect' | 'layer-kind' | 'layer-content' | 'hierarchy' | 'matte' |
     'effect' | 'mask' | 'controller' | 'property' | 'expression' | 'transform-dimension' |
-    'interpolation' | 'range' | 'time' | 'transform-slot';
+    'interpolation' | 'range' | 'time' | 'transform-slot' | 'layer-metadata';
   message: string;
 };
 export type MappedProperty = Mapping & {
@@ -116,6 +116,7 @@ export function inspectRenderer(input: unknown, renderer: RendererId): RendererR
     const time = (frame: number) => capability.timeUnit === 'frame' ? frame : framesToSeconds(frame,comp);
     const pixelBlocked = capability.squarePixelsOnly && (comp.pixelAspectRatio ?? 1) !== 1;
     if (pixelBlocked) warn(cp+'/pixelAspectRatio','pixel-aspect','Non-square pixel mapping needs explicit resampling; transform mappings withheld.');
+    if (comp.markers !== undefined) warn(cp+'/markers','layer-metadata','Composition markers are retained, not mapped.');
     const layers = comp.layers.map((layer, li): LayerMapping => {
       const lp = cp+'/layers/'+li;
       const properties: MappedProperty[] = [];
@@ -128,6 +129,8 @@ export function inspectRenderer(input: unknown, renderer: RendererId): RendererR
       const kindBlocked = !capability.layerKinds.includes(layer.kind);
       if (kindBlocked) warn(lp+'/kind','layer-kind','Layer type is outside the numeric mapping subset.');
       else if (layer.kind !== 'null') warn(lp+'/kind','layer-content','Layer creation, geometry, text, media and styling are not mapped.');
+      for (const key of ['groupId','solo','shy','markers'] as const) if (layer[key] !== undefined)
+        warn(lp+'/'+key,'layer-metadata','Editorial/timeline metadata is retained, not mapped.');
       if (layer.parentId !== undefined) warn(lp+'/parentId','hierarchy','Parent-space transform mapping is not implemented.');
       if (layer.matte !== undefined) warn(lp+'/matte','matte','Matte compositing is not mapped.');
       for (const [i] of (layer.effects ?? []).entries()) warn(lp+'/effects/'+i,'effect','Effect stack entry is preserved, not mapped or executed.');

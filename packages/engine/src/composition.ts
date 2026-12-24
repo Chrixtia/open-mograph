@@ -41,10 +41,12 @@ export type CompositionMask = {
   inverted?: boolean; path: CompositionProperty<'path'>; properties?: CompositionProperty[];
 };
 export type CompositionAsset = {id: string; kind: 'image' | 'video' | 'audio' | 'font' | 'model'; name?: string; uri: string; sha256?: string};
+export type CompositionMarker = {id: string; frame: number; durationInFrames?: number; label?: string};
 export type CompositionLayer = {
   id: string; name: string;
-  kind: 'solid' | 'shape' | 'text' | 'image' | 'video' | 'audio' | 'model' | 'precomp' | 'null' | 'camera' | 'light' | 'adjustment';
+  kind: 'solid' | 'shape' | 'text' | 'image' | 'video' | 'audio' | 'model' | 'precomp' | 'null' | 'camera' | 'light' | 'adjustment' | 'group';
   inFrame: number; outFrame: number; startFrame?: number; enabled?: boolean; locked?: boolean;
+  solo?: boolean; shy?: boolean; groupId?: string; markers?: CompositionMarker[];
   source?: {kind: 'asset' | 'composition'; id: string}; parentId?: string;
   transform?: CompositionTransform; properties: CompositionProperty[];
   effects?: CompositionEffect[]; masks?: CompositionMask[];
@@ -53,6 +55,7 @@ export type CompositionLayer = {
 };
 export type Composition = FrameRate & CompositionCanvas & {
   id: string; name: string; durationInFrames: number;
+  markers?: CompositionMarker[];
   /** Ordered front to back. */
   layers: CompositionLayer[];
 };
@@ -162,6 +165,8 @@ export function validateComposition(input: unknown): CompositionValidation {
     try { compositionDurationSeconds(comp); }
     catch (error) { errors.push(label + ': ' + (error as Error).message); }
     const layers = indexById(comp.layers, label + ' layers', errors);
+    indexById(comp.markers ?? [], label + " markers", errors);
+    const groupEdges = new Map<string, string[]>();
     const layerEdges = new Map<string, string[]>();
     const propIndexes = new Map<string, Map<string, CompositionProperty>>();
     const precomps: string[] = [];
@@ -171,6 +176,14 @@ export function validateComposition(input: unknown): CompositionValidation {
       const refs = [layer.parentId, layer.matte?.layerId].filter((v): v is string => v !== undefined);
       for (const id of refs) if (!layers.has(id)) errors.push(l + ': missing parent/matte layer ' + id);
       layerEdges.set(layer.id, refs);
+      for (const id of refs) if (layers.get(id)?.kind === 'group') errors.push(l + ': editorial group cannot be a transform parent or matte');
+      groupEdges.set(layer.id, layer.groupId === undefined ? [] : [layer.groupId]);
+      if (layer.groupId !== undefined && layers.get(layer.groupId)?.kind !== 'group')
+        errors.push(l + ': groupId must reference an editorial group in the same composition');
+      if (layer.kind === 'group' && (layer.parentId !== undefined || layer.matte || layer.transform ||
+          layer.properties.length || layer.effects?.length || layer.masks?.length || layer.controllers?.length || layer.solo !== undefined))
+        errors.push(l + ': editorial group cannot contain render properties or solo metadata');
+      indexById(layer.markers ?? [], l + ' markers', errors);
       const source = layer.source;
       if (layer.kind === 'precomp') {
         if (source?.kind !== 'composition' || !comps.has(source.id))
@@ -187,6 +200,7 @@ export function validateComposition(input: unknown): CompositionValidation {
       for (const p of properties) checkProperty(p, l + '/property ' + p.id, errors);
     }
     // Parent and matte dependencies share a graph; even mixed cycles are invalid.
+    checkCycles(groupEdges, label + " editorial groups", errors);
     checkCycles(layerEdges, label + ' parent/matte', errors);
     const propertyEdges = new Map<string, string[]>();
     const propertyKey = (layerId: string, propertyId: string) => JSON.stringify([layerId, propertyId]);

@@ -48,6 +48,11 @@ function canonicalValue(value: unknown, depth = 0, state = {count: 0, active: ne
   return result;
 }
 
+/** Detach strictly ordinary finite JSON, using the same bounds as composition migration. */
+export function snapshotCompositionData(input: unknown): unknown {
+  return JSON.parse(canonicalValue(input));
+}
+
 /**
  * Explicitly versioned migration entry point. v1 is the first published schema,
  * so v1 -> v1 is the only supported path today. Add validated, non-destructive
