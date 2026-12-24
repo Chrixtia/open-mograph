@@ -14,6 +14,7 @@ export * from './sfx';
 export * from './premium';
 export * from './composition';
 export * from './composition-space';
+export * from './transform-hierarchy';
 export * from './renderer-contract';
 export * from './composition-versioning';
 export * from './frame-qa';
