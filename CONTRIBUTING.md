@@ -1,6 +1,6 @@
 # Contributing to Open Mograph
 
-For a fresh agent session, use the [master development handoff prompt](DEVELOPMENT-HANDOFF.md).
+For a fresh agent session, read [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.md) before choosing a task.
 
 ## One roadmap item at a time
 
