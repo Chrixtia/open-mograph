@@ -77,6 +77,10 @@
       "types": "./dist/composition-space.d.ts",
       "default": "./dist/composition-space.js"
     },
+    "./transform-hierarchy": {
+      "types": "./dist/transform-hierarchy.d.ts",
+      "default": "./dist/transform-hierarchy.js"
+    },
     "./renderer-contract": {
       "types": "./dist/renderer-contract.d.ts",
       "default": "./dist/renderer-contract.js"

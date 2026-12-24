@@ -133,6 +133,7 @@ const ENGINE_KIT_FILES = [
   'storyboard.schema.json',
   'composition.ts',
   'composition-space.ts',
+  'transform-hierarchy.ts',
   'renderer-contract.ts',
   'composition-versioning.ts',
   'frame-qa.ts',
@@ -356,6 +357,7 @@ export const steps = [
 - Composition versioning guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/composition-versioning.md
 - Advanced motion path guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/motion-path.md
 - Keyframe editing guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/keyframe-edit.md
+- Transform hierarchy guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/transform-hierarchy.md
 - Keyframe graph guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/keyframe-graph.md
 - Frame QA guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/frame-qa.md
 - Renderer mapping guide: https://raw.githubusercontent.com/Chrixtia/open-mograph/main/skills/open-mograph/references/renderer-contract.md
