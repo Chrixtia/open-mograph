@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { verifyTimeline } from './verify.mjs';
 
@@ -63,4 +68,54 @@ test('shared-source mutation, missing boundary, failed reopen and duplicates are
   assert.equal(failures.filter(failure => failure.error === 'missing').length, 2);
   assert.ok(failures.some(failure => failure.phase === 'reopened' && failure.field === 'laterSecondKeyFrame'));
   assert.ok(failures.some(failure => failure.phase === 'before' && failure.error === 'duplicate'));
+});
+
+test('v2 checks saved expression source and separates raw, static, animated and evaluated values', () => {
+  const report = syntheticReport();
+  report.schemaVersion = 2;
+  for (const phase of ['before', 'edited', 'reopened']) {
+    for (const row of report[phase]) {
+      const seconds = Math.min(row.parentFrame / 30, 2);
+      Object.assign(row, {
+        expression: "effect('Base')(1) + 2 * effect('Gain')(1)",
+        expressionBase: 5,
+        expressionGain: 2 + 3 * seconds,
+        expressionRaw: 17,
+        expressionValue: 9 + 6 * seconds,
+      });
+    }
+  }
+  assert.deepEqual(verifyTimeline(report), []);
+  const subframe = report.reopened.find(row => row.parentFrame === 15.5);
+  assert.ok(Math.abs(subframe.expressionValue - 12.1) < 1e-9);
+  subframe.expressionValue = subframe.expressionRaw;
+  delete report.edited[0].expression;
+  const failures = verifyTimeline(report);
+  assert.deepEqual(failures.map(({phase, field}) => [phase, field]), [
+    ['edited', 'expression'], ['reopened', 'expressionValue'],
+  ]);
+});
+
+test('timeline evidence CLI accepts distinct project containers and rejects unchanged output', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'ae-timeline-evidence-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const before = Buffer.from('RIFX\x00\x00\x00\x08Egg!base');
+  const edited = Buffer.from('RIFX\x00\x00\x00\x08Egg!edit');
+  const beforePath = join(directory, 'Timeline-Before.aep');
+  const editedPath = join(directory, 'Timeline-Edited.aep');
+  writeFileSync(beforePath, before);
+  writeFileSync(editedPath, edited);
+  writeFileSync(join(directory, 'Timeline-Host.json'), JSON.stringify(syntheticReport()));
+  const verifier = fileURLToPath(new URL('verify.mjs', import.meta.url));
+  const run = () => spawnSync(process.execPath, [verifier, directory], { encoding: 'utf8' });
+
+  const verified = run();
+  assert.equal(verified.status, 0, verified.stderr);
+  const proof = JSON.parse(verified.stdout);
+  assert.deepEqual(proof.observationsPerPhase, { before: 84, edited: 84, reopened: 84 });
+  assert.equal(proof.hostProvenanceVerified, false);
+  writeFileSync(editedPath, before);
+  const rejected = run();
+  assert.equal(rejected.status, 2);
+  assert.match(rejected.stderr, /project bytes did not change/);
 });
