@@ -16,3 +16,5 @@ Use the pinned py-aep backend for its documented subset and the existing snapsho
 Edit one property, reopen in AE and compare all untouched scopes. Undo must restore the promised byte or semantic identity. An ambiguous edit or incompatible target build must leave the source intact and produce no successful output report.
 
 Read the [project transaction tests](../skills/open-mograph/scripts/test_aep_project.py) and [host edit bridge](../packages/cli/src/ae-bridge.ts). Use a snapshot taken before an unrelated layer is inserted; checking a layer index alone would edit the wrong layer. Repeat on a fresh snapshot. Include footage collection and external dependency IDs in the manifest handed to AE-06. Keep private source files and inverse journals outside published artifacts.
+
+The JSX bridge now rejects duplicate IDs and a changed ordered layer ID list before an edit. A CLI regression exercises duplicate names, a same-length reorder, a deletion, and a valid edit against the original order. The native path uses a source digest and byte-exact undo. The cross-route read-back in After Effects remains open.

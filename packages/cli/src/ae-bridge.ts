@@ -122,6 +122,19 @@ export function applyAe(input: string, output: string) {
     throw Error('Expected an imported open-mograph-ae/1 snapshot with nonempty edits');
   const edits = [] as Array<Edit & {expected: unknown; compName: string; layerName: string}>;
   const seen = new Set<string>();
+  const compIds = new Set<number>();
+  const layerOrder: Record<number, number[]> = {};
+  for (const comp of snapshot.comps) {
+    if (!integer(comp?.id) || compIds.has(comp.id) || !Array.isArray(comp.layers))
+      throw Error('Invalid or duplicate composition ID in snapshot');
+    compIds.add(comp.id);
+    const layerIds = new Set<number>();
+    for (const layer of comp.layers) {
+      if (!integer(layer?.id) || layerIds.has(layer.id))
+        throw Error('Invalid or duplicate layer ID in composition ' + comp.id);
+      layerIds.add(layer.id);
+    }
+  }
   for (const edit of snapshot.edits as Edit[]) {
     if (!edit || !integer(edit.compId) || !integer(edit.layerId) ||
         !properties.includes(edit.property) || (edit.keyIndex !== undefined && !integer(edit.keyIndex)))
@@ -142,12 +155,13 @@ export function applyAe(input: string, output: string) {
     const key = [edit.compId, edit.layerId, edit.property, edit.keyIndex ?? 0].join('/');
     if (seen.has(key)) throw Error('Duplicate edit: ' + key);
     seen.add(key);
+    layerOrder[c.id] ??= c.layers.map((layer: {id: number}) => layer.id);
     edits.push({...edit, expected, compName:c.name, layerName:l.name});
   }
-  const data = literal({projectPath:snapshot.projectPath, edits});
+  const data = literal({projectPath:snapshot.projectPath, layerOrder, edits});
   return writeScript(output, '(function () {\n' + helpers + '\n  var patch = ' + data + ';\n' + String.raw`
   try {
-    var project=requireProject(), tasks=[], i,j,k,c,l,e,current,p,target,doc;
+    var project=requireProject(), tasks=[], checked={}, i,j,k,c,l,e,current,p,target,doc,order;
     if (project.file.fsName !== patch.projectPath) throw Error("Open the original project used for import.");
     // Validate every target and original property before changing anything.
     for(i=0;i<patch.edits.length;i++) {
@@ -157,6 +171,14 @@ export function applyAe(input: string, output: string) {
         if(item instanceof CompItem && item.id===e.compId) {c=item;break;}
       }
       if(c && c.name===e.compName) {
+        if(!checked[e.compId]) {
+          order=patch.layerOrder[e.compId];
+          if(c.numLayers!==order.length) throw Error("Stale layer stack; import again: " + c.name);
+          for(k=1;k<=c.numLayers;k++) {
+            if(c.layer(k).id!==order[k-1]) throw Error("Stale layer stack; import again: " + c.name);
+          }
+          checked[e.compId]=true;
+        }
         for(k=1;k<=c.numLayers;k++) if(c.layer(k).id===e.layerId) {l=c.layer(k);break;}
       }
       if(!l || l.name!==e.layerName || l.locked) throw Error("Missing, renamed or locked layer: " + e.layerId);
