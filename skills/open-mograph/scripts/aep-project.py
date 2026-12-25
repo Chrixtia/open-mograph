@@ -190,6 +190,17 @@ def key_time(c, op):
     return frame / c.frame_rate
 
 
+def authored_key_records(prop):
+    records = [native.key_record(key) for key in prop.keyframes]
+    for record in records:
+        for direction in ("in", "out"):
+            if record[direction + "Interpolation"] == "LINEAR":
+                # The backend derives this speed from the adjacent key and span.
+                for ease in record.get(direction + "_temporal_ease", ()):
+                    del ease["speed"]
+    return records
+
+
 def prop_data(p):
     # Expressions are stored, never evaluated.
     if p.property_value_type in native.NUMERIC | {native.PropertyValueType.SHAPE}:
@@ -550,7 +561,7 @@ def operation(app, op, touched, new_ids, effect_states):
                     and after[idx-1]["inInterpolation"] == op["inInterpolation"]
                     and after[idx-1]["outInterpolation"] == op["outInterpolation"])
         return verify_interpolation
-    if kind in ("insert-key", "remove-key"):
+    if kind in ("insert-key", "remove-key", "move-key"):
         if p.expression_enabled or p.property_value_type not in native.NUMERIC or (
                 p.is_separation_leader and p.dimensions_separated):
             raise ValueError("Only non-expression numeric properties support this key operation")
@@ -571,6 +582,22 @@ def operation(app, op, touched, new_ids, effect_states):
         idx = op["keyIndex"]
         if type(idx) is not int or not 1 <= idx <= len(old):
             raise ValueError("Invalid keyIndex")
+        if kind == "move-key":
+            t = key_time(c, op)
+            previous = old[idx - 2]["time"] if idx > 1 else -float("inf")
+            following = old[idx]["time"] if idx < len(old) else float("inf")
+            if not previous < t < following:
+                raise ValueError("Destination must stay between adjacent keys")
+            if any(key["roving"] or key["temporal_auto_bezier"] or key["spatial_auto_bezier"]
+                   for key in old):
+                raise ValueError("Move-key requires a track without roving or auto-bezier keys")
+            before = authored_key_records(p)
+            before[idx - 1]["time"] = t
+            p.keyframes[idx - 1].time = t
+            if not native.equivalent(authored_key_records(p), before):
+                raise ValueError("Retiming altered key data or rounded the target time")
+            expected = [native.key_record(key) for key in p.keyframes]
+            return lambda a: native.equivalent([native.key_record(k) for k in get(a).keyframes], expected)
         p.remove_key(idx-1)
         remaining = old[:idx-1] + old[idx:]
         return lambda a: (native.equivalent([native.key_record(k) for k in get(a).keyframes], remaining)

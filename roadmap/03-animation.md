@@ -30,3 +30,7 @@ node --import tsx --test packages/engine/tests/ae-timeline.test.ts
 ```
 
 The checker uses independent clock expectations. The engine regression uses those expectations for its existing unstretched clock and verifies that the later-instance edit leaves the shared child and the early instance unchanged. Adobe render review and the host's reverse-remap results require a real desktop run. Render the same display frame before and after and compare the untouched Early region to an agreed reference. Keep the three evidence files and render metadata together.
+
+## Native key movement
+
+Use the [move-key transaction](../skills/open-mograph/references/aep-transactions.md#operation-reference) to retime an existing numeric property key. Real Orbit projects verified frame 20 to frame 32 on both native formats and byte-exact undo. A separate binary test retimed only the Later instance of a shared precomp and verified that the other instance and the source chunks stayed unchanged. The native route verifies file structure and key metadata. Desktop curve read-back, expression evaluation and rendering remain open.
