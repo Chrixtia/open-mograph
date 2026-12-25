@@ -49,9 +49,11 @@ function fixture(t: TestContext) {
     },
     effects:['untouched glow']
   };
+  const layers = [layer];
   class CompItem {
-    id=12;name='Orbit';width=1080;height=1080;frameRate=60;duration=3;numLayers=1;
-    layer(){return layer;}
+    id=12;name='Orbit';width=1080;height=1080;frameRate=60;duration=3;
+    get numLayers(){return layers.length;}
+    layer(index:number){return layers[index - 1];}
   }
   const comp=new CompItem();
   const project={file:new File('/projects/Original.aep'),dirty:false,numItems:1,item:()=>comp,save(f:File){saved=f.fsName;}};
@@ -80,7 +82,7 @@ function fixture(t: TestContext) {
     vm.runInNewContext(script('edit.jsx'),host);
     return {saved,writes,alerts};
   }
-  return {run,generate,execute,snapshot,project,layer,text,opacity,position,editor,importer};
+  return {run,generate,execute,snapshot,project,layer,layers,text,opacity,position,editor,importer};
 }
 
 test('import and apply round trip using generated JSX and simulated AE host',t=>{
@@ -132,4 +134,33 @@ test('CLI rejects unsupported, duplicate and malformed edits, and refuses to ove
   assert.equal(f.generate().status,0);
   assert.match(f.generate().stderr,/EEXIST/);
   assert.match(f.run('import-ae','--out',f.importer).stderr,/EEXIST/);
+});
+
+test('a stale stack cannot write to the wrong layer when names are identical',t=>{
+  const f=fixture(t);
+  const target = f.snapshot.comps[0].layers[0];
+  const other = {...f.layer,id:43};
+  f.layers.unshift(other);
+  f.snapshot.comps[0].layers.unshift({...target,id:43,index:1});
+  target.index=2;
+  assert.equal(f.generate().status,0);
+  f.layers.reverse();
+  assert.match(f.execute().alerts[0],/Stale layer stack/);
+  f.layers.shift();
+  assert.match(f.execute().alerts[0],/Stale layer stack/);
+  f.layers.push(f.layer);
+  assert.equal(f.execute().saved,'Edited.aep');
+  assert.equal(f.layer.name,'Edited title');
+  assert.equal(other.name,'Headline');
+});
+
+test('CLI rejects ambiguous imported IDs before generating an edit script',t=>{
+  const f=fixture(t);
+  const comp=f.snapshot.comps[0];
+  f.snapshot.comps.push({...comp});
+  assert.match(f.generate().stderr,/duplicate composition ID/);
+  f.snapshot.comps.pop();
+  comp.layers.push({...comp.layers[0]});
+  assert.match(f.generate().stderr,/duplicate layer ID/);
+  assert.equal(fs.existsSync(f.editor),false);
 });

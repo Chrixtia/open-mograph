@@ -64,7 +64,9 @@ The cloud CLI generates portable JSX, but only AE can verify the native result.
 4. Generate a fresh script: `npx open-mograph apply-ae snapshot.json --out edit.jsx`.
    Open the same saved, unchanged project in AE and run edit.jsx. Choose a new
    AEP filename. The script verifies the project path, composition/layer IDs
-   and names, and original property values before changing anything. The source
+   and names, the saved layer order in each target composition, and original
+   property values before changing anything. Import a fresh snapshot if a layer
+   was inserted, deleted or reordered. Duplicate snapshot IDs are rejected. The source
    file is not overwritten. If AE rejects an edit during application, undo the
    edit group or reopen the original without saving. Do not reuse stale scripts.
 5. Close and reopen the copy. Run inspect.jsx again to a new JSON path and compare
