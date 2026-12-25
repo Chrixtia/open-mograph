@@ -34,3 +34,9 @@ The checker uses independent clock expectations. The engine regression uses thos
 ## Native key movement
 
 Use the [move-key transaction](../skills/open-mograph/references/aep-transactions.md#operation-reference) to retime an existing numeric property key. Real Orbit projects verified frame 20 to frame 32 on both native formats and byte-exact undo. A separate binary test retimed only the Later instance of a shared precomp and verified that the other instance and the source chunks stayed unchanged. The native route verifies file structure and key metadata. Desktop curve read-back, expression evaluation and rendering remain open.
+
+## Expression controls fixture
+
+The v2 timeline report captures a static Base slider, a linear Gain slider, and an expression-driven Result in each composition. At frame 0 the evaluated result is 9. At frame 15.5 it is 12.1, and after frame 60 it holds at 21. The underlying Result value is 17 throughout. Compare the saved expression source, both inputs, raw value and evaluated value before editing, after editing and after reopen. When Adobe reports an expression evaluation error, the script stops with the composition and control name.
+
+Run the same timeline commands above. The verifier still accepts v1 reports for timeline clocks. Use v2 to check expression controls. Local synthetic checks do not qualify Adobe's expression engine. Hold, spatial and roving keys, separated dimensions, markers, switches and host render acceptance remain open under AE-03.2.

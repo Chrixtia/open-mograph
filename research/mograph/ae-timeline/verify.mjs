@@ -13,7 +13,7 @@ function key(row) {
   return JSON.stringify([row.case, row.instance, row.parentFrame]);
 }
 
-function expectedRows(phase) {
+function expectedRows(phase, schemaVersion) {
   const rows = new Map();
   for (const [scenario, sourceFps] of Object.entries(expected.sourceFps)) {
     const secondKey = scenario === 'offset' && phase !== 'before' ? 40 : 32;
@@ -36,6 +36,16 @@ function expectedRows(phase) {
           instanceX: instance === 'Early' ? 150 : 350 + 80 * progress,
           laterSecondKeyFrame: secondKey,
         };
+        if (schemaVersion === 2) {
+          const gain = 2 + Math.min(frame, 60) / 10;
+          Object.assign(row, {
+            expression: "effect('Base')(1) + 2 * effect('Gain')(1)",
+            expressionBase: 5,
+            expressionGain: gain,
+            expressionRaw: 17,
+            expressionValue: 5 + 2 * gain,
+          });
+        }
         rows.set(key(row), row);
       }
     }
@@ -44,14 +54,14 @@ function expectedRows(phase) {
 }
 
 export function verifyTimeline(observation) {
-  if (observation?.schemaVersion !== 1 ||
+  if (![1, 2].includes(observation?.schemaVersion) ||
       !hostFields.every(field => typeof observation[field] === 'string' &&
         observation[field].trim() && observation[field] !== 'undefined')) {
     throw new Error('Expected Timeline.jsx host metadata');
   }
   const failures = [];
   for (const phase of phases) {
-    const expectedByKey = expectedRows(phase);
+    const expectedByKey = expectedRows(phase, observation.schemaVersion);
     const seen = new Set();
     if (!Array.isArray(observation[phase])) throw new Error('Missing ' + phase + ' observations');
     for (const row of observation[phase]) {
@@ -97,6 +107,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     if (before === edited) throw new Error('Timeline project bytes did not change');
     console.log(JSON.stringify({
       artifactCheck: failures.length ? 'fail' : 'pass',
+      schemaVersion: observation.schemaVersion,
       hostProvenanceVerified: false,
       host: Object.fromEntries(hostFields.map(field => [field, observation[field]])),
       projectDigests: { before, edited },

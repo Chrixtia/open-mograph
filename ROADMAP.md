@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-03.2 — The nested timeline fixture adds saved expression controls and samples raw and evaluated values with static and animated dependencies. The v2 verifier checks all three phases and rejects missing source and stale evaluation. Synthetic fixtures verify the contract. Adobe execution and the other timeline families remain open.
+
 - AE-02.2 — Interchange evidence now compares nested composition bindings across remapped item IDs. Verified with generated inspector JSX in a simulated host and CLI fixtures that reject redirected and dangling references. Actual Adobe interchange, footage and render evidence remain open.
 
 - AE-03.2 native key movement: add a guarded move-key transaction that retimes the existing key instead of deleting and recreating it. The direct Windows-format and macOS-format files reopen with Orbit’s opacity key at frame 32 and byte-exact undo. A native two-instance fixture changed only the targeted instance and its containing comp. Collision and exclusive out-point cases reject without writing. Adobe host curves, expressions and rendering remain open.

@@ -1,4 +1,4 @@
-// AE-03.1. Run from File > Scripts > Run Script File in a clean, empty project.
+// AE-03.1 and AE-03.2. Run from File > Scripts > Run Script File in a clean, empty project.
 (function () {
     var fps = 30;
     var frameSamples = [0, 9.5, 10, 15, 15.5, 32, 39.5, 40, 54.5, 55, 59.5, 60, 69.5, 70];
@@ -44,6 +44,24 @@
         return comp;
     }
 
+    function expressionControls(comp) {
+        var layer = comp.layers.addNull();
+        layer.name = "Expression Controls";
+        var effects = layer.property("ADBE Effect Parade");
+        // Adding to an indexed group can invalidate existing property references.
+        effects.addProperty("ADBE Slider Control").name = "Base";
+        effects.addProperty("ADBE Slider Control").name = "Gain";
+        effects.addProperty("ADBE Slider Control").name = "Result";
+        effects.property("Base").property(1).setValue(5);
+        var gain = effects.property("Gain").property(1);
+        gain.setValueAtTime(0, 2);
+        gain.setValueAtTime(2, 8);
+        linearKeys(gain);
+        var result = effects.property("Result").property(1);
+        result.setValue(17);
+        result.expression = "effect('Base')(1) + 2 * effect('Gain')(1)";
+    }
+
     function makeParent(project, testCase, source) {
         var comp = project.items.addComp(testCase.id, 640, 360, 1, 3, fps);
         var early = comp.layers.add(source);
@@ -78,6 +96,7 @@
         probe.name = "Probe";
         probe.moveToEnd();
         probe.property("ADBE Effect Parade").addProperty("ADBE Slider Control");
+        expressionControls(comp);
         return comp;
     }
 
@@ -108,10 +127,19 @@
                 throw Error("Fixture instance or parenting changed in " + testCase.id);
             }
             var slider = comp.layer("Probe").property("ADBE Effect Parade").property(1).property(1);
+            var controls = comp.layer("Expression Controls").property("ADBE Effect Parade");
+            var base = controls.property("Base").property(1);
+            var gain = controls.property("Gain").property(1);
+            var result = controls.property("Result").property(1);
+            if (!result.expressionEnabled) throw Error("Expression Controls / Result is disabled in " + testCase.id);
             var instances = ["Early", "Later"];
             for (var j = 0; j < frameSamples.length; j++) {
                 var frame = frameSamples[j];
                 var seconds = frame / fps;
+                var evaluated = result.valueAtTime(seconds, false);
+                if (result.expressionError) {
+                    throw Error(testCase.id + " / Expression Controls / Result: " + result.expressionError);
+                }
                 for (var k = 0; k < instances.length; k++) {
                     var layer = comp.layer(instances[k]);
                     var active = layer.activeAtTime(seconds);
@@ -138,7 +166,12 @@
                         ",\"childWorldX\":" + observedWorldX +
                         ",\"childWorldY\":" + observedWorldY +
                         ",\"instanceX\":" + numeric(position(layer).valueAtTime(seconds, true)[0]) +
-                        ",\"laterSecondKeyFrame\":" + numeric(motion.keyTime(2) * fps) + "}");
+                        ",\"laterSecondKeyFrame\":" + numeric(motion.keyTime(2) * fps) +
+                        ",\"expression\":" + quoted(result.expression) +
+                        ",\"expressionBase\":" + numeric(base.valueAtTime(seconds, true)) +
+                        ",\"expressionGain\":" + numeric(gain.valueAtTime(seconds, true)) +
+                        ",\"expressionRaw\":" + numeric(result.valueAtTime(seconds, true)) +
+                        ",\"expressionValue\":" + numeric(evaluated) + "}");
                 }
             }
             // Sampling sets temporary expressions. Leave the saved probe inert.
@@ -185,7 +218,7 @@
             throw Error("Reopening the edited project failed.");
         }
         var reopened = observe(app.project);
-        var report = "{\"schemaVersion\":1,\"version\":" + quoted(app.version) +
+        var report = "{\"schemaVersion\":2,\"version\":" + quoted(app.version) +
             ",\"build\":" + quoted(app.buildNumber) + ",\"os\":" + quoted($.os) +
             ",\"expressionEngine\":" + quoted(app.project.expressionEngine) +
             ",\"renderer\":" + quoted(findComp(app.project, "offset").renderer) +
