@@ -110,6 +110,9 @@ jobs:
           python3 research/mograph/ae-orbit-prepare.py "$RUNNER_TEMP/orbit-ae-bundle"
           python3 -m unittest discover -s research/mograph -p 'test_ae_orbit_verify.py' -v
 
+      - name: Test AE interchange evidence checks
+        run: python3 -m unittest discover -s research/mograph/ae-interchange -v
+
   native-aep-platforms:
     strategy:
       fail-fast: false

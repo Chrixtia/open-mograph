@@ -18,3 +18,5 @@ Edit one property, reopen in AE and compare all untouched scopes. Undo must rest
 Read the [project transaction tests](../skills/open-mograph/scripts/test_aep_project.py) and [host edit bridge](../packages/cli/src/ae-bridge.ts). Use a snapshot taken before an unrelated layer is inserted; checking a layer index alone would edit the wrong layer. Repeat on a fresh snapshot. Include footage collection and external dependency IDs in the manifest handed to AE-06. Keep private source files and inverse journals outside published artifacts.
 
 The JSX bridge now rejects duplicate IDs and a changed ordered layer ID list before an edit. A CLI regression exercises duplicate names, a same-length reorder, a deletion, and a valid edit against the original order. The native path uses a source digest and byte-exact undo. The cross-route read-back in After Effects remains open.
+
+The [interchange protocol and verifier](../research/mograph/ae-interchange/README.md) record a source receipt, an intermediate receipt when applicable and the reopened snapshot. The verifier can run headlessly. Each conversion still needs an actual Adobe run to qualify.
