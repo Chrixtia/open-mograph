@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-00.2 coverage audit: the CLI expanded the candidate inventory into 2,912 required rows and reported 2,912 gaps with no host results. Regression cases cover missing text animation, unknown effects, stale builds, duplicate IDs, flattened delivery and removed requirements. Host reconciliation, inapplicability decisions and artifact review remain open. See the [audit command](roadmap/00-scope.md#run-the-coverage-audit).
+
 - AE-00.1 candidate inventory: seeded 371 feature IDs, including the 313 pinned first-party effect match names, and 1,456 operation requirements per platform. AE 24.0x55 is a candidate for Windows and macOS. Keep host reconciliation and build confirmation open. See the [inventory and provenance](roadmap/00-scope.md#candidate-inventory).
 
 - FND-07 / DES-07 / SKILL-13 planning: split product phases into linked briefs and added an eight-phase AE qualification track. The first deliverable is a versioned feature and operation inventory. Desktop acceptance remains open.
