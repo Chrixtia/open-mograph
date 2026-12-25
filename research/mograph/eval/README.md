@@ -61,3 +61,42 @@ A provisional value on a clarification case is context for the next question. On
 4. Run the suite and inspect any failed category. Keep the expected result independent of implementation output. For changes to coverage, refresh the counts here and the repo overview together.
 
 For a human comparison of two skill versions, give both the same brief, attachments and conversation state. Hide version labels. Check whether questions are necessary, whether references support the suggested mechanism and whether the response preserves the user's language and requested deliverable. Record those judgments separately from the deterministic scores.
+
+## Capture a production run outside the repository
+
+Keep private prompts, licensed media, usage exports and reviewer identities outside Git and the installed skill. Freeze one cohort file before running either arm. Each case has a unique ID and a SHA-256 digest of the same prompt and attachment inventory presented to both sessions. Use named outputs, or an empty list and the required blocker. Declare repeats in advance. This small example illustrates the format.
+
+```json
+{
+  "model": "actual-model-id", "effort": "medium",
+  "cases": [
+    {"id": "fold", "input": "replace-with-64-hex-digest", "group": "physical", "outputs": ["square"]},
+    {"id": "plate", "input": "replace-with-another-digest", "group": "assets", "outputs": [], "blocker": "missing plate"}
+  ]
+}
+```
+
+Use a fresh installed session per case. Save the first output and its evidence before making any correction. Retain every attempt in order, including failures and abandoned work. Use a new session ID for a scheduled repeat and set `repeat` to true. Record the actual installation commit and a common environment fingerprint covering the OS, renderer, tool versions and execution budget. Put this session record beside its files.
+
+```json
+{
+  "id": "fold", "input": "replace-with-64-hex-digest", "session": "unique-run-id",
+  "model": "actual-model-id", "effort": "medium", "revision": "installed-40-hex-commit",
+  "environment": "runner-profile", "repeat": false, "repairs": 0, "followups": 0,
+  "usage": {"input": 200, "cached": 40, "output": 80, "modelCalls": 1, "toolCalls": 3, "frames": 120, "elapsedMs": 9800},
+  "attempts": [
+    {"number": 1, "state": "ready", "note": "Decoded and checked",
+     "evidence": "observations.json", "files": {"square": "square.mp4"},
+     "input": 200, "cached": 40, "output": 80, "modelCalls": 1, "toolCalls": 3, "frames": 120, "elapsedMs": 9800}
+  ]
+}
+```
+
+The example counts are illustrative. Import independent session totals from provider telemetry, including all helpers, and reconcile them to the per-attempt breakdown. Input includes cached tokens. Count rendered frames across probes, drafts and masters. Elapsed time covers non-overlapping wall time. For a failed or blocked attempt, use `failed` or `blocked`, a reason, the observation file and an empty file map if no artifact exists. Missing telemetry leaves a gap. Never supply estimated zeros. Report any dropped or failed session independently until its evidence is available.
+
+```sh
+node research/mograph/eval/sessions.mjs ../cohort.json ../main ../fold/session.json
+node research/mograph/eval/sessions.mjs ../cohort.json ../main
+```
+
+The first command copies bytes into a private content-addressed archive and creates a write-once record for that assignment. Use only trusted local paths. The second checks every scheduled session, rehashes the evidence and prints its costs. Back up the archive and record the cohort digest independently. An operator with filesystem access can replace local data. The recorder checks internal consistency and cannot detect an entire omitted interaction without its independent usage export. A first result is eligible for review. Creative approval requires independent review of the actual work.
