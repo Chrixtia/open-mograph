@@ -10,6 +10,7 @@ import base64
 from unittest.mock import patch
 from py_aep.models.text.text_document import TextDocument
 from py_aep.models.properties.gradient import Gradient, GradientColorStop, GradientAlphaStop
+from py_aep.models.properties.keyframe_ease import KeyframeEase
 
 ROOT = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("tx", ROOT / "aep-project.py")
@@ -213,6 +214,28 @@ class ProjectTransactions(unittest.TestCase):
             self.assertFalse(self.edited.exists())
             self.assertFalse(self.journal.exists())
             self.assertEqual(self.source.read_bytes(), self.original)
+
+    def test_move_key_preserves_manual_bezier_speeds_and_influence(self):
+        app = tx.py_aep.parse(self.source, platform="windows")
+        opacity = tx.native.get_prop(tx.native.locate(app, self.c, self.l), "opacity")
+        first, second = opacity.keyframes
+        first.out_interpolation_type = tx.KeyframeInterpolationType.BEZIER
+        second.in_interpolation_type = tx.KeyframeInterpolationType.BEZIER
+        first.out_temporal_ease = [KeyframeEase(speed=60, influence=25)]
+        second.in_temporal_ease = [KeyframeEase(speed=120, influence=50)]
+        curved = self.d / "curved.aep"
+        app.project.save(curved)
+        plan = tx.inventory(curved, "windows")
+        plan["operations"] = [{"op": "move-key", "compId": self.c, "layerId": self.l,
+                               "property": "opacity", "keyIndex": 2, "frame": 32}]
+        tx.apply(curved, plan, self.edited, self.journal, "windows")
+        reopened = tx.py_aep.parse(self.edited, platform="windows")
+        first, second = tx.native.get_prop(tx.native.locate(reopened, self.c, self.l), "opacity").keyframes
+        self.assertEqual(second.frame_time, 32)
+        for ease, speed, influence in ((first.out_temporal_ease[0], 60, 25),
+                                      (second.in_temporal_ease[0], 120, 50)):
+            self.assertAlmostEqual(ease.speed, speed)
+            self.assertAlmostEqual(ease.influence, influence)
 
     def test_move_key_only_changes_the_target_instance_of_a_shared_precomp(self):
         app = tx.py_aep.parse(self.source, platform="windows")
