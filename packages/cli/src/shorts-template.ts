@@ -11,6 +11,8 @@ const looks = [
 ] as const;
 const stars = [[220, 967, 14], [720, 898, 10], [873, 1050, 22], [283, 1120, 8], [650, 940, 8]];
 const rings = [218, 280, 352];
+const orbSize = 242;
+const crescentFrames = 14;
 const fontSpecs = ['860 110px "Inter Variable"'];
 const sample = board.scenes.map(scene => scene.lyricOrHeadline).join(' ');
 
@@ -28,9 +30,15 @@ export const MainComp: React.FC = () => {
   const night = index % 2 === 1;
   const local = frame - scene.startFrame;
   const phase = local / Math.max(1, scene.durationInFrames - 1);
-  const orbitProgress = night ? 1 - phase : phase;
+  const travel = (1 - Math.cos(Math.PI * phase)) / 2;
+  const orbitProgress = night ? 1 - travel : travel;
+  // Both posters share a visible disk at the turn, above the foreground hill.
   const orbX = 326 + 428 * orbitProgress;
-  const orbY = 1290 - 214 * Math.sin(Math.PI * orbitProgress);
+  const orbY = 1240 - 180 * orbitProgress - 135 * Math.sin(Math.PI * orbitProgress);
+  const crescent = interpolate(local, [0, crescentFrames], [0, 1], {
+    extrapolateRight: 'clamp',
+    easing: Easing.inOut(Easing.cubic),
+  });
   const titleArrival = interpolate(phase, [0, 0.13], [20, 0], {
     extrapolateRight: 'clamp',
     easing: Easing.out(Easing.cubic),
@@ -61,7 +69,7 @@ export const MainComp: React.FC = () => {
           }} />
         ))}
         <div aria-hidden style={{
-          position: 'absolute', left: orbX, top: orbY, width: 242, height: 242, transform: 'translate(-50%, -50%)',
+          position: 'absolute', left: orbX, top: orbY, width: orbSize, height: orbSize, transform: 'translate(-50%, -50%)',
         }}>
           {!night && rings.map(radius => (
             <div key={radius} style={{
@@ -74,7 +82,7 @@ export const MainComp: React.FC = () => {
           }}>
             {night && <div style={{
               position: 'absolute', inset: 0, borderRadius: '50%', backgroundColor: look.mask,
-              transform: 'translate(31%, -17%)',
+              transform: 'translate(' + (110 - 79 * crescent) + '%, -17%)',
             }} />}
           </div>
         </div>

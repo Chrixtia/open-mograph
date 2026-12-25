@@ -67,9 +67,9 @@ const lines = compileLines();
 const sample = lines.map(line => line.text).join(' ');
 const fontSpecs = ['760 100px "Inter Variable"', 'italic 400 100px "Instrument Serif"'];
 const looks = [
-  {field: '#171820', ink: '#F9EEE3', light: '#FFBD96', panel: '#26252E', align: 'left', rail: 366, width: 1520},
-  {field: '#242A27', ink: '#FFF2D9', light: '#FFD287', panel: '#38433A', align: 'center', rail: 900, width: 1540},
-  {field: '#FFDFBF', ink: '#291D24', light: '#943623', panel: '#F2C69F', align: 'right', rail: 1354, width: 1510},
+  {field: '#171820', ink: '#F9EEE3', light: '#FFBD96', panel: '#26252E', align: 'left', rail: 366, width: 1520, matte: 'wipe', attack: 8, ruleOrigin: 'left', ruleHeight: 4},
+  {field: '#242A27', ink: '#FFF2D9', light: '#FFD287', panel: '#38433A', align: 'center', rail: 900, width: 1540, matte: 'rise', attack: 7, ruleOrigin: 'center', ruleHeight: 9},
+  {field: '#FFDFBF', ink: '#291D24', light: '#943623', panel: '#F2C69F', align: 'right', rail: 1354, width: 1510, matte: 'open', attack: 12, ruleOrigin: 'center', ruleHeight: 6},
 ] as const;
 
 const ease = (frame: number, start: number, end: number) =>
@@ -129,27 +129,34 @@ export const MainComp: React.FC = () => {
           {line.words.map((word, position) => {
             const onset = line.onsets[position];
             const active = position === cueIndex;
-            const accent = onset === undefined ? 0 : ease(frame, onset, onset + 7);
-            const lift = active && onset !== undefined
-              ? Math.sin(Math.PI * ease(frame, onset, onset + 15)) * 11 : 0;
+            const accent = active && onset !== undefined ? ease(frame, onset, onset + look.attack) : 0;
+            const hidden = 100 * (1 - accent);
+            const clipPath = look.matte === 'wipe' ? 'inset(0 ' + hidden + '% 0 0)'
+              : look.matte === 'rise' ? 'inset(' + hidden + '% 0 0 0)'
+              : 'inset(0 ' + hidden / 2 + '% 0 ' + hidden / 2 + '%)';
             const resolve = position === line.words.length - 1;
             return (
               <React.Fragment key={position}>
                 {position > 0 ? ' ' : null}
                 <span style={{
                   position: 'relative', display: 'inline-block', maxWidth: '100%', overflowWrap: 'anywhere',
-                  color: active ? look.light : look.ink, transform: 'translateY(' + -lift + 'px)',
+                  color: look.ink, textAlign: 'start',
                   ...(resolve ? {
                     fontFamily: '"Instrument Serif", serif', fontWeight: 400,
                     fontStyle: 'italic', fontSize: '1.14em', letterSpacing: '-0.018em', paddingRight: '0.05em',
                   } : {}),
                 }}>
                   {word}
-                  {active && <span aria-hidden style={{
-                    position: 'absolute', left: '4%', right: '4%', bottom: '-0.045em', height: 5,
-                    backgroundColor: look.light, transform: 'scaleX(' + accent + ')',
-                    transformOrigin: 'left',
-                  }} />}
+                  {active && <>
+                    <span aria-hidden style={{
+                      position: 'absolute', inset: 0, paddingRight: 'inherit', color: look.light, clipPath,
+                    }}>{word}</span>
+                    <span aria-hidden style={{
+                      position: 'absolute', left: '4%', right: '4%', bottom: '-0.045em', height: look.ruleHeight,
+                      backgroundColor: look.light, transform: 'scaleX(' + accent + ')',
+                      transformOrigin: look.ruleOrigin,
+                    }} />
+                  </>}
                 </span>
               </React.Fragment>
             );
