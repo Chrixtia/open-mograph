@@ -49,3 +49,24 @@ test('workflow separates maintenance and existing edits from creative production
     if (existsSync(resolve(root, skill))) assert.match(read(skill), /designer-workflow\.md.*capability-matrix\.md/, skill);
   }
 });
+
+test('AE implementation briefs are reachable and their local references resolve', () => {
+  const index = 'roadmap/README.md';
+  assert.ok(roadmap.includes('](' + index + ')'));
+  const briefs = readdirSync(resolve(root, 'roadmap')).filter(name => /^\d\d-.*\.md$/.test(name));
+  assert.ok(briefs.length > 0);
+  for (const name of briefs) {
+    assert.ok(read(index).includes('](' + name + ')'), name);
+    const id = 'AE-' + name.slice(0, 2);
+    const brief = read('roadmap/' + name);
+    assert.ok(brief.startsWith('# ' + id + ' '), name);
+    assert.ok(brief.includes('**' + id + '.1**'), name);
+    assert.ok(brief.includes('## Acceptance and handoff'), name);
+  }
+  for (const name of readdirSync(resolve(root, 'roadmap')).filter(name => name.endsWith('.md'))) {
+    for (const match of read('roadmap/' + name).matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)) {
+      if (/^https?:/.test(match[1])) continue;
+      assert.ok(existsSync(resolve(root, 'roadmap', match[1])), name + ': ' + match[1]);
+    }
+  }
+});
