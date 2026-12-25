@@ -20,3 +20,5 @@ Read the [project transaction tests](../skills/open-mograph/scripts/test_aep_pro
 The JSX bridge now rejects duplicate IDs and a changed ordered layer ID list before an edit. A CLI regression exercises duplicate names, a same-length reorder, a deletion, and a valid edit against the original order. The native path uses a source digest and byte-exact undo. The cross-route read-back in After Effects remains open.
 
 The [interchange protocol and verifier](../research/mograph/ae-interchange/README.md) record a source receipt, an intermediate receipt when applicable and the reopened snapshot. The verifier can run headlessly. Each conversion still needs an actual Adobe run to qualify.
+
+For AE-02.2, capture both sides with the current importer and include a precomp layer to check nested source bindings. The interchange verifier rejects unknown and redirected composition references even when the target name matches. Footage binding and Adobe observations remain pending.
