@@ -9,7 +9,7 @@ const looks = [
   {sky: butter, ink: '#132A97', orb: cobalt, mask: butter, orbit: '#C29C31', earth: cobalt, ridges: '#8198FF'},
   {sky: '#182D97', ink: '#FFF2BD', orb: butter, mask: '#182D97', orbit: '#5772E0', earth: '#101F69', ridges: '#516FDD'},
 ] as const;
-const stars = [[220, 967, 14], [720, 898, 10], [873, 1050, 22], [283, 1120, 8], [650, 940, 8]];
+const stars = [[220, 967, 14], [720, 898, 10], [915, 1050, 22], [283, 1120, 8], [650, 940, 8]];
 const rings = [218, 280, 352];
 const orbSize = 242;
 const crescentFrames = 14;
@@ -102,7 +102,7 @@ export const MainComp: React.FC = () => {
           position: 'absolute', left: 96, right: 154, top: 360,
           transform: 'translateY(' + titleArrival + 'px)', overflowWrap: 'anywhere',
           color: look.ink, fontFamily: '"Inter Variable", sans-serif', fontWeight: 860,
-          fontSize, lineHeight: 0.96, letterSpacing: '-0.077em',
+          fontSize, lineHeight: 0.96, letterSpacing: '-0.05em',
         }}>
           {lead && <div>{lead}</div>}
           {emphasis && <div>{emphasis}</div>}
