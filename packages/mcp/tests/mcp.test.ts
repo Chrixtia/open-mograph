@@ -33,7 +33,7 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/production-team'));
     const manual = await client.readResource({uri: 'open-mograph://skill/creative-direction'});
     assert.equal(manual.contents[0].text, fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/creative-direction.md'), 'utf8'));
-    for (const name of ['designer-workflow', 'capability-matrix', 'keyframe-graph', 'keyframe-edit', 'transform-hierarchy', 'layer-management', 'motion-path']) {
+    for (const name of ['designer-workflow', 'capability-matrix', 'keyframe-graph', 'keyframe-edit', 'transform-hierarchy', 'layer-management', 'motion-path', 'finished-video-starters']) {
       const uri = 'open-mograph://skill/' + name;
       assert.ok(resources.resources.some(r => r.uri === uri));
       const expected = fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/' + name + '.md'), 'utf8');
@@ -85,6 +85,10 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.equal(rendererResource.text,fs.readFileSync(path.join(repoRoot,'skills/open-mograph/references/renderer-example.json'),'utf8'));
     const compositionSchema = await client.readResource({uri:'open-mograph://schema/composition'});
     assert.equal(compositionSchema.contents[0].text,fs.readFileSync(path.join(repoRoot,'packages/engine/src/composition.schema.json'),'utf8'));
+    const scaffoldDir = path.join(tmp, 'lyrics');
+    const lyric = await client.callTool({name: 'scaffold_project', arguments: {targetDir: scaffoldDir, template: 'lyric-video'}});
+    assert.equal(lyric.isError ?? false, false);
+    assert.ok(fs.existsSync(path.join(scaffoldDir, 'word-cues.json')));
     const withoutDirection = await client.callTool({
       name: 'validate_storyboard',
       arguments: {storyboard: {title: 'No brief'}, requireDirection: true},

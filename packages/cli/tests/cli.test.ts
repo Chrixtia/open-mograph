@@ -467,6 +467,44 @@ test('scaffold canvases agree with delivery conventions', () => {
   }
 });
 
+test('production starters emit matching scenes and silent render recipes', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'om-production-starters-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+
+  for (const [template, duration, perScene] of [['repo-launch', 480, 160], ['lyric-video', 360, 120], ['dataviz', 300, 150], ['poster-short', 300, 150]] as const) {
+    const dir = path.join(root, template);
+    const scaffold = scaffoldProject(dir, template);
+    const read = (file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    const board = read('storyboard.json');
+    const pkg = read('package.json');
+    assert.equal(board.durationInFrames, duration);
+    assert.equal(board.fps, 60);
+    assert.deepEqual(board.scenes.map((scene: {startFrame: number}) => scene.startFrame), Array.from({length: duration / perScene}, (_, i) => i * perScene));
+    assert.deepEqual(validateStoryboard(board, {requireDirection: true}).errors, []);
+    assert.equal(board.brief.audio.mode, 'silent');
+    assert.doesNotMatch(pkg.scripts.render, /design-sfx|--sfx|--audio/);
+    assert.match(pkg.scripts.qa, /--no-loudness/);
+    const component = fs.readFileSync(path.join(dir, 'src', 'MainComp.tsx'), 'utf8');
+    assert.doesNotMatch(component, /PremiumStage/);
+
+    if (template === 'lyric-video') {
+      assert.match(component, /word-cues\.json/);
+      assert.ok(scaffold.files.includes('word-cues.json'));
+      const {fps, wordCues} = read('word-cues.json');
+      assert.equal(fps, board.fps);
+      for (const scene of board.scenes) {
+        const visibleCues = wordCues.filter(({timeSec}: {timeSec: number}) =>
+          timeSec >= scene.startFrame / fps && timeSec < (scene.startFrame + scene.durationInFrames) / fps);
+        assert.deepEqual(visibleCues.map(({word}: {word: string}) => word), scene.lyricOrHeadline.split(' '));
+      }
+    } else {
+      if (template === 'repo-launch') assert.match(component, /Assign owner/);
+      assert.deepEqual([board.width, board.height], template === 'poster-short' ? [1080, 1920] : [1920, 1080]);
+      assert.ok(!scaffold.files.includes('word-cues.json'));
+    }
+  }
+});
+
 test('draft is half-scale FULL-fps and render-cost estimate scales by pixels', () => {
   assert.deepEqual(draftRenderFlags(true), ['--scale=0.5']);
   assert.ok(!draftRenderFlags(true).some((f) => f.includes('every-nth-frame')));

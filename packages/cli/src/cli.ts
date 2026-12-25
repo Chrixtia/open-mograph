@@ -54,7 +54,7 @@ const usage = (): void => {
   console.log(`open-mograph CLI v2.0.0
 
 Commands:
-  init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|dataviz|repo-launch]
+  init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|poster-short|dataviz|repo-launch|lyric-video]
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-composition <composition.json> [--json]
   migrate-composition <composition.json> [--to 1] [--out <new.json>]

@@ -9,7 +9,7 @@ for (const item of [
   'skills/open-mograph/SKILL.md',
   'skills/open-mograph-production-team/SKILL.md',
   'skills/open-mograph/assets/vfx-studies.jpg',
-  ...['intent', 'creative-direction', 'designer-workflow', 'capability-matrix', 'composition-schema', 'composition-versioning', 'frame-qa', 'keyframe-graph', 'keyframe-edit', 'transform-hierarchy', 'layer-management', 'motion-path', 'time-coordinate-contract', 'renderer-contract', 'vfx-cgi', 'threejs-3d-pipeline'].map(name => `${guides}/${name}.md`),
+  ...['intent', 'creative-direction', 'finished-video-starters', 'designer-workflow', 'capability-matrix', 'composition-schema', 'composition-versioning', 'frame-qa', 'keyframe-graph', 'keyframe-edit', 'transform-hierarchy', 'layer-management', 'motion-path', 'time-coordinate-contract', 'renderer-contract', 'vfx-cgi', 'threejs-3d-pipeline'].map(name => `${guides}/${name}.md`),
   ...readdirSync('../../' + guides + '/styles')
     .filter(name => /^\d\d-[a-z0-9-]+\.md$/.test(name))
     .map(name => `${guides}/styles/${name}`),

@@ -1,6 +1,6 @@
 # Style Blueprint 02 — Kinetic Typography & Curved Lyric Flow
 
-Use the structure of the words and the vocal rhythm to decide scale, spacing and emphasis. A change of weight, an empty line or a moving baseline may tell the story.
+Use the structure of the words and the vocal rhythm to decide scale, spacing and emphasis. A change of weight, an empty line or a moving baseline may tell the story. The [lyric-video starter](../finished-video-starters.md#lyric-timing-and-type) demonstrates an editable cue sheet, masked typography and a fixed-camera treatment using original silent rehearsal lines.
 
 ---
 

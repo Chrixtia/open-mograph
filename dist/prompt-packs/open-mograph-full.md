@@ -117,13 +117,14 @@ cd my-video
 # Only with supplied music
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 ```
+For editable examples of product proof, word-cue timing, editorial charts and vertical illustration, see [finished-video starters](./references/finished-video-starters.md). Adapt their structure when it serves the brief.
+
 ### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
 
 Choose by what drives the edit. For example, use 02 when words carry the action, 09 when an interface performs the lyric, and 12 when footage leads. Use 07 for vertical staging alongside the primary style. Pass the two-digit ID to MCP and the full filename stem as storyboard `styleId` (or `hybrid` for a blend).
 
 Compare the opening, a transition midpoint and the landing in a reference strip. Record what stays fixed, what changes and where the eye lands in `SOURCES.md`. Contact sheets establish composition and sequence. Verify timing, easing and audio against playable media before claiming a match. Treat blueprint studies as starting points for original work.
 
-Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
 For new work, carry the refined prompt, visual rationale, typography and sound plan into `direction`. Set `brief.sfx` and `brief.excludeSfx` per version and replace starter cues. Run `npx open-mograph validate-storyboard storyboard.json --require-direction`. Add `--compare-with previous.json` when checking a related board. Inspect compiled effects for excluded sounds.
 For an animated headline mark `readableFrames` as absolute frames `[first fully legible, first exiting)`. Older boards use the whole scene. Other optional fields include `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validation checks values, budgets and reading time. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
 ### Gate 1 — Stills Approval (no render until pass)
@@ -989,6 +990,69 @@ snapshots. Do not mark native-file compatibility verified until this passes.
 API references: [Project](https://ae-scripting.docsforadobe.dev/general/project/),
 [Layer.id](https://ae-scripting.docsforadobe.dev/layer/layer/#layerid),
 [Property](https://ae-scripting.docsforadobe.dev/property/property/).
+
+---
+
+<!-- SOURCE: skills/open-mograph/references/finished-video-starters.md -->
+
+# Finish a motion graphics video
+
+Use these four short projects to study timing and finish. Start from the blank template for a new brief, or adapt a starter when its structure fits the piece. Replace the sample copy and direction before delivery.
+
+| Starter | What to look for |
+| --- | --- |
+| `repo-launch` | Follow the same request from the inbox through the owner picker to the assigned state. Read the result before the brand lockup. |
+| `lyric-video` | Three original phrases use a fixed frame, word-timed emphasis and moving mattes. Edit the cue timeline independently of the typography. |
+| `dataviz` | Compare five hours and three hours on one scale, then read the difference. |
+| `poster-short` | Watch an illustrated sun change into a moon inside a phone-safe composition. |
+
+All four render at 60 fps in 1920 × 1080 (1080 × 1920 for the poster) with bundled fonts, original visuals and no audio. Relay is a fictional app. Its interface and copy demonstrate the motion.
+
+## Start and adapt
+
+```sh
+npx open-mograph init ./launch --template repo-launch
+npx open-mograph init ./lyrics --template lyric-video
+npx open-mograph init ./chart --template dataviz
+npx open-mograph init ./poster --template poster-short
+cd lyrics
+npm install
+npm run typecheck
+node open-mograph.mjs validate-storyboard storyboard.json --require-direction
+npm run studio
+```
+
+The generated CLI sits beside the storyboard. With FFmpeg installed, `npm run render` writes `out/final.mp4`. Use a fresh output filename for changed drafts. Render a half-size full-rate draft with `node open-mograph.mjs render src/index.ts MainComp out/draft.mp4 --draft --chunks=1`, then watch it at normal speed.
+
+### Product proof
+
+Pick one real change the product makes. Capture the same object before the action, during interaction and after the result. Match the app's actual controls, values and labels in all three frames. Keep the relevant UI large enough to read at delivery size, including during camera moves. Lead the eye into the click or drag, then leave time to read the changed state before the next cut. Remove the headline for a review pass and check that the action still makes sense.
+
+The example's storyboard controls act lengths and headlines. Edit the product label, request data and interface states in `src/MainComp.tsx`. Keep product evidence in `references/SOURCES.md`.
+
+### Lyric timing and type
+
+Set each phrase in `storyboard.json`. Set one `{word, timeSec}` record per word in `word-cues.json`, in reading order, using absolute seconds from frame zero. Keep matching words in each scene's half-open time range. The supplied numbers are rehearsal timings. If you use an authorized recording, enter the actual vocal onsets, confirm the edit at normal speed and carry the same recording into the export. Keep the voice clear.
+
+Choose the keyword and leave space for its widest state. Use a matte for arrivals and departures, and a stagger only when each offset has a perceptible purpose. For each edit, inspect the first legible frame, the fastest moving frame, the settled line and the cut. Check punctuation, line wraps, diacritics and the longest variation at the delivery aspect ratio. If the timing or layout no longer fits the three-act example, adjust the composition as well as the storyboard.
+
+### Editorial comparison
+
+Replace the illustrative numbers in `src/MainComp.tsx` with verified data and update the headline and source record together. Keep both marks on the same scale. Check the endpoint against the source, including units, rounding and the stated difference. Stop the frame midway and make sure an interpolated value cannot be mistaken for a reported figure.
+
+### Illustrated vertical short
+
+Start with a recognizable silhouette. Reuse its position to connect two different states. Check the transition with platform controls overlaid and keep the key copy inside x 64–920 and y 260–1440 on the 1080 × 1920 canvas. Test on a phone at actual playback size. Use `shorts` for the existing audio-driven morph example.
+
+## Sign off the rendered file
+
+Check the exported MP4 at delivery size and at its expected embed size. Inspect transition frames for clipping, text contrast and flashes. Watch the complete file at normal speed. Record intentional reading holds and silent delivery in the brief and storyboard. The starter QA command skips loudness for its silent defaults. Enable loudness checks again after adding audio, and check vocal onsets against the finished mix.
+
+## Read a contact sheet before you animate
+
+Compare the opening, first change, sharpest change and settled frame. In the uploaded visual studies, the Linear and Vercel launch sheets use different framing but both move from a product detail to a restrained brand frame. Follow one real interaction in your own app and give the result a frame of its own. The kinetic typography sheets pair a stable line or shape with one changing word. Preserve the anchor through a scale or color change so the reader can keep their place. In the editorial data sheets, the comparison becomes clear when the marks share a baseline and the annotation is close to the affected values. In the illustrated vertical studies, a recognizable silhouette survives the cut while the environment changes.
+
+Write down the one visual decision you are borrowing and the frame where you will test it. Use original assets and copy, or assets cleared for your project. Contact sheets establish staging and sequencing. Use the rendered draft to verify timing, transitions and any synchronization.
 
 ---
 
@@ -2604,7 +2668,7 @@ Study [Elio Khattar’s Dynamic Island reveal](https://www.youtube.com/watch?v=r
 
 # Style Blueprint 02 — Kinetic Typography & Curved Lyric Flow
 
-Use the structure of the words and the vocal rhythm to decide scale, spacing and emphasis. A change of weight, an empty line or a moving baseline may tell the story.
+Use the structure of the words and the vocal rhythm to decide scale, spacing and emphasis. A change of weight, an empty line or a moving baseline may tell the story. The [lyric-video starter](../finished-video-starters.md#lyric-timing-and-type) demonstrates an editable cue sheet, masked typography and a fixed-camera treatment using original silent rehearsal lines.
 
 ---
 
@@ -2874,7 +2938,7 @@ Study the unit grids in [Vox’s wealth inequality explainer](https://www.youtub
 
 # Style Blueprint 06 — SaaS & Open-Source Repo Launch Trailers
 
-Purpose-built for 15–30 second product trailers, CLI/developer tool launches, and README launch films—combining 3D tilted terminal/browser macro shots, simulated real-time typing/cursor clicks, verified codebase specs, and crisp brand lockups.
+Use this blueprint for product trailers, developer tool launches and README films. Choose a change you can prove inside the product. The [repo-launch starter](../finished-video-starters.md#product-proof) shows a request moving from the inbox through assignment and holds on the result. Use tilted terminal or browser framing when it helps the viewer follow the action.
 
 ---
 

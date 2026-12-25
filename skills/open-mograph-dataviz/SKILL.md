@@ -12,6 +12,8 @@ Start with the [designer workflow](../open-mograph/references/designer-workflow.
 
 Use the [motion direction guide](../open-mograph/references/motion-direction.md) to choose a comparison. Preserve units, denominators and scale. Start with a fixed view when position carries meaning.
 
+The `dataviz` starter uses illustrative hours. Replace the figures and takeaway together. See the [finished-video guide](../open-mograph/references/finished-video-starters.md) for review steps.
+
 ## Core Data Storytelling Rules
 Follow [Blueprint 05 — Data-Viz & Vox Maps](../open-mograph/references/styles/05-data-viz-vox-maps.md):
 1. **Exact Source Numbers:** Trace every bar value, percentage, unit, and date directly to the user's supplied CSV/JSON data. Never fabricate or extrapolate unverified statistics.

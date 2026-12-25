@@ -1,0 +1,162 @@
+export const lyricVideoSource = String.raw`import React from 'react';
+import {AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
+import {useWaitForFonts} from './kit/fonts';
+import board from '../storyboard.json';
+import cues from '../word-cues.json';
+
+type Line = {
+  start: number;
+  end: number;
+  text: string;
+  words: string[];
+  onsets: Array<number | undefined>;
+};
+
+const splitWords = (text: string) => text.trim().split(/\s+/u).filter(Boolean);
+const normalizeWord = (word: string) => {
+  const normalized = word.normalize('NFKC').toLowerCase();
+  return normalized.replace(/^\p{P}+|\p{P}+$/gu, '') || normalized;
+};
+
+function compileLines(): Line[] {
+  if (cues.fps !== board.fps) {
+    throw Error('word-cues.json fps must match storyboard.json');
+  }
+
+  const lines = board.scenes.map(scene => {
+    const text = scene.lyricOrHeadline ?? '';
+    const words = splitWords(text);
+    return {
+      start: scene.startFrame,
+      end: scene.startFrame + scene.durationInFrames,
+      text,
+      words,
+      onsets: words.map((): number | undefined => undefined),
+    };
+  });
+
+  const nextWord = lines.map(() => 0);
+  let previousTime = -Infinity;
+  for (const [index, cue] of cues.wordCues.entries()) {
+    const label = 'word-cues.json cue ' + (index + 1);
+    if (typeof cue.word !== 'string' || splitWords(cue.word).length !== 1 ||
+        !Number.isFinite(cue.timeSec) || cue.timeSec < 0 || cue.timeSec < previousTime) {
+      throw Error(label + ' needs one word and a finite onset in chronological order');
+    }
+    previousTime = cue.timeSec;
+    const rawFrame = cue.timeSec * cues.fps;
+    const nearestFrame = Math.round(rawFrame);
+    const frame = Math.abs(rawFrame - nearestFrame) < 1e-7 ? nearestFrame : rawFrame;
+    const sceneIndex = lines.findIndex(line => frame >= line.start && frame < line.end);
+    if (sceneIndex < 0) throw Error(label + ' falls outside every storyboard scene');
+
+    const line = lines[sceneIndex];
+    const word = normalizeWord(cue.word.trim());
+    const wordIndex = line.words.findIndex((visible, position) =>
+      position >= nextWord[sceneIndex] && normalizeWord(visible) === word);
+    if (wordIndex < 0) {
+      throw Error(label + ' (' + cue.word + ') does not match the remaining words in "' + line.text + '"');
+    }
+    line.onsets[wordIndex] = frame;
+    nextWord[sceneIndex] = wordIndex + 1;
+  }
+  return lines;
+}
+
+const lines = compileLines();
+const sample = lines.map(line => line.text).join(' ');
+const fontSpecs = ['760 100px "Inter Variable"', 'italic 400 100px "Instrument Serif"'];
+const looks = [
+  {field: '#171820', ink: '#F9EEE3', light: '#FFBD96', panel: '#26252E', align: 'left', rail: 366, width: 1520},
+  {field: '#242A27', ink: '#FFF2D9', light: '#FFD287', panel: '#38433A', align: 'center', rail: 900, width: 1540},
+  {field: '#FFDFBF', ink: '#291D24', light: '#943623', panel: '#F2C69F', align: 'right', rail: 1354, width: 1510},
+] as const;
+
+const ease = (frame: number, start: number, end: number) =>
+  interpolate(frame, [start, end], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+    easing: Easing.bezier(0.23, 1, 0.32, 1),
+  });
+
+export const MainComp: React.FC = () => {
+  const frame = useCurrentFrame();
+  const {width, height} = useVideoConfig();
+  const ready = useWaitForFonts(fontSpecs, {sample, strict: true});
+  const index = lines.findIndex(line => frame >= line.start && frame < line.end);
+  const look = looks[Math.max(0, index) % looks.length];
+  const line = lines[index];
+  if (!line || !ready) return <AbsoluteFill style={{backgroundColor: look.field}} />;
+
+  const local = frame - line.start;
+  const duration = line.end - line.start;
+  const scale = Math.min(width / 1920, height / 1080);
+  const last = index === lines.length - 1;
+  const entry = ease(local, 0, 14);
+  const handoff = last ? 0 : ease(local, Math.max(0, duration - 13), duration);
+  const previous = index > 0 ? looks[(index - 1) % looks.length] : look;
+  const railLeft = previous.rail + (look.rail - previous.rail) * entry;
+  const longestWord = Math.max(1, ...line.words.map(word => [...word].length));
+  const fontSize = Math.max(58, Math.min(158, 3530 / Math.max(22, [...line.text].length), 1550 / Math.max(8, longestWord)));
+  const cueIndex = line.onsets.reduce<number>((mostRecent, onset, word) =>
+    onset !== undefined && frame >= onset ? word : mostRecent, -1);
+
+  return (
+    <AbsoluteFill style={{backgroundColor: look.field, overflow: 'hidden'}}>
+      <div style={{
+        width: 1920, height: 1080, position: 'absolute', left: '50%', top: '50%',
+        transform: 'translate(-50%, -50%) scale(' + scale + ')', color: look.ink, overflow: 'hidden',
+      }}>
+        <div aria-hidden style={{
+          position: 'absolute', inset: 0, background: look.panel,
+          clipPath: 'polygon(' + railLeft + 'px 0, ' + (railLeft + 413) + 'px 0, ' +
+            (railLeft + 85) + 'px 100%, ' + (railLeft - 330) + 'px 100%)',
+        }} />
+        <div aria-hidden style={{
+          position: 'absolute', left: 148, right: 148, top: 676, height: 2,
+          backgroundColor: look.ink, opacity: 0.28,
+        }} />
+        <div aria-hidden style={{
+          position: 'absolute', left: 148, right: 148, top: 674, height: 6,
+          backgroundColor: look.light,
+          transform: 'scaleX(' + handoff + ')', transformOrigin: index % 2 === 0 ? 'left' : 'right',
+        }} />
+        <div style={{
+          position: 'absolute', bottom: 426, left: (1920 - look.width) / 2, width: look.width,
+          textAlign: look.align, fontFamily: '"Inter Variable", sans-serif', fontWeight: 760,
+          fontSize, lineHeight: 1.1, letterSpacing: '-0.055em',
+        }}>
+          {line.words.map((word, position) => {
+            const onset = line.onsets[position];
+            const active = position === cueIndex;
+            const accent = onset === undefined ? 0 : ease(frame, onset, onset + 7);
+            const lift = active && onset !== undefined
+              ? Math.sin(Math.PI * ease(frame, onset, onset + 15)) * 11 : 0;
+            const resolve = position === line.words.length - 1;
+            return (
+              <React.Fragment key={position}>
+                {position > 0 ? ' ' : null}
+                <span style={{
+                  position: 'relative', display: 'inline-block', maxWidth: '100%', overflowWrap: 'anywhere',
+                  color: active ? look.light : look.ink, transform: 'translateY(' + -lift + 'px)',
+                  ...(resolve ? {
+                    fontFamily: '"Instrument Serif", serif', fontWeight: 400,
+                    fontStyle: 'italic', fontSize: '1.14em', letterSpacing: '-0.018em', paddingRight: '0.05em',
+                  } : {}),
+                }}>
+                  {word}
+                  {active && <span aria-hidden style={{
+                    position: 'absolute', left: '4%', right: '4%', bottom: '-0.045em', height: 5,
+                    backgroundColor: look.light, transform: 'scaleX(' + accent + ')',
+                    transformOrigin: 'left',
+                  }} />}
+                </span>
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+`;
