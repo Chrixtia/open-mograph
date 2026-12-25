@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-02.2 interchange evidence: added independent AEP, AEPX, AET and previous-major desktop protocols and an offline artifact checker. The checker accepted a real Orbit binary round trip with snapshots derived from native inspection. Nine synthetic CLI regressions cover artifact integrity and observable content drift. Actual Adobe XML/template/version conversions remain open. See the [interchange protocol](research/mograph/ae-interchange/README.md).
+
 - AE-02.1 hosted edit preflight: reject ambiguous snapshot IDs and stale ordered layer stacks before a generated patch changes a property. CLI tests drive the generated JSX on a simulated host with duplicate names, reordered/deleted layers and unchanged targets. The Adobe host comparison remains open. See the [project interchange brief](roadmap/02-projects.md).
 
 - AE-01 desktop bench preparation: emitted native Windows/macOS Orbit projects, JSX creation and inspection scripts, and digest manifests. Both AEP formats passed exact structural round trips. The [bench protocol](roadmap/01-host.md#orbit-bench) now includes an artifact verifier for saved snapshots, reopened AEP and rendered frame pairs. On both native projects a separate headline edit read back as ORBIT EDITED and exact undo restored the source. Windows native insertion at frame 32 passed. Removing the previous key was refused because the surviving keys’ temporal-ease speeds changed. Use the Adobe timeline for the bench edit and keep native retiming open. Linux still lacks a licensed AE host. FND-07 and both desktop acceptance tasks remain open.
