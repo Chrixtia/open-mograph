@@ -32,3 +32,17 @@ python3 -c 'import pathlib,re,sys; print(len(set(re.findall(r"^\|\s*`([^`]+)`\s*
 The expected count is 313 unique match names. Seed effect IDs from the lowercased match name, replacing runs of non-alphanumeric characters with a hyphen. Leave established IDs stable when the display name changes. Legacy entries include inspection, preservation, reopening and rendering from an existing fixture. Other effect rows seed creation and editing as well. Every effect still needs a per-build availability check. Match names in the source may span multiple versions.
 
 Feature-family rows seed scripting, interchange, media and UI-only workflows. The next inventory review must split these into independently testable controls, identify truly inapplicable operations with reasons, and reconcile the rows against the target hosts, Adobe documentation and each build's release notes.
+
+## Run the coverage audit
+
+From the repository root:
+
+```sh
+node research/mograph/ae-coverage.mjs roadmap/ae-coverage-v1.json
+node research/mograph/ae-coverage.mjs roadmap/ae-coverage-v1.json --previous old-inventory.json
+node research/mograph/ae-coverage.mjs roadmap/ae-coverage-v1.json --evidence host-results.json --revision COMMIT_SHA --strict
+```
+
+The audit expands the candidate requirements across both target platforms. It lists missing, failed and blocked operations, unknown evidence rows, stale evidence, and added, changed or removed requirements. An evidence file is an array of records with `platform`, `feature` (the feature ID), `operation`, `route`, `profile` (the profile ID), `build`, `revision` and `outcome` (`pass`, `fail` or `blocked`). A pass also needs `kind: "adobe-host"`, an artifact path or URL, its SHA-256, the fixture ID, the dependency list and observed editability. Keep cases from different builds or revisions in separate evidence files.
+
+Without `--strict`, a valid inventory can be printed while work is open. Strict mode returns exit status 1 when required evidence is incomplete or a requirement was removed. Invalid input returns 2. The audit matches evidence metadata to requirements. AE-07 still needs to open each artifact, verify its digest and review its provenance.
