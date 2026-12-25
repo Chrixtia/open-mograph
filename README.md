@@ -6,6 +6,7 @@
 <p align="center">
   <a href="https://www.tensorblock.co/mcp/servers/github-chrixtia-open-mograph-52a45b8e"><img src="https://mcp-index.tensorblock.co/v1/servers/github-chrixtia-open-mograph-52a45b8e/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
   <a href="https://github.com/Sagargupta16/awesome-mcp-servers"><img src="https://sagargupta.online/awesome-mcp-servers/badge.svg" alt="Listed in Awesome MCP Servers" /></a>
+  <a href="https://github.com/michielhdoteth/awesome-ai-agent-tools"><img src="https://img.shields.io/badge/Listed_in-Awesome_AI_Agent_Tools-blue" alt="Listed in Awesome AI Agent Tools" /></a>
 </p>
 
 <p align="center">
