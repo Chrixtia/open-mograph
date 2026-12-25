@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-00.1 candidate inventory: seeded 371 feature IDs, including the 313 pinned first-party effect match names, and 1,456 operation requirements per platform. AE 24.0x55 is a candidate for Windows and macOS. Keep host reconciliation and build confirmation open. See the [inventory and provenance](roadmap/00-scope.md#candidate-inventory).
+
 - FND-07 / DES-07 / SKILL-13 planning: split product phases into linked briefs and added an eight-phase AE qualification track. The first deliverable is a versioned feature and operation inventory. Desktop acceptance remains open.
 
 - 2026-12-24 — Reconciled ANIM-05 in [PR #54](https://github.com/Chrixtia/open-mograph/pull/54) with [the roadmap from #55](https://github.com/Chrixtia/open-mograph/commit/491f648f1192fd167be8e3b8601a6d7e38775c6c). Only the roadmap changed during conflict resolution. Local build, showcase typecheck, adapter sync check and all 300 tests passed. All three CPU reference frames matched exactly. See [PR checks](https://github.com/Chrixtia/open-mograph/pull/54/checks) for platform results on the reconciled revision. Next steps are ANIM-06 timing, the FND-05 reader check and FX-10 resume protection. FND-07 still requires real desktop evidence.
