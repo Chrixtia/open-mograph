@@ -105,6 +105,11 @@ jobs:
       - name: Compile-check Python fallback CLI
         run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py
 
+      - name: Prepare Orbit inputs and test the AE evidence checker without Adobe
+        run: |
+          python3 research/mograph/ae-orbit-prepare.py "$RUNNER_TEMP/orbit-ae-bundle"
+          python3 -m unittest discover -s research/mograph -p 'test_ae_orbit_verify.py' -v
+
   native-aep-platforms:
     strategy:
       fail-fast: false
