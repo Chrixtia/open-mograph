@@ -115,8 +115,9 @@ queue. Original sources: [Airbnb Lottie iOS](https://github.com/airbnb/lottie-io
 are distributed.
 
 ```sh
-python3 skills/open-mograph/scripts/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
-python3 skills/open-mograph/scripts/test_aep_project.py -v
+# Run from the source repository.
+python3 research/mograph/aep/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
+python3 research/mograph/aep/test_aep_project.py -v
 ```
 
 The recorded Linux cloud run passed 24/24 exact no-op round trips (72 compositions, 265 layers), 80/80 edit transactions (126 verified operations), 80/80 byte-exact undos, 1,714 unchanged serialized item/layer scope checks and 2,117 unchanged global root chunk checks. Nine synthetic native/transaction regression tests passed.

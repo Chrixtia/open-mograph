@@ -1,5 +1,6 @@
 """Local binary codec/import and host-generator regression tests (no AE required)."""
 import importlib.util
+import sys
 import json
 from pathlib import Path
 import struct
@@ -7,7 +8,8 @@ import subprocess
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3] / "skills" / "open-mograph" / "scripts"
+sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location("presets", ROOT / "aep-presets.py")
 presets = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(presets)

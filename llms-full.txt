@@ -16,9 +16,9 @@ First read the [designer workflow](references/designer-workflow.md) and [capabil
 For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
 
 > **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `qa-frame-plan`, `compare-qa-frames`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
-> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
+> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md)
 > **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
-> [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
+> [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only companion `open-mograph-web-canvas`
 
 The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs` from the extracted skill in place of `npx open-mograph`. Inside generated projects with the portable CLI use `node open-mograph.mjs`. This keeps the project on the same engine as the skill.
 
@@ -289,9 +289,10 @@ Headless CI cannot replace this desktop release gate.
 ## Reproducible verification
 
 ```sh
-python3 skills/open-mograph/scripts/aep-presets-test.py /tmp/ffx-cache \
+# Run from the source repository.
+python3 research/mograph/aep/aep-presets-test.py /tmp/ffx-cache \
   --aep-cache /tmp/aep-corpus --download --report ffx-results.json
-python3 skills/open-mograph/scripts/test_aep_presets.py -v
+python3 research/mograph/aep/test_aep_presets.py -v
 ```
 
 Use the existing AEP corpus test/download instructions for the pinned
@@ -430,8 +431,9 @@ queue. Original sources: [Airbnb Lottie iOS](https://github.com/airbnb/lottie-io
 are distributed.
 
 ```sh
-python3 skills/open-mograph/scripts/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
-python3 skills/open-mograph/scripts/test_aep_project.py -v
+# Run from the source repository.
+python3 research/mograph/aep/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
+python3 research/mograph/aep/test_aep_project.py -v
 ```
 
 The recorded Linux cloud run passed 24/24 exact no-op round trips (72 compositions, 265 layers), 80/80 edit transactions (126 verified operations), 80/80 byte-exact undos, 1,714 unchanged serialized item/layer scope checks and 2,117 unchanged global root chunk checks. Nine synthetic native/transaction regression tests passed.
@@ -621,7 +623,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 - HTML runtime: packages/html-runtime/src/runtime.ts, including shared track/camera/VFX helpers, createMotionStage and Web Audio; parity regression suite in packages/html-runtime/tests/parity.test.ts.
 - CLI: packages/cli/src (storyboard, media/render, key, audio, AE bridge, QA, adapters); CLI tests in packages/cli/tests including ae.test.ts and ae-bridge.test.ts. JSX tests use simulated host objects. The bridge snapshot includes precomp source item IDs. The interchange evidence checker compares those bindings across item renumbering; desktop capture and render qualification remain open.
 - MCP: packages/mcp/src/tools.ts exposes guidance, storyboard validation, scaffolding, audio/render/QA and other tools; packages/mcp/tests/mcp.test.ts verifies discovery and calls.
-- Python binary workflows: scripts/aep-native.py ([guide](native-aep.md)), scripts/aep-project.py ([guide](aep-transactions.md)), scripts/aep-presets.py ([guide](aep-presets.md)). Unit suites test_aep_native.py, test_aep_project.py, test_aep_presets.py; pinned corpus runners aep-corpus-test.py, aep-project-test.py, aep-presets-test.py.
+- Python binary workflows: scripts/aep-native.py ([guide](native-aep.md)), scripts/aep-project.py ([guide](aep-transactions.md)), scripts/aep-presets.py ([guide](aep-presets.md)). In a source checkout, research/mograph/aep contains unit suites test_aep_native.py, test_aep_project.py, test_aep_presets.py; pinned corpus runners aep-corpus-test.py, aep-project-test.py, aep-presets-test.py.
 - Examples and guides: 14 style blueprints in references/styles, storyboard/AE demo in [ae-demo.json](ae-demo.json), built-in research and showcase studies. Skill family: core, production team, shorts, repo launch, dataviz and web canvas.
 - CI runs the JS/TS suites, optional Python backend, adapter checks and platform-native unit jobs. Link evidence specific to the claimed feature; an overall green suite is not proof of every matrix row.
 
@@ -1640,7 +1642,8 @@ test locally with Python and network access, or omit `--download` for a populate
 cache:
 
 ```sh
-python3 skills/open-mograph/scripts/aep-corpus-test.py /tmp/aep-corpus --download --report report.json
+# Run from the source repository.
+python3 research/mograph/aep/aep-corpus-test.py /tmp/aep-corpus --download --report report.json
 ```
 
 The test records unchanged binary roundtrip, targeted edit, read-back, edit
@@ -1655,7 +1658,7 @@ being editable or usable in another AE version.
 ## Verification
 
 ```sh
-python3 skills/open-mograph/scripts/test_aep_native.py -v
+python3 research/mograph/aep/test_aep_native.py -v
 ```
 
 The tests actually create, read, edit, save and reparse binary files with one

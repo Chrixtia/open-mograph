@@ -13,6 +13,12 @@ For a fresh agent session, read [AGENTS.md](AGENTS.md) and [ROADMAP.md](ROADMAP.
 
 Automated, same-repository Dependabot PRs containing only allowed dependency manifest and GitHub Actions updates are exempt from the manual roadmap entry; the full test and security checks still run. Application changes and all other PRs retain the roadmap requirement. Report vulnerabilities privately using [SECURITY.md](SECURITY.md).
 
+## Keep the repository and installs lean
+
+Every tracked file needs a runtime, documentation, license, build or verification purpose. Name the consumer in the PR. Keep drafts, exports, logs, downloaded media, private inputs, caches and local proofs outside Git. Store short-lived evidence with the CI run. A small fixture belongs with its consuming test and provenance. Keep the native and preset suites in [research/mograph/aep](research/mograph/aep).
+
+All six directories under `skills/` ship directly through Git. Declare core files by purpose in [the skill inventory](packages/skill-files.json). The generated archive adds the CLI and HTML runtime. The MCP package uses its [resource list](packages/mcp/resource-files.mjs). Regenerate the kit, license and adapters with `npm run sync`. Never edit generated copies or check in local archives. Inspect each affected workspace with `npm pack --workspace=packages/cli --dry-run --json` or the equivalent package name after building. A stale output must be investigated before packaging.
+
 ## Local verification
 
 From repository root:
@@ -24,7 +30,7 @@ From repository root:
     npm --workspace=showcase run typecheck
     npm test
     python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-    python3 -m unittest discover -s skills/open-mograph/scripts -p 'test_aep*.py' -v
+    python3 -m unittest discover -s research/mograph/aep -p 'test_aep*.py' -v
 
 Run the pinned corpus commands in the respective AEP/FFX guides when binary compatibility changes. Use actual desktop smoke tests before claiming Adobe visual fidelity or commercial plugin execution. If a renderer/host is unavailable, state that clearly.
 

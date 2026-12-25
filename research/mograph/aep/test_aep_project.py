@@ -12,7 +12,7 @@ from py_aep.models.text.text_document import TextDocument
 from py_aep.models.properties.gradient import Gradient, GradientColorStop, GradientAlphaStop
 from py_aep.models.properties.keyframe_ease import KeyframeEase
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3] / "skills" / "open-mograph" / "scripts"
 spec = importlib.util.spec_from_file_location("tx", ROOT / "aep-project.py")
 tx = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tx)

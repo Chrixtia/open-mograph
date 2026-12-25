@@ -53,3 +53,8 @@ showcase/public/generated/
 
 # Local frame QA artifacts (CI uploads these separately).
 qa-fixture-output/
+
+# Local experiments and build caches
+.cache/
+scratch/
+*.tmp

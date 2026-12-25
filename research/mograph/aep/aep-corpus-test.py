@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import urllib.request
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3] / "skills" / "open-mograph" / "scripts"
 spec = importlib.util.spec_from_file_location("native", ROOT / "aep-native.py")
 native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)

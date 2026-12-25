@@ -97,6 +97,7 @@
     "src/composition.schema.json"
   ],
   "scripts": {
+    "prepack": "node ../prepare-package.mjs",
     "build": "tsc -p tsconfig.json && cp src/storyboard.schema.json src/composition.schema.json dist/ && node scripts/fix-esm.mjs"
   },
   "peerDependencies": {
