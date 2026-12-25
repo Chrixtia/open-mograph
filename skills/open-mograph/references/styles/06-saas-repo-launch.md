@@ -1,6 +1,6 @@
 # Style Blueprint 06 — SaaS & Open-Source Repo Launch Trailers
 
-Purpose-built for 15–30 second product trailers, CLI/developer tool launches, and README launch films—combining 3D tilted terminal/browser macro shots, simulated real-time typing/cursor clicks, verified codebase specs, and crisp brand lockups.
+Use this blueprint for product trailers, developer tool launches and README films. Choose a change you can prove inside the product. The [repo-launch starter](../finished-video-starters.md#product-proof) shows a request moving from the inbox through assignment and holds on the result. Use tilted terminal or browser framing when it helps the viewer follow the action.
 
 ---
 

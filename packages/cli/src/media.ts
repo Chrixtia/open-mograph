@@ -10,6 +10,11 @@ import {
 import {compileMotion, premiumBoard, validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
 import {runQaAudit} from './qa.js';
+import {resolveStarterStyle, type StyleOptions} from './starter-style.js';
+import {repoLaunchSource} from './repo-launch-template.js';
+import {datavizSource} from './dataviz-template.js';
+import {shortsSource} from './shorts-template.js';
+import {lyricVideoSource} from './lyric-video-template.js';
 
 export type SfxCliResult = {
   wavPath: string;
@@ -619,7 +624,7 @@ export const dissectVideo = (refVideo: string, outDir: string, fps = 60): Record
   return summary;
 };
 
-export type ScaffoldTemplate = 'blank' | 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'dataviz' | 'repo-launch';
+export type ScaffoldTemplate = 'blank' | 'premium-morph' | 'commercial' | 'os-macro' | 'shorts' | 'poster-short' | 'dataviz' | 'repo-launch' | 'lyric-video';
 
 /** Correct blueprint per template (os-macro/commercial were wrongly 02). */
 export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
@@ -627,9 +632,11 @@ export const TEMPLATE_STYLE_ID: Record<ScaffoldTemplate, string> = {
   'premium-morph':'01-os-bento-ui',
   commercial: '03-3d-commercial-product',
   'os-macro': '01-os-bento-ui',
+  'poster-short': '07-vertical-shorts-reels',
   shorts: '07-vertical-shorts-reels',
   dataviz: '05-data-viz-vox-maps',
   'repo-launch': '06-saas-repo-launch',
+  'lyric-video': '02-kinetic-type-lyric',
 };
 
 type TemplateBrief = {
@@ -681,36 +688,114 @@ export const TEMPLATE_BRIEF: Record<ScaffoldTemplate, TemplateBrief> = {
       {id: 'act2-resolve', heroSurface: 'final-logo-portal', interactionMechanic: 'locked optical zoom + portal closure', headline: 'open-mograph'},
     ],
   },
+  'poster-short': {
+    motionBudget: 'burst-hold',
+    register: 'expressive-pop',
+    stagingMode: 'fullBleed',
+    revealLevel: 'word',
+    lyricish: false,
+    scenes: [
+      {id: 'day', heroSurface: 'sun', interactionMechanic: 'establish the sun above the horizon', headline: 'Chase the sun'},
+      {id: 'night', heroSurface: 'moon', interactionMechanic: 'turn daylight into moonlight', headline: 'Catch the moon'},
+    ],
+  },
   dataviz: {
-    motionBudget: 'continuous',
+    motionBudget: 'burst-hold',
     register: 'clean-ui',
     stagingMode: 'fullBleed',
     revealLevel: 'word',
     lyricish: false,
     scenes: [
-      {id: 'act1-chart', heroSurface: 'animated-chart-stage', interactionMechanic: 'axis build + data morph', headline: 'Built with open-mograph.'},
-      {id: 'act2-resolve', heroSurface: 'takeaway-callout', interactionMechanic: 'camera push to callout', headline: 'open-mograph'},
+      {id: 'act1-chart', heroSurface: 'animated-chart-stage', interactionMechanic: 'establish a five-hour baseline', headline: 'Where the hours go'},
+      {id: 'act2-resolve', heroSurface: 'takeaway-callout', interactionMechanic: 'compare three hours on the same scale', headline: 'Two hours back'},
     ],
   },
   'repo-launch': {
-    motionBudget: 'continuous',
+    motionBudget: 'burst-hold',
     register: 'clean-ui',
     stagingMode: 'fullBleed',
     revealLevel: 'word',
     lyricish: false,
     scenes: [
-      {id: 'act1-repo', heroSurface: 'repo-ui-full-bleed', interactionMechanic: 'macro follow-camera scroll track', headline: 'Built with open-mograph.'},
-      {id: 'act2-resolve', heroSurface: 'install-command-card', interactionMechanic: 'container morph + type-on', headline: 'open-mograph'},
+      {id: 'inbox', heroSurface: 'request-inbox', interactionMechanic: 'establish the unassigned request', headline: 'Work starts in the inbox'},
+      {id: 'assign', heroSurface: 'owner-picker-and-assigned-row', interactionMechanic: 'pointer selects an owner on the same request', headline: 'Give every request an owner'},
+      {id: 'resolve', heroSurface: 'relay-wordmark', interactionMechanic: 'resolve to a brand lockup', headline: 'Keep requests moving'},
     ],
+  },
+  'lyric-video': {
+    motionBudget: 'burst-hold',
+    register: 'expressive-pop',
+    stagingMode: 'fullBleed',
+    revealLevel: 'word',
+    lyricish: true,
+    scenes: [
+      {id: 'quiet', heroSurface: 'quiet-phrase', interactionMechanic: 'word-synced emphasis and matte arrival', headline: 'The room goes quiet'},
+      {id: 'light', heroSurface: 'light-phrase', interactionMechanic: 'accent leads the focus across the phrase', headline: 'I follow the light'},
+      {id: 'home', heroSurface: 'home-phrase', interactionMechanic: 'resolve the accent into a held line', headline: 'It leads me home'},
+    ],
+  },
+};
+
+const visualStarters = {
+  'poster-short': {
+    source: shortsSource,
+    sceneFrames: 150,
+    readingHolds: [0, 0],
+    subject: 'Original geometric day and night illustration.',
+    direction: {
+      prompt: 'Turn a sun poster into a moon poster for a phone screen.',
+      visual: 'Keep the silhouette and headline readable through the change in light and clear of platform controls.',
+      sound: 'Silent by design.',
+    },
+  },
+  dataviz: {
+    source: datavizSource,
+    sceneFrames: 150,
+    readingHolds: [1.2, 1.3],
+    subject: 'Illustrative data only. Replace both hour values and the takeaway with sourced figures before publishing.',
+    direction: {
+      prompt: 'Compare five hours with three and show the two hours saved.',
+      visual: 'Hold the baseline steady and keep units beside the values throughout the comparison.',
+      sound: 'Silent by design.',
+    },
+  },
+  'repo-launch': {
+    source: repoLaunchSource,
+    sceneFrames: 160,
+    readingHolds: [2.3, 0, 0],
+    subject: 'Relay is an original fictional product. Its request names, labels and interface are demonstration data.',
+    direction: {
+      prompt: 'Follow a request from the Relay inbox through assignment and resolve to the brand.',
+      visual: 'Keep the request recognizable across the pointer action and the resulting owner state. Hold the result at reading scale.',
+      sound: 'Silent by design.',
+    },
+  },
+  'lyric-video': {
+    source: lyricVideoSource,
+    sceneFrames: 120,
+    readingHolds: [1.2, 1.2, 0],
+    subject: 'The three phrases and their cue times are original sample copy on a silent rehearsal timeline.',
+    direction: {
+      prompt: 'Make three short phrases move from quiet to light to home with word-level emphasis.',
+      visual: 'Use local mattes and keep the baseline stable so the emphasized word reads as the phrase changes.',
+      sound: 'Silent cue rehearsal. No recording is bundled.',
+    },
   },
 };
 
 export const scaffoldProject = (
   targetDir: string,
   template: ScaffoldTemplate = 'commercial',
-  repoRoot = path.resolve(import.meta.dirname, '../../..')
-): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
+  repoRoot = path.resolve(import.meta.dirname, '../../..'),
+  options: StyleOptions = {},
+): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate; style?: string} => {
   if (!Object.hasOwn(TEMPLATE_STYLE_ID, template)) throw Error('Unknown template: ' + template);
+  const visualKey = Object.hasOwn(visualStarters, template) ? template as keyof typeof visualStarters : undefined;
+  const visual = visualKey && visualStarters[visualKey];
+  if (!visual && (options.style !== undefined || options.styleRef !== undefined)) {
+    throw Error('Style options require repo-launch, lyric-video, dataviz or poster-short.');
+  }
+  const style = visualKey && resolveStarterStyle(visualKey, options);
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
@@ -723,8 +808,8 @@ export const scaffoldProject = (
   }
 
   const blank = template === 'blank';
-  const premium = ['premium-morph','commercial','shorts','repo-launch'].includes(template);
-  const isVertical = template === 'shorts';
+  const premium = ['premium-morph', 'commercial', 'shorts'].includes(template);
+  const isVertical = template === 'shorts' || template === 'poster-short';
   // Match the brief's widescreen fallback; Shorts has an explicit vertical preset.
   const width = isVertical ? 1080 : 1920;
   const height = isVertical ? 1920 : 1080;
@@ -755,6 +840,10 @@ export const scaffoldProject = (
 
   const hasKit = fs.existsSync(path.join(kitDst, 'premium.tsx'));
   if (premium && !hasKit) Object.assign(pkg.dependencies, {'@open-mograph/engine': '^2.0.0'});
+  if (visual) {
+    pkg.scripts.render = 'open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=1';
+    pkg.scripts.qa += ' --no-loudness';
+  }
   if (premium)
     pkg.scripts.render =
       'open-mograph design-sfx storyboard.json --out src/sfx-cues.json && ' +
@@ -765,7 +854,7 @@ export const scaffoldProject = (
   if (portable) {
     fs.copyFileSync(cliBundle, path.join(abs, 'open-mograph.mjs'));
     pkg.scripts.render = pkg.scripts.render.replaceAll('open-mograph ', 'node open-mograph.mjs ');
-    pkg.scripts.qa = 'node open-mograph.mjs qa out/final.mp4 --storyboard storyboard.json --strict';
+    pkg.scripts.qa = pkg.scripts.qa.replace('open-mograph ', 'node open-mograph.mjs ');
   }
   const indexTs = `// These imports support the demonstration. Replace them with the licensed
 // files for direction.typography before authoring project-specific copy.
@@ -797,7 +886,7 @@ export const RemotionRoot: React.FC = () => (
 );
 `;
 
-  const mainTsx = blank ? `import React from 'react';
+  const mainTsx = visual?.source ?? (blank ? `import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import tokens from '../references/tokens.json';
 
@@ -852,19 +941,22 @@ export const MainComp: React.FC = () => {
     </Stage3D>
   );
 };
-`;
+`);
 
   const briefCfg = TEMPLATE_BRIEF[template];
   const fps = 60; // brief lock: explicit fps, 60 final / draft half-scale full-fps
+  const sceneFrames = visual?.sceneFrames ?? 180;
   const storyboardJson = {
     title: `${path.basename(abs)} (${template})`,
     fps,
     width,
     height,
-    durationInFrames: 360,
+    durationInFrames: visual ? briefCfg.scenes.length * sceneFrames : 360,
     styleId: TEMPLATE_STYLE_ID[template],
     maxStaticHoldSec: 0.6,
-    palette: {core: ['#0A0A0C', '#F5F2EB', '#FFFFFF'], accent: '#FF3B1D'},
+    palette: style
+      ? {core: [style.tokens.colors.ink, style.tokens.colors.background], accent: style.tokens.colors.accent}
+      : {core: ['#0A0A0C', '#F5F2EB', '#FFFFFF'], accent: '#FF3B1D'},
     // Phase 0 brief lock: everything downstream inherits these.
     brief: {
       canvas: {width, height, aspect: isVertical ? '9:16' : '16:9'},
@@ -873,35 +965,55 @@ export const MainComp: React.FC = () => {
       register: briefCfg.register,
       loop: false,
       finishing: {grain: false, halation: false},
-      audio: {mode: 'music-as-master', sfx: 'anchored-accents-only'},
+      audio: visual ? {mode: 'silent', sfx: 'none'} : {mode: 'music-as-master', sfx: 'anchored-accents-only'},
     },
+    ...(visual && style ? {direction: {
+      ...visual.direction,
+      typography: style.tokens.type,
+      visual: visual.direction.visual + ' Treatment: ' + style.summary + '.',
+    }} : {}),
     // Reference registry: scenes cite ref ids; fill via the online pass.
     references: [
-      {id: 'ref-01', kind: 'ui', source: 'references/SOURCES.md', status: 'TODO-search-online'},
+      {id: 'ref-01', kind: visual ? 'original' : 'ui', source: 'references/SOURCES.md', status: visual ? 'original-demo' : 'TODO-search-online'},
     ],
     scenes: briefCfg.scenes.map((s, i) => ({
       id: s.id,
-      startFrame: i * 180,
-      durationInFrames: 180,
+      startFrame: i * sceneFrames,
+      durationInFrames: sceneFrames,
       heroSurface: s.heroSurface,
       interactionMechanic: s.interactionMechanic,
       lyricOrHeadline: s.headline,
+      ...(template === 'repo-launch'
+        ? {readableFrames: [i * sceneFrames + 13, i * sceneFrames + (i === 2 ? 88 : sceneFrames)]}
+        : {}),
       maxHoldFrames: 18,
       stagingMode: briefCfg.stagingMode,
       revealLevel: briefCfg.revealLevel,
-      camera: {subject: s.heroSurface, zoomRange: [1, 1.4], moveType: 'push-in'},
+      ...(visual ? {} : {camera: {subject: s.heroSurface, zoomRange: [1, 1.4], moveType: 'push-in'}}),
       easing: 'snap',
       fx: [],
       audioCues: [] as unknown[],
       refs: ['ref-01'],
       ...(i + 1 < briefCfg.scenes.length ? {bridgeOut: briefCfg.scenes[i + 1].interactionMechanic} : {}),
       // Omit holdBudget until a reading interval is planned in seconds.
-      exceptions: {effectHits: 0, deadAirSec: 0, staticEnding: false},
-      ...(briefCfg.lyricish ? {wordCues: [] as unknown[]} : {}),
+      exceptions: {
+        effectHits: 0, deadAirSec: 0,
+        staticEnding: Boolean(visual && template !== 'poster-short' && i === briefCfg.scenes.length - 1 && !visual.readingHolds[i]),
+        ...(visual && visual.readingHolds[i] > 0 ? {holdBudget: visual.readingHolds[i]} : {}),
+      },
+      ...(briefCfg.lyricish && !visual ? {wordCues: [] as unknown[]} : {}),
     })),
   };
 
-  const sourcesMd = `# References — ${path.basename(abs)} (${template})
+  const sourcesMd = visual ? `# References
+
+Reference ref-01. ${visual.subject}
+
+${style?.description ? 'Requested style: ' + style.description + '\n' : ''}${style?.reference ? 'Style reference: ' + style.reference + '\n' : ''}Resolved style: ${style?.summary}
+Edit references/tokens.json to restyle the composition. Keep storyboard.json in sync.
+
+Use your own verified product states or licensed text and audio when adapting the demo. Keep the cue file and storyboard in sync. See the Open Mograph finished-video starter guide.
+` : `# References — ${path.basename(abs)} (${template})
 
 No reference, no scene: search online for every UI/screen/icon/image this
 video depicts (official/app-store/design-system sources first), verify the
@@ -929,6 +1041,8 @@ Notes: light+dark pair where the real UI has both; state coverage
     finishing: {grain: false, halation: false},
     audio: {mode: 'music-as-master', sfx: 'anchored-accents-only', loudnessLufs: -14, truePeakDbtp: -1},
   };
+
+  if (style) Object.assign(tokensJson, style.tokens, {audio: storyboardJson.brief.audio});
 
   const files = [
     'package.json',
@@ -1006,12 +1120,18 @@ Notes: light+dark pair where the real UI has both; state coverage
     'utf8'
   );
   if (briefCfg.lyricish) {
-    // Manual word cues first: {word, timeSec} per vocal onset; QA gates
-    // median sync offset at <=3 frames against these.
+    const wordCues = template === 'lyric-video'
+      ? storyboardJson.scenes.flatMap(scene => scene.lyricOrHeadline.split(/\s+/).map((word, index) => ({
+        word, timeSec: (scene.startFrame + 2 + index * 9) / fps,
+      })))
+      : [];
+    const note = template === 'lyric-video'
+      ? 'Original demonstration cues in seconds. Replace with measured vocal onsets when adding authorized audio.'
+      : 'Manual word cues: one {word, timeSec} per vocal onset.';
     fs.writeFileSync(
       path.join(abs, 'word-cues.json'),
       JSON.stringify(
-        {fps, note: 'Manual word cues: one {word, timeSec} per vocal onset.', wordCues: []},
+        {fps, note, wordCues},
         null,
         2
       ),
@@ -1023,6 +1143,7 @@ Notes: light+dark pair where the real UI has both; state coverage
   return {
     dir: abs,
     template,
+    ...(style && {style: style.summary}),
     files,
     estimate: estimateRenderCost({durationInFrames: storyboardJson.durationInFrames, width, height}),
   };

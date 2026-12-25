@@ -22,6 +22,7 @@ import {
   renderVideoSmart,
   runQaAudit,
   scaffoldProject,
+  TEMPLATE_STYLE_ID,
   type ScaffoldTemplate,
 } from '@open-mograph/cli';
 
@@ -112,6 +113,7 @@ export const createOpenMographMcpServer = (
     'renderer-contract': 'Read-only numeric mapping reports and unsupported diagnostics for five backends.',
     'time-coordinate-contract': 'Shared composition v1 clock, coordinates, pixel aspect and color conventions.',
     'capability-matrix': 'Evidence-backed scope and limitations by renderer; check before offering an operation.',
+    'finished-video-starters': 'Adapt and verify product, kinetic type, data and vertical Remotion starters.',
     'creative-direction': 'Refine the prompt and choose typography, palette, motion and sound before scaffolding.',
   })) {
     server.registerResource(name, 'open-mograph://skill/' + name, {description, mimeType: 'text/markdown'},
@@ -367,11 +369,13 @@ export const createOpenMographMcpServer = (
       description: 'Scaffold a Remotion project with the kit. Choose blank for original briefs. Omitting template selects the commercial example.',
       inputSchema: {
         targetDir: z.string(),
-        template: z.enum(['blank', 'premium-morph', 'commercial', 'os-macro', 'shorts', 'dataviz', 'repo-launch']).default('commercial'),
+        template: z.enum(Object.keys(TEMPLATE_STYLE_ID)).default('commercial'),
+        style: z.string().trim().min(1).optional().describe('Video starters only. Describe the look or choose studio, editorial, signal or terminal.'),
+        styleRef: z.string().trim().min(1).optional().describe('Local tokens.json or PNG/JPEG palette reference for a video starter.'),
       },
     },
-    async ({targetDir, template}) => {
-      const res = scaffoldProject(targetDir, template as ScaffoldTemplate, repoRoot);
+    async ({targetDir, template, style, styleRef}) => {
+      const res = scaffoldProject(targetDir, template as ScaffoldTemplate, repoRoot, {style, styleRef});
       return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
     }
   );

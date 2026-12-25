@@ -43,6 +43,8 @@ Run this pass at the start of Phase A, before scaffolding scenes:
    copy, and imported tokens must match, allowing only deliberate,
    documented stylisation. No stills pass, no render.
 
+When source code is available, trace the relevant scene and named tracks before borrowing a technique. Use the [repository studies and proof frames](./finished-video-starters.md#study-code-that-produces-the-shot) to turn a style observation into a testable shot choice.
+
 ## Rules
 
 - **No reference, no scene.** If an act depicts a real app, product, place, or

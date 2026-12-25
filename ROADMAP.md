@@ -187,6 +187,12 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- SKILL-12 [PR #68](https://github.com/Chrixtia/open-mograph/pull/68) adds description and reference styling to four Remotion starters. Compare [the same owner selection](assets/studies/Relay.webp) at frame 246. CLI and MCP share style resolution. The four 960 × 540 launch panels passed strict video QA. The [motion comparison](showcase/scripts/starter-styles.mjs) verifies camera and timing changes in the same ticket crop at four frames. Image matching is limited to palette extraction. User-specific motion and fonts still need review.
+
+- SKILL-12 source studies — tie public motion source and contact sheets to shot design and frame checks. Apply local matte directions to lyric phrases and preserve the orbit silhouette through the vertical cut.
+
+- SKILL-12 craft examples — Give software launches, kinetic lyrics, editorial charts and illustrated shorts dedicated editable, silent Remotion starters with distinct choreography and a rendered-output checklist. Product-specific assets, soundtrack alignment and native Adobe parity require project evidence.
+
 - AE-03.2 — Added native Orbit regressions for hold-key metadata, layer markers and enabled/shy switches in Windows and macOS AEP formats. Reopen, duplicate-marker refusal, input immutability and exact undo were checked with the pinned Python backend on Linux. Adobe playback and render acceptance remain open.
 
 - AE-03.2 — The nested timeline fixture adds saved expression controls and samples raw and evaluated values with static and animated dependencies. The v2 verifier checks all three phases and rejects missing source and stale evaluation. Synthetic fixtures verify the contract. Adobe execution and the other timeline families remain open.

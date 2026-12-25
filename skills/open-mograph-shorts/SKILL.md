@@ -14,6 +14,8 @@ Author `1080×1920` (`60 fps`) vertical motion graphics and lyric/OS edits engin
 
 Follow [motion direction](../open-mograph/references/motion-direction.md). Use `--template blank` for original work. The named starter below is a [premium morph](../open-mograph/references/premium-morph.md) example. Choose that treatment only if it helps explain the action. Preserve audio constraints.
 
+For a silent illustrated day-to-night transition, try `--template poster-short`. See the [finished-video guide](../open-mograph/references/finished-video-starters.md) for review steps.
+
 ## Safe Zones & Pacing Laws
 1. **Strict `1080×1920` Safe Clearance:** Follow [Blueprint 07 — Vertical Shorts & Reels](../open-mograph/references/styles/07-vertical-shorts-reels.md):
    - Keep **top `220 px`** (`y < 220`), **bottom `340 px`** (`y > 1580`), and **right `160 px`** (`x > 920`) clear of focal captions and UI buttons so TikTok/Shorts overlays never block key content.
