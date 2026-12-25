@@ -113,6 +113,9 @@ jobs:
       - name: Test AE interchange evidence checks
         run: python3 -m unittest discover -s research/mograph/ae-interchange -v
 
+      - name: Test AE timeline evidence checks
+        run: node --test research/mograph/ae-timeline/verify.test.mjs
+
   native-aep-platforms:
     strategy:
       fail-fast: false

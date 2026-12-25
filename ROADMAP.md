@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-03.1 nested timeline fixture: emit an Adobe desktop project pair and capture offset, negative remap and fractional-rate observations around cuts and subframes. The existing engine passed the shared offset/fractional expectations, including instance-local edit isolation. The checker passed synthetic success and refusal cases. Adobe sampling and render evidence remain open. See the [timeline test protocol](roadmap/03-animation.md#run-the-nested-timeline-fixture).
+
 - AE-02.2 interchange evidence: added independent AEP, AEPX, AET and previous-major desktop protocols and an offline artifact checker. The checker accepted a real Orbit binary round trip with snapshots derived from native inspection. Nine synthetic CLI regressions cover artifact integrity and observable content drift. Actual Adobe XML/template/version conversions remain open. See the [interchange protocol](research/mograph/ae-interchange/README.md).
 
 - AE-02.1 hosted edit preflight: reject ambiguous snapshot IDs and stale ordered layer stacks before a generated patch changes a property. CLI tests drive the generated JSX on a simulated host with duplicate names, reordered/deleted layers and unchanged targets. The Adobe host comparison remains open. See the [project interchange brief](roadmap/02-projects.md).
