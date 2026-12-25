@@ -6,8 +6,6 @@ Build an AI-assisted motion design toolkit for After Effects (AE), Remotion, Thr
 
 [Next work](#recommended-first-update) · [Title test](#one-editable-title-in-three-formats) · [After Effects](#after-effects-interchange) · [Delivery](#delivery-and-recovery) · [PR requirements](#definition-of-done-for-every-implementation-pr) · [History](#progress-log)
 
-For the After Effects implementation sequence, start with the [AE phase index and release criteria](roadmap/README.md). AE-00 defines what must pass before a release can claim full support for a named host profile.
-
 ## Recommended first update
 
 **Baseline on 24 December 2026** — [#53](https://github.com/Chrixtia/open-mograph/pull/53) added transform hierarchies. [#54](https://github.com/Chrixtia/open-mograph/pull/54) adds atomic edits to composition JSON and inspection of the layer stack. Older readers can reject the new layer metadata. Keep [reader compatibility](#protect-older-projects--fnd-05-follow-up-with-anim-05) open under FND-05.
@@ -127,39 +125,147 @@ Before rendering, resolve media, sequences, fonts, rights, plug-ins and linked d
 
 ## Phase 1 — Animation and composition foundations (P0/P1)
 
-[Tasks, dependencies and exit criteria](roadmap/product-phase-1.md).
+Dependencies: Phase 0 schema and renderer contracts. Extend existing primitives without breaking current projects.
+
+- [x] **ANIM-01 Keyframe graph model:** [versioned graph contract and original analytical fixture](skills/open-mograph/references/keyframe-graph.md), linear/hold, named ease-in/out, auto/continuous shared tangents, independent temporal Bézier velocity/influence, 2D/3D spatial Bézier and signed component velocity/speed samples; local numeric and packaged-browser regression verified; merged in [PR #50](https://github.com/Chrixtia/open-mograph/pull/50) at `2a8b186` after owner-authorized macOS CI exception. No visual editor, native Adobe equivalence, composition-track migration or arc-length speed claim.
+- [x] **ANIM-02 Advanced motion paths:** [arc-length motion paths and independent analytical reference](skills/open-mograph/references/motion-path.md); linear/spatial Bézier 2D/3D paths, distance/frame sampling and easing, tangent/2D heading, 3D forward vector, distance-following and constrained integer-frame roving. Local numerical/bundle evidence including asymmetric cusp regression; [PR #51](https://github.com/Chrixtia/open-mograph/pull/51) merged at `e388de9` after fresh Linux/Windows CI, CodeQL and dependency review; owner authorized pending macOS exception. Native AE and 3D roll/up transport are not established.
+- [x] **ANIM-03 Editing operations:** [atomic graph editing guide and independent fixture](skills/open-mograph/references/keyframe-edit.md); add/duplicate/delete with explicit affected segments, selected move/offset/snap, exact rational stretch, reverse and multi-graph stagger. Preserve unaffected authored values/handles, reject invalid adjacency/collisions and discontinuous-hold reversal. Numeric and packaged-bundle regressions verified locally and all three platform CI jobs passed; [PR #52](https://github.com/Chrixtia/open-mograph/pull/52) merged at `36da92b`. No native AEP editing or timeline UI.
+- [x] **ANIM-04 Transform hierarchy:** [Numeric hierarchy and instance constraints](skills/open-mograph/references/transform-hierarchy.md) cover anchor, position, scale, rotation, opacity, parents, nulls, local/world matrices, explicit 2D precomp paths and source clocks. [PR #53](https://github.com/Chrixtia/open-mograph/pull/53) merged at `1da8d4c`. Automatic renderer mapping and native Adobe operations remain open.
+- [x] **ANIM-05 Composition/layer management:** [PR #54](https://github.com/Chrixtia/open-mograph/pull/54) adds [atomic edits and stack inspection](skills/open-mograph/references/layer-management.md) for precomps, solids, footage, text, shapes, adjustment layers and editorial groups. Edits enforce locks and preserve the original on failure. Tests cover stacking, in/out points, markers, solo, shy and visibility metadata. Timeline listing and preview eligibility are separate from rendered visibility. Native Adobe editing and destructive precomposition remain outside this scope.
+- [ ] **ANIM-06 Timeline and time:** Map nested clocks, remapping, freeze, reverse, looping, repeat, ping-pong and variable speed. Test first frame, last displayed frame, excluded out-point, non-integer source rates and two instances of the same precomp at different offsets.
+- [ ] **ANIM-07 Motion quality:** combine existing curves and blur with shutter angle/phase, sub-frame sampling, overshoot, anticipation, follow-through and continuity checks.
+- [ ] **ANIM-08 Shape fundamentals:** editable vector paths, fill/stroke, gradients, shape groups, winding rules, transforms and keyframed vertices.
+- [ ] **ANIM-09 Shape operators I:** Trim Paths, Repeater, Offset Paths and round corners; test direction, closed paths and multiple subpaths.
+- [ ] **ANIM-10 Shape operators II:** Merge Paths, Wiggle Paths, animated strokes and dashes; document behavior for self-intersections and unsupported topology.
+
+Exit when the [title](#one-editable-title-in-three-formats) retains editable paths, parenting, shape operators and repeatable timing across the supported backends, including after a save and reopen.
 
 ## Phase 2 — Native effects and compositing (P1)
 
-[Tasks, dependencies and exit criteria](roadmap/product-phase-2.md).
+Start the title matte and safe resume early. Remaining effects depend on the renderer contract and their animation properties. Each original effect needs a stable ID, typed parameters/units/defaults, ranges, keyframe support, CPU/GPU compatibility, preview, tests and a guide. Reuse existing effects and distinguish equivalent behavior from artistic analogues.
+
+- [ ] **FX-01 Effect registry:** parameter schemas, stack order, enables, blend/intensity controls, reusable controls and discoverable effect catalog through CLI/MCP/skill.
+- [ ] **FX-02 Compositing core:** straight/premultiplied alpha, color management, add/subtract/intersect/invert masks, feathering, alpha/luma track mattes, blend modes, adjustment passes and caching.
+- [ ] **FX-03 Blur:** Gaussian, directional, radial and lens/defocus blur; preserve edges and transparency.
+- [ ] **FX-04 Color:** curves, levels, exposure, tint, saturation, hue and color balance; define color space and bounds.
+- [ ] **FX-05 Stylization:** glow/bloom, film grain, halftone and pixelation; deterministic seeds and motion-stable sampling.
+- [ ] **FX-06 Distortion:** displacement maps, turbulent distortion, ripple and vector warps; defined border behavior and temporal stability.
+- [ ] **FX-07 Generators:** fractal noise, gradients, grids and light rays; animated parameters and seeded randomness.
+- [ ] **FX-08 Time effects:** echo/trails, temporal accumulation and retiming; documented quality and cost.
+- [ ] **FX-09 Transitions:** luma wipes, dissolves, displacement transitions and shape morphs; preserve visual continuity guidance.
+- [ ] **FX-10 GPU and performance:** Start with [safe resume](#delivery-and-recovery). Then benchmark graph scheduling, bundle reuse, cache invalidation, GPU acceleration and CPU fallbacks. Publish peak memory, time to first frame and total time at fixed quality.
+
+Exit gate: original effects can be combined into an editable, keyframed stack with deterministic examples and explicit compatibility.
 
 ## Phase 3 — Professional designer tools (P1)
 
-[Tasks, dependencies and exit criteria](roadmap/product-phase-3.md).
+Start the headline field and layout checks with the composition and curve APIs. Add effect-related controls when FX-01 supports them. The early Phase 5 editor is required for the no-code acceptance test.
+
+- [ ] **DES-01 Text layout:** multiline text, alignment, kerning, tracking, line height, text boxes, font fallback, Unicode graphemes and shaping; right-to-left where tested.
+- [ ] **DES-02 Text animators:** per-character/word/line/group transforms, fill/stroke/opacity/tracking, range selectors, smoothness, order and stagger.
+- [ ] **DES-03 Kinetic typography:** editable typewriter, reveal, lyric/caption timing, word-level emphasis and original headline examples with readability tests.
+- [ ] **DES-04 Safe expressions:** declarative or sandboxed deterministic evaluation; time, property links, scalar/vector math, wiggle(), loopOut(), linear(), ease(); no arbitrary filesystem, shell or network access.
+- [ ] **DES-05 Expression graph/controllers:** slider, checkbox, angle, point and color controls; dependency ordering, cycle detection, bounded evaluation and actionable errors. Unsupported imported expressions remain preserved but unevaluated.
+- [ ] **DES-06 Reusable presets:** portable typed presets, versioned parameters, thumbnails/previews, editable timing and composition-independent controls; supported FFX mappings.
+- [ ] **DES-07 FFX interoperability:** Broaden [FFX coverage](#after-effects-interchange) with verified repeated definitions, legacy, transforms, text, masks, mixed presets and timing. Verify native and desktop routes independently and record missing plug-ins.
+- [ ] **DES-08 Character rigging:** articulated hierarchies, bones, nulls, constraints, 2D inverse kinematics, pose controls and reusable rigs.
+- [ ] **DES-09 Designer ergonomics:** align/distribute, guides, snapping, anchor management, safe areas, responsive layout, color tokens, swappable assets and accessible typography.
+- [ ] **DES-10 Template authoring:** Ship an editable title first. Test linked controls, batch text variants and licensed logo replacement across three layouts. Then extend to lower thirds, logo reveals, social graphics, transitions, product shots and character rigs.
+
+Exit gate: designers can reuse a parameterized title or rig, safely edit linked controls, animate text ranges and deliver editable projects without hand-editing source.
 
 ## Phase 4 — VFX, particles and 2.5D/3D (P1/P2)
 
-[Tasks, dependencies and exit criteria](roadmap/product-phase-4.md).
+Dependencies: compositing, camera/coordinate model, effect registry and GPU capability checks.
+
+- [ ] **VFX-01 2.5D layers:** 3D transforms, cameras, parallax, camera rigs and orbit/track controls; preserve locked-optics rules.
+- [ ] **VFX-02 Lighting and depth:** lights, shadows, reflections, depth of field and motion blur; documented renderer limits.
+- [ ] **VFX-03 3D assets:** original procedural model generation and product/object animation, supported model formats, materials, environments, textures, licensing and scene export; see VFX-03a–03h below.
+- [ ] **VFX-04 Particles:** deterministic emitters, lifetime, velocity, gravity, turbulence and color/size over lifetime; smoke, sparks, dust, rain and confetti.
+- [ ] **VFX-05 Particle formations:** image/mesh/grid-driven particles, fields, attractors, morphing and camera-aware depth; repeatability.
+- [ ] **VFX-06 Optical effects:** original procedural lens flares, streaks, energy/glowing paths, light rays and bloom with meaningful controls.
+- [ ] **VFX-07 Tracking/stabilization:** point/planar tracking, confidence and failure reporting, stabilization and tracked overlays.
+- [ ] **VFX-08 Keying/mattes:** chroma key, despill, edge refinement, animated masks and rotoscoping-assisted workflows; benchmark against original plates and isolated passes.
+- [ ] **VFX-09 Motion interpolation:** optical-flow-assisted slow motion, retiming, occlusion/artifact warnings and comparison against frame blending.
+- [ ] **VFX-10 Compositing QA:** alpha, edge fringes, tracking drift, temporal flicker, light match, render cost and reference shots.
 
 ### VFX-03 expansion — AI-assisted procedural 3D modeling (P1/P2)
 
-[Scope and criteria](roadmap/product-phase-4.md#vfx-03-expansion--ai-assisted-procedural-3d-modeling-p1p2).
+**Existing evidence (source audit, 2026-12-23):** [Twist](showcase/src/gallery/Twist.tsx) builds lathed, instanced geometry and deforms vertices; [Flagship](showcase/src/flagship/OneShapeEveryStudio.tsx) extrudes beveled paths with holes; [Iris](showcase/vfx/iris.py) builds a multi-part camera using Blender Python, custom faces, modifiers, materials and keyed assemblies, and exports BLEND/GLB. [Relight](showcase/vfx/relight.tsx) imports the animated GLB into Three.js. [ThreeStage](packages/engine/src/three/ThreeStage.tsx) supplies a reusable rendering stage, not a model generator; [the 3D guide](skills/open-mograph/references/threejs-3d-pipeline.md) describes frame-driven animation. CSS 3D layers are a separate 2.5D technique. The examples are project-specific; this audit did not rerun renders. Do not infer general text/image-to-3D, topology repair, rigging or universal format fidelity from them.
+
+Route original model creation through an AI-authored, versioned model specification and a deterministic modeling backend. Evaluate a dedicated `@open-mograph/modeling` package instead of duplicating existing engine utilities. Keep the proposed `open-mograph-3d` skill (SKILL-07) grounded in released functionality. Follow FND-04/FND-05 for adapter and versioning contracts; begin with a small procedural slice after those foundations, rather than requiring a new neural model or external service.
+
+- [ ] **VFX-03a Model specification and routing (P1):** define typed parameters, stable part IDs, unit/axis conventions, pivots, transforms, hierarchy, geometry/material references, optional seed and provenance. Translate a prompt or authorized reference into an editable specification; distinguish observed details from assumptions. Validate malformed inputs, cycles and unsupported operations; report limitations rather than silently substituting.
+- [ ] **VFX-03b Procedural geometry (P1):** reusable primitives, rounded profiles, vector extrusion with holes, lathe/revolve, sweep/loft, mesh construction, instancing, deterministic vertex deformation and morphs. Test dimensions, normals, winding, holes, topology and parameter-driven regeneration.
+- [ ] **VFX-03c Modeling operators and assemblies (P1):** nondestructive bevel/chamfer, subdivision, mirror, arrays, Boolean/CSG and custom parametric assemblies with named parts, pivots and constraints; define failure cases and preserve editable construction parameters. Reuse Iris techniques rather than rewriting the entire Blender model.
+- [ ] **VFX-03d Surface and topology workflow (P1/P2):** UV generation/unwrapping, texture assignment and PBR materials (metal/roughness/normal/transmission), mesh integrity checks, optional repair, remeshing/retopology and LODs. Report open boundaries, degenerate faces, non-manifold topology and texture/UV limitations; permit intentional open surfaces. Benchmark topology and render quality rather than promising automatic perfection.
+- [ ] **VFX-03e Backend adapters and exports (P1):** map the supported spec to Three.js and Blender Python, preserve part identity and transforms, support verified GLB/glTF import/export and editable BLEND source; evaluate OBJ/FBX and AE Advanced 3D import separately. Roundtrip fixtures must measure bounds, hierarchy, mesh/UV/material data and animation where applicable; disclose lost or baked properties and renderer-specific differences. Keep original source and licenses alongside exports.
+- [ ] **VFX-03f Model animation and motion integration (P1):** frame-addressed transforms, morph targets, mechanical articulation, exploded views and deterministic camera/light staging. Reuse the 6-DOF camera, ThreeStage and existing lighting helpers. Evaluate skeletal skinning/rigging as a later specialist capability, coordinated with DES-08. Test repeat-frame and out-of-order rendering.
+- [ ] **VFX-03g Model QA and designer workflow (P1):** expose typed CLI/MCP create, validate, inspect, preview and export operations (SKILL-11); provide neutral turntables, clay/wireframe/material views and reference comparisons, plus bounds, topology, render-time and memory reports. Integrate approved models into a multi-shot motion project; retain editable source and machine-readable capability reports.
+- [ ] **VFX-03h Optional learned generation (P2):** evaluate text-to-3D and image-to-3D backends separately from procedural modeling. Check reproducibility, licensing, privacy, hardware/cost, mesh and texture quality, editability and reconstruction limits; use authorized inputs and explicit opt-in for external generation. Do not claim accurate hidden geometry or universal reconstruction.
+
+Acceptance gate for the initial vertical slice (VFX-03a–03c): one original parametrically editable multi-part hard-surface product with bevels, a revolved component and an extruded profile; regenerate from changed dimensions without rewriting the model code. Include the spec, source, validation report and repeatable neutral renders. For later export/animation milestones, add a GLB reimport and editable BLEND fixture plus a deterministic motion shot. Compare expected and actual dimensions, part identities, topology and supported material/animation data; render comparisons must use matching cameras and lighting and documented tolerances. Keep VFX-03 unchecked until the agreed asset scope is independently verified; track individual milestones incrementally.
 
 ### Plugin-inspired capability map
 
-[Scope and criteria](roadmap/product-phase-4.md#plugin-inspired-capability-map).
+These are original capability categories, not proprietary code, assets, visual copies or compatibility promises. Commercial plugins may still require licensed installations on the AE host.
+
+| Inspiration | Planned original capability | Backlog |
+| --- | --- | --- |
+| Trapcode Particular | Procedural emitters and particle motion | VFX-04 |
+| Trapcode Form | Image/grid/mesh-driven particle formations | VFX-05 |
+| Sapphire | Composable cinematic visual effects | FX-03–FX-09 |
+| Optical Flares | Procedural lens flares and streaks | VFX-06 |
+| Twixtor | Motion-interpolated retiming | VFX-09 |
+| Saber | Animated glowing paths and energy effects | VFX-06 |
+| Deep Glow | Artist-controlled high-quality bloom | FX-05 |
+| Motion 4 | Motion controls, curves and editing utilities | ANIM-01–ANIM-03, DES-05 |
+| Duik | Character rigging and inverse kinematics | DES-08 |
+| Element 3D | 3D product and object animation | VFX-03 |
+
+Exit with a real, licensed plate and one editable product round trip. Inspect isolated matte and light passes, motion stability, reference frames, material losses and measured performance. Track skeletal skinning and learned generation separately from procedural products.
 
 ## Phase 5 — Visual design editor (P0 essentials, P1/P2 expansion)
 
-[Tasks, dependencies and exit criteria](roadmap/product-phase-5.md).
+Deliver the smallest usable editor alongside Phase 1 using the shared schema and edit operations. Start with UI-01, UI-02, UI-04 and UI-07. Add advanced effect inspection after FX-01. Defer the node view until the first workflow is proven.
+
+- [ ] **UI-01 Composition preview:** Start with frame-accurate playback, scrubbing, zoom, guides, time and renderer status. Add direct selection and dragging of anchors and path vertices. Transform back into local coordinates and verify the saved result.
+- [ ] **UI-02 Timeline:** layer tree, keyframes, markers, selection, trimming, snapping, nested comps and multi-select edits.
+- [ ] **UI-03 Curve editor:** value/speed curves, handles, presets, numeric controls and interpolation diagnostics.
+- [ ] **UI-04 Property inspector:** Start with headline and transform fields, locks, per-property compatibility and a visible change preview. Expand to parameters, stacks, expressions, controllers, masks and shapes.
+- [ ] **UI-05 Node/graph view:** layer dependencies, effect flow, masks, linked properties and cycle/error visualization.
+- [ ] **UI-06 Asset/preset browser:** Browse media, licensed presets, previews, fonts and color tokens. Add search, proxy switching, collect, relink and the [output preflight](#delivery-and-recovery).
+- [ ] **UI-07 Non-destructive edits:** Use one undoable transaction per change, redo, separate exports and revision comparison. Test autosave and crash recovery during a nested edit with an intact last good revision.
+- [ ] **UI-08 Usability:** Test keyboard focus, accessible labels, touch where practical, readable contrast and reduced motion. Run the title task unaided with designers and developers. Record failures and set supported scene-size limits from measurements.
+
+Exit when a designer can author, revise, preview, recover and reopen the title without code. Repeat on a realistic nested scene. Publish hardware, layer count, nesting depth, asset sizes, p95 scrub latency, peak memory, export time and recovery time.
 
 ## Phase 6 — Designer-facing skills and AI production workflow (P1/P2)
 
-[Tasks, dependencies and exit criteria](roadmap/product-phase-6.md).
+Dependencies: each companion guide must be grounded in maintained functionality. Deliver guides/examples gradually rather than shipping empty skill shells.
+
+- [ ] **SKILL-01 Workflow router:** core skill determines composition goals, asset constraints, renderer, effects, compatibility, editable delivery and review gates.
+- [ ] **SKILL-02 Animation:** open-mograph-animation — curves, keyframes, motion paths, parenting, physics and editing recipes.
+- [ ] **SKILL-03 Effects:** open-mograph-effects — stacks, color, masks, matte/compositing and original stylization.
+- [ ] **SKILL-04 Typography:** open-mograph-typography — kinetic type, text animators, font fidelity, language fallback and readability. Check timed captions against a transcript and test long translations.
+- [ ] **SKILL-05 Expressions:** open-mograph-expressions — safe procedural controls, links and supported functions.
+- [ ] **SKILL-06 Character:** open-mograph-character — rigging, poses, constraints, lipsync/gesture workflows where supported.
+- [ ] **SKILL-07 3D:** open-mograph-3d — prompt/reference-to-model specifications, procedural modeling, geometry/material QA, interoperable assets, cameras, lighting, object/product motion and renderer limits; depends on demonstrated VFX-03 milestones.
+- [ ] **SKILL-08 VFX:** open-mograph-vfx — tracking, keying, particles, plate matching and compositing; extend existing guide.
+- [ ] **SKILL-09 Presets:** open-mograph-presets — reusable originals, FFX inspection, native/desktop routing, dependency reporting and exact undo.
+- [ ] **SKILL-10 QA:** open-mograph-qa — frame comparisons, motion verification, accessibility, artifact checks, compatibility reports and human approval gates.
+- [ ] **SKILL-11 Unified CLI/MCP:** Expose the shared edit operations for compositions, layers, keys, effects and preview. Provide schemas, stable error codes, change previews, undo and synced adapters. Each batch job needs an ID, progress, cancellation, bounded retries and independent results.
+- [ ] **SKILL-12 AI production loop:** Carry brief, authorized references, storyboard and creative controls through still approval, preview, revision, full-watch QA and export. Bind feedback and approvals to revision, frame and output. Test stale edits, repeated requests and locked layers.
+- [ ] **SKILL-13 Cross-renderer delivery:** Use [output-specific checks](#delivery-and-recovery) for supported editable AEP, Remotion source, Three.js scene, HTML Canvas, MP4 and image sequences. Preserve assets, disclose mapping losses and verify the delivered artifact.
+- [ ] **SKILL-14 Designer onboarding:** tutorials, example projects, before/after previews, troubleshooting, recipe index and feedback loop.
 
 ### Release checks for integrations
 
-[Scope and criteria](roadmap/product-phase-6.md#release-checks-for-integrations).
+- **Public API (FX-01, SKILL-11/14).** Document supported entry points, schema and package versions, error recovery, deprecation windows and migration examples. Have an external developer build one effect or exporter using public APIs only. Run its compatibility tests against the last supported and current releases.
+- **Editorial delivery (DES-03, UI-02, SKILL-04/10/13).** Verify requested captions, transcript, mix and sync, including intentional silence. Scope waveform trimming, track mixing and stems separately where editors need them.
+- **Product boundary (P2).** Keep local projects and local rendering usable independently. Use failed handoffs and demand to prioritize Premiere templates, interactive runtimes, advanced color or shared rendering. Any hosted offering needs project permissions, resource isolation, quotas, job history and retention controls.
+
+Exit when a designer and a developer complete the same brief, revise it with human review and deliver outputs that a recipient can reopen and verify.
 
 ## Fast feedback during development
 
@@ -186,8 +292,6 @@ Report test time, time to first preview and time to produce three variants separ
 - Link the PR, update the capability matrix and record the exact scope verified. Leave any unverified work open.
 
 ## Progress log
-
-- FND-07 / DES-07 / SKILL-13 planning: split product phases into linked briefs and added an eight-phase AE qualification track. The first deliverable is a versioned feature and operation inventory. Desktop acceptance remains open.
 
 - 2026-12-24 — Reconciled ANIM-05 in [PR #54](https://github.com/Chrixtia/open-mograph/pull/54) with [the roadmap from #55](https://github.com/Chrixtia/open-mograph/commit/491f648f1192fd167be8e3b8601a6d7e38775c6c). Only the roadmap changed during conflict resolution. Local build, showcase typecheck, adapter sync check and all 300 tests passed. All three CPU reference frames matched exactly. See [PR checks](https://github.com/Chrixtia/open-mograph/pull/54/checks) for platform results on the reconciled revision. Next steps are ANIM-06 timing, the FND-05 reader check and FX-10 resume protection. FND-07 still requires real desktop evidence.
 
