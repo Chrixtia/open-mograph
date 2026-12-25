@@ -190,6 +190,53 @@ class ProjectTransactions(unittest.TestCase):
         for original, edited in [(b"abc",b"abxc"),(b"abxc",b"abc"),(b"abc",b"abc"),(b"abc",b"xyz")]:
             self.assertEqual(tx.undo_bytes(edited, tx.delta(original, edited)), original)
 
+    def test_move_orbit_opacity_key_reopens_and_restores_binary(self):
+        report = self.apply([{"op": "move-key", "compId": self.c, "layerId": self.l,
+                              "property": "opacity", "keyIndex": 2, "frame": 32}])
+        self.assertEqual(report["operationsVerified"], 1)
+        self.assertGreaterEqual(report["unchangedChunkScopes"], 2)
+        app = tx.py_aep.parse(self.edited, platform="windows")
+        opacity = tx.native.get_prop(tx.native.locate(app, self.c, self.l), "opacity")
+        self.assertEqual([(key.frame_time, key.value) for key in opacity.keyframes], [(0, 0), (32, 100)])
+        self.assertAlmostEqual(opacity.keyframes[0].out_temporal_ease[0].speed, 187.5)
+        self.assertEqual(opacity.keyframes[0].out_interpolation_type.name, "LINEAR")
+        self.assertEqual(opacity.keyframes[1].in_interpolation_type.name, "LINEAR")
+        restored = self.d / "moved-restored.aep"
+        tx.undo(self.edited, tx.native.load(self.journal), restored, "windows")
+        self.assertEqual(restored.read_bytes(), self.original)
+
+    def test_move_key_rejects_collision_and_exclusive_out_point(self):
+        for frame, message in ((0, "between adjacent"), (180, "outside composition")):
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, message):
+                self.apply([{"op": "move-key", "compId": self.c, "layerId": self.l,
+                             "property": "opacity", "keyIndex": 2, "frame": frame}])
+            self.assertFalse(self.edited.exists())
+            self.assertFalse(self.journal.exists())
+            self.assertEqual(self.source.read_bytes(), self.original)
+
+    def test_move_key_only_changes_the_target_instance_of_a_shared_precomp(self):
+        app = tx.py_aep.parse(self.source, platform="windows")
+        shared = app.project.compositions[0]
+        parent = app.project.root_folder.add_comp("Parent", 1080, 1080, 1, 3, 30)
+        early, later = parent.add(shared), parent.add(shared)
+        early.name, later.name = "Early", "Later"
+        later.start_time = 10 / 30
+        for instance, offset in ((early, 0), (later, later.start_time)):
+            opacity = instance.transform.opacity
+            opacity.set_value_at_time(offset, 0)
+            opacity.set_value_at_time(offset + 22 / 30, 100)
+        nested = self.d / "nested.aep"
+        app.project.save(nested)
+        plan = tx.inventory(nested, "windows")
+        plan["operations"] = [{"op": "move-key", "compId": parent.id, "layerId": later.id,
+                               "property": "opacity", "keyIndex": 2, "frame": 40}]
+        report = tx.apply(nested, plan, self.edited, self.journal, "windows")
+        self.assertEqual(set(report["changedChunkScopes"]), {f"item:{parent.id}", f"layer:{parent.id}:{later.id}"})
+        reopened = tx.py_aep.parse(self.edited, platform="windows")
+        result = tx.native.locate(reopened, parent.id, later.id)
+        self.assertEqual(result.source.id, shared.id)
+        self.assertEqual([key.frame_time for key in result.transform.opacity.keyframes], [10, 40])
+
 
 if __name__ == "__main__":
     unittest.main()

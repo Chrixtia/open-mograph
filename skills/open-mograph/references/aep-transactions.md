@@ -76,6 +76,7 @@ Operations are allowlisted, not arbitrary Python or JSX execution.
 | set-expression | expression string, enabled boolean; stores expression, never evaluates it |
 | insert-key | frame, numeric scalar/vector value; existing key metadata must survive |
 | remove-key | keyIndex; existing keys must survive, last key becomes static |
+| move-key | keyIndex and destination frame; retime an existing numeric key within its neighboring keys |
 | set-key-interpolation | keyIndex, inInterpolation/outInterpolation (LINEAR, BEZIER, HOLD as supported by property) |
 | set-text | value string, keyIndex for animated source text; verifies authored text and style runs of all keys; refuses mixed-style target documents |
 | set-gradient-stop | keyIndex if animated, stopIndex, color [r,g,b] in 0..1; verifies all key values, alpha stops, topology and key metadata |
@@ -90,6 +91,8 @@ Operations are allowlisted, not arbitrary Python or JSX execution.
 | add-layer | kind (text, shape, null, camera, light, source), name; text requires text, source requires sourceId |
 | set-renderer-quality | value integer 0–100, Advanced 3D only |
 | set-render-queue | queueIndex, field (comment or render), value; compId must match |
+
+For Orbit, target Headline opacity key 2 with `{"op":"move-key","compId":1,"layerId":15,"property":"opacity","keyIndex":2,"frame":32}`, using the actual IDs from the inventory. The operation moves the existing key directly. It keeps values, authored ease and interpolation, and verifies every key after binary reopen. The slope of a linear segment can change when its duration changes. Destinations must be displayed composition frames and cannot cross or collide with another key. Roving and auto-Bézier tracks, expressions, and separated dimensions require another verified route.
 
 For structural operations using newly assigned IDs, inventory the saved file
 again before the next transaction. Overlapping dependent operations whose

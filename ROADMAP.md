@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-03.2 native key movement: add a guarded move-key transaction that retimes the existing key instead of deleting and recreating it. The direct Windows-format and macOS-format files reopen with Orbit’s opacity key at frame 32 and byte-exact undo. A native two-instance fixture changed only the targeted instance and its containing comp. Collision and exclusive out-point cases reject without writing. Adobe host curves, expressions and rendering remain open.
+
 - AE-03.1 nested timeline fixture: emit an Adobe desktop project pair and capture offset, negative remap and fractional-rate observations around cuts and subframes. The existing engine passed the shared offset/fractional expectations, including instance-local edit isolation. The checker passed synthetic success and refusal cases. Adobe sampling and render evidence remain open. See the [timeline test protocol](roadmap/03-animation.md#run-the-nested-timeline-fixture).
 
 - AE-02.2 interchange evidence: added independent AEP, AEPX, AET and previous-major desktop protocols and an offline artifact checker. The checker accepted a real Orbit binary round trip with snapshots derived from native inspection. Nine synthetic CLI regressions cover artifact integrity and observable content drift. Actual Adobe XML/template/version conversions remain open. See the [interchange protocol](research/mograph/ae-interchange/README.md).
