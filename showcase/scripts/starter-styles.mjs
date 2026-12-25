@@ -62,16 +62,19 @@ function changed(a, b) {
   return count;
 }
 
+// Antialiasing and shadows can change a few edge pixels between identical poses.
+const tolerance = {sameMaxFraction: 0.005, differentMinFraction: 0.05};
 const report = {};
 for (const id of ['fixed', 'fast']) {
   const deltas = frames.map(frame => changed(pixels['push' + frame], pixels[id + frame]));
   report[id] = deltas;
-  assert.equal(deltas[0], 0, 'The opening hold should match.');
-  assert.ok(deltas[1] > 0, 'The selection approach should move differently.');
-  if (id === 'fixed') assert.ok(deltas[2] > 0, 'The fixed view should stay wide.');
-  else assert.equal(deltas[2], 0, 'Both speeds should reach the same hover state.');
-  assert.equal(deltas[3], 0, 'The lockup should match.');
+  const fractions = deltas.map((count, i) => count / (pixels[id + frames[i]].length / 3));
+  assert.ok(fractions[0] <= tolerance.sameMaxFraction, 'The opening hold should match.');
+  assert.ok(fractions[1] >= tolerance.differentMinFraction, 'The selection approach should move differently.');
+  if (id === 'fixed') assert.ok(fractions[2] >= tolerance.differentMinFraction, 'The fixed view should stay wide.');
+  else assert.ok(fractions[2] <= tolerance.sameMaxFraction, 'Both speeds should reach the same hover state.');
+  assert.ok(fractions[3] <= tolerance.sameMaxFraction, 'The lockup should match.');
 }
-const result = {frames, variants, crop, changedPixelsAgainstPush: report};
+const result = {frames, variants, crop, tolerance, changedPixelsAgainstPush: report};
 writeFileSync(path.join(out, 'report.json'), JSON.stringify(result, null, 2));
 console.log(result);

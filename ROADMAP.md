@@ -187,7 +187,7 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
-- SKILL-12 [PR #68](https://github.com/Chrixtia/open-mograph/pull/68) adds description and reference styling to four Remotion starters. Compare [the same owner selection](assets/studies/Relay.webp) at frame 246. CLI and MCP share style resolution. Image matching is limited to palette extraction. User-specific motion and fonts still need review.
+- SKILL-12 [PR #68](https://github.com/Chrixtia/open-mograph/pull/68) adds description and reference styling to four Remotion starters. Compare [the same owner selection](assets/studies/Relay.webp) at frame 246. CLI and MCP share style resolution. The four 960 × 540 launch panels passed strict video QA. The [motion comparison](showcase/scripts/starter-styles.mjs) verifies camera and timing changes in the same ticket crop at four frames. Image matching is limited to palette extraction. User-specific motion and fonts still need review.
 
 - SKILL-12 source studies — tie public motion source and contact sheets to shot design and frame checks. Apply local matte directions to lyric phrases and preserve the orbit silhouette through the vertical cut.
 
