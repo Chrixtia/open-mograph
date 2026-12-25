@@ -2,19 +2,27 @@ export const datavizSource = String.raw`import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
 import {useWaitForFonts} from './kit/fonts';
 import board from '../storyboard.json';
+import tokens from '../references/tokens.json';
 
-const fontSpecs = ['400 100px "Instrument Serif"', '700 100px "Inter Variable"', '500 100px "JetBrains Mono Variable"'];
+const {colors, type, layout, motion} = tokens;
+const headline = JSON.stringify(type.family);
+const fontSpecs = [type.weight + ' 100px ' + headline, '700 100px "Inter Variable"', '500 100px "JetBrains Mono Variable"'];
+const original = colors.background.toUpperCase() === '#F8F3E7' && colors.ink.toUpperCase() === '#142D29' &&
+  colors.accent.toUpperCase() === '#B64626';
 const color = {
-  paper: '#f8f3e7',
-  ink: '#142d29',
-  muted: '#495c52',
-  rule: '#d4cec0',
-  orange: '#b64626',
-  teal: '#176a5b',
+  paper: colors.background,
+  ink: colors.ink,
+  muted: 'color-mix(in srgb, ' + colors.ink + ' 76%, ' + colors.background + ')',
+  rule: 'color-mix(in srgb, ' + colors.ink + ' 18%, ' + colors.background + ')',
+  result: original ? '#176a5b' : colors.ink,
 };
+const centered = layout === 'center';
+const poster = layout === 'poster';
+const serif = type.family === 'Instrument Serif';
+const headingSize = serif && !centered ? 147 : 110;
 const series = [
-  {label: 'Before', hours: 5, color: color.orange, top: 93},
-  {label: 'After', hours: 3, color: color.teal, top: 233},
+  {label: 'Before', hours: 5, color: colors.accent, top: 93},
+  {label: 'After', hours: 3, color: color.result, top: 233},
 ] as const;
 const maxHours = Math.max(...series.map(row => row.hours));
 const saved = series[0].hours - series[1].hours;
@@ -22,11 +30,14 @@ const ticks = Array.from({length: maxHours + 1}, (_, hour) => hour);
 const chartWidth = 702;
 const scale = chartWidth / maxHours;
 const xStart = 122;
-const serif = '"Instrument Serif", Georgia, serif';
 const mono = '"JetBrains Mono Variable", monospace';
 const range = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 function reveal(frame: number, start: number, end: number) {
-  return interpolate(frame, [start, end], [0, 1], {...range, easing: t => t * t * (3 - 2 * t)});
+  return interpolate(frame, [start, end], [0, 1], {
+    ...range,
+    easing: t => motion.pace === 'punchy' ? 1 - (1 - t) ** 4
+      : motion.pace === 'calm' ? t ** 2 : t * t * (3 - 2 * t),
+  });
 }
 
 export const MainComp: React.FC = () => {
@@ -40,6 +51,7 @@ export const MainComp: React.FC = () => {
   const title = reveal(local, 0, 17);
   const completed = isAfter ? reveal(local, 67, 91) : 0;
   const bracket = isAfter ? reveal(local, 49, 91) : 0;
+  const push = motion.camera === 'push' ? 0.95 + 0.05 * reveal(frame, 0, 62) : 1;
   const startBefore = xStart + series[0].hours * scale;
 
   return (
@@ -54,35 +66,40 @@ export const MainComp: React.FC = () => {
         <span>WEEKLY COORDINATION TIME</span><span style={{color: color.muted}}>ILLUSTRATIVE DATA</span>
       </header>
       <div style={{
-        position: 'absolute', top: 230, left: 92, width: 658, opacity: title,
+        position: 'absolute', top: centered ? 178 : 230, left: centered ? 96 : poster ? 1140 : 92,
+        width: centered ? 1728 : 658, opacity: title, textAlign: centered ? 'center' : 'left',
         transform: 'translateY(' + (12 * (1 - title)) + 'px)',
       }}>
         <div style={{
-          fontSize: 147, fontFamily: serif, fontWeight: 400, letterSpacing: '-0.022em',
-          lineHeight: 0.89, maxWidth: 580, textWrap: 'balance',
+          fontSize: headingSize, fontFamily: headline, fontWeight: type.weight, letterSpacing: serif ? '-0.022em' : '-0.055em',
+          lineHeight: serif ? 0.89 : 1, maxWidth: centered ? '100%' : 580, textWrap: 'balance',
         }}>{scene.lyricOrHeadline}</div>
         <p style={{
-          margin: '32px 0 0 6px', width: 496, color: color.muted,
+          margin: centered ? '24px auto 0' : '32px 0 0 6px', width: centered ? '100%' : 496, color: color.muted,
           fontSize: 25, lineHeight: 1.42, textWrap: 'pretty',
         }}>{isAfter
           ? 'With a shared tracker, the example team spends three hours coordinating each week.'
           : 'How much time does an example team spend coordinating work each week?'}</p>
         {isAfter && (
           <div style={{
-            margin: '42px 0 0 6px', display: 'flex', alignItems: 'center', gap: 15,
-            color: color.teal, opacity: completed,
+            margin: centered ? '0 auto' : '42px 0 0 6px', display: 'flex', alignItems: 'center', gap: 15,
+            ...(centered ? {position: 'absolute', top: 716, width: '100%', justifyContent: 'center'} as const : {}),
+            color: color.result, opacity: completed,
           }}>
-            <span style={{fontFamily: serif, fontSize: 76, lineHeight: 1}}>−{saved}h</span>
+            <span style={{fontFamily: headline, fontWeight: type.weight, fontSize: centered ? 60 : 76, lineHeight: 1}}>−{saved}h</span>
             <span style={{fontSize: 20, fontWeight: 650}}>per week</span>
           </div>
         )}
       </div>
 
-      <div style={{position: 'absolute', top: 266, left: 850, width: 934, height: 488}}>
+      <div style={{
+        position: 'absolute', top: centered ? 380 : 266, left: centered ? 493 : poster ? 96 : 850,
+        width: 934, height: 488, transformOrigin: xStart + 'px center', transform: 'scale(' + push + ')',
+      }}>
         {ticks.map(hour => (
           <div key={hour} style={{
             position: 'absolute', top: 31, bottom: 81, left: xStart + hour * scale,
-            borderLeft: '1px solid ' + (hour === 0 ? '#9c9d8f' : color.rule),
+            borderLeft: '1px solid ' + (hour === 0 ? color.muted : color.rule),
           }}>
             <span style={{
               position: 'absolute', left: -15, bottom: -30, width: 30, textAlign: 'center',
@@ -112,7 +129,7 @@ export const MainComp: React.FC = () => {
               }} />
               <span style={{
                 position: 'absolute', left: xStart + row.hours * scale + 15,
-                top: row.top + 17, opacity: valueOpacity, color: row.color,
+                top: row.top + 17, opacity: valueOpacity, color: original ? row.color : color.ink,
                 fontFamily: mono, fontSize: 32, fontWeight: 650, letterSpacing: '-.06em',
               }}>{row.hours}h</span>
             </div>
@@ -121,12 +138,12 @@ export const MainComp: React.FC = () => {
         {isAfter && (
           <div style={{
             position: 'absolute', top: 332, left: startBefore - saved * scale * bracket, width: saved * scale * bracket,
-            height: 15, border: '1px solid ' + color.teal, borderTop: 0,
+            height: 15, border: '1px solid ' + color.result, borderTop: 0,
             opacity: bracket,
           }}>
             <span style={{
               opacity: completed, whiteSpace: 'nowrap', position: 'absolute', top: 25, width: '100%', textAlign: 'center',
-              fontFamily: mono, fontSize: 17, fontWeight: 550, color: color.teal,
+              fontFamily: mono, fontSize: 17, fontWeight: 550, color: color.result,
             }}>{saved}h saved</span>
           </div>
         )}

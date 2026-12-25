@@ -1,272 +1,216 @@
 export const repoLaunchSource = String.raw`import React from 'react';
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {useWaitForFonts} from './kit/fonts';
+import tokens from '../references/tokens.json';
 import board from '../storyboard.json';
 
-const field = 'radial-gradient(ellipse at 77% 53%, #28295e 0%, #191c3b 42%, #111426 78%)';
-const fontSpecs = ['740 100px "Inter Variable"', '650 100px "JetBrains Mono Variable"'];
-const ink = '#12162a';
-const muted = '#626981';
-const border = '#e4e7f0';
-const accent = '#4c42d8';
+const {colors: {background, ink, accent, surface}, type, layout, motion} = tokens;
+const split = layout === 'split';
+const poster = layout === 'poster';
 const mono = '"JetBrains Mono Variable", monospace';
-
-const stages = [
-  {status: 'Unassigned', action: 'Assign owner'},
-  {status: 'Unassigned', action: 'Assign owner'},
-  {status: 'Assigned', action: 'Maya Chen'},
-] as const;
-
-// Local frames within the assignment and outcome scenes.
-const timing = {
-  pointerArrives: 38,
-  open: 50,
-  ownerArrives: 84,
-  assign: 99,
-  pointerExits: 137,
-  outcomeHold: 88,
-  endCardSettles: 106,
-};
-
+const sans = '"Inter Variable", sans-serif';
+const code = type.family === 'JetBrains Mono Variable';
+const serif = type.family === 'Instrument Serif';
+const fonts = ['700 100px "Inter Variable"', '500 100px "JetBrains Mono Variable"', type.weight + ' 100px "' + type.family + '"'];
+const speed = motion.pace === 'punchy' ? 0.62 : motion.pace === 'calm' ? 1.35 : 1;
+const radius = code || poster || serif ? 0 : 30;
+const ui = code ? background : surface;
+const text = code ? ink : '#15161c';
+const mix = (a: string, b: string, percent: number) =>
+  'color-mix(in srgb, ' + a + ' ' + percent + '%, ' + b + ')';
+const line = mix(text, ui, 16);
+const muted = mix(text, ui, 70);
+const highlight = mix(accent, text, 32);
+const timing = {arrive: 38, open: 50, hover: 84, assign: 99};
 const request = {id: 'RLY-024', title: 'Review pricing page', team: 'Growth'};
-const owner = {initials: 'MC', name: 'Maya Chen', team: 'Design'};
-const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const ease = (value: number) => value * value * (3 - 2 * value);
+const owner = {name: 'Maya Chen', initials: 'MC', team: 'Design'};
 
-function ramp(frame: number, from: number, to: number, start: number, end: number) {
-  return interpolate(frame, [from, to], [start, end], {...clamp, easing: ease});
+function ramp(frame: number, start: number, end: number) {
+  const t = Math.max(0, Math.min(1, (frame - start) / (end - start)));
+  return t * t * (3 - 2 * t);
 }
 
-const panel = {
-  position: 'absolute',
-  left: 748,
-  top: 176,
-  width: 1076,
-  height: 728,
-} as const;
-const buttonPoint = {x: 889, y: 220};
-const optionPoint = {x: 894, y: 326};
-
-const Logo: React.FC<{large?: boolean}> = ({large = false}) => (
-  <div style={{display: 'flex', alignItems: 'center', gap: large ? 22 : 12}}>
-    <svg width={large ? 72 : 36} height={large ? 72 : 36} viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="10" fill="#ada8ff" />
-      <path d="M8 21h10l5-7h5M18 25l5-7" fill="none" stroke="#1a1647"
-        strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+function Brand({large = false}: {large?: boolean}) {
+  return <div style={{display: 'flex', alignItems: 'center', gap: '0.22em',
+    font: '750 ' + (large ? 167 : 45) + 'px ' + sans, letterSpacing: '-0.075em'}}>
+    <svg width="1.08em" height="0.85em" viewBox="0 0 52 40" fill={accent}>
+      <path d="M0 4h15l11 16-11 16H0l11-16zM23 4h15l11 16-11 16H23l11-16z"/>
     </svg>
-    <span style={{fontSize: large ? 74 : 34, fontWeight: 740, letterSpacing: '-0.075em'}}>Relay</span>
-  </div>
-);
+    Relay
+  </div>;
+}
 
-const Avatar: React.FC<{size?: number}> = ({size = 30}) => (
-  <span style={{
-    width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'grid',
-    placeItems: 'center', background: '#e9e7ff', color: '#4a36a0',
-    fontSize: size * 0.34, fontWeight: 750,
-  }}>{owner.initials}</span>
-);
-
-const InboxIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 13l2.8-7h10.4l2.8 7v5H4v-5Zm0 0h4.5l1.5 2h4l1.5-2H20"
-      stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-const Check = () => (
-  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-    <path d="m4.5 10 3.6 3.6 7.4-7.4" stroke="currentColor" strokeWidth="2.1"
-      strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
-function Pointer({frame}: {frame: number}) {
-  const entry = ramp(frame, 7, timing.pointerArrives, 0, 1);
-  const choose = ramp(frame, timing.open + 8, timing.ownerArrives, 0, 1);
-  const leave = ramp(frame, timing.assign + 15, timing.pointerExits, 0, 1);
-  const opacity = ramp(frame, 7, 15, 0, 1) * (1 - leave);
-  const x = 1020 + (buttonPoint.x - 1020) * entry + (optionPoint.x - buttonPoint.x) * choose + 57 * leave;
-  const y = 455 + (buttonPoint.y - 455) * entry + (optionPoint.y - buttonPoint.y) * choose + 30 * leave;
-  const press = [timing.open, timing.assign].reduce((scale, at) =>
-    scale - 0.13 * Math.max(0, 1 - Math.abs(frame - at) / 4), 1);
+function Trails({progress}: {progress: number}) {
+  if (split) return <div style={{position: 'absolute', inset: '155px 92px 94px',
+    borderBlock: '2px solid ' + mix(ink, background, 32)}}>
+    <div style={{background: accent, width: 148 + progress * 374, height: 8}}/>
+  </div>;
   return (
-    <svg width="31" height="37" viewBox="0 0 31 37" aria-hidden="true" style={{
-      position: 'absolute', left: x, top: y, opacity, zIndex: 4,
-      transform: 'scale(' + press + ')', transformOrigin: 'top left',
-      filter: 'drop-shadow(0 2px 3px #15162b42)',
-    }}>
-      <path d="M3 2.5 26 21l-10.5 1.5L11 33 3 2.5Z" fill="#18182e" stroke="white"
-        strokeWidth="2.4" strokeLinejoin="round" />
+    <svg width="1920" height="1080" viewBox="0 0 1920 1080" style={{position: 'absolute'}}>
+      <defs>
+        <linearGradient id="stream" x1="0" x2="0.8" y1="1" y2="0">
+          <stop stopColor={background}/><stop offset="0.48" stopColor={accent}/>
+          <stop offset="0.78" stopColor={mix(accent, ink, 65)}/><stop offset="1" stopColor={background}/>
+        </linearGradient>
+      </defs>
+      {Array.from({length: poster ? 2 : 38}, (_, i) => (
+        <path key={i} d={poster ? 'M-310 462L70 780L-310 1098' :
+          'M-120 380C336 380 396 1020 990 1020S1536 416 2060 416'}
+          fill="none" stroke={poster ? accent : 'url(#stream)'} strokeWidth={poster ? 174 : 4}
+          transform={poster ? 'translate(' + (i * 278 + 108 * progress) + ' 0)' :
+            'translate(0 ' + (i * 4 - 110) + ') rotate(' + ((i - 19) * (0.83 - 0.44 * progress)) + ' 960 690)'}/>
+      ))}
     </svg>
   );
 }
 
-function Product({act, frame}: {act: number; frame: number}) {
-  const interacting = act === 1;
-  const assigned = act === 2 || (interacting && frame >= timing.assign);
-  const menu = interacting && frame >= timing.open && frame < timing.assign;
-  const hover = interacting && frame >= timing.pointerArrives && frame < timing.open;
-  const optionHover = menu && frame >= timing.ownerArrives;
-  const appearance = act === 0 ? ramp(frame, 0, 22, 0, 1) : 1;
-  const departure = act === 2 ? ramp(frame, timing.outcomeHold, timing.endCardSettles, 0, 1) : 0;
-  // Move the pointer and panel in the same coordinate space throughout the push.
-  const focus = act === 0 ? 0 : interacting ? ramp(frame, 0, 46, 0, 1) : ramp(frame, 0, 83, 1, 0);
-  const push = act === 0 ? ramp(frame, 0, 158, 0.88, 1) :
-    interacting ? ramp(frame, 0, 158, 1, 1.08) : ramp(frame, 0, 85, 1.08, 1);
-  const state = assigned ? stages[2] : stages[act];
+const Avatar = () => <span style={{display: 'grid', placeItems: 'center', fontSize: 16,
+  width: 36, height: 36, background: highlight, color: ui, borderRadius: '50%'}}>{owner.initials}</span>;
+
+function Ticket({act, frame}: {act: number; frame: number}) {
+  const {arrive, open: showMenu, hover, assign} = timing;
+  const entering = act === 0;
+  const choosing = act === 1;
+  const assigned = act === 2 || (choosing && frame >= assign);
+  const open = choosing && frame >= showMenu && frame < assign;
+  const arrival = entering ? ramp(frame, 0, 32 * speed) : 1;
+  const focus = entering ? 0 : choosing ? ramp(frame, 0, 36 * speed) : 1 - ramp(frame, 0, 50 * speed);
+  const zoom = motion.camera === 'fixed' ? 0 : focus;
+  const scale = split ? 0.97 + zoom * 0.06 : poster ? 1.02 + zoom * 0.11 : 1 + zoom * 0.32;
+  const enter = ramp(frame, arrive - 28 * speed, arrive);
+  const move = ramp(frame, hover - 23 * speed, hover);
+  const leave = ramp(frame, 112, 112 + 32 * speed);
+  const press = Math.max(0, 1 - Math.min(Math.abs(frame - showMenu), Math.abs(frame - assign)) / 5);
+  const done = choosing ? ramp(frame, assign, assign + 17 * speed) : Number(assigned);
+  const active = choosing && frame >= arrive && frame < assign;
+  const confirm = choosing ? ramp(frame, assign, assign + 54) : Number(assigned);
+  const receipt = act === 2 ? ramp(frame, 10, 79) : 0;
 
   return (
-    <section style={{
-      ...panel, display: 'flex', background: '#fff', color: ink, borderRadius: 22,
-      boxShadow: '0 0 0 1px #dce3ff40, 0 36px 90px #0609187a', overflow: 'hidden',
-      opacity: appearance * (1 - departure),
-      transform: 'translateY(' + (18 * (1 - appearance) + 8 * departure) + 'px) scale(' + push + ')',
-      transformOrigin: '25% center',
-    }}>
-      <div style={{
-        position: 'absolute', inset: 0, display: 'flex', transformOrigin: 'right top',
-        transform: 'scale(' + (1 + focus * (panel.width / (panel.width - 328) - 1)) + ')',
-    }}>
-        <aside style={{
-          width: 328, flexShrink: 0, boxSizing: 'border-box', borderRight: '1px solid ' + border,
-          background: '#f6f7fc', padding: '38px 28px',
-        }}>
-          <div style={{display: 'flex', alignItems: 'center', gap: 9, color: accent, fontWeight: 750, fontSize: 19}}>
-            <InboxIcon /> Team inbox
-          </div>
-          <div style={{
-            marginTop: 38, padding: '20px 17px', borderRadius: 12,
-            background: '#eeedff', border: '1px solid #cfcaff',
-          }}>
-            <div style={{
-              fontFamily: mono, fontSize: 14, fontWeight: 650, color: '#5646ad',
-              letterSpacing: '0.015em',
-            }}>{request.id}</div>
-            <div style={{marginTop: 9, fontSize: 21, fontWeight: 700, letterSpacing: '-0.045em'}}>{request.title}</div>
-            <div style={{display: 'flex', alignItems: 'center', gap: 7, marginTop: 17, fontSize: 15, color: assigned ? '#216047' : '#5e6280'}}>
-              <span style={{
-                width: 8, height: 8, borderRadius: '50%',
-                background: assigned ? '#349268' : '#8186a9',
-              }} />
-              {state.status}
-            </div>
-          </div>
-        </aside>
-
-        <div style={{flex: 1, minWidth: 0, padding: '39px 48px'}}>
-          <header style={{display: 'flex', alignItems: 'center', gap: 12, height: 26, color: muted, fontSize: 16}}>
-            <span>{request.team}</span>
-            <span aria-hidden="true">/</span>
-            <span style={{fontFamily: mono, fontSize: 15, color: accent}}>{request.id}</span>
-          </header>
-          <div style={{marginTop: 36, fontWeight: 740, fontSize: 49, lineHeight: 1.08, letterSpacing: '-0.058em'}}>
-            {request.title}
-          </div>
-          <div style={{position: 'absolute', top: 195, right: 48, display: 'flex', alignItems: 'center', gap: 14}}>
-            <span style={{fontSize: 17, color: muted, fontWeight: 620}}>Owner</span>
-            <div style={{
-              width: 200, height: 52, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9,
-              borderRadius: 9, border: '1px solid ' + (assigned ? '#cfddda' : '#6258e4'),
-              background: assigned ? '#f3faf6' : hover || menu ? '#563fce' : accent,
-              color: assigned ? '#174d3b' : '#fff', fontSize: 18, fontWeight: 690,
-            }}>
-              {assigned && <Avatar size={29} />}
-              {state.action}
-              {!assigned && <span style={{fontSize: 19}} aria-hidden="true">⌄</span>}
-            </div>
-          </div>
-
-          <div style={{position: 'absolute', left: 376, right: 48, top: 280, borderTop: '1px solid ' + border, paddingTop: 25}}>
-            {assigned ? (
-              <div style={{display: 'flex', alignItems: 'center', gap: 11}}>
-                <span style={{
-                  display: 'grid', placeItems: 'center', width: 27, height: 27,
-                  borderRadius: '50%', color: '#216047', background: '#e2f4ea',
-                }}><Check /></span>
-                <span style={{fontSize: 18, color: '#215443', fontWeight: 660}}>Assigned to {owner.name}</span>
-              </div>
-            ) : (
-              <div style={{color: muted, fontSize: 18}}>Waiting for an owner</div>
-            )}
-          </div>
-
-          <div style={{
-            position: 'absolute', top: 384, left: 376, right: 48,
-            border: '1px solid ' + border, borderRadius: 12, padding: '24px 26px',
-            background: '#fafbff',
-          }}>
-            <div style={{fontSize: 20, fontWeight: 730, letterSpacing: '-0.025em'}}>Review checklist</div>
-            <ul style={{padding: '0 0 0 20px', margin: '14px 0 0', color: muted, fontSize: 18, lineHeight: 1.85}}>
-              <li>Confirm plan names and prices</li>
-              <li>Flag copy that needs a final edit</li>
-            </ul>
-          </div>
-
-          {menu && (
-            <div style={{
-              position: 'absolute', top: 260, right: 48, width: 280, zIndex: 3,
-              borderRadius: 11, border: '1px solid #dcdfed', background: '#fff',
-              padding: 9, boxShadow: '0 14px 35px #28325c2c',
-              opacity: ramp(frame, timing.open - 1, timing.open + 7, 0, 1),
-            }}>
-              <div style={{padding: '7px 9px 10px', fontSize: 15, color: muted, fontWeight: 620}}>Assign owner</div>
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: 11, borderRadius: 7,
-                padding: '12px 10px', background: optionHover ? '#efedff' : '#f8f8fd',
-              }}>
-                <Avatar size={33} />
-                <span style={{fontSize: 17, fontWeight: 700}}>{owner.name}</span>
-                <span style={{marginLeft: 'auto', color: muted, fontSize: 14}}>{owner.team}</span>
-              </div>
-            </div>
-          )}
-        </div>
-        {interacting && <Pointer frame={frame} />}
+    <div style={{position: 'absolute', left: split ? 778 : poster ? 670 : 430,
+      top: split ? 310 : poster ? 443 : 402, width: 1060, height: 514,
+      transform: 'translateY(' + ((1 - arrival) * (poster ? 105 : 40)) + 'px) scale(' + scale + ')',
+      opacity: arrival, fontFamily: code ? mono : sans, color: text,
+      borderRadius: radius, background: ui, boxShadow: '0 0 0 2px ' +
+        (code ? accent : line) + (radius ? ', 0 30px 95px #0006' : '')}}>
+      <header style={{height: 96, display: 'flex', alignItems: 'center', gap: 20, paddingInline: 48,
+        fontSize: 23, borderBottom: '2px solid ' + line}}>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={text} strokeWidth="1.8">
+          <path d="M2 13L5 5H19L22 13V20H2ZM2 13H8L10 16H14L16 13H22" strokeLinejoin="round"/>
+        </svg>
+        <strong>Team inbox</strong><span style={{color: muted}}>/</span>{request.team}
+        <span style={{marginLeft: 'auto', font: '500 21px ' + mono, color: muted}}>{request.id}</span>
+      </header>
+      <div style={{margin: '53px 48px 0', display: 'flex', alignItems: 'center', gap: 14,
+        fontWeight: 540, color: assigned ? highlight : muted, fontSize: 23}}>
+        <span style={{width: 16, height: 16, borderRadius: '50%', boxSizing: 'border-box',
+          background: assigned ? highlight : 'transparent', border: '3px solid currentColor'}}/>
+        {assigned ? 'Assigned' : 'Unassigned'}
       </div>
-    </section>
+      <div style={{margin: '14px 48px 0', fontSize: code ? 43 : 54, fontWeight: 690, letterSpacing: '-0.05em'}}>
+        {request.title}
+      </div>
+      <div style={{position: 'absolute', right: 48, top: 199, width: 271, height: 76,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 13,
+        fontSize: 25, fontWeight: 620, borderRadius: radius * 0.48, color: assigned ? text : ui,
+        background: assigned ? mix(accent, ui, 14) : active ? highlight : text,
+        transform: 'scale(' + (1 + (choosing && !open && !assigned ? enter * 0.09 : 0) - (open ? 0 : press * 0.045)) + ')'}}>
+        {assigned ? <><Avatar/>{owner.name}</> : <>Assign owner
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none">
+            <path d="M2 2L10 10L18 2" stroke="currentColor" strokeWidth="2.5"/>
+          </svg></>}
+      </div>
+      {assigned && <div style={{position: 'absolute', inset: '339px 0 0', background: text,
+        borderRadius: '0 0 ' + radius + 'px ' + radius + 'px', clipPath: 'inset(0 ' + 100 * (1 - confirm) + '% 0 0)'}}/>}
+      <div style={{position: 'absolute', top: 339, opacity: 1 - ramp(receipt, 0, 0.2), left: 48, right: 48, paddingTop: 46,
+        borderTop: '2px solid ' + line, display: 'flex', alignItems: 'center', gap: 18,
+        color: assigned ? ui : muted, fontSize: 27, fontWeight: assigned ? 630 : 450,
+        clipPath: assigned ? 'inset(0 ' + 100 * (1 - confirm) + '% 0 0)' : undefined}}>
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="currentColor" strokeWidth="2" strokeDasharray={assigned ? 'none' : '5 5'}/>
+          <path d="M11 20l6 6 12-13" stroke="currentColor" strokeWidth="3" pathLength="1"
+            strokeDasharray="1" strokeDashoffset={1 - done}/>
+        </svg>
+        {assigned ? 'Assigned to ' + owner.name : 'Waiting for an owner'}
+      </div>
+      {receipt > 0 && <div style={{
+        position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: text, color: ui, borderRadius: radius,
+        clipPath: 'inset(' + 66 * (1 - receipt) + '% 0 0 0)',
+      }}>
+        <div style={{display: 'flex', alignItems: 'center', flexDirection: 'column', gap: 20,
+          transform: 'translateY(' + 169 * (1 - receipt) + 'px) scale(' + (0.62 + 0.38 * receipt) + ')'}}>
+          <div style={{font: '500 23px ' + mono}}>{request.id}</div>
+          <div style={{fontSize: 42, fontWeight: 560, letterSpacing: '-0.04em'}}>{request.title}</div>
+          <div style={{display: 'flex', alignItems: 'center', gap: 21, fontSize: code ? 52 : 64,
+            letterSpacing: '-0.048em', fontWeight: 720}}>
+            <svg width="66" height="66" viewBox="0 0 66 66">
+              <circle cx="33" cy="33" r="32" fill={ui}/>
+              <path d="M17 34l11 11 21-23" stroke={text} strokeWidth="6" fill="none" strokeLinecap="round"
+                pathLength="1" strokeDasharray="1" strokeDashoffset={1 - ramp(frame, 44, 74)}/>
+            </svg>
+            Assigned to {owner.name}
+          </div>
+        </div>
+      </div>}
+      {open && <div style={{position: 'absolute', top: 287, right: 48, width: 392,
+        background: ui, borderRadius: radius * 0.6, padding: 12, boxShadow: '0 0 0 2px ' + line + ', 0 14px 40px #0002',
+        clipPath: frame >= showMenu + 9 * speed ? 'none' : 'inset(0 0 ' + 100 * (1 - ramp(frame, showMenu, showMenu + 9 * speed)) + '% 0)'}}>
+        <div style={{padding: '8px 16px 15px', fontSize: 20, color: muted}}>Assign owner</div>
+        <div style={{display: 'flex', alignItems: 'center', gap: 14, padding: '16px',
+          borderRadius: radius * 0.37, background: frame >= hover ? mix(accent, ui, 20) : mix(text, ui, 4),
+          fontSize: 24, fontWeight: 620}}>
+          <Avatar/>{owner.name}<span style={{marginLeft: 'auto', color: muted, fontSize: 19}}>{owner.team}</span>
+        </div>
+      </div>}
+      {choosing && <svg width="44" height="52" viewBox="0 0 32 38" style={{
+        position: 'absolute', left: 1008 - enter * 66 - move * 94 + leave * 124,
+        top: 462 - enter * 215 + move * 139 + leave * 68, opacity: Math.min(1, enter * 3) * (1 - leave),
+        transformOrigin: 'top left', transform: 'scale(' + (1 - press * 0.2) + ')',
+        filter: 'drop-shadow(0 4px 4px #0003)'}}>
+        <path d="M3 3L28 21L17 23L12 34Z" stroke={ui} strokeWidth="2.6" fill={text} strokeLinejoin="round"/>
+      </svg>}
+    </div>
   );
 }
 
 export const MainComp: React.FC = () => {
   const frame = useCurrentFrame();
-  const ready = useWaitForFonts(fontSpecs, {strict: true});
-  const sceneIndex = board.scenes.findIndex(scene =>
+  const ready = useWaitForFonts(fonts, {strict: true});
+  const act = board.scenes.findIndex(scene =>
     frame >= scene.startFrame && frame < scene.startFrame + scene.durationInFrames);
-  if (!ready || sceneIndex < 0) return <AbsoluteFill style={{background: field}} />;
-  const act = Math.min(sceneIndex, stages.length - 1);
-  const scene = board.scenes[sceneIndex];
+  if (!ready || act < 0) return <AbsoluteFill style={{background}}/>;
+  const scene = board.scenes[act];
   const local = frame - scene.startFrame;
-  const endCard = act === 2 ? ramp(local, timing.outcomeHold + 6, timing.endCardSettles + 6, 0, 1) : 0;
-  const title = ramp(local, 0, 13, 0, 1) *
-    (act === 2 ? 1 - ramp(local, timing.outcomeHold, timing.outcomeHold + 12, 0, 1) : 1);
+  const close = act === 2 ? ramp(local, 88, 106) : 0;
+  const lockup = act === 2 ? ramp(local, 100, 116) : 0;
+  const title = ramp(local, 0, 13);
+  const headline = scene.lyricOrHeadline;
+  const size = poster ? (code ? 122 : serif ? 152 : 144) : split ? (code ? 83 : serif ? 136 : 101) : (code ? 99 : serif ? 132 : 114);
+  const progress = act === 0 ? ramp(local, 0, 64 * speed) * 0.5 :
+    act === 1 ? 0.5 + ramp(local, timing.open, timing.assign) * 0.5 : 1;
 
   return (
-    <AbsoluteFill style={{
-      background: field,
-      color: '#f5f3ff', fontFamily: '"Inter Variable", system-ui, sans-serif',
-    }}>
-      <div style={{position: 'absolute', top: 96, left: 96, opacity: 1 - endCard}}>
-        <Logo />
-      </div>
-      <div style={{
-        position: 'absolute', left: 96, top: 280, width: 602,
-        display: 'flex', alignItems: 'center', height: 474,
-        fontSize: 92, fontWeight: 740, lineHeight: 1.015, letterSpacing: '-0.055em',
-        textWrap: 'balance', opacity: title, transform: 'translateY(' + (9 * (1 - title)) + 'px)',
-      }}>{scene.lyricOrHeadline}</div>
-      <Product act={act} frame={local} />
-      {endCard > 0 && (
-        <div style={{
-          position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
-          alignItems: 'center', justifyContent: 'center', gap: 33, opacity: endCard,
-          transform: 'translateY(' + (13 * (1 - endCard)) + 'px)',
-        }}>
-          <Logo large />
-          <div style={{fontSize: 43, fontWeight: 530, letterSpacing: '-0.045em', color: '#dad8ff'}}>
-            {scene.lyricOrHeadline}
+    <AbsoluteFill style={{background, color: ink, fontFamily: type.family, fontWeight: type.weight}}>
+      <AbsoluteFill style={{opacity: 1 - close}}>
+        <Trails progress={progress}/>
+        <div style={{position: 'absolute', top: 63, left: poster ? 1570 : split ? 92 : '50%',
+          transform: split || poster ? undefined : 'translateX(-50%)'}}><Brand/></div>
+        <div style={{position: 'absolute', top: split ? 202 : poster ? 34 : 140, left: 92, width: split ? 622 : poster ? 1420 : 1736,
+          height: split ? 722 : poster ? 344 : 166, display: 'flex', alignItems: 'center', overflow: 'hidden',
+          justifyContent: split || poster ? 'flex-start' : 'center'}}>
+          <div style={{fontSize: size, lineHeight: 1.02, letterSpacing: serif ? '-0.036em' : '-0.062em',
+            textWrap: 'balance', opacity: title, transform: 'translateY(' + (1 - title) * (poster ? 58 : 22) + 'px)'}}>
+            {headline}
           </div>
         </div>
-      )}
+        <Ticket act={act} frame={local}/>
+      </AbsoluteFill>
+      {lockup > 0 && <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center',
+        opacity: lockup, transform: 'translateX(' + (-50 * (1 - lockup)) + 'px)'}}>
+        <Brand large/>
+        <div style={{fontSize: serif ? 75 : 52, letterSpacing: '-0.04em', marginTop: 30}}>{headline}</div>
+      </AbsoluteFill>}
     </AbsoluteFill>
   );
 };

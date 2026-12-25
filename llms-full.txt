@@ -67,7 +67,7 @@ cd my-video
 # Only with supplied music
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 ```
-For editable examples of product proof, word-cue timing, editorial charts and vertical illustration, see [finished-video starters](./references/finished-video-starters.md). For a style reference with public source, use its [code studies](./references/finished-video-starters.md#study-code-that-produces-the-shot) to choose a technique and the frames that will prove it.
+For editable examples of product proof, word-cue timing, editorial charts and vertical illustration, see [finished-video starters](./references/finished-video-starters.md). Match a supplied look with [description and reference tokens](./references/finished-video-starters.md#match-a-description-or-reference). Verify the resolved palette, type, framing and motion against the brief. For a style reference with public source, use its [code studies](./references/finished-video-starters.md#study-code-that-produces-the-shot) to choose a technique and the frames that will prove it.
 
 ### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
 
@@ -592,6 +592,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 | Capability | Native AEP | AE desktop bridge | Remotion | Three.js | HTML Canvas | Evidence / limits |
 | --- | --- | --- | --- | --- | --- | --- |
+| Style four video starters | N | N | S | N | N | [Description, JSON tokens and local palette sampling](finished-video-starters.md#match-a-description-or-reference) via CLI and MCP. Image input supplies color only. |
 | Create editable project / scene | S | H | S | P | S | [Native](native-aep.md), [aeLayers exporter](export-ae.md), [storyboard](../scripts/kit/storyboard.ts); supported explicit layer subsets, Three.js stage not a full project format |
 | Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
@@ -958,6 +959,51 @@ Use these four short projects to study timing and finish. Start from the blank t
 
 All four render at 60 fps in 1920 × 1080 (1080 × 1920 for the poster) with bundled fonts, original visuals and no audio. Relay is a fictional app. Its interface and copy demonstrate the motion.
 
+## Match a description or reference
+
+Choose the starter for the action. Choose the treatment separately. Run these commands with the CLI built from this branch, or substitute `node packages/cli/dist/open-mograph.mjs` for `open-mograph`.
+
+```sh
+open-mograph init ./news --template repo-launch --style "Quiet magazine, split, fixed camera"
+open-mograph init ./loud --template repo-launch --style "Bold kinetic poster, fast push"
+open-mograph init ./shell --template repo-launch --style "Developer console, monospace, no zoom"
+open-mograph init ./brand --template repo-launch --style "centered serif, slow push" --style-ref palette.png
+open-mograph init ./numbers --template dataviz --style-ref ./news/references/tokens.json
+```
+
+In MCP pass the same description as `style` and a local file path as `styleRef` to `scaffold_project`. These options apply to the four starters here. Other templates keep their existing behavior and reject these options.
+
+| Starting point | Example cues | What changes in Relay |
+| --- | --- | --- |
+| `studio` | cinematic, sleek, minimal | A centered headline and a bundle of paths frame a push toward the picker. |
+| `editorial` | magazine, print, literary | A ruled spread pairs a serif headline with a fixed product view. |
+| `signal` | kinetic, playful, brutalist | Oversized lettering and cropped chevrons point toward a faster handoff. |
+| `terminal` | developer, CLI, console | A dark, square inbox uses monospaced type and a fixed frame. |
+
+Without a match, Relay starts in studio. Lyrics keep their three color changes, the chart uses paper and the short keeps its blue and yellow illustration. The English matcher uses a small vocabulary. A named preset takes priority over general cues. Check the resolved values in the CLI or `references/SOURCES.md` before assuming it understood an unusual reference.
+
+- Combine cues such as `terminal, centered serif, fast push, navy background, peach accent`. Use split, centered or poster framing, serif, sans or mono type, calm or fast timing and a fixed camera or push. You can specify hex colors as `#15172A background, #FFFFFF ink, #FF9777 accent`.
+- Supply a local PNG or JPEG for color. FFmpeg samples a 64 × 64 grid, ignores transparent pixels and groups similar colors. The largest group becomes the field. The first frequent contrasting group supplies ink. A third distinct color supplies emphasis when available. Flat swatches work best. Photos can yield unexpected choices. The sampler cannot infer fonts, motion or layout from an image.
+- For exact values, use a JSON file like the one below. Include all three colors. The remaining fields are optional. Provided values take priority over descriptive cues. A fixed-camera request wins over a push. Ink needs 4.5:1 contrast with the field and the accent needs 3:1. The product UI keeps its own readable surface.
+- Inspect supplied motion references separately. Identify the anchor, when the camera moves and how long the result stays visible. Translate those observations into tokens and record anything outside these controls for manual authoring. Preserve exclusions. Never treat a matching keyword as approval to copy a shot.
+
+```json
+{
+  "colors": {"background": "#2B132B", "ink": "#FFF1DA", "accent": "#FF7293"},
+  "type": {"family": "Instrument Serif", "weight": 400},
+  "layout": "split",
+  "motion": {"pace": "calm", "camera": "fixed"}
+}
+```
+
+The compositions read `references/tokens.json` at render time. Edit this file to compare variants without overwriting a project. Update the storyboard palette and direction when you choose a version. The other bundled display families are Inter Variable and JetBrains Mono Variable. Pace changes the entrance and handoff curves within the original scene times. Word onsets and reported values stay fixed.
+
+### Compare the same action
+
+Run `npx remotion still src/index.ts MainComp out/picker.png --frame=246 --scale=0.5` inside each installed launch project. Compare frames 80, 246, 397 and 462 for setup, hover, assignment and lockup. Check the pointer against the control at 210 and 259. Compare a fixed view against a push with the same palette. For lyrics compare 93, 212 and 335. For the chart compare 90 and 260. Check the poster disk at 149 and 150, then the crescent at 222.
+
+To isolate motion after a repository build, run `node showcase/scripts/starter-styles.mjs`. Set `CHROME_PATH` if you use local Chromium. The script holds color, typography and framing constant. It checks decoded pixels before, during and after selection. Changing pace should alter the approach and reach the same hover. Changing camera should keep the fixed view wide at hover. The script saves the PNGs and report under `showcase/out/`.
+
 ## Start and adapt
 
 ```sh
@@ -1017,6 +1063,19 @@ Use the supplied contact sheets to identify a visible decision, then look for th
 | Fast typography and illustration | Make each movement readable at speed. Consider localized shutter blur only when it improves the movement and clears before the hold. | Inspect the fastest frame and the first settled one. Compare the full clip at delivery speed. | [annual-run-film · Shutter sampling](https://github.com/AatmanAJ/annual-run-film/blob/28318f714dc1a85bd8388a134403fbec001a8b84/src/engine/shutter.ts) |
 | Layered product or abstract motion | Review the region that carries the transition. For depth changes, keep an identifiable face or boundary in view. | Pair renders from the same frame indices and crop; check the full image before drawing conclusions from the crop. | [grid-film · Frame and crop comparison](https://github.com/AatmanAJ/grid-film/blob/f63a5bd63c1ed05aeddb24fd337253e52466b4de/src/cli/compare.ts) |
 
+### What to carry into a launch
+
+The following studies isolate decisions that can vary independently. The frame numbers in the right column refer to the original Relay demo. They are review points for our choreography.
+
+| Code inspected | Design observation | Check in Relay |
+| --- | --- | --- |
+| [idea-to-app-film · press](https://github.com/AatmanAJ/idea-to-app-film/blob/c11bd8bc0964d029c592e19f8f48dc9a5c27d411/src/scenes/press.ts) | The control changes color and scale after contact. Its fill carries the eye into the cut. | At 210 the owner menu should start at the button. At 259 the chosen initials take its place. |
+| [ai-studio-new-film · toolbar](https://github.com/AatmanAJ/ai-studio-new-film/blob/aa3fee9388996e1d2223e3c78419102e0b40ad84/src/scenes/toolbar.ts) | The camera, pointer and publish state have separate tracks. | Compare fixed and push at 246. The cursor stays over Maya in both. |
+| [time-to-wonder-film · theme](https://github.com/AatmanAJ/time-to-wonder-film/blob/d36336478cc0e621f4923b91c9f706d17336f8d9/src/scenes/theme.ts) | Editor chrome and the selected page share a coordinate system through a scale change. | Compare the ticket at 80 and 397. The ID and request survive the push and return. |
+| [t0-film · reveal](https://github.com/AatmanAJ/t0-film/blob/9f420765472555bad8c3f648cce999c6477e3a56/src/scenes/reveal.ts) | The mark changes role across the reveal and becomes part of the reading order. | In signal, follow the paired chevrons into the matching mark at 462. |
+| [grid-film · routing](https://github.com/AatmanAJ/grid-film/blob/f63a5bd63c1ed05aeddb24fd337253e52466b4de/src/scenes/routing/flight.ts) | The wires attach to the tile before carrying the panel away. | In studio, check where the paths converge during selection. Keep them behind the ticket. |
+| [ai-studio-domains-film · wipe](https://github.com/AatmanAJ/ai-studio-domains-film/blob/268dc382ab716e767e4551988381eb150d54d3b6/src/scenes/showcase/store/wipe.ts) | A directional wave controls when local texture disappears. | Use a local reveal for the menu at 210–223. The request must stay readable. |
+| [annual-run-film · type](https://github.com/AatmanAJ/annual-run-film/blob/28318f714dc1a85bd8388a134403fbec001a8b84/src/scenes/type.ts) | The baseline holds while individual letters grow at measured offsets. | Check the incoming headline at 172. Reserve the full reading width before the handoff. |
 
 Record the source revision, the shot or code inspected, the principle you’re adapting and the frame you’ll inspect in `references/SOURCES.md`. Treat code, fonts, artwork and audio as separate assets with separate rights. The linked films include recreation studies. Use their source and stills to study technique, then build an original composition for your brief.
 

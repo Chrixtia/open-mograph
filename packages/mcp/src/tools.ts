@@ -370,10 +370,12 @@ export const createOpenMographMcpServer = (
       inputSchema: {
         targetDir: z.string(),
         template: z.enum(Object.keys(TEMPLATE_STYLE_ID)).default('commercial'),
+        style: z.string().trim().min(1).optional().describe('Video starters only. Describe the look or choose studio, editorial, signal or terminal.'),
+        styleRef: z.string().trim().min(1).optional().describe('Local tokens.json or PNG/JPEG palette reference for a video starter.'),
       },
     },
-    async ({targetDir, template}) => {
-      const res = scaffoldProject(targetDir, template as ScaffoldTemplate, repoRoot);
+    async ({targetDir, template, style, styleRef}) => {
+      const res = scaffoldProject(targetDir, template as ScaffoldTemplate, repoRoot, {style, styleRef});
       return {content: [{type: 'text', text: JSON.stringify(res, null, 2)}]};
     }
   );

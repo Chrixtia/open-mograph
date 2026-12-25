@@ -187,7 +187,7 @@ To assemble the three VFX studies from rendered layers, follow the [study kit in
 
 </details>
 
-Try `open-mograph init <dir> --template repo-launch` for a SaaS walkthrough. Choose `lyric-video` for word-cued type, `dataviz` for an editorial comparison or `poster-short` for a vertical illustration. All four examples are silent and editable. See [how to adapt and verify them](./skills/open-mograph/references/finished-video-starters.md).
+Try `open-mograph init <dir> --template repo-launch` for a SaaS walkthrough. Choose `lyric-video` for word-cued type, `dataviz` for an editorial comparison or `poster-short` for a vertical illustration. All four examples are silent and editable. Try `--style "quiet magazine, fixed camera"` or pass a local palette image or tokens file with `--style-ref`. [Compare the same frame in four styles](./assets/studies/Relay.webp). See [how to adapt and verify them](./skills/open-mograph/references/finished-video-starters.md).
 
 ## Skills
 

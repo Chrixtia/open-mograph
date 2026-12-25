@@ -6,6 +6,7 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 
 | Capability | Native AEP | AE desktop bridge | Remotion | Three.js | HTML Canvas | Evidence / limits |
 | --- | --- | --- | --- | --- | --- | --- |
+| Style four video starters | N | N | S | N | N | [Description, JSON tokens and local palette sampling](finished-video-starters.md#match-a-description-or-reference) via CLI and MCP. Image input supplies color only. |
 | Create editable project / scene | S | H | S | P | S | [Native](native-aep.md), [aeLayers exporter](export-ae.md), [storyboard](../scripts/kit/storyboard.ts); supported explicit layer subsets, Three.js stage not a full project format |
 | Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |

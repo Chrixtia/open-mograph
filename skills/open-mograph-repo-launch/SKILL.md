@@ -12,7 +12,7 @@ Start with the [designer workflow](../open-mograph/references/designer-workflow.
 
 Create crisp 15–30 second product trailers (`1280×720` or `1920×1080` at `60 fps`) grounded 100% in the target codebase, with a loopable README preview under 8 MB when the brief asks for one.
 
-Follow [motion direction](../open-mograph/references/motion-direction.md). Use `--template blank` for original work. The [repo-launch starter](../open-mograph/references/finished-video-starters.md#product-proof) demonstrates a fictional request moving from the inbox through assignment. Study how an action resolves to a readable product state. Preserve audio constraints.
+Follow [motion direction](../open-mograph/references/motion-direction.md). Use `--template blank` for original work. The [repo-launch starter](../open-mograph/references/finished-video-starters.md#product-proof) demonstrates a fictional request moving from the inbox through assignment. Use [style controls](../open-mograph/references/finished-video-starters.md#match-a-description-or-reference) to carry the brief into the render. Compare the same action with a fixed camera and a push when both fit. Preserve audio constraints.
 
 ## Non-Negotiable Grounding & Craft Rules
 1. **Zero Hallucinated Claims:** Before writing `storyboard.json`, read `README.md`, `package.json`, and real test output. Every CLI command, count, benchmark, and feature pill shown on screen MUST match an observed file or test output in the target repository.

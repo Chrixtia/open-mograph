@@ -186,6 +186,9 @@ Report test time, time to first preview and time to produce three variants separ
 - Link the PR, update the capability matrix and record the exact scope verified. Leave any unverified work open.
 
 ## Progress log
+
+- SKILL-12 [PR #68](https://github.com/Chrixtia/open-mograph/pull/68) adds description and reference styling to four Remotion starters. Compare [the same owner selection](assets/studies/Relay.webp) at frame 246. CLI and MCP share style resolution. Image matching is limited to palette extraction. User-specific motion and fonts still need review.
+
 - SKILL-12 source studies — tie public motion source and contact sheets to shot design and frame checks. Apply local matte directions to lyric phrases and preserve the orbit silhouette through the vertical cut.
 
 - SKILL-12 craft examples — Give software launches, kinetic lyrics, editorial charts and illustrated shorts dedicated editable, silent Remotion starters with distinct choreography and a rendered-output checklist. Product-specific assets, soundtrack alignment and native Adobe parity require project evidence.

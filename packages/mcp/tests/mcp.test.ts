@@ -86,9 +86,12 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     const compositionSchema = await client.readResource({uri:'open-mograph://schema/composition'});
     assert.equal(compositionSchema.contents[0].text,fs.readFileSync(path.join(repoRoot,'packages/engine/src/composition.schema.json'),'utf8'));
     const scaffoldDir = path.join(tmp, 'lyrics');
-    const lyric = await client.callTool({name: 'scaffold_project', arguments: {targetDir: scaffoldDir, template: 'lyric-video'}});
+    const lyric = await client.callTool({name: 'scaffold_project', arguments: {targetDir: scaffoldDir, template: 'lyric-video', style: 'fast developer console, no zoom'}});
     assert.equal(lyric.isError ?? false, false);
     assert.ok(fs.existsSync(path.join(scaffoldDir, 'word-cues.json')));
+    const tokens = JSON.parse(fs.readFileSync(path.join(scaffoldDir, 'references/tokens.json'), 'utf8'));
+    assert.equal(tokens.type.family, 'JetBrains Mono Variable');
+    assert.deepEqual(tokens.motion, {pace: 'punchy', camera: 'fixed'});
     const withoutDirection = await client.callTool({
       name: 'validate_storyboard',
       arguments: {storyboard: {title: 'No brief'}, requireDirection: true},

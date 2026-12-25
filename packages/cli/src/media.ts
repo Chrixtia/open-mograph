@@ -10,6 +10,7 @@ import {
 import {compileMotion, premiumBoard, validateStoryboard, type StoryboardDoc} from '@open-mograph/engine/storyboard';
 import {analyzeAudioBeats} from './audio.js';
 import {runQaAudit} from './qa.js';
+import {resolveStarterStyle, type StyleOptions} from './starter-style.js';
 import {repoLaunchSource} from './repo-launch-template.js';
 import {datavizSource} from './dataviz-template.js';
 import {shortsSource} from './shorts-template.js';
@@ -740,52 +741,44 @@ const visualStarters = {
     source: shortsSource,
     sceneFrames: 150,
     readingHolds: [0, 0],
-    palette: {core: ['#132A97', '#FFE48A'], accent: '#173CD8'},
     subject: 'Original geometric day and night illustration.',
     direction: {
       prompt: 'Turn a sun poster into a moon poster for a phone screen.',
       visual: 'Keep the silhouette and headline readable through the change in light and clear of platform controls.',
       sound: 'Silent by design.',
-      typography: {family: 'Inter Variable', weight: 860},
     },
   },
   dataviz: {
     source: datavizSource,
     sceneFrames: 150,
     readingHolds: [1.2, 1.3],
-    palette: {core: ['#142D29', '#F8F3E7'], accent: '#B64626'},
     subject: 'Illustrative data only. Replace both hour values and the takeaway with sourced figures before publishing.',
     direction: {
       prompt: 'Compare five hours with three and show the two hours saved.',
       visual: 'Hold the baseline steady and keep units beside the values throughout the comparison.',
       sound: 'Silent by design.',
-      typography: {family: 'Instrument Serif', weight: 400},
     },
   },
   'repo-launch': {
     source: repoLaunchSource,
     sceneFrames: 160,
     readingHolds: [2.3, 0, 0],
-    palette: {core: ['#F5F3FF', '#111426'], accent: '#ADA8FF'},
     subject: 'Relay is an original fictional product. Its request names, labels and interface are demonstration data.',
     direction: {
       prompt: 'Follow a request from the Relay inbox through assignment and resolve to the brand.',
       visual: 'Keep the request recognizable across the pointer action and the resulting owner state. Hold the result at reading scale.',
       sound: 'Silent by design.',
-      typography: {family: 'Inter Variable', weight: 650},
     },
   },
   'lyric-video': {
     source: lyricVideoSource,
     sceneFrames: 120,
     readingHolds: [1.2, 1.2, 0],
-    palette: {core: ['#F9EEE3', '#171820'], accent: '#FFBD96'},
     subject: 'The three phrases and their cue times are original sample copy on a silent rehearsal timeline.',
     direction: {
       prompt: 'Make three short phrases move from quiet to light to home with word-level emphasis.',
-      visual: 'Use constrained matte movement and a fixed frame so the emphasized word reads as the phrase changes.',
+      visual: 'Use local mattes and keep the baseline stable so the emphasized word reads as the phrase changes.',
       sound: 'Silent cue rehearsal. No recording is bundled.',
-      typography: {family: 'Instrument Serif', weight: 400},
     },
   },
 };
@@ -793,9 +786,16 @@ const visualStarters = {
 export const scaffoldProject = (
   targetDir: string,
   template: ScaffoldTemplate = 'commercial',
-  repoRoot = path.resolve(import.meta.dirname, '../../..')
-): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate} => {
+  repoRoot = path.resolve(import.meta.dirname, '../../..'),
+  options: StyleOptions = {},
+): {dir: string; template: ScaffoldTemplate; files: string[]; estimate: RenderCostEstimate; style?: string} => {
   if (!Object.hasOwn(TEMPLATE_STYLE_ID, template)) throw Error('Unknown template: ' + template);
+  const visualKey = Object.hasOwn(visualStarters, template) ? template as keyof typeof visualStarters : undefined;
+  const visual = visualKey && visualStarters[visualKey];
+  if (!visual && (options.style !== undefined || options.styleRef !== undefined)) {
+    throw Error('Style options require repo-launch, lyric-video, dataviz or poster-short.');
+  }
+  const style = visualKey && resolveStarterStyle(visualKey, options);
   const abs = path.resolve(targetDir);
   const srcDir = path.join(abs, 'src');
   const kitDst = path.join(srcDir, 'kit');
@@ -809,7 +809,6 @@ export const scaffoldProject = (
 
   const blank = template === 'blank';
   const premium = ['premium-morph', 'commercial', 'shorts'].includes(template);
-  const visual = Object.hasOwn(visualStarters, template) ? visualStarters[template as keyof typeof visualStarters] : undefined;
   const isVertical = template === 'shorts' || template === 'poster-short';
   // Match the brief's widescreen fallback; Shorts has an explicit vertical preset.
   const width = isVertical ? 1080 : 1920;
@@ -955,7 +954,9 @@ export const MainComp: React.FC = () => {
     durationInFrames: visual ? briefCfg.scenes.length * sceneFrames : 360,
     styleId: TEMPLATE_STYLE_ID[template],
     maxStaticHoldSec: 0.6,
-    palette: visual?.palette ?? {core: ['#0A0A0C', '#F5F2EB', '#FFFFFF'], accent: '#FF3B1D'},
+    palette: style
+      ? {core: [style.tokens.colors.ink, style.tokens.colors.background], accent: style.tokens.colors.accent}
+      : {core: ['#0A0A0C', '#F5F2EB', '#FFFFFF'], accent: '#FF3B1D'},
     // Phase 0 brief lock: everything downstream inherits these.
     brief: {
       canvas: {width, height, aspect: isVertical ? '9:16' : '16:9'},
@@ -966,7 +967,11 @@ export const MainComp: React.FC = () => {
       finishing: {grain: false, halation: false},
       audio: visual ? {mode: 'silent', sfx: 'none'} : {mode: 'music-as-master', sfx: 'anchored-accents-only'},
     },
-    ...(visual ? {direction: visual.direction} : {}),
+    ...(visual && style ? {direction: {
+      ...visual.direction,
+      typography: style.tokens.type,
+      visual: visual.direction.visual + ' Treatment: ' + style.summary + '.',
+    }} : {}),
     // Reference registry: scenes cite ref ids; fill via the online pass.
     references: [
       {id: 'ref-01', kind: visual ? 'original' : 'ui', source: 'references/SOURCES.md', status: visual ? 'original-demo' : 'TODO-search-online'},
@@ -1004,6 +1009,9 @@ export const MainComp: React.FC = () => {
 
 Reference ref-01. ${visual.subject}
 
+${style?.description ? 'Requested style: ' + style.description + '\n' : ''}${style?.reference ? 'Style reference: ' + style.reference + '\n' : ''}Resolved style: ${style?.summary}
+Edit references/tokens.json to restyle the composition. Keep storyboard.json in sync.
+
 Use your own verified product states or licensed text and audio when adapting the demo. Keep the cue file and storyboard in sync. See the Open Mograph finished-video starter guide.
 ` : `# References — ${path.basename(abs)} (${template})
 
@@ -1034,10 +1042,7 @@ Notes: light+dark pair where the real UI has both; state coverage
     audio: {mode: 'music-as-master', sfx: 'anchored-accents-only', loudnessLufs: -14, truePeakDbtp: -1},
   };
 
-  if (visual) Object.assign(tokensJson, {
-    colors: {...tokensJson.colors, ink: visual.palette.core[0], background: visual.palette.core[1], accent: visual.palette.accent},
-    audio: storyboardJson.brief.audio,
-  });
+  if (style) Object.assign(tokensJson, style.tokens, {audio: storyboardJson.brief.audio});
 
   const files = [
     'package.json',
@@ -1138,6 +1143,7 @@ Notes: light+dark pair where the real UI has both; state coverage
   return {
     dir: abs,
     template,
+    ...(style && {style: style.summary}),
     files,
     estimate: estimateRenderCost({durationInFrames: storyboardJson.durationInFrames, width, height}),
   };

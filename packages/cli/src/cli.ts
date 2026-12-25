@@ -55,6 +55,8 @@ const usage = (): void => {
 
 Commands:
   init <dir> [--template blank|premium-morph|commercial|os-macro|shorts|poster-short|dataviz|repo-launch|lyric-video]
+    [--style "description"] [--style-ref tokens.json|image.png|image.jpg] for the four video starters
+    Choose studio, editorial, signal or terminal. Try "quiet magazine, fixed camera".
     Use blank to author from a brief. Omitting --template opens the commercial example.
   validate-composition <composition.json> [--json]
   migrate-composition <composition.json> [--to 1] [--out <new.json>]
@@ -92,7 +94,13 @@ try {
   if (cmd === 'init') {
     const dir = pos[0] ?? 'my-mograph-video';
     const tpl = (getFlag('template', 'commercial') ?? 'commercial') as ScaffoldTemplate;
-    const res = scaffoldProject(dir, tpl);
+    const style = getFlag('style');
+    const styleRef = getFlag('style-ref');
+    for (const [name, value] of [['style', style], ['style-ref', styleRef]] as const) {
+      if ((hasFlag(name) || value !== undefined) && !value?.trim()) throw Error('Missing --' + name + ' value');
+    }
+    const res = scaffoldProject(dir, tpl, undefined, {style, styleRef});
+    if (res.style) console.log('Style: ' + res.style);
     console.log(`Scaffolded ${res.template} project at ${res.dir}`);
     console.log(`Files: ${res.files.join(', ')}`);
     console.log(

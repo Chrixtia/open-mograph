@@ -65,7 +65,7 @@ cd my-video
 # Only with supplied music
 npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
 ```
-For editable examples of product proof, word-cue timing, editorial charts and vertical illustration, see [finished-video starters](./references/finished-video-starters.md). For a style reference with public source, use its [code studies](./references/finished-video-starters.md#study-code-that-produces-the-shot) to choose a technique and the frames that will prove it.
+For editable examples of product proof, word-cue timing, editorial charts and vertical illustration, see [finished-video starters](./references/finished-video-starters.md). Match a supplied look with [description and reference tokens](./references/finished-video-starters.md#match-a-description-or-reference). Verify the resolved palette, type, framing and motion against the brief. For a style reference with public source, use its [code studies](./references/finished-video-starters.md#study-code-that-produces-the-shot) to choose a technique and the frames that will prove it.
 
 ### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
 
