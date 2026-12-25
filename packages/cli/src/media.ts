@@ -752,7 +752,7 @@ const visualStarters = {
   dataviz: {
     source: datavizSource,
     sceneFrames: 150,
-    readingHolds: [1.75, 0],
+    readingHolds: [1.2, 1.3],
     palette: {core: ['#142D29', '#F8F3E7'], accent: '#B64626'},
     subject: 'Illustrative data only. Replace both hour values and the takeaway with sourced figures before publishing.',
     direction: {
@@ -993,7 +993,7 @@ export const MainComp: React.FC = () => {
       // Omit holdBudget until a reading interval is planned in seconds.
       exceptions: {
         effectHits: 0, deadAirSec: 0,
-        staticEnding: Boolean(visual && template !== 'poster-short' && i === briefCfg.scenes.length - 1),
+        staticEnding: Boolean(visual && template !== 'poster-short' && i === briefCfg.scenes.length - 1 && !visual.readingHolds[i]),
         ...(visual && visual.readingHolds[i] > 0 ? {holdBudget: visual.readingHolds[i]} : {}),
       },
       ...(briefCfg.lyricish && !visual ? {wordCues: [] as unknown[]} : {}),
