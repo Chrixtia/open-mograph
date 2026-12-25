@@ -260,6 +260,56 @@ class ProjectTransactions(unittest.TestCase):
         self.assertEqual(result.source.id, shared.id)
         self.assertEqual([key.frame_time for key in result.transform.opacity.keyframes], [10, 40])
 
+    def test_hold_retime_layer_marker_and_switches_reopen_on_both_native_formats(self):
+        for platform in ("windows", "macos"):
+            with self.subTest(platform=platform):
+                source = self.d / f"hold-{platform}.aep"
+                output = self.d / f"edited-{platform}.aep"
+                journal = self.d / f"undo-{platform}.json"
+                restored = self.d / f"restored-{platform}.aep"
+                fixture = self.d / f"fixture-{platform}.aep"
+                board = tx.native.load(ROOT.parent / "references/ae-demo.json")
+                tx.native.create(board, fixture, platform, "24.0x55")
+                app = tx.py_aep.parse(fixture, platform=platform)
+                comp = app.project.compositions[0]
+                layer = comp.layers[0]
+                opacity = tx.native.get_prop(layer, "opacity")
+                opacity.keyframes[0].out_interpolation_type = tx.KeyframeInterpolationType.HOLD
+                app.project.save(source)
+                original = source.read_bytes()
+                plan = tx.inventory(source, platform)
+                target = {"compId": comp.id, "layerId": layer.id}
+                marker = {**target, "op": "marker", "frame": 12, "comment": "Hold checkpoint"}
+                plan["operations"] = [
+                    {**target, "op": "move-key", "property": "opacity", "keyIndex": 2, "frame": 32},
+                    marker,
+                    {**target, "op": "set-layer", "field": "enabled", "value": False},
+                    {**target, "op": "set-layer", "field": "shy", "value": True},
+                ]
+                report = tx.apply(source, plan, output, journal, platform)
+                self.assertEqual(report["operationsVerified"], 4)
+                reopened = tx.py_aep.parse(output, platform=platform)
+                edited = tx.native.locate(reopened, comp.id, layer.id)
+                first, second = tx.native.get_prop(edited, "opacity").keyframes
+                self.assertEqual((first.frame_time, first.value, first.out_interpolation_type.name),
+                                 (0, 0, "HOLD"))
+                self.assertEqual((second.frame_time, second.value), (32, 100))
+                self.assertEqual([(key.frame_time, key.value.comment) for key in edited.marker.keyframes],
+                                 [(12, "Hold checkpoint")])
+                self.assertFalse(edited.enabled)
+                self.assertTrue(edited.shy)
+                tx.undo(output, tx.native.load(journal), restored, platform)
+                self.assertEqual(restored.read_bytes(), original)
+
+                refused = self.d / f"refused-{platform}.aep"
+                refused_journal = self.d / f"refused-{platform}.json"
+                plan["operations"] = [marker, marker]
+                with self.assertRaisesRegex(ValueError, "Existing marker"):
+                    tx.apply(source, plan, refused, refused_journal, platform)
+                self.assertFalse(refused.exists())
+                self.assertFalse(refused_journal.exists())
+                self.assertEqual(source.read_bytes(), original)
+
 
 if __name__ == "__main__":
     unittest.main()

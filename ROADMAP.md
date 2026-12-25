@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- AE-03.2 — Added native Orbit regressions for hold-key metadata, layer markers and enabled/shy switches in Windows and macOS AEP formats. Reopen, duplicate-marker refusal, input immutability and exact undo were checked with the pinned Python backend on Linux. Adobe playback and render acceptance remain open.
+
 - AE-03.2 — The nested timeline fixture adds saved expression controls and samples raw and evaluated values with static and animated dependencies. The v2 verifier checks all three phases and rejects missing source and stale evaluation. Synthetic fixtures verify the contract. Adobe execution and the other timeline families remain open.
 
 - AE-02.2 — Interchange evidence now compares nested composition bindings across remapped item IDs. Verified with generated inspector JSX in a simulated host and CLI fixtures that reject redirected and dangling references. Actual Adobe interchange, footage and render evidence remain open.
