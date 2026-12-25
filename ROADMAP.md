@@ -187,6 +187,8 @@ Report test time, time to first preview and time to produce three variants separ
 
 ## Progress log
 
+- **R01 · Production baseline.** [Capture instructions](research/mograph/eval/README.md#capture-a-production-run-outside-the-repository) and session tests cover write-once attempts, linked artifacts, costs and missing cases. The 64 parser cases passed on e85de34. Separate probes found an unnecessary subject question on a rolling cube and a missed absent video reference. Leave intent fixes to R05 and model quality and savings unverified pending the blind runs.
+
 - AE-03.2 — Added native Orbit regressions for hold-key metadata, layer markers and enabled/shy switches in Windows and macOS AEP formats. Reopen, duplicate-marker refusal, input immutability and exact undo were checked with the pinned Python backend on Linux. Adobe playback and render acceptance remain open.
 
 - AE-03.2 — The nested timeline fixture adds saved expression controls and samples raw and evaluated values with static and animated dependencies. The v2 verifier checks all three phases and rejects missing source and stale evaluation. Synthetic fixtures verify the contract. Adobe execution and the other timeline families remain open.
