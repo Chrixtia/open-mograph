@@ -19,6 +19,7 @@
     "dist"
   ],
   "scripts": {
+    "prepack": "node ../prepare-package.mjs",
     "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.chmodSync('dist/cli.js', 0o755)\" && node standalone.mjs"
   },
   "dependencies": {

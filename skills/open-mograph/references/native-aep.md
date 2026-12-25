@@ -150,7 +150,8 @@ test locally with Python and network access, or omit `--download` for a populate
 cache:
 
 ```sh
-python3 skills/open-mograph/scripts/aep-corpus-test.py /tmp/aep-corpus --download --report report.json
+# Run from the source repository.
+python3 research/mograph/aep/aep-corpus-test.py /tmp/aep-corpus --download --report report.json
 ```
 
 The test records unchanged binary roundtrip, targeted edit, read-back, edit
@@ -165,7 +166,7 @@ being editable or usable in another AE version.
 ## Verification
 
 ```sh
-python3 skills/open-mograph/scripts/test_aep_native.py -v
+python3 research/mograph/aep/test_aep_native.py -v
 ```
 
 The tests actually create, read, edit, save and reparse binary files with one

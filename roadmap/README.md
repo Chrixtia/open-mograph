@@ -40,7 +40,7 @@ From the repository root, install the pinned Python backend in an isolated envir
 
 ```sh
 python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-python3 -m unittest discover -s skills/open-mograph/scripts -p 'test_aep*.py' -v
+python3 -m unittest discover -s research/mograph/aep -p 'test_aep*.py' -v
 ```
 
 The existing [host smoke test](../skills/open-mograph/references/export-ae.md#desktop-smoke-test) is the live counterpart. For AE-00.1 deliver the inventory first; leave host-evidence fields empty until AE-01 produces artifacts. A useful first row is Orbit / Headline / opacity / edit existing key / JSX / host build / OS. Attach the before and after key values, reopened project digest and frames. A matching pixel result with a flattened headline fails the edit requirement.

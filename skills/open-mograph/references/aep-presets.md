@@ -184,9 +184,10 @@ Headless CI cannot replace this desktop release gate.
 ## Reproducible verification
 
 ```sh
-python3 skills/open-mograph/scripts/aep-presets-test.py /tmp/ffx-cache \
+# Run from the source repository.
+python3 research/mograph/aep/aep-presets-test.py /tmp/ffx-cache \
   --aep-cache /tmp/aep-corpus --download --report ffx-results.json
-python3 skills/open-mograph/scripts/test_aep_presets.py -v
+python3 research/mograph/aep/test_aep_presets.py -v
 ```
 
 Use the existing AEP corpus test/download instructions for the pinned

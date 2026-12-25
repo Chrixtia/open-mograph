@@ -2,12 +2,14 @@
 """Reproducible actual FFX corpus and third-party plugin parameter tests."""
 import argparse
 import importlib.util
+import sys
 import json
 from pathlib import Path
 import tempfile
 import urllib.request
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3] / "skills" / "open-mograph" / "scripts"
+sys.path.insert(0, str(ROOT))
 spec = importlib.util.spec_from_file_location("presets", ROOT / "aep-presets.py")
 presets = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(presets)

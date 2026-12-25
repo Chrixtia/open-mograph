@@ -161,6 +161,8 @@ Before rendering, resolve media, sequences, fonts, rights, plug-ins and linked d
 
 [Scope and criteria](roadmap/product-phase-6.md#release-checks-for-integrations).
 
+**R02 · Distribution** — The [skill inventory](packages/skill-files.json) separates the installed runtime from [native tests](research/mograph/aep). Run the [distribution checks](research/mograph/distribution.test.mjs) after building. They check the six skill directories, local links and npm package contents. See [contributor rules](CONTRIBUTING.md#keep-the-repository-and-installs-lean).
+
 ## Fast feedback during development
 
 Build once, run the tests closest to the change and add a failing example for each new boundary. Share fixtures across the editor, CLI and MCP. These commands run from the built repository root and supplement full CI.

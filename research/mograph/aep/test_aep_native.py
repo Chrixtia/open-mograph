@@ -12,7 +12,7 @@ import unittest
 import py_aep
 from py_aep.enums import KeyframeInterpolationType
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[3] / "skills" / "open-mograph" / "scripts"
 SCRIPT = ROOT / "aep-native.py"
 BOARD = ROOT.parent / "references" / "ae-demo.json"
 
