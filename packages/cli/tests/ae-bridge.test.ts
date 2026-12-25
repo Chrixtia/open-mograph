@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
-function fixture(t: TestContext) {
+function fixture(t: TestContext, withPrecomp = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ae-bridge-'));
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
   const run = (...args:string[]) => spawnSync(process.execPath, [cli,...args], {encoding:'utf8'});
@@ -42,6 +42,7 @@ function fixture(t: TestContext) {
   const scale=new Prop([100,100]);
   const rotation=new Prop(0);
   const layer={
+    source: undefined as CompItem | undefined,
     id:42,name:'Headline',locked:false,inPoint:0,outPoint:3,
     property(name:string) {
       if(name==='ADBE Text Properties') return {property:()=>text};
@@ -52,11 +53,16 @@ function fixture(t: TestContext) {
   const layers = [layer];
   class CompItem {
     id=12;name='Orbit';width=1080;height=1080;frameRate=60;duration=3;
-    get numLayers(){return layers.length;}
-    layer(index:number){return layers[index - 1];}
+    constructor(private items = layers) {}
+    get numLayers(){return this.items.length;}
+    layer(index:number){return this.items[index - 1];}
   }
   const comp=new CompItem();
-  const project={file:new File('/projects/Original.aep'),dirty:false,numItems:1,item:()=>comp,save(f:File){saved=f.fsName;}};
+  const nested = new CompItem([]);
+  nested.id=13;
+  nested.name='Nested';
+  if (withPrecomp) layers.push({...layer,id:43,name:'Precomp',source:nested});
+  const project={file:new File('/projects/Original.aep'),dirty:false,numItems:withPrecomp ? 2 : 1,item:(i:number)=>[comp,nested][i-1],save(f:File){saved=f.fsName;}};
   const app={project,beginUndoGroup(){},endUndoGroup(){}};
   const host={app,File,Folder:class {exists=false;},CompItem,alert:(s:string)=>alerts.push(s)};
   const result=run('import-ae','--out',importer);
@@ -66,6 +72,7 @@ function fixture(t: TestContext) {
   assert.equal(snapshot.comps[0].layers[0].properties.text.value,text.value.text);
   assert.deepEqual(snapshot.comps[0].layers[0].properties.opacity.keys,opacity.keys);
   assert.deepEqual(snapshot.comps[0].layers[0].properties.position.value,[540,620]);
+  assert.equal(snapshot.comps[0].layers[0].sourceCompId,null);
   assert.equal(writes,0);
   snapshot.edits=[
     {compId:12,layerId:42,property:'name',value:'Edited title'},
@@ -84,6 +91,11 @@ function fixture(t: TestContext) {
   }
   return {run,generate,execute,snapshot,project,layer,layers,text,opacity,position,editor,importer};
 }
+
+test('generated inspector records a precomp binding by item ID',t=>{
+  const {snapshot} = fixture(t,true);
+  assert.equal(snapshot.comps[0].layers[1].sourceCompId,snapshot.comps[1].id);
+});
 
 test('import and apply round trip using generated JSX and simulated AE host',t=>{
   const f=fixture(t);

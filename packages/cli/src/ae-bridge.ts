@@ -75,7 +75,7 @@ const helpers = String.raw`
   }
   function inspect(p) {
     var result = {format:"open-mograph-ae/1", projectPath:p.file.fsName, comps:[], edits:[]};
-    var i,j,k,c,l,comp,row,v,fields=["text","position","scale","rotation","opacity"];
+    var i,j,k,c,l,comp,row,v,source,fields=["text","position","scale","rotation","opacity"];
     for (i=1;i<=p.numItems;i++) {
       c=p.item(i);
       if (!(c instanceof CompItem)) continue;
@@ -83,7 +83,9 @@ const helpers = String.raw`
       for(j=1;j<=c.numLayers;j++) {
         l=c.layer(j);
         if (typeof l.id !== "number") throw Error("After Effects 22.0 or later is required for stable layer IDs.");
-        row={id:l.id,name:l.name,index:j,inPoint:l.inPoint,outPoint:l.outPoint,locked:l.locked,properties:{}};
+        source=l.source;
+        row={id:l.id,name:l.name,index:j,inPoint:l.inPoint,outPoint:l.outPoint,locked:l.locked,
+          sourceCompId:source instanceof CompItem ? source.id : null,properties:{}};
         for(k=0;k<fields.length;k++) {
           try { v=readProperty(l,fields[k]); }
           catch(e) { v={unsupported:e.toString()}; }

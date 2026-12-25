@@ -14,7 +14,7 @@ FIXTURES = {"aepx": ("Interchange.aepx", AEPX), "aet": ("Template.aet", AEP)}
 
 
 def write_snapshot(path, project, layer_id):
-    path.write_text(json.dumps({
+    data = {
         "format": "open-mograph-ae/1",
         "projectPath": project,
         "edits": [],
@@ -35,7 +35,15 @@ def write_snapshot(path, project, layer_id):
                 "properties": {"text": {"value": "ORBIT"}},
             }],
         }],
-    }))
+    }
+    root = data["comps"][0]
+    root["layers"].append({
+        **root["layers"][0], "id": layer_id + 10, "index": 2, "name": "Precomp",
+        "sourceCompId": layer_id + 100, "properties": {},
+    })
+    for offset in (100, 200):
+        data["comps"].append({**root, "id": layer_id + offset, "name": "Nested", "layers": []})
+    path.write_text(json.dumps(data))
 
 
 class InterchangeEvidence(unittest.TestCase):
@@ -128,6 +136,18 @@ class InterchangeEvidence(unittest.TestCase):
         self.result.unlink()
         self.result.hardlink_to(self.source)
         self.assert_rejected(self.cli("verify", BUILD), "must be independent")
+
+    def test_reject_wrong_or_unresolved_precomp_binding(self):
+        self.record("aep")
+        after = self.run_dir / "After.json"
+        capture = json.loads(after.read_text())
+        layer = capture["comps"][0]["layers"][1]
+        layer["sourceCompId"] = capture["comps"][2]["id"]
+        after.write_text(json.dumps(capture))
+        self.assert_rejected(self.cli("verify", BUILD), "inspected values differ")
+        layer["sourceCompId"] = 999
+        after.write_text(json.dumps(capture))
+        self.assert_rejected(self.cli("verify", BUILD), "Unknown source composition")
 
     def test_reject_content_drift_and_stale_capture(self):
         self.record("aep")

@@ -75,6 +75,13 @@ def snapshot(path, expected_project):
 
     comps = data.get("comps")
     require(isinstance(comps, list) and comps, f"No compositions in {path.name}")
+    comp_indices = {}
+    for index, comp in enumerate(comps):
+        comp_id = comp.get("id") if isinstance(comp, dict) else None
+        require(type(comp_id) is int and comp_id > 0 and comp_id not in comp_indices,
+                f"Invalid or duplicate composition ID in {path.name}")
+        comp_indices[comp_id] = index
+
     observed = 0
     for comp in comps:
         require(isinstance(comp, dict) and {"id", "name", "width", "height", "fps", "duration", "layers"} <= comp.keys(),
@@ -86,6 +93,11 @@ def snapshot(path, expected_project):
             require(isinstance(layer, dict) and {"id", "name", "index", "inPoint", "outPoint", "locked", "properties"} <= layer.keys()
                     and layer["index"] == index, f"Invalid layer at index {index} in {path.name}")
             del layer["id"]
+            if "sourceCompId" in layer:
+                source = layer.pop("sourceCompId")
+                require(source is None or (type(source) is int and source in comp_indices),
+                        f"Unknown source composition for layer {index} in {path.name}")
+                layer["sourceCompIndex"] = None if source is None else comp_indices[source]
             properties = layer["properties"]
             require(isinstance(properties, dict) and properties.keys() <= PROPERTIES,
                     f"Unexpected properties in {path.name}")
