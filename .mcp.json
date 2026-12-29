@@ -1,11 +1,3 @@
 {
-  "mcpServers": {
-    "open-mograph": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@open-mograph/mcp"
-      ]
-    }
-  }
+  "mcpServers": {}
 }
