@@ -138,6 +138,8 @@ From the built checkout with the pinned Python dependencies installed, run `npm 
 
 ## Progress log
 
+- SKILL-12 — Refreshed the skills ZIP checksum for the dependency upgrades in [#75](https://github.com/Chrixtia/open-mograph/pull/75). Verified adapter sync, archived skill links and blank project creation.
+
 - SKILL-14 — Combined the [four motion loops](README.md#four-motion-loops) into a single six-second WebP. Each panel retains its source link and shares a 25 fps clock.
 
 - SKILL-14 — Updated the [README](README.md) with entry points for the 20 linked skills, source and ZIP installation, migration, MCP resources and offline verification.
