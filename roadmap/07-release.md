@@ -4,7 +4,9 @@ Parent work: FND-07, SKILL-13. See the [landing order and evidence contract](REA
 
 ## Starting point
 
-A broad feature list can hide an untested operation on one platform. Release qualification joins the frozen inventory to the evidence by feature, operation, host build, OS and dependencies. Start at [skills/open-mograph/references/capability-matrix.md](../skills/open-mograph/references/capability-matrix.md).
+A broad feature list can hide an untested operation on one platform. Release qualification joins the frozen inventory to the evidence by feature, operation, host build, OS and dependencies. Start at [skills/reference/references/capability-matrix.md](../skills/reference/references/capability-matrix.md).
+
+The [strict coverage audit](00-scope.md#run-the-coverage-audit) verifies local artifact bytes when metadata is complete. Each artifact still needs the matching domain check, such as the [Orbit verifier](01-host.md#orbit-bench), plus confirmation of which desktop produced it. A digest alone cannot identify the machine or establish the result.
 
 ## Work items in order
 

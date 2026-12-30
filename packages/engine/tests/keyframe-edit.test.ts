@@ -130,7 +130,7 @@ test('data-only validation rejects accessors, sparse and extra fields without ca
 });
 
 test('designer fixture produces independently expected key times and samples',()=>{
-  const fixture=JSON.parse(fs.readFileSync(new URL('../../../skills/open-mograph/references/keyframe-edit-example.json',import.meta.url),'utf8'));
+  const fixture=JSON.parse(fs.readFileSync(new URL('../../../skills/reference/references/keyframe-edit-example.json',import.meta.url),'utf8'));
   const before=structuredClone(fixture);
   const result=editKeyframeGraph(fixture.graph,fixture.operations);
   assert.deepEqual(fixture,before);

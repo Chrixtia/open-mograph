@@ -2,7 +2,7 @@ import React, {useLayoutEffect, useRef} from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import * as T from 'three';
 import {AE_EASE, clamp01, useWaitForFonts} from '@open-mograph';
-import {evalEdgeOnBridge, partitionMorphBox} from '../../../skills/open-mograph/scripts/kit/transitions';
+import {evalEdgeOnBridge, partitionMorphBox} from '../../../skills/reference/scripts/kit/transitions';
 import tokens from './references/tokens.json';
 import board from './storyboard.json';
 

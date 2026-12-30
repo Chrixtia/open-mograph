@@ -127,7 +127,7 @@ test('AE script reports a misinterpreted reference before placing layers', () =>
   assert.deepEqual(comps, {});
 });
 
-const inspector = readFileSync(new URL('../../skills/open-mograph/scripts/inspect-shot.jsx', import.meta.url), 'utf8');
+const inspector = readFileSync(new URL('../../skills/reference/scripts/inspect-shot.jsx', import.meta.url), 'utf8');
 
 // Top-level public scripting interfaces only. A real viewer and importer require After Effects.
 function report({version = '25.2', noComp = false} = {}) {

@@ -6,7 +6,7 @@
 
 These studies separate three questions. Can a key recover a soft boundary? Does changing the source of light change the apparent shape of a surface? What happens when the same foreground matte is applied twice?
 
-Start with the [AE and Open Mograph field guide](../skills/open-mograph/references/vfx-cgi.md) for the decisions and sources. See [the three shots](../showcase/vfx/README.md) for the render steps. Documentation and measurements checked 21–22 December 2026.
+Start with the [AE and Open Mograph field guide](../skills/reference/references/vfx-cgi.md) for the decisions and sources. See [the three shots](../showcase/vfx/README.md) for the render steps. Documentation and measurements checked 21–22 December 2026.
 
 ## Evidence and limits
 
@@ -81,7 +81,7 @@ Keep sample (26,214,26), black 0.009, white 0.978, balance 0.32 and despill 1 fi
 | Partial, 0 < alpha < 1 | 1,356,072 | 5.706 | 2.779 |
 | Solid, alpha = 1 | 35,701,681 | 0.021 | 0.023 |
 
-The worst frame for partial coverage was 84 in both cases (7.085 and 3.771 percentage points). The empty screen reduced background leakage and partial coverage error, while the solid region lost a little more opacity. The errors describe alpha only. Check color, edges, flare and motion by eye. The [offline tool](../skills/open-mograph/scripts/screen-key.html) uses a separate half-size frame 120 for immediate feedback.
+The worst frame for partial coverage was 84 in both cases (7.085 and 3.771 percentage points). The empty screen reduced background leakage and partial coverage error, while the solid region lost a little more opacity. The errors describe alpha only. Check color, edges, flare and motion by eye. The [offline tool](../skills/reference/scripts/screen-key.html) uses a separate half-size frame 120 for immediate feedback.
 
 ### What did chroma sampling cost on the same shot?
 
@@ -128,7 +128,7 @@ Denoising changes pixels spatially. Compare like stages before diagnosing a bad 
 
 ![The same lens under the small key, broad key and full studio environment, in order](../assets/vfx/iris-reflections.png)
 
-The [editable lighting layout](../skills/open-mograph/scripts/studio-lights.json) records the six lights at frame 56. Converting Blender coordinates (x, y, z) to (x, z, −y) gives the GLB convention. I checked the positions, three axes, linear colors, rectangle sizes and power settings against the saved scene within 0.00001 in their respective units. Blender’s Normalize setting was on. The [portable generator](../skills/open-mograph/scripts/light-map.mjs) casts a 4 × 4 grid of rays per panorama pixel, weighted by solid angle, from the point (0, 1, 0). For these examples each rectangle contributes its linear tint times power / (π × area). This follows [the diffuse area-source relationship](https://pbr-book.org/4ed/Light_Sources/Area_Lights). The output uses relative light values. No exposure calibration between hosts is implied.
+The [editable lighting layout](../skills/reference/scripts/studio-lights.json) records the six lights at frame 56. Converting Blender coordinates (x, y, z) to (x, z, −y) gives the GLB convention. I checked the positions, three axes, linear colors, rectangle sizes and power settings against the saved scene within 0.00001 in their respective units. Blender’s Normalize setting was on. The [portable generator](../skills/reference/scripts/light-map.mjs) casts a 4 × 4 grid of rays per panorama pixel, weighted by solid angle, from the point (0, 1, 0). For these examples each rectangle contributes its linear tint times power / (π × area). This follows [the diffuse area-source relationship](https://pbr-book.org/4ed/Light_Sources/Area_Lights). The output uses relative light values. No exposure calibration between hosts is implied.
 
 [Independent readback](./check-illumination.py) decodes the 2048 × 1024 [Radiance RGBE](https://radsite.lbl.gov/radiance/refer/filefmts.pdf) files with FFmpeg. Subtract the measured ambient red, integrate over the sphere, and divide by the peak red above ambient. The result estimates the rectangle's solid angle. For a centered rectangle of half-sides a and b at distance d, the reference is 4 atan(ab / (d √(d² + a² + b²))). The direction check compares the normalized first angular moment to the known source center.
 

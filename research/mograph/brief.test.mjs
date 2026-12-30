@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {parseBrief} from '../../skills/open-mograph/scripts/brief.mjs';
+import {parseBrief} from '../../skills/reference/scripts/brief.mjs';
 import {json} from './manifest.mjs';
 import Ajv from 'ajv/dist/2020.js';
 
@@ -136,7 +136,7 @@ test('examples from the intent guide retain both deliverables and only ask for r
 });
 
 test('every documented trigger retrieves the relevant style within two bounded shards', async () => {
-  const {routes} = await import('../../skills/open-mograph/scripts/lookup.mjs');
+  const {routes} = await import('../../skills/reference/scripts/lookup.mjs');
   for (const r of routes) for (const signal of r.signals) {
     const spec = parseBrief('Create a ' + signal + ' for a museum, 8s.');
     assert.ok([spec.primary, spec.companion].includes(r.styleId.slice(0, 2)), signal);

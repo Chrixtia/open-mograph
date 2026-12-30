@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {isDeepStrictEqual as equal} from 'node:util';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {parseBrief} from '../../../skills/open-mograph/scripts/brief.mjs';
+import {parseBrief} from '../../../skills/reference/scripts/brief.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const lines = path => read(path).trimEnd().split(/\r?\n/).map(JSON.parse);
@@ -14,7 +14,7 @@ const library = new Map(lines('../../../references/mograph-manifest.jsonl').map(
 const clips = new Map();
 for (const id of styleIds.filter(id => id !== 'hybrid')) {
   const style = id.slice(0, 2);
-  for (const clip of lines('../../../skills/open-mograph/references/second-brain/clips/' + style + '.jsonl')) {
+  for (const clip of lines('../../../skills/reference/references/second-brain/clips/' + style + '.jsonl')) {
     clips.set(clip.id, {style, ...clip});
   }
 }

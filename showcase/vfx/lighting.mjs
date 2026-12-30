@@ -2,12 +2,12 @@
 // convention (X, Y, Z) = Blender (X, Z, -Y). The GLB has no embedded lights.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {lightMap} from '../../skills/open-mograph/scripts/light-map.mjs';
+import {lightMap} from '../../skills/reference/scripts/light-map.mjs';
 
 const out = process.argv[2];
 if (!out) throw Error('Pass the render model directory.');
 mkdirSync(out,{recursive:true});
-const rig = JSON.parse(readFileSync(new URL('../../skills/open-mograph/scripts/studio-lights.json',import.meta.url)));
+const rig = JSON.parse(readFileSync(new URL('../../skills/reference/scripts/studio-lights.json',import.meta.url)));
 const key = rig.lights.find(l => l.name === 'Warm key');
 for (const [name, lights] of [
   ['key-small',[{...key,size:key.size.map(x => x/10)}]],

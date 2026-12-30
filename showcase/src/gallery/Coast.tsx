@@ -1,5 +1,5 @@
 import React, {useLayoutEffect, useRef} from 'react';
-import {lerpHexColor} from '../../../skills/open-mograph/scripts/kit/math';
+import {lerpHexColor} from '../../../skills/reference/scripts/kit/math';
 import {coast} from './references/tokens.json';
 import {period, stages, tau} from './shared';
 

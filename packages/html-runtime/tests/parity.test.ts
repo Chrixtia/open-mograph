@@ -190,7 +190,7 @@ test('packaged motion path resolves an asymmetric reversal without inventing a h
 });
 
 test('keyframe edits and stagger ship in the minified bundle and match independent fixture', () => {
-  const fixture = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname,'../../../skills/open-mograph/references/keyframe-edit-example.json'),'utf8'));
+  const fixture = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname,'../../../skills/reference/references/keyframe-edit-example.json'),'utf8'));
   const src=fs.readFileSync(path.resolve(import.meta.dirname,'../../../dist/open-mograph-html.min.js'),'utf8');
   const scope=vm.createContext({});vm.runInContext(src,scope);
   const result=JSON.parse(vm.runInContext(`const fixture=JSON.parse(${JSON.stringify(JSON.stringify(fixture))});const edited=OpenMograph.editKeyframeGraph(fixture.graph,fixture.operations);JSON.stringify({edited,stagger:OpenMograph.staggerKeyframeGraphs([edited,edited],3),samples:fixture.samples.map(s=>OpenMograph.compileKeyframeGraph(edited).sample(s.frame))})`,scope));

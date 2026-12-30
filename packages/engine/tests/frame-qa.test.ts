@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {compareQaFrames,qaFramePlan,type QaFrameSet,type QaFrameTolerances} from '../src/frame-qa.js';
 
-const read = (name:string) => JSON.parse(readFileSync(new URL('../../../skills/open-mograph/references/'+name,import.meta.url),'utf8'));
+const read = (name:string) => JSON.parse(readFileSync(new URL('../../../skills/reference/references/'+name,import.meta.url),'utf8'));
 const golden = ():QaFrameSet => read('qa-golden.json');
 const limits = ():QaFrameTolerances => read('qa-tolerances.json');
 

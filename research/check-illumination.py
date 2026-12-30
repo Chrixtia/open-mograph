@@ -13,7 +13,7 @@ parser.add_argument("--stills", type=Path, help="Also check ibl-*.png at frame 5
 args = parser.parse_args()
 source = args.folder / "studio-lights.json"
 if not source.exists():
-    source = Path(__file__).resolve().parents[1] / "skills/open-mograph/scripts/studio-lights.json"
+    source = Path(__file__).resolve().parents[1] / "skills/reference/scripts/studio-lights.json"
 rig = json.loads(source.read_text())
 key = next(light for light in rig["lights"] if light["name"] == "Warm key")
 position = np.array(key["position"]) - rig["origin"]

@@ -5,9 +5,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
-import {buildTimingReview} from '../../skills/open-mograph/scripts/compare.mjs';
+import {buildTimingReview} from '../../skills/reference/scripts/compare.mjs';
 
-const cli = fileURLToPath(new URL('../../skills/open-mograph/scripts/compare.mjs', import.meta.url));
+const cli = fileURLToPath(new URL('../../skills/reference/scripts/compare.mjs', import.meta.url));
 
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'timing-pair-'));

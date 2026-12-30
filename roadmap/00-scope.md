@@ -4,7 +4,7 @@ Parent work: FND-01, FND-04. See the [landing order and evidence contract](READM
 
 ## Starting point
 
-Rows currently describe broad capabilities across five backends. A supported native edit and a script emitted for AE carry different evidence. Start from the existing status vocabulary and preserve its meanings. Start at [skills/open-mograph/references/capability-matrix.md](../skills/open-mograph/references/capability-matrix.md).
+Rows currently describe broad capabilities across five backends. A supported native edit and a script emitted for AE carry different evidence. Start from the existing status vocabulary and preserve its meanings. Start at [skills/reference/references/capability-matrix.md](../skills/reference/references/capability-matrix.md).
 
 ## Work items in order
 
@@ -43,6 +43,8 @@ node research/mograph/ae-coverage.mjs roadmap/ae-coverage-v1.json --previous old
 node research/mograph/ae-coverage.mjs roadmap/ae-coverage-v1.json --evidence host-results.json --revision COMMIT_SHA --strict
 ```
 
-The audit expands the candidate requirements across both target platforms. It lists missing, failed and blocked operations, unknown evidence rows, stale evidence, and added, changed or removed requirements. An evidence file is an array of records with `platform`, `feature` (the feature ID), `operation`, `route`, `profile` (the profile ID), `build`, `revision` and `outcome` (`pass`, `fail` or `blocked`). A pass also needs `kind: "adobe-host"`, an artifact path or URL, its SHA-256, the fixture ID, the dependency list and observed editability. Keep cases from different builds or revisions in separate evidence files.
+The audit expands the candidate requirements across both target platforms. It lists missing, failed and blocked operations, unknown evidence rows, stale evidence, and added, changed or removed requirements. An evidence file is an array of records with `platform`, `feature` (the feature ID), `operation`, `route`, `profile` (the profile ID), `build`, `revision` and `outcome` (`pass`, `fail` or `blocked`). A pass also needs `kind: "adobe-host"`, a bundle-relative artifact path, its SHA-256, the fixture ID, the dependency list and observed editability. Keep cases from different builds or revisions in separate evidence files.
 
-Without `--strict`, a valid inventory can be printed while work is open. Strict mode returns exit status 1 when required evidence is incomplete or a requirement was removed. Invalid input returns 2. The audit matches evidence metadata to requirements. AE-07 still needs to open each artifact, verify its digest and review its provenance.
+Without `--strict`, a valid inventory can be printed while work is open. Strict mode returns exit status 1 when required evidence is incomplete or a requirement was removed. Invalid input returns 2. Only once metadata coverage is complete does strict mode stream each distinct passing artifact and compare SHA-256. Put files under the directory containing the results JSON. Absolute paths, URLs, parent traversal, links escaping that directory, missing files and digest mismatches fail with status 2. Use a trusted, immutable bundle. The report field `verifiedArtifacts` counts distinct files or is null when this step did not run. The metadata flag `operationEvidenceComplete` alone cannot qualify a release. AE-07 still requires host provenance, semantic checks and recipient review.
+
+An operation may declare `"exclusions": {"macos": "Adobe limits this importer to Windows"}`. The report lists each excluded row and reason separately. Unrecognized platforms, blank reasons and exclusion of every platform are invalid. If a previously required row becomes excluded, the previous-inventory comparison reports its removal and blocks strict completion. Review the narrower scope explicitly before adopting a new baseline. See [file cases](file-support.md) for the AAF and OMF limitations.

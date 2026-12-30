@@ -66,7 +66,7 @@ test('auto and continuous reuse shared tangent math across uneven key spacing an
 });
 
 test('original 2D spatial fixture matches analytical coordinates and speed in shuffled frame order', () => {
-  const fixture = JSON.parse(fs.readFileSync(new URL('../../../skills/open-mograph/references/keyframe-graph-example.json', import.meta.url), 'utf8'));
+  const fixture = JSON.parse(fs.readFileSync(new URL('../../../skills/reference/references/keyframe-graph-example.json', import.meta.url), 'utf8'));
   const graph = compileKeyframeGraph(fixture);
   for (const [frame, value, velocity, speed] of [
     [5,[50,75],[15,0],15], [0,[0,0],[0,30],30], [10,[100,0],[0,-30],30],

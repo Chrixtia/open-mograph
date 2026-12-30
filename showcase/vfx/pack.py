@@ -30,12 +30,12 @@ controls = {"Lift": ["empty", "single", "truth"],
 
 def files():
     yield "Build Studies.jsx", ROOT / "ae/Build Studies.jsx"
-    yield "inspect-shot.jsx", REPO / "skills/open-mograph/scripts/inspect-shot.jsx"
+    yield "inspect-shot.jsx", REPO / "skills/reference/scripts/inspect-shot.jsx"
     yield "README.md", ROOT / "ae/README.md"
     yield "LICENSE.txt", REPO / "LICENSE"
     yield "open-mograph.mjs", REPO / "packages/cli/dist/open-mograph.mjs"
-    yield "Screen Key.html", REPO / "skills/open-mograph/scripts/screen-key.html"
-    yield "open-mograph.skill", REPO / "dist/open-mograph.skill"
+    yield "Screen Key.html", REPO / "skills/reference/scripts/screen-key.html"
+    yield "open-mograph.zip", REPO / "dist/open-mograph.zip"
     if args.viewer:
         yield "Proof.html", args.media / "Proof.html"
     for name in ["check-composite.py", "check-light.py"]:
@@ -67,7 +67,7 @@ def files():
         yield f"Iris/lighting/{name}.hdr", args.render / "model" / f"{name}.hdr"
         yield f"Iris/lighting/ibl-{name}.png", args.render / f"ibl-{name}.png"
     for name in ["light-map.mjs", "studio-lights.json"]:
-        yield f"Iris/lighting/{name}", REPO / "skills/open-mograph/scripts" / name
+        yield f"Iris/lighting/{name}", REPO / "skills/reference/scripts" / name
     yield "Iris/lighting/reflector-comparison.png", REPO / "assets/vfx/iris-reflections.png"
     yield "check-illumination.py", REPO / "research/check-illumination.py"
     if args.motion:
@@ -91,9 +91,9 @@ def validate(src):
             header = file.read(150)
         if not header.startswith(b"#?RADIANCE") or b"-Y 1024 +X 2048" not in header:
             raise ValueError(f"Wrong RGBE header: {src}")
-    if src.suffix == ".skill":
+    if src.name == "open-mograph.zip":
         with ZipFile(src) as package:
-            if package.testzip() or "open-mograph/references/vfx-cgi.md" not in package.namelist():
+            if package.testzip() or "reference/references/vfx-cgi.md" not in package.namelist():
                 raise ValueError("Rebuild the skill with npm run sync.")
     if src.suffix == ".mp4":
         streams = json.loads(subprocess.check_output([

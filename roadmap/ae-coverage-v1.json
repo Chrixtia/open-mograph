@@ -678,6 +678,199 @@
         {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "version-specific-discovery"}
       ]
     },
+    {
+      "id": "file-aaf",
+      "title": "AAF import on Windows",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-aaf", "exclusions": {"macos": "Adobe lists AAF import only on Windows"}},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-aaf", "exclusions": {"macos": "Adobe lists AAF import only on Windows"}}
+      ]
+    },
+    {
+      "id": "file-omf",
+      "title": "OMF raw essence on Windows",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-omf", "exclusions": {"macos": "Adobe limits OMF to raw essence on Windows"}},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-omf", "exclusions": {"macos": "Adobe limits OMF to raw essence on Windows"}},
+        {"id": "export", "route": "host", "editable": false, "dependencies": [], "fixture": "file-omf", "exclusions": {"macos": "Adobe limits OMF to raw essence on Windows"}}
+      ]
+    },
+    {
+      "id": "file-prproj",
+      "title": "Premiere project exchange",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": ["Premiere Pro"], "fixture": "file-prproj"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": ["Premiere Pro"], "fixture": "file-prproj"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": ["Premiere Pro"], "fixture": "file-prproj"}
+      ]
+    },
+    {
+      "id": "file-psd",
+      "title": "Layered Photoshop composition",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-psd"},
+        {"id": "edit", "route": "host", "editable": true, "dependencies": [], "fixture": "file-psd"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-psd"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-psd"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": [], "fixture": "file-psd"}
+      ]
+    },
+    {
+      "id": "file-ai",
+      "title": "Continuously rasterized Illustrator artwork",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-ai"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-ai"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-ai"}
+      ]
+    },
+    {
+      "id": "file-exr",
+      "title": "Multichannel OpenEXR sequence",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-exr"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-exr"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-exr"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": [], "fixture": "file-exr"}
+      ]
+    },
+    {
+      "id": "file-png",
+      "title": "RGBA PNG sequence with a missing frame",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-png"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-png"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-png"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": [], "fixture": "file-png"}
+      ]
+    },
+    {
+      "id": "file-wav",
+      "title": "Stereo PCM cue",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-wav"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-wav"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-wav"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": [], "fixture": "file-wav"}
+      ]
+    },
+    {
+      "id": "file-mov-prores",
+      "title": "QuickTime ProRes alpha",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": ["ProRes codec"], "fixture": "file-mov-prores"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": ["ProRes codec"], "fixture": "file-mov-prores"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": ["ProRes codec"], "fixture": "file-mov-prores"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": ["ProRes codec"], "fixture": "file-mov-prores"}
+      ]
+    },
+    {
+      "id": "file-r3d",
+      "title": "RED camera source",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-r3d"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-r3d"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-r3d"}
+      ]
+    },
+    {
+      "id": "file-mxf",
+      "title": "MXF source with timecode",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-mxf"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-mxf"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-mxf"}
+      ]
+    },
+    {
+      "id": "file-c4d",
+      "title": "Cinema 4D scene exchange",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": ["Cineware"], "fixture": "file-c4d"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": ["Cineware"], "fixture": "file-c4d"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": ["Cineware"], "fixture": "file-c4d"},
+        {"id": "export", "route": "host", "editable": false, "dependencies": ["Cineware"], "fixture": "file-c4d"}
+      ]
+    },
+    {
+      "id": "file-json",
+      "title": "Strict JSON object",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-json"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-json"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-json"}
+      ]
+    },
+    {
+      "id": "file-mgjson",
+      "title": "Time-varying mgJSON samples",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-mgjson"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-mgjson"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-mgjson"}
+      ]
+    },
+    {
+      "id": "file-csv",
+      "title": "CSV with quoted cells",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-csv"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-csv"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-csv"}
+      ]
+    },
+    {
+      "id": "file-tsv",
+      "title": "TSV with non-ASCII headers",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-tsv"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-tsv"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-tsv"}
+      ]
+    },
+    {
+      "id": "file-jsx-data",
+      "title": "JSX as data footage in a trusted fixture",
+      "source": "https://helpx.adobe.com/after-effects/desktop/get-started/supported-file-formats/supported-file-formats.html",
+      "owner": "AE-06",
+      "operations": [
+        {"id": "inspect", "route": "host", "editable": false, "dependencies": [], "fixture": "file-jsx-data"},
+        {"id": "reopen", "route": "host", "editable": false, "dependencies": [], "fixture": "file-jsx-data"},
+        {"id": "render", "route": "host", "editable": false, "dependencies": [], "fixture": "file-jsx-data"}
+      ]
+    },
     {"id": "effect-adbe-3d-glasses", "title": "3D Glasses (Obsolete) (ADBE 3D Glasses)", "source": "https://github.com/docsforadobe/after-effects-scripting-guide/blob/77e6bac4cf5ffa4e3b88bb6851a00e1faa5a2240/docs/matchnames/effects/firstparty.md", "owner": "AE-05", "operations": [{"id": "inspect", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Glasses"], "fixture": "effect-adbe-3d-glasses"}, {"id": "preserve", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Glasses"], "fixture": "effect-adbe-3d-glasses"}, {"id": "reopen", "route": "host", "editable": true, "dependencies": ["AE effect match name: ADBE 3D Glasses"], "fixture": "effect-adbe-3d-glasses"}, {"id": "render", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Glasses"], "fixture": "effect-adbe-3d-glasses"}]},
     {"id": "effect-adbe-3d-glasses2", "title": "3D Glasses (ADBE 3D Glasses2)", "source": "https://github.com/docsforadobe/after-effects-scripting-guide/blob/77e6bac4cf5ffa4e3b88bb6851a00e1faa5a2240/docs/matchnames/effects/firstparty.md", "owner": "AE-05", "operations": [{"id": "inspect", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Glasses2"], "fixture": "effect-adbe-3d-glasses2"}, {"id": "create", "route": "host", "editable": true, "dependencies": ["AE effect match name: ADBE 3D Glasses2"], "fixture": "effect-adbe-3d-glasses2"}, {"id": "edit", "route": "host", "editable": true, "dependencies": ["AE effect match name: ADBE 3D Glasses2"], "fixture": "effect-adbe-3d-glasses2"}, {"id": "render", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Glasses2"], "fixture": "effect-adbe-3d-glasses2"}]},
     {"id": "effect-adbe-3d-tracker", "title": "3D Camera Tracker (ADBE 3D Tracker)", "source": "https://github.com/docsforadobe/after-effects-scripting-guide/blob/77e6bac4cf5ffa4e3b88bb6851a00e1faa5a2240/docs/matchnames/effects/firstparty.md", "owner": "AE-05", "operations": [{"id": "inspect", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Tracker"], "fixture": "effect-adbe-3d-tracker"}, {"id": "create", "route": "host", "editable": true, "dependencies": ["AE effect match name: ADBE 3D Tracker"], "fixture": "effect-adbe-3d-tracker"}, {"id": "edit", "route": "host", "editable": true, "dependencies": ["AE effect match name: ADBE 3D Tracker"], "fixture": "effect-adbe-3d-tracker"}, {"id": "render", "route": "host", "editable": false, "dependencies": ["AE effect match name: ADBE 3D Tracker"], "fixture": "effect-adbe-3d-tracker"}]},

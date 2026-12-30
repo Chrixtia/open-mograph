@@ -1,7 +1,7 @@
 import '../fonts';
 import React from 'react';
 import {Composition, registerRoot, useCurrentFrame, useVideoConfig} from 'remotion';
-import {useWaitForFonts} from '../../../skills/open-mograph/scripts/kit/fonts';
+import {useWaitForFonts} from '../../../skills/reference/scripts/kit/fonts';
 import {Ios} from './Ios';
 import {Coast} from './Coast';
 import {Glass} from './Glass';

@@ -24,7 +24,6 @@ for i in "${!names[@]}"; do
       if (!diff.length || diff.some(value => value > 1)) throw Error("Loop mismatch in " + process.argv[1]);
     ' "${names[i]}"
 
-  gif="../assets/samples/${names[i]}.gif"
   candidate="$frames/${names[i]}.gif"
   palette="$frames/palette-$i.png"
   input=(-framerate "$fps" -start_number "$start" -i "$frames/element-%03d.png")
@@ -46,9 +45,19 @@ for i in "${!names[@]}"; do
       -filter_complex "[0:v]$filter[shot];[shot][1:v]paletteuse=dither=$dither:diff_mode=rectangle" \
       -frames:v "$length" -loop 0 "$candidate"
     size=$(wc -c < "$candidate")
-    echo "$gif $size bytes ($width px, $count colors)"
+    echo "$candidate $size bytes ($width px, $count colors)"
     if (( size <= 3500000 )); then break; fi
   done
   if (( size > 3500000 )); then exit 1; fi
-  cp "$candidate" "$gif"
 done
+
+# Keep the individual GIFs in the render directory. Ship one synchronized strip.
+inputs=()
+filters=""
+for i in "${!names[@]}"; do
+  inputs+=(-i "$frames/${names[i]}.gif")
+  filters+="[$i:v]scale=300:300:flags=lanczos[t$i];"
+done
+ffmpeg -v error -y -filter_complex_threads 3 "${inputs[@]}" \
+  -filter_complex "${filters}[t0][t1][t2][t3]hstack=inputs=4:shortest=1,format=yuv420p" \
+  -frames:v "$length" -c:v libwebp_anim -quality 85 -loop 0 ../assets/samples/four-loops.webp

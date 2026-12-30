@@ -24,23 +24,23 @@ Install the workspace dependencies and FFmpeg. Run these commands from the repos
 bash showcase/scripts/gallery.sh --browser-executable=/usr/bin/chromium
 ```
 
-`Proof` shows all four animations together. `Gallery` renders the 720×720 master at 60 fps. The script uses `Gif` to sample the same timeline at 25 fps for an exact 40 ms per frame. It checks each loop against an extra endpoint, excludes that frame from playback and writes 150 frames per GIF to [assets/samples](../assets/samples). To repeat just the encoding step, run `GALLERY_FRAMES=out/gallery bash showcase/scripts/gallery.sh`.
+`Proof` shows all four animations together. `Gallery` renders the 720×720 master at 60 fps. The script uses `Gif` to sample the same timeline at 25 fps for an exact 40 ms per frame. It checks each loop against an extra endpoint, excludes that frame from playback and keeps the four intermediate GIFs in the render directory. FFmpeg combines them into [one looping WebP](../assets/samples/four-loops.webp) with four 300 × 300 panels and 150 synchronized frames. To repeat just the encoding step, run `GALLERY_FRAMES=out/gallery bash showcase/scripts/gallery.sh`.
 
 ## Earlier SVG studies
 
-The earlier banner and four studies are available as both SVGs and looping GIFs in [assets/showcase](../assets/showcase). The editable SVGs below use CSS keyframes and respect reduced motion in supporting browsers. GIF playback depends on the viewer’s animation settings.
+The earlier banner and four studies live in [assets/showcase](../assets/showcase) as editable animated SVGs. They use CSS keyframes and respect reduced motion in supporting browsers.
 
-Ripple loops every two seconds. The other four loops last four seconds. The [brief guide](../skills/open-mograph/references/intent.md) informed the choice of one primary style per piece. The links below lead to internal reference notes about the techniques. All artwork and timing here are original.
+Ripple loops every two seconds. The other four loops last four seconds. The [brief guide](../skills/reference/references/intent.md) informed the choice of one primary style per piece. The links below lead to internal reference notes about the techniques. All artwork and timing here are original.
 
 | Source | Motion study | What to check when editing |
 | --- | --- | --- |
-| [Banner](../assets/showcase/fan.svg) | [Identity](../skills/open-mograph/references/second-brain/clips/10.jsonl#L15) | The 28 blades turn through seven positions in four seconds. The upper overlap closes the ring. Keep the play mark clear at maximum fold. |
-| [Gain](../assets/showcase/gain.svg) | [Interface](../skills/open-mograph/references/second-brain/clips/01.jsonl#L23) | The pointer grips the knob, reverses at 1.48 seconds and reaches the high stop at 2.6 seconds. Match the arc length to the needle angle. |
-| [Shift](../assets/showcase/shift.svg) | [Kinetic type](../skills/open-mograph/references/second-brain/clips/02.jsonl#L56) | Outline rows travel one word width. Keep the solid word readable as the ball passes behind it. |
-| [Alpine pass](../assets/showcase/pass.svg) | [Layered loop](../skills/open-mograph/references/second-brain/clips/11.jsonl#L8) | The two cars follow different cable slopes. Each advances exactly one spacing. Check the foreground tree line across the join. |
-| [Ripple](../assets/showcase/wave.svg) | [Isometric motion](../skills/open-mograph/references/second-brain/clips/14.jsonl#L9) | Each impact starts a two-second wave. The 49 keys respond by distance from the center. The shadow follows the struck key. |
+| [Banner](../assets/showcase/fan.svg) | [Identity](../skills/reference/references/second-brain/clips/10.jsonl#L15) | The 28 blades turn through seven positions in four seconds. The upper overlap closes the ring. Keep the play mark clear at maximum fold. |
+| [Gain](../assets/showcase/gain.svg) | [Interface](../skills/reference/references/second-brain/clips/01.jsonl#L23) | The pointer grips the knob, reverses at 1.48 seconds and reaches the high stop at 2.6 seconds. Match the arc length to the needle angle. |
+| [Shift](../assets/showcase/shift.svg) | [Kinetic type](../skills/reference/references/second-brain/clips/02.jsonl#L56) | Outline rows travel one word width. Keep the solid word readable as the ball passes behind it. |
+| [Alpine pass](../assets/showcase/pass.svg) | [Layered loop](../skills/reference/references/second-brain/clips/11.jsonl#L8) | The two cars follow different cable slopes. Each advances exactly one spacing. Check the foreground tree line across the join. |
+| [Ripple](../assets/showcase/wave.svg) | [Isometric motion](../skills/reference/references/second-brain/clips/14.jsonl#L9) | Each impact starts a two-second wave. The 49 keys respond by distance from the center. The shadow follows the struck key. |
 
-The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. For the GIFs, capture the banner at 960 × 360 and each study at 480 × 480. Sample every 40 ms. Check that the endpoint matches the opening frame, then omit the endpoint. Export 50 frames for Ripple and 100 for each other GIF at 25 fps with infinite looping.
+The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. To generate GIFs locally, capture the banner at 960 × 360 and each study at 480 × 480. Sample every 40 ms. Check that the endpoint matches the opening frame, then omit the endpoint. Export 50 frames for Ripple and 100 for each other GIF at 25 fps with infinite looping.
 
 ## Earlier Remotion banner
 

@@ -4,8 +4,8 @@ import {createHash} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname, join, resolve} from 'node:path';
-import {buildTimingReview} from '../../skills/open-mograph/scripts/compare.mjs';
-import {parseBrief} from '../../skills/open-mograph/scripts/brief.mjs';
+import {buildTimingReview} from '../../skills/reference/scripts/compare.mjs';
+import {parseBrief} from '../../skills/reference/scripts/brief.mjs';
 
 process.chdir(resolve(import.meta.dirname, '..'));
 const src = 'src/studies';

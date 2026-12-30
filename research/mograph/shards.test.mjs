@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {test} from 'node:test';
 import {readManifest, json} from './manifest.mjs';
-import {lookup, routes, readClips, tags} from '../../skills/open-mograph/scripts/lookup.mjs';
+import {lookup, routes, readClips, tags} from '../../skills/reference/scripts/lookup.mjs';
 
-const root = new URL('../../skills/open-mograph/references/', import.meta.url);
+const root = new URL('../../skills/reference/references/', import.meta.url);
 const clips = new URL('second-brain/clips/', root);
 const manifest = readManifest();
 const byId = new Map(manifest.map(row => [row.id, row]));

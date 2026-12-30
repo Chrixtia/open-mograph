@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument("--viewer", type=Path, help="Also exercise the proof viewer with embedded movies")
-parser.add_argument("--keyer", type=Path, default=ROOT / "skills/open-mograph/scripts/screen-key.html")
+parser.add_argument("--keyer", type=Path, default=ROOT / "skills/reference/scripts/screen-key.html")
 parser.add_argument("--screenshots", type=Path)
 args = parser.parse_args()
 

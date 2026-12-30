@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {parseBrief} from '../../skills/open-mograph/scripts/brief.mjs';
+import {parseBrief} from '../../skills/reference/scripts/brief.mjs';
 
 test('the working brief protects exact copy, font names and exclusions from design and delivery parsing', () => {
   const spec = parseBrief('Kinetic title “No music. 90s. Blue” in 6 seconds. No narration. Font: "Red Hat Display". Use #ffa. No Inter, purple, whooshes or impacts.');

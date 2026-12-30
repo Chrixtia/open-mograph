@@ -4,7 +4,7 @@ Parent work: ANIM-08/09, FX-02, DES-01. See the [landing order and evidence cont
 
 ## Starting point
 
-The existing exporter accepts explicit aeLayers. Its text and simple shape support does not cover an AE property tree. Extend named properties in narrow batches and retain editable controls in the saved project. Start at [skills/open-mograph/references/ae-demo.json](../skills/open-mograph/references/ae-demo.json).
+The existing exporter accepts explicit aeLayers. Its text and simple shape support does not cover an AE property tree. Extend named properties in narrow batches and retain editable controls in the saved project. Start at [skills/reference/references/ae-demo.json](../skills/reference/references/ae-demo.json).
 
 ## Work items in order
 

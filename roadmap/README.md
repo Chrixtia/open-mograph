@@ -2,6 +2,8 @@
 
 A designer should be able to hand over a project, request an edit, open the delivered copy in the declared AE build and render the intended result. Build toward that outcome one operation at a time. The [product backlog](../ROADMAP.md) tracks shared engine and editor milestones. These briefs break the AE work across those milestones into independently reviewable PRs.
 
+Read the [file support research](file-support.md) for routing decisions, source links and negative cases by format.
+
 ## Landing order
 
 | Brief | Depends on | First independently reviewable result |
@@ -31,16 +33,16 @@ Publish a versioned support profile. Define the denominator before testing: feat
 
 - The community-maintained [AE scripting guide](https://github.com/docsforadobe/after-effects-scripting-guide/tree/77e6bac4cf5ffa4e3b88bb6851a00e1faa5a2240/docs) organizes item, layer, property, text, match-name and render-queue APIs. Use these sections to seed AE-00 and choose property identifiers in AE-03/04. Confirm each identifier and version on the host.
 - The [AE plug-in guide](https://github.com/docsforadobe/after-effects-plugin-guide/tree/2f9e318b29cde7079960d54fdb66c3f5472a5773/docs) separates effects, SmartFX, AEGPs, audio and file I/O. Use it to identify extension families missed by a JSX-only inventory. Actual third-party behavior needs the licensed binary and a reproducible fixture.
-- Open Mograph already pins [Fortiche's py-aep](https://github.com/forticheprod/py-aep) for binary transactions. Check its supported chunks against the [native workflow](../skills/open-mograph/references/native-aep.md) before extending AE-02. Treat each newly writable chunk as a separate preservation and undo test.
+- Open Mograph already pins [Fortiche's py-aep](https://github.com/forticheprod/py-aep) for binary transactions. Check its supported chunks against the [native workflow](../skills/reference/references/native-aep.md) before extending AE-02. Treat each newly writable chunk as a separate preservation and undo test.
 - Use Adobe's [After Effects user guide](https://helpx.adobe.com/after-effects/user-guide.html) to discover features outside the scripting API. Keep a dated source and a build-specific host observation for each inventory entry.
 
 ## First run on this checkout
 
-From the repository root, install the pinned Python backend in an isolated environment. Run the same fixture suites as native CI:
+After npm ci and npm run build at the repository root, install the pinned Python backend in an isolated environment. Run the same fixture suites as native CI:
 
 ```sh
-python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-python3 -m unittest discover -s skills/open-mograph/scripts -p 'test_aep*.py' -v
+python3 -m pip install -r skills/reference/scripts/aep-requirements.txt
+npm run verify:ae
 ```
 
-The existing [host smoke test](../skills/open-mograph/references/export-ae.md#desktop-smoke-test) is the live counterpart. For AE-00.1 deliver the inventory first; leave host-evidence fields empty until AE-01 produces artifacts. A useful first row is Orbit / Headline / opacity / edit existing key / JSX / host build / OS. Attach the before and after key values, reopened project digest and frames. A matching pixel result with a flattened headline fails the edit requirement.
+The existing [host smoke test](../skills/reference/references/export-ae.md#desktop-smoke-test) is the live counterpart. For AE-00.1 deliver the inventory first; leave host-evidence fields empty until AE-01 produces artifacts. A useful first row is Orbit / Headline / opacity / edit existing key / JSX / host build / OS. Attach the before and after key values, reopened project digest and frames. A matching pixel result with a flattened headline fails the edit requirement.

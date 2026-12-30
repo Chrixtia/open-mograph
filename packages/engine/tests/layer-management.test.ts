@@ -7,7 +7,7 @@ import {editCompositionDocument,inspectLayerStack,type CompositionEdit} from '..
 import {compileTransformHierarchy} from '../src/transform-hierarchy.js';
 import {inspectRenderer} from '../src/renderer-contract.js';
 import {migrateComposition} from '../src/composition-versioning.js';
-const fixture=()=>JSON.parse(readFileSync(new URL('../../../skills/open-mograph/references/layer-management-example.json',import.meta.url),'utf8')) as CompositionDocument;
+const fixture=()=>JSON.parse(readFileSync(new URL('../../../skills/reference/references/layer-management-example.json',import.meta.url),'utf8')) as CompositionDocument;
 const layer=(id:string,kind:CompositionLayer['kind']='null'):CompositionLayer=>({id,name:id,kind,inFrame:0,outFrame:60,properties:[]});
 const main=(d:CompositionDocument)=>d.compositions[0];
 const edit=(d:CompositionDocument,...edits:CompositionEdit[])=>editCompositionDocument(d,edits);
@@ -15,7 +15,7 @@ const edit=(d:CompositionDocument,...edits:CompositionEdit[])=>editCompositionDo
 test('additive schema, unique marker IDs and stable editorial group semantics',()=>{
   const d=fixture(), ajv=new Ajv({strict:true}).compile(compositionSchema);
   assert.equal(ajv(d),true);assert.equal(validateComposition(d).valid,true);
-  const legacy=JSON.parse(readFileSync(new URL('../../../skills/open-mograph/references/composition-example.json',import.meta.url),'utf8'));
+  const legacy=JSON.parse(readFileSync(new URL('../../../skills/reference/references/composition-example.json',import.meta.url),'utf8'));
   assert.equal(validateComposition(legacy).valid,true);
   main(d).markers!.push({...main(d).markers![0]});
   assert.match(validateComposition(d).errors.join(' '),/duplicate id intro/);
