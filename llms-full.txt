@@ -593,6 +593,8 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | --- | --- | --- | --- | --- | --- | --- |
 | Create editable project / scene | S | H | S | P | S | [Native](native-aep.md), [aeLayers exporter](export-ae.md), [storyboard](../scripts/kit/storyboard.ts); supported explicit layer subsets, Three.js stage not a full project format |
 | Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
+| AEPX, AET and older-version project conversion | N | R | N | N | N | Offline interchange checks compare supplied artifacts. Conversion and verification require the target desktop build. |
+| Essential Graphics and MOGRT delivery | N | R | N | N | N | Requires recipient edit and render in the declared Premiere build. |
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
 | Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [arc-length motion paths](motion-path.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
 | Key insertion, deletion, interpolation and bounded retiming | S | N | S | S | S | [Transactions](aep-transactions.md), [keyframe editing](keyframe-edit.md); detached graph v1 edit and retiming helpers for code-authored renderer tracks, not a native timeline |
@@ -800,6 +802,20 @@ When multiple intents are present, separate them into stages. Ask only about a b
 Read the [capability matrix](capability-matrix.md). Choose the smallest verified operation that fulfills the request. If an input demands an unsupported capability, explain the specific gap and offer a supported alternative; do not silently approximate or invent a successful result. A desktop script is not an edited project. For unified composition JSON, use [versioning](composition-versioning.md) to make a validated canonical copy with stable IDs; it does not migrate a storyboard or native Adobe file. For structural JSON edits use [layer management](layer-management.md), not a native AEP transaction.
 
 Use an available installed skill CLI or scripts. Do not require the designer to install unrelated tools. An explicit request for a new AEP does not imply all scene effects convert automatically, and the word "AE-style" alone is not a request for an AEP.
+
+### File triage for After Effects
+
+Record the requested operation, input type, editable fields, dependencies and destination build before choosing a writer. Preserve every original. If the file content disagrees with the extension, stop and report the mismatch.
+
+| Input | Safe first step | Evidence to return |
+| --- | --- | --- |
+| Binary AEP | Use the [native gate](native-aep.md) below or inspect a copy on the host. | Source digest, exact target, observed values before and after reopen, undo scope. |
+| AEPX or AET | Use AE for XML projects and template instantiation. Save a fresh AEP. Avoid XML search and replace. | Reopened project, unchanged template or XML, matching links and editable controls. |
+| FFX | [Inspect the preset](aep-presets.md) before choosing native or trusted host application. | Target selection, effect order, key times, missing plug-ins and unchanged neighboring layers. |
+| MOGRT or Premiere project | Establish the authoring application and recipient version. Use the actual recipient application for acceptance. | Changed exposed text or media, reopened sequence and rendered result. |
+| Footage, sequences, data, fonts or plug-ins | Inventory references, licensing, timebase, interpretation and missing dependencies. Treat supplied scripts and binaries as inert. | Relinked copy tested away from the original media root, or a list of unresolved dependencies. |
+
+If you can only prepare a script or run offline checks, identify those outputs and list the remaining host checks. Report an unrecognized format as unsupported and leave it untouched.
 
 ## 3. Existing AEP: preserve, inspect, edit, verify, deliver
 

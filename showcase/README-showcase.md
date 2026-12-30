@@ -28,7 +28,7 @@ bash showcase/scripts/gallery.sh --browser-executable=/usr/bin/chromium
 
 ## Earlier SVG studies
 
-The earlier banner and four studies are available as both SVGs and looping GIFs in [assets/showcase](../assets/showcase). The editable SVGs below use CSS keyframes and respect reduced motion in supporting browsers. GIF playback depends on the viewer’s animation settings.
+The earlier banner and four studies live in [assets/showcase](../assets/showcase) as editable animated SVGs. They use CSS keyframes and respect reduced motion in supporting browsers.
 
 Ripple loops every two seconds. The other four loops last four seconds. The [brief guide](../skills/open-mograph/references/intent.md) informed the choice of one primary style per piece. The links below lead to internal reference notes about the techniques. All artwork and timing here are original.
 
@@ -40,7 +40,7 @@ Ripple loops every two seconds. The other four loops last four seconds. The [bri
 | [Alpine pass](../assets/showcase/pass.svg) | [Layered loop](../skills/open-mograph/references/second-brain/clips/11.jsonl#L8) | The two cars follow different cable slopes. Each advances exactly one spacing. Check the foreground tree line across the join. |
 | [Ripple](../assets/showcase/wave.svg) | [Isometric motion](../skills/open-mograph/references/second-brain/clips/14.jsonl#L9) | Each impact starts a two-second wave. The 49 keys respond by distance from the center. The shadow follows the struck key. |
 
-The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. For the GIFs, capture the banner at 960 × 360 and each study at 480 × 480. Sample every 40 ms. Check that the endpoint matches the opening frame, then omit the endpoint. Export 50 frames for Ripple and 100 for each other GIF at 25 fps with infinite looping.
+The banner uses the [project palette](./src/banner/references/tokens.json) and letter outlines from the bundled Instrument Serif Italic and Inter fonts. Its drawing area is 1600 × 600. Each gallery study uses 720 × 720. To generate GIFs locally, capture the banner at 960 × 360 and each study at 480 × 480. Sample every 40 ms. Check that the endpoint matches the opening frame, then omit the endpoint. Export 50 frames for Ripple and 100 for each other GIF at 25 fps with infinite looping.
 
 ## Earlier Remotion banner
 

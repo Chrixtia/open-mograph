@@ -8,6 +8,8 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | --- | --- | --- | --- | --- | --- | --- |
 | Create editable project / scene | S | H | S | P | S | [Native](native-aep.md), [aeLayers exporter](export-ae.md), [storyboard](../scripts/kit/storyboard.ts); supported explicit layer subsets, Three.js stage not a full project format |
 | Read existing project / exact no-op | S | H | N | N | N | [AEP gate and corpus](native-aep.md); no arbitrary AEP-to-renderer migration |
+| AEPX, AET and older-version project conversion | N | R | N | N | N | Offline interchange checks compare supplied artifacts. Conversion and verification require the target desktop build. |
+| Essential Graphics and MOGRT delivery | N | R | N | N | N | Requires recipient edit and render in the declared Premiere build. |
 | Targeted static and existing key edits | S | H | P | P | P | [AEP paths](native-aep.md), [engine math](../scripts/kit/math.ts); renderer code tracks, not a shared AE property editor |
 | Curve/velocity evaluation | P | H | S | S | S | [Motion curves](motion-physics-and-curves.md), [keyframe graph v1](keyframe-graph.md), [arc-length motion paths](motion-path.md), [evalTrack](../scripts/kit/math.ts); standalone typed scalar/vector graph and sampled value/speed; native metadata preservation is not AE speed graph evaluation |
 | Key insertion, deletion, interpolation and bounded retiming | S | N | S | S | S | [Transactions](aep-transactions.md), [keyframe editing](keyframe-edit.md); detached graph v1 edit and retiming helpers for code-authored renderer tracks, not a native timeline |

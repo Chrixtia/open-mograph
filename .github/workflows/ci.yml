@@ -95,26 +95,13 @@ jobs:
             echo "$clean" | grep -qw "$s"
           done
 
-      - name: Test optional headless binary AEP backend
-        run: |
-          python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-          python3 skills/open-mograph/scripts/test_aep_native.py -v
-          python3 skills/open-mograph/scripts/test_aep_project.py -v
-          python3 skills/open-mograph/scripts/test_aep_presets.py -v
-
       - name: Compile-check Python fallback CLI
         run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py
 
-      - name: Prepare Orbit inputs and test the AE evidence checker without Adobe
+      - name: Verify native projects, presets, Orbit, interchange and timeline evidence
         run: |
-          python3 research/mograph/ae-orbit-prepare.py "$RUNNER_TEMP/orbit-ae-bundle"
-          python3 -m unittest discover -s research/mograph -p 'test_ae_orbit_verify.py' -v
-
-      - name: Test AE interchange evidence checks
-        run: python3 -m unittest discover -s research/mograph/ae-interchange -v
-
-      - name: Test AE timeline evidence checks
-        run: node --test research/mograph/ae-timeline/verify.test.mjs
+          python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
+          npm run verify:ae
 
   native-aep-platforms:
     strategy:

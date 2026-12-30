@@ -21,6 +21,20 @@ Read the [capability matrix](capability-matrix.md). Choose the smallest verified
 
 Use an available installed skill CLI or scripts. Do not require the designer to install unrelated tools. An explicit request for a new AEP does not imply all scene effects convert automatically, and the word "AE-style" alone is not a request for an AEP.
 
+### File triage for After Effects
+
+Record the requested operation, input type, editable fields, dependencies and destination build before choosing a writer. Preserve every original. If the file content disagrees with the extension, stop and report the mismatch.
+
+| Input | Safe first step | Evidence to return |
+| --- | --- | --- |
+| Binary AEP | Use the [native gate](native-aep.md) below or inspect a copy on the host. | Source digest, exact target, observed values before and after reopen, undo scope. |
+| AEPX or AET | Use AE for XML projects and template instantiation. Save a fresh AEP. Avoid XML search and replace. | Reopened project, unchanged template or XML, matching links and editable controls. |
+| FFX | [Inspect the preset](aep-presets.md) before choosing native or trusted host application. | Target selection, effect order, key times, missing plug-ins and unchanged neighboring layers. |
+| MOGRT or Premiere project | Establish the authoring application and recipient version. Use the actual recipient application for acceptance. | Changed exposed text or media, reopened sequence and rendered result. |
+| Footage, sequences, data, fonts or plug-ins | Inventory references, licensing, timebase, interpretation and missing dependencies. Treat supplied scripts and binaries as inert. | Relinked copy tested away from the original media root, or a list of unresolved dependencies. |
+
+If you can only prepare a script or run offline checks, identify those outputs and list the remaining host checks. Report an unrecognized format as unsupported and leave it untouched.
+
 ## 3. Existing AEP: preserve, inspect, edit, verify, deliver
 
 1. Preserve the source; use a separate output path. Record source checksum, AE version/platform if known, intended comps/layers/properties and external dependencies. Keep project paths, assets, inventory and undo journals private.

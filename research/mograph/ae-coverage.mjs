@@ -1,3 +1,4 @@
+import { verifyArtifacts } from './ae-artifacts.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,6 +30,7 @@ function indexInventory(inventory) {
   );
   const featureIds = new Set();
   const rows = new Map();
+  const excluded = new Map();
   for (const feature of features) {
     requireCondition(
       nonempty(feature?.id) && nonempty(feature.title) && nonempty(feature.source) &&
@@ -44,9 +46,23 @@ function indexInventory(inventory) {
         nonempty(operation.fixture),
         `Invalid operation for ${feature.id}`,
       );
+      const { exclusions = {} } = operation;
+      requireCondition(
+        exclusions && typeof exclusions === 'object' && !Array.isArray(exclusions) &&
+        Object.keys(exclusions).length < platforms.size &&
+        Object.entries(exclusions).every(([name, reason]) => platforms.has(name) && nonempty(reason)),
+        `Invalid platform exclusion for ${feature.id}/${operation.id}`,
+      );
       for (const platform of profile.platforms) {
         const key = rowKey(platform, feature.id, operation.id, operation.route);
-        requireCondition(!rows.has(key), `Duplicate coverage row: ${key}`);
+        requireCondition(!rows.has(key) && !excluded.has(key), `Duplicate coverage row: ${key}`);
+        if (Object.hasOwn(exclusions, platform)) {
+          excluded.set(key, {
+            platform, feature: feature.id, id: operation.id, route: operation.route,
+            reason: exclusions[platform],
+          });
+          continue;
+        }
         rows.set(key, {
           platform, feature: feature.id, id: operation.id, route: operation.route,
           editable: operation.editable, dependencies: [...operation.dependencies].sort(),
@@ -55,7 +71,7 @@ function indexInventory(inventory) {
       }
     }
   }
-  return rows;
+  return { rows, excluded: [...excluded.values()] };
 }
 
 function rowKey(platform, feature, operation, route) {
@@ -108,11 +124,11 @@ function indexEvidence(evidence, inventory, rows, revision) {
 }
 
 export function auditCoverage(inventory, { previous, evidence = [], revision } = {}) {
-  const rows = indexInventory(inventory);
+  const { rows, excluded } = indexInventory(inventory);
   requireCondition(Array.isArray(evidence), 'AE evidence must be an array');
   requireCondition(!evidence.length || gitRevision(revision), 'Evidence requires a Git revision');
   const { observed, unknown, stale } = indexEvidence(evidence, inventory, rows, revision);
-  const priorRows = previous ? indexInventory(previous) : rows;
+  const priorRows = previous ? indexInventory(previous).rows : rows;
   const added = [...rows.keys()].filter(key => !priorRows.has(key));
   const removed = [...priorRows.keys()].filter(key => !rows.has(key));
   const changed = [...rows.keys()].filter(key =>
@@ -128,6 +144,7 @@ export function auditCoverage(inventory, { previous, evidence = [], revision } =
     recordedPasses: rows.size - gaps.length,
     operationEvidenceComplete: !gaps.length && !unknown.length && !stale.length && !removed.length,
     gaps,
+    excluded,
     unknown,
     stale,
     diff: { previousProfile: previous?.profile ?? null, added, removed, changed },
@@ -151,11 +168,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     });
     requireCondition(positionals.length === 1,
       'Usage: ae-coverage.mjs INVENTORY [--previous INVENTORY] [--evidence RESULTS --revision SHA] [--strict]');
+    const evidence = values.evidence ? readJson(values.evidence) : [];
     const report = auditCoverage(readJson(positionals[0]), {
       previous: values.previous && readJson(values.previous),
-      evidence: values.evidence && readJson(values.evidence),
+      evidence,
       revision: values.revision,
     });
+    report.verifiedArtifacts = values.strict && report.operationEvidenceComplete
+      ? await verifyArtifacts(values.evidence, evidence)
+      : null;
     console.log(JSON.stringify(report, null, 2));
     if (values.strict && !report.operationEvidenceComplete) process.exitCode = 1;
   } catch (error) {

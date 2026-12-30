@@ -2,6 +2,8 @@
 
 A designer should be able to hand over a project, request an edit, open the delivered copy in the declared AE build and render the intended result. Build toward that outcome one operation at a time. The [product backlog](../ROADMAP.md) tracks shared engine and editor milestones. These briefs break the AE work across those milestones into independently reviewable PRs.
 
+Read the [file support research](file-support.md) for routing decisions, source links and negative cases by format.
+
 ## Landing order
 
 | Brief | Depends on | First independently reviewable result |
@@ -36,11 +38,11 @@ Publish a versioned support profile. Define the denominator before testing: feat
 
 ## First run on this checkout
 
-From the repository root, install the pinned Python backend in an isolated environment. Run the same fixture suites as native CI:
+After npm ci and npm run build at the repository root, install the pinned Python backend in an isolated environment. Run the same fixture suites as native CI:
 
 ```sh
 python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-python3 -m unittest discover -s skills/open-mograph/scripts -p 'test_aep*.py' -v
+npm run verify:ae
 ```
 
 The existing [host smoke test](../skills/open-mograph/references/export-ae.md#desktop-smoke-test) is the live counterpart. For AE-00.1 deliver the inventory first; leave host-evidence fields empty until AE-01 produces artifacts. A useful first row is Orbit / Headline / opacity / edit existing key / JSX / host build / OS. Attach the before and after key values, reopened project digest and frames. A matching pixel result with a flattened headline fails the edit requirement.

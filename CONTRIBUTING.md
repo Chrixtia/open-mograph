@@ -24,7 +24,7 @@ From repository root:
     npm --workspace=showcase run typecheck
     npm test
     python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-    python3 -m unittest discover -s skills/open-mograph/scripts -p 'test_aep*.py' -v
+    npm run verify:ae
 
 Run the pinned corpus commands in the respective AEP/FFX guides when binary compatibility changes. Use actual desktop smoke tests before claiming Adobe visual fidelity or commercial plugin execution. If a renderer/host is unavailable, state that clearly.
 
