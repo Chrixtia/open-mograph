@@ -24,7 +24,7 @@ Install the workspace dependencies and FFmpeg. Run these commands from the repos
 bash showcase/scripts/gallery.sh --browser-executable=/usr/bin/chromium
 ```
 
-`Proof` shows all four animations together. `Gallery` renders the 720×720 master at 60 fps. The script uses `Gif` to sample the same timeline at 25 fps for an exact 40 ms per frame. It checks each loop against an extra endpoint, excludes that frame from playback and writes 150 frames per GIF to [assets/samples](../assets/samples). To repeat just the encoding step, run `GALLERY_FRAMES=out/gallery bash showcase/scripts/gallery.sh`.
+`Proof` shows all four animations together. `Gallery` renders the 720×720 master at 60 fps. The script uses `Gif` to sample the same timeline at 25 fps for an exact 40 ms per frame. It checks each loop against an extra endpoint, excludes that frame from playback and keeps the four intermediate GIFs in the render directory. FFmpeg combines them into [one looping WebP](../assets/samples/four-loops.webp) with four 300 × 300 panels and 150 synchronized frames. To repeat just the encoding step, run `GALLERY_FRAMES=out/gallery bash showcase/scripts/gallery.sh`.
 
 ## Earlier SVG studies
 

@@ -93,14 +93,9 @@ Three original shots, each compared with a variation of the same scene.
 
 ### Four motion loops
 
-Select a preview to open its Remotion source. Each loop moves through three scenes in six seconds.
+[![Four synchronized animations from left to right — a coastal lighthouse, a twisting blue sculpture, a glass music player and an iOS message opening a photo.](./assets/samples/four-loops.webp)](./showcase/README-showcase.md#showcase)
 
-<p align="center">
-  <a href="./showcase/src/gallery/Coast.tsx"><img src="./assets/samples/01-pixel-art.gif" alt="Pixel art of a lighthouse from daylight to sunset and a night beacon" width="24%" /></a>
-  <a href="./showcase/src/gallery/Twist.tsx"><img src="./assets/samples/02-3d.gif" alt="Blue 3D plates unfold from a twisted ring into a helix and a ribbed sphere" width="24%" /></a>
-  <a href="./showcase/src/gallery/Glass.tsx"><img src="./assets/samples/03-glassmorphism.gif" alt="A glass play button stretches into a waveform and folds into a record sleeve" width="24%" /></a>
-  <a href="./showcase/src/gallery/Ios.tsx"><img src="./assets/samples/04-ios.gif" alt="An iOS notification opens Messages and a sunset photo fills the screen" width="24%" /></a>
-</p>
+**6 seconds** · **25 fps** · Each loop moves through three scenes. Open the Remotion source for each panel below.
 
 <p align="center">
   <strong><a href="./showcase/src/gallery/Coast.tsx">Pixel coast</a></strong> ·
