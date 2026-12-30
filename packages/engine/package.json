@@ -123,17 +123,17 @@
   },
   "devDependencies": {
     "@types/react": "^19.0.10",
-    "@types/three": "^0.187.0",
-    "remotion": "4.0.550",
-    "@remotion/motion-blur": "4.0.550",
-    "@remotion/three": "4.0.550",
+    "@types/three": "^0.188.0",
+    "remotion": "4.0.551",
+    "@remotion/motion-blur": "4.0.551",
+    "@remotion/three": "4.0.551",
     "@react-three/fiber": "^9.8.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   },
   "dependencies": {
-    "ajv": "^8.20.0"
+    "ajv": "^8.21.0"
   },
   "homepage": "https://github.com/Chrixtia/open-mograph#readme",
   "bugs": {
