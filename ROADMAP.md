@@ -138,6 +138,8 @@ From the built checkout with the pinned Python dependencies installed, run `npm 
 
 ## Progress log
 
+- SKILL-14 — Updated the [README](README.md) with entry points for the 20 linked skills, source and ZIP installation, migration, MCP resources and offline verification.
+
 - SKILL-01 / SKILL-12 — Split the package into [single-purpose skills](README.md#skills). Check names, handoffs, links, packaged CLI and archive contents before release. The main branch workflow publishes the verified ZIP and digest after all platform checks pass. Live publication awaits a successful run on main.
 
 - AE-00 / AE-06 — Added 17 file cases and explicit platform exclusions. Checked all 313 seeded match names against the pinned scripting guide. Remaining work includes the full importer and exporter inventory per build.

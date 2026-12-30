@@ -11,34 +11,45 @@
 
 <p align="center">
   <strong>From brief to editable motion graphics</strong><br />
-  Linked skills and an open-source engine for Remotion, Three.js and HTML Canvas.
+  20 linked skills for After Effects, Remotion, Three.js and HTML Canvas.
 </p>
 
 <p align="center">
   <a href="#quick-start"><strong>Quick&nbsp;start</strong></a> ·
+  <a href="#skills">Skills</a> ·
+  <a href="#releases">Releases</a> ·
   <a href="#showcase">Showcase</a> ·
   <a href="#research">Research</a> ·
   <a href="#after-effects">After&nbsp;Effects</a> ·
-  <a href="#skills">Skills</a> ·
   <a href="./ROADMAP.md">Roadmap</a> ·
   <a href="#local-development">Development</a>
 </p>
 
 ## Quick start
 
-Install the skills in Codex, Claude Code, Cursor or another compatible agent.
+Open Mograph gives each production task its own skill. Start with [brief](./skills/brief/SKILL.md) for a new video or [inspect](./skills/inspect/SKILL.md) for an existing After Effects file. Your agent follows the links between skills in the same conversation.
+
+Install all 20 skills together in Codex, Claude Code, Cursor or another compatible agent. The folders share tools and references, so keep them side by side.
 
 ```sh
 npx skills add Chrixtia/open-mograph --skill '*'
 ```
 
-Give your agent a subject, an action and any constraints.
+Working from a local checkout? Run `npx skills add . --skill '*'` from the repository root. For a version tied to a specific commit, use the [release ZIP](#releases).
 
-> Make a silent 12-second Reel of our CLI turning photos into a contact sheet. Keep one photo in view as the grid forms. End on “Ready to review”.
+**Try a new video**
 
-Check the storyboard and key frames, then watch a half-size draft at full speed. For this brief, the suggested master is **1080 × 1920** at **60 fps** for **720 frames**.
+> Use brief to plan a silent 12-second Reel of our CLI turning photos into a contact sheet. Keep one photo in view as the grid forms. End on “Ready to review”.
 
-[Build a project locally](#local-development) · [Connect an MCP client](#mcp-server) · [Choose a style](#style-blueprints)
+At 60 fps the Reel runs for 720 frames. Approve the storyboard and stills, then watch the half-size draft at full speed before the final render.
+
+**Try an existing project**
+
+> Use inspect on the attached AEP. Find the Headline layer, report its current text and tell me whether it can be edited. Leave the project unchanged.
+
+An inspection ends with the report. If you request a change, the agent passes the observed values to [edit](./skills/edit/SKILL.md) and checks the new copy with [verify](./skills/verify/SKILL.md).
+
+[Browse all skills](#skills) · [Build a project locally](#local-development) · [Connect an MCP client](#mcp-server) · [Choose a style](#style-blueprints)
 
 <details>
 <summary><strong>Try the brief offline with Node.js 22+</strong></summary>
@@ -136,13 +147,31 @@ The [research index](./research/README.md) links each question to its method, so
 
 ## How the AI workflow works
 
-A compatible agent uses Open Mograph's guidance and tools to turn a brief into an editable motion project.
+Each [handoff](./skills/reference/references/handoff.md) carries the project revision, input files, approved decisions, test results and any outstanding approval. Start at a later stage if you already have its inputs.
+
+| Request | Typical path |
+| --- | --- |
+| Silent Remotion video | brief → reference → storyboard → stills → animate → draft → review → render → verify |
+| Single-file browser animation | brief → reference → storyboard → stills → canvas → draft → review → verify |
+| Change a title in an existing AEP | inspect → edit → verify |
+| Apply a compatible FFX preset | inspect → preset → verify |
 
 ![AI workflow: interpret the brief, resolve blockers, research and storyboard, review stills, author motion, review the draft, then render and deliver. Failed reviews return to the relevant work.](./assets/ai-workflow.webp)
 
-Start with the [designer workflow](./skills/reference/references/designer-workflow.md) and [capability matrix](./skills/reference/references/capability-matrix.md). Existing-file inspection and targeted edits are separate from new creative work. The [unified composition schema](./skills/reference/references/composition-schema.md) is a versioned, validated project-data contract (not a renderer); the [time and coordinate contract](./skills/reference/references/time-coordinate-contract.md) defines clocks, units and color; the [renderer contract](./skills/reference/references/renderer-contract.md) offers read-only numeric mappings and unsupported-feature diagnostics. Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. Follow the [linked skills](#skills) for each stage.
+For new creative work, [stills](./skills/stills/SKILL.md) and [review](./skills/review/SKILL.md) are approval points. A rejected draft goes back to the skill responsible for the fix. After three unsuccessful rounds, stop and report the remaining issues. For a targeted file edit, preserve the source and check the requested change against the original snapshot.
+
+See the [designer workflow](./skills/reference/references/designer-workflow.md) for routing and the [capability matrix](./skills/reference/references/capability-matrix.md) for supported operations.
 
 ## After Effects
+
+| Job | Skill | What to check |
+| --- | --- | --- |
+| Inventory a project or preset | [inspect](./skills/inspect/SKILL.md) | Record source identity, layers, current values and missing dependencies. |
+| Change a project copy | [edit](./skills/edit/SKILL.md) | Confirm the target, compare reopened values and preserve unrelated layers. |
+| Apply an animation preset | [preset](./skills/preset/SKILL.md) | Check compatibility, target selection, effect order and key times. |
+| Create a new editable project | [export](./skills/export/SKILL.md) | Provide explicit `aeLayers` and check the exported layers against the approved board. |
+
+**Verification limits.** Offline tools can check project structure and exact binary round trips for supported inputs. Adobe playback, rendering and plug-in behavior require a compatible desktop installation. See the [file support research](./roadmap/file-support.md) and [desktop test plan](./roadmap/01-host.md) for outstanding checks.
 
 The [compositing guide](./skills/reference/references/vfx-cgi.md) covers Keylight, spill removal, tracking, light matching, shadows, color management and render passes.
 
@@ -181,7 +210,17 @@ node "$cli" export-ae \
 
 In `showcase/out`, inspect the `balloon/cutout` and `balloon/matte` PNGs, import `studio.hdr` as an environment light or open `Orbit.report.json` to check the export before running the JSX.
 
-The [Orbit example](./skills/reference/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [exporter](./skills/reference/references/export-ae.md) supports explicit text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project. For existing .aep projects, generate an inspector with `open-mograph import-ae --out inspect.jsx`, run it inside After Effects 22.0+ with the saved project open, add explicit edits to the exported JSON, then use `open-mograph apply-ae snapshot.json --out edit.jsx`. Run the edit JSX in AE to save a new .aep copy. This JSX route requires AE. For **direct binary .aep creation, inspection and editing on Linux without AE**, use the optional Python backend in the [headless AEP guide](./skills/reference/references/native-aep.md), powered by the MIT-licensed [py-aep](https://github.com/forticheprod/py-aep) from Fortiche Production and Aurore Delaunay. For existing projects, the native tool supports an exact-byte no-op roundtrip gate, deep match-name/index property selection, and targeted numerical, keyframe and path edits. The [advanced transaction workflow](./skills/reference/references/aep-transactions.md) supports structural edits, expressions (storage only), animated text/gradient edits, insertion/deletion of keys, cameras, track mattes, effect creation and hash-verified exact binary undo. The [native FFX preset and plug-in guide](./skills/reference/references/aep-presets.md) adds direct compatible effect-only FFX imports, effect dependency catalog, verified parameter edits, and Adobe-hosted fallback. The pinned third-party compatibility corpus is documented in the guides; native AE rendering and plugin execution remain unverified.
+The [Orbit example](./skills/reference/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [JSX exporter](./skills/reference/references/export-ae.md) supports text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project.
+
+**Existing project in After Effects 22.0 or later**
+
+1. From the built repository root, run `node packages/cli/dist/cli.js import-ae --out inspect.jsx`.
+2. Run the inspector inside AE with the saved project open. Save the snapshot as `snapshot.json` and add the intended edits using the [bridge guide](./skills/reference/references/export-ae.md).
+3. Run `node packages/cli/dist/cli.js apply-ae snapshot.json --out edit.jsx`. Review the script, run it in AE and reopen the new copy to verify the change.
+
+**Offline binary workflows**
+
+The optional [Python backend](./skills/reference/references/native-aep.md) uses [py-aep](https://github.com/forticheprod/py-aep) for supported creation, inspection and edits. Require an exact-byte round trip before editing an existing project. The [transaction guide](./skills/reference/references/aep-transactions.md) covers structural changes, keyframes, expression storage and exact undo. The [preset guide](./skills/reference/references/aep-presets.md) explains which effect-only FFX files can be applied directly and when to use AE.
 
 To assemble the three VFX studies from rendered layers, follow the [study kit instructions](./showcase/vfx/ae/README.md).
 
@@ -189,9 +228,7 @@ To assemble the three VFX studies from rendered layers, follow the [study kit in
 
 ## Skills
 
-Open Mograph is a package of linked skills. Install all folders together. Start with **brief** for a new piece or **inspect** for an existing AE file. Enter at any later step when its inputs are ready. Each skill hands the next one the approved revision, artifact paths and outstanding checks using the [handoff rules](skills/reference/references/handoff.md).
-
-A silent video follows brief → reference → storyboard → stills → animate → draft → review → render → verify. An existing title change takes the shorter path inspect → edit → verify. Approval gates still apply to new creative work.
+Each name below opens the skill's instructions, required inputs and next step. Use the [workflow examples](#how-the-ai-workflow-works) to pick a starting point.
 
 | Skill | Job |
 | --- | --- |
@@ -218,9 +255,19 @@ A silent video follows brief → reference → storyboard → stills → animate
 
 ### Releases
 
-Every push to `main`, including merge, squash and rebase updates, waits for Linux, Windows and macOS CI. A successful run creates a GitHub Release tagged `skills-<full commit SHA>` containing `open-mograph.zip` and `open-mograph.zip.sha256`. Pull request builds only test the package. No npm publication or version bump is required.
+The [release workflow](./.github/workflows/ci.yml) runs on every push to `main`, including merge, squash and rebase updates. After Linux, Windows and macOS checks pass, it creates a GitHub Release tagged `skills-<full commit SHA>`. Pull requests run checks only. The workflow publishes a ZIP and checksum to GitHub Releases and leaves npm versions unchanged.
 
-Download both assets from [Releases](https://github.com/Chrixtia/open-mograph/releases). From the download directory run `sha256sum -c open-mograph.zip.sha256` and extract into an empty staging folder. Install all child skill folders side by side in your agent's skills directory. Check for name collisions before copying. Remove old prefixed Open Mograph skills after confirming discovery. The shared tools now live in `reference/scripts`.
+Download `open-mograph.zip` and `open-mograph.zip.sha256` from the **same [release](https://github.com/Chrixtia/open-mograph/releases)**. In the download directory, verify the checksum before extracting into a fresh folder.
+
+```sh
+sha256sum -c open-mograph.zip.sha256  # macOS: shasum -a 256 -c open-mograph.zip.sha256
+unzip open-mograph.zip -d open-mograph-skills
+npx skills add ./open-mograph-skills --skill '*'
+```
+
+The ZIP includes a portable CLI. With Node.js 22 or later, run `node open-mograph-skills/reference/scripts/open-mograph.mjs init my-edit --template blank` from the download directory to create a project.
+
+**Upgrading from the six-skill layout?** Check for name collisions before installing. Confirm the new skills are visible before removing the old `open-mograph` and `open-mograph-*` entries. Update scripts that use `skills/open-mograph/scripts` to use `skills/reference/scripts` in a checkout or `reference/scripts` in the extracted package.
 
 ### Style blueprints
 
@@ -235,7 +282,7 @@ Choose one of 14 guides for the action you want to show. Add a second when the f
 
 For future updates, follow the [roadmap](./ROADMAP.md) and [contributor workflow](./CONTRIBUTING.md).
 
-Use **Node.js 22+** and npm. Install FFmpeg and FFprobe for media work. From the repository root, build the packages and the skill package.
+Use **Node.js 22+** and npm. Install FFmpeg and FFprobe for media work. From the repository root, build the engine, CLI, HTML runtime and MCP server, then generate the skills ZIP.
 
 ```sh
 npm ci
@@ -292,10 +339,9 @@ node packages/mcp/dist/server.js \
   --token "${MCP_TOKEN:?}"
 ```
 
-Connect to `http://127.0.0.1:3333/mcp` with the same bearer token. Try `open-mograph://skill/vfx-cgi` for the guide or `open-mograph://blueprints/03` for the product workflow.
+Connect to `http://127.0.0.1:3333/mcp` with the same bearer token. Read `open-mograph://skill/brief` or `open-mograph://skill/inspect` to start. Each skill is available at `open-mograph://skill/<name>`. Use `open-mograph://skill/handoff` for the shared handoff rules.
 
-<details>
-<summary><strong>Packages, skill package and project checks</strong></summary>
+### Package and verification
 
 [Engine](./packages/engine) · [CLI](./packages/cli) · [MCP](./packages/mcp) · [Canvas runtime](./packages/html-runtime) · [Python fallback](./skills/reference/scripts/open_mograph_cli.py)
 
@@ -309,9 +355,21 @@ npm -w showcase run typecheck
 npm run sync:check
 npm run validate:manifest
 npm run eval:brief
+python3 research/mograph/check-package.py
 ```
 
-</details>
+The package check verifies the checksum, compares every archived skill with its source, resolves local links and creates a blank project using the extracted CLI.
+
+For offline AE checks, install the pinned Python backend in a virtual environment. With Python 3.12 and FFmpeg available, run these commands from the built repository on Linux.
+
+```sh
+python3 -m venv ../open-mograph-venv
+. ../open-mograph-venv/bin/activate
+python3 -m pip install -r skills/reference/scripts/aep-requirements.txt
+npm run verify:ae
+```
+
+For engine development, see the [composition schema](./skills/reference/references/composition-schema.md), [time and coordinates](./skills/reference/references/time-coordinate-contract.md) and [renderer contract](./skills/reference/references/renderer-contract.md).
 
 ---
 
