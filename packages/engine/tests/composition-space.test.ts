@@ -17,7 +17,7 @@ const vec = (a:readonly number[],b:readonly number[],tolerance=1e-10) => {
 };
 const ntsc = {fps:30000/1001,timebase:{numerator:30000,denominator:1001}};
 const canvas = {width:720,height:480,pixelAspectRatio:4/3};
-const fixture = () => JSON.parse(readFileSync(new URL('../../../skills/open-mograph/references/composition-example.json',import.meta.url),'utf8')) as CompositionDocument;
+const fixture = () => JSON.parse(readFileSync(new URL('../../../skills/reference/references/composition-example.json',import.meta.url),'utf8')) as CompositionDocument;
 
 test('v1 optional rational fps and pixel aspect are schema-valid, old documents still validate',()=>{
   const doc=fixture(), original=JSON.stringify(doc);

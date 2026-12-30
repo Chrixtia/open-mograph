@@ -1,5 +1,5 @@
 // Authored examples for the study, never inputs to the skill's recommendation.
-import {parseBrief} from '../../../skills/open-mograph/scripts/brief.mjs';
+import {parseBrief} from '../../../skills/reference/scripts/brief.mjs';
 
 const subjects = {
   bakery: {

@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url';
 function fixture(t: TestContext) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ae-'));
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
-  const demo = new URL('../../../skills/open-mograph/references/ae-demo.json', import.meta.url);
+  const demo = new URL('../../../skills/reference/references/ae-demo.json', import.meta.url);
   const board = JSON.parse(fs.readFileSync(demo, 'utf8'));
   const output = path.join(dir, 'demo.jsx');
   function run() {

@@ -1,4 +1,4 @@
-import {burstTiming, MorphSequence, type Pose} from '../../../skills/open-mograph/scripts/kit/director';
+import {burstTiming, MorphSequence, type Pose} from '../../../skills/reference/scripts/kit/director';
 import board from './storyboard.json';
 
 export const {width, height, fps} = board;

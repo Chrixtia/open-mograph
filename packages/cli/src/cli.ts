@@ -298,9 +298,9 @@ try {
         console.error(`Adapter drift detected:\n${r.drifted.map((d) => `  - ${d}`).join('\n')}`);
         process.exit(1);
       }
-      console.log(`sync:check PASS (lite=${r.liteChars} chars <= 7500, .skill=${r.skillBytes} bytes, 0 drift)`);
+      console.log(`sync:check PASS (lite=${r.liteChars} chars <= 7500, .zip=${r.skillBytes} bytes, 0 drift)`);
     } else {
-      console.log(`Synced adapters (written=${r.written.length}, lite=${r.liteChars} chars <= 7500, .skill=${r.skillBytes} bytes)`);
+      console.log(`Synced adapters (written=${r.written.length}, lite=${r.liteChars} chars <= 7500, .zip=${r.skillBytes} bytes)`);
     }
   } else {
     throw new Error(`Unknown command: ${cmd}`);

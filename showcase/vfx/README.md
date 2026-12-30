@@ -12,7 +12,7 @@ All three films run for four seconds at 60 fps in a square 1080 × 1080 frame. T
 | [Iris](iris.py) | Original moving model in Blender Cycles with a separate Three.js import | Reflection on the glass and the foot on the floor | Frame 56, two sizes of the same key at fixed power |
 | [Sounding](sounding.js) | Drawn relief print with articulated whale, near and far spray, moving waves | Occlusion at the crest and texture stability | Frame 45, uncut animal, water coverage and isolated result |
 
-[Watch in sync](../../assets/vfx/three-studies.webp) · [Matched frames](../../skills/open-mograph/assets/vfx-studies.jpg) · [Research and measurements](../../research/vfx-cgi.md) · [AE workflow](../../skills/open-mograph/references/vfx-cgi.md) · [Visual references](references/SOURCES.md) · [AE project setup](ae/README.md)
+[Watch in sync](../../assets/vfx/three-studies.webp) · [Matched frames](../../skills/reference/assets/vfx-studies.jpg) · [Research and measurements](../../research/vfx-cgi.md) · [AE workflow](../../skills/reference/references/vfx-cgi.md) · [Visual references](references/SOURCES.md) · [AE project setup](ae/README.md)
 
 The images are from Canvas and Blender. The two JSX scripts were checked with mock objects. Native After Effects was unavailable. The AE instructions describe a documented way to work with the same materials.
 

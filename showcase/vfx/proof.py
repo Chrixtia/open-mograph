@@ -117,7 +117,7 @@ def font(folder, stem):
 heading, heading_license = font("@fontsource/instrument-serif", "instrument-serif-latin-400-normal")
 sans, sans_license = font("@fontsource-variable/inter", "inter-latin-wght-normal")
 page = (ROOT / "proof.html").read_text()
-guide = ROOT.parents[1] / "skills/open-mograph/references/vfx-cgi.md"
+guide = ROOT.parents[1] / "skills/reference/references/vfx-cgi.md"
 urls = dict(re.findall(r"^\[([^\]]+)\]: (https:[^\n]+)", guide.read_text(), re.M))
 for key, value in [
     ("__KEY_URL__", urls["preset"]),

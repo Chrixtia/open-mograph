@@ -4,7 +4,7 @@ Parent work: FND-01, FND-04. See the [landing order and evidence contract](READM
 
 ## Starting point
 
-Rows currently describe broad capabilities across five backends. A supported native edit and a script emitted for AE carry different evidence. Start from the existing status vocabulary and preserve its meanings. Start at [skills/open-mograph/references/capability-matrix.md](../skills/open-mograph/references/capability-matrix.md).
+Rows currently describe broad capabilities across five backends. A supported native edit and a script emitted for AE carry different evidence. Start from the existing status vocabulary and preserve its meanings. Start at [skills/reference/references/capability-matrix.md](../skills/reference/references/capability-matrix.md).
 
 ## Work items in order
 

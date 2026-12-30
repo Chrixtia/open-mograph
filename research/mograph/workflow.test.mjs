@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = path => readFileSync(resolve(root, path), 'utf8');
-const base = 'skills/open-mograph/references/';
+const base = 'skills/reference/references/';
 const matrix = read(base + 'capability-matrix.md');
 const workflow = read(base + 'designer-workflow.md');
 const roadmap = read('ROADMAP.md');

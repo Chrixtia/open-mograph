@@ -15,7 +15,7 @@ def run(*command):
 
 def main():
     for directory, pattern in [
-        ("skills/open-mograph/scripts", "test_aep*.py"),
+        ("skills/reference/scripts", "test_aep*.py"),
         ("research/mograph", "test_ae_orbit_verify.py"),
         ("research/mograph/ae-interchange", "test*.py"),
     ]:

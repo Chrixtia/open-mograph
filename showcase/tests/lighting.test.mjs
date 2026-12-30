@@ -7,9 +7,9 @@ import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {FloatType} from 'three';
 import {RGBELoader} from 'three/examples/jsm/loaders/RGBELoader.js';
-import {lightMap} from '../../skills/open-mograph/scripts/light-map.mjs';
+import {lightMap} from '../../skills/reference/scripts/light-map.mjs';
 
-const base = new URL('../../skills/open-mograph/scripts/', import.meta.url);
+const base = new URL('../../skills/reference/scripts/', import.meta.url);
 const key = {position:[2,0,0], size:[2,2], power:4*Math.PI};
 function decode(buf) {
   const map = new RGBELoader().setDataType(FloatType).parse(Uint8Array.from(buf).buffer);

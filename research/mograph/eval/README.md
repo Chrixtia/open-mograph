@@ -1,6 +1,6 @@
 # Evaluating motion briefs
 
-These 64 synthetic requests test the [brief guide](../../../skills/open-mograph/references/intent.md) and the offline [parser](../../../skills/open-mograph/scripts/brief.mjs). They cover all 14 blueprints, multi-format delivery, time and canvas conflicts, negative constraints, literal copy, accessibility and missing inputs. No account, network access, media or render is required.
+These 64 synthetic requests test the [brief guide](../../../skills/reference/references/intent.md) and the offline [parser](../../../skills/reference/scripts/brief.mjs). They cover all 14 blueprints, multi-format delivery, time and canvas conflicts, negative constraints, literal copy, accessibility and missing inputs. No account, network access, media or render is required.
 
 ```sh
 npm run eval:brief

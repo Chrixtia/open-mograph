@@ -116,7 +116,7 @@ def main() -> None:
     if args.if_missing and out_mp3.is_file():
         return
     out_json = showcase_dir / "out" / "beat-sync.json"
-    cli_path = showcase_dir.parent / "skills" / "open-mograph" / "scripts" / "open_mograph_cli.py"
+    cli_path = showcase_dir.parent / "skills" / "reference" / "scripts" / "open_mograph_cli.py"
 
     synthesize_beat(str(out_mp3), duration_sec=15.5, bpm=128.0)
     subprocess.run(

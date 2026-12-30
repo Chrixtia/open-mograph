@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import Ajv from 'ajv';
 import {compositionSchema, validateComposition, type CompositionDocument, type CompositionProperty} from '../src/composition.js';
 
-const example = () => JSON.parse(readFileSync(new URL('../../../skills/open-mograph/references/composition-example.json', import.meta.url),'utf8')) as CompositionDocument;
+const example = () => JSON.parse(readFileSync(new URL('../../../skills/reference/references/composition-example.json', import.meta.url),'utf8')) as CompositionDocument;
 const check = (edit: (d: CompositionDocument) => void, pattern?: RegExp) => {
   const doc = example();
   edit(doc);

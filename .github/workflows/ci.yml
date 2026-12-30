@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
 
-# CI never needs write access to repository contents.
+# Only the final release job can write to the repository.
 permissions:
   contents: read
 
@@ -85,22 +85,36 @@ jobs:
             exit 1
           fi
 
-      - name: Validate agentskills.io skill discovery (6 skills)
+      - name: Verify skill discovery and the portable package
         run: |
-          out=$(NO_COLOR=1 npx --yes skills add . --list)
+          out=$(NO_COLOR=1 npx --yes skills@1.13.1 add . --list)
           echo "$out"
-          clean=$(printf '%s\n' "$out" | sed -E $'s/\x1B\\[[0-9;?]*[A-Za-z]//g')
-          echo "$clean" | grep -q "Found 6 skills"
-          for s in open-mograph open-mograph-dataviz open-mograph-production-team open-mograph-repo-launch open-mograph-shorts open-mograph-web-canvas; do
-            echo "$clean" | grep -qw "$s"
+          skills=(skills/*/SKILL.md)
+          grep -Fq "Found ${#skills[@]} skills" <<< "$out"
+          for file in "${skills[@]}"; do
+            grep -qw "$(basename "$(dirname "$file")")" <<< "$out"
           done
+          npm run sync
+          git diff --exit-code
+          python3 research/mograph/check-package.py
+
+      - name: Stage checked release files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: skills-${{ github.sha }}
+          path: |
+            dist/open-mograph.zip
+            dist/open-mograph.zip.sha256
+          if-no-files-found: error
+          overwrite: true
 
       - name: Compile-check Python fallback CLI
-        run: python3 -m py_compile skills/open-mograph/scripts/open_mograph_cli.py
+        run: python3 -m py_compile skills/reference/scripts/open_mograph_cli.py
 
       - name: Verify native projects, presets, Orbit, interchange and timeline evidence
         run: |
-          python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
+          python3 -m pip install -r skills/reference/scripts/aep-requirements.txt
           npm run verify:ae
 
   native-aep-platforms:
@@ -130,5 +144,31 @@ jobs:
           name: frame-qa-${{ matrix.os }}
           path: qa-fixture-output/
           if-no-files-found: ignore
-      - run: python -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-      - run: python -m unittest discover -s skills/open-mograph/scripts -p "test_aep*.py" -v
+      - run: python -m pip install -r skills/reference/scripts/aep-requirements.txt
+      - run: python -m unittest discover -s skills/reference/scripts -p "test_aep*.py" -v
+
+  release:
+    needs: [verify, native-aep-platforms]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: skills-${{ github.sha }}
+      - name: Publish the verified package at the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum --check open-mograph.zip.sha256
+          tag="skills-$GITHUB_SHA"
+          if gh release view "$tag" --json isDraft --jq .isDraft | grep -qx false; then
+            echo "Already published $tag"
+            exit 0
+          fi
+          gh release create "$tag" open-mograph.zip open-mograph.zip.sha256 \
+            --target "$GITHUB_SHA" --title "Open Mograph skills · ${GITHUB_SHA:0:12}" \
+            --notes "Install all skill folders together. Start with brief for new work or inspect for an existing AE project."

@@ -60,45 +60,22 @@ export const createOpenMographMcpServer = (
     version: '2.0.0',
   });
 
-  // --- Resources: core skill, style blueprints, storyboard schema ---
-  server.registerResource(
-    'core-skill',
-    'open-mograph://skill/core',
-    {
-      description: 'Core open-mograph SKILL.md production laws and 5-phase workflow',
-      mimeType: 'text/markdown',
-    },
-    async (uri) => ({
-      contents: [
-        {
-          uri: uri.href,
-          text: readRepoText(repoRoot, 'skills/open-mograph/SKILL.md'),
-          mimeType: 'text/markdown',
-        },
-      ],
-    })
-  );
-
-  server.registerResource(
-    'production-team-skill',
-    'open-mograph://skill/production-team',
-    {
-      description:
-        'Production team SKILL.md: producer, director, storyboard, motion, 3D, sound, editor, and QA roles with ordered gate verdicts',
-      mimeType: 'text/markdown',
-    },
-    async (uri) => ({
-      contents: [
-        {
-          uri: uri.href,
-          text: readRepoText(repoRoot, 'skills/open-mograph-production-team/SKILL.md'),
-          mimeType: 'text/markdown',
-        },
-      ],
-    })
-  );
+  // Retain the two original resource URIs for existing MCP clients.
+  const skills = resourceFile(repoRoot, 'skills');
+  const routes = new Map([['core', 'reference'], ['production-team', 'crew']]);
+  for (const name of fs.readdirSync(skills)) {
+    if (/^[a-z]+$/.test(name) && fs.existsSync(path.join(skills, name, 'SKILL.md'))) routes.set(name, name);
+  }
+  for (const [key, name] of routes) {
+    const text = readRepoText(repoRoot, `skills/${name}/SKILL.md`);
+    const description = text.match(/^description: (.+)$/m)?.[1] ?? name;
+    server.registerResource('skill-' + key, 'open-mograph://skill/' + key,
+      {description, mimeType: 'text/markdown'},
+      async uri => ({contents: [{uri: uri.href, text, mimeType: 'text/markdown'}]}));
+  }
 
   for (const [name, description] of Object.entries({
+    handoff: 'Pass approved inputs and evidence to the next skill.',
     intent: 'Interpret the request, preserve copy and resolve missing essentials.',
     'designer-workflow': 'Route inspection, existing AEP changes, presets, new creative work and maintenance; preserve source and report evidence.',
     'composition-schema': 'Versioned composition data contract, validation, and limitations.',
@@ -117,7 +94,7 @@ export const createOpenMographMcpServer = (
     server.registerResource(name, 'open-mograph://skill/' + name, {description, mimeType: 'text/markdown'},
       async uri => ({contents: [{
         uri: uri.href, mimeType: 'text/markdown',
-        text: readRepoText(repoRoot, 'skills/open-mograph/references/' + name + '.md'),
+        text: readRepoText(repoRoot, 'skills/reference/references/' + name + '.md'),
       }]}));
   }
 
@@ -164,7 +141,7 @@ export const createOpenMographMcpServer = (
       'Three.js model, camera and lighting workflow'],
   ] as const) {
     server.registerResource(name, `open-mograph://skill/${key}`, {description, mimeType}, async (uri) => {
-      const data = fs.readFileSync(resourceFile(repoRoot, 'skills/open-mograph/' + file));
+      const data = fs.readFileSync(resourceFile(repoRoot, 'skills/reference/' + file));
       const payload = mimeType === 'image/jpeg' ? {blob: data.toString('base64')} : {text: data.toString('utf8')};
       return {contents: [{uri: uri.href, mimeType, ...payload}]};
     });
@@ -182,7 +159,7 @@ export const createOpenMographMcpServer = (
         contents: [
           {
             uri: uri.href,
-            text: readRepoText(repoRoot, `skills/open-mograph/references/styles/${file}`),
+            text: readRepoText(repoRoot, `skills/reference/references/styles/${file}`),
             mimeType: 'text/markdown',
           },
         ],
@@ -271,8 +248,8 @@ export const createOpenMographMcpServer = (
     async ({styleId}) => {
       const text =
         styleId === 'html-canvas'
-          ? readRepoText(repoRoot, 'skills/open-mograph-web-canvas/SKILL.md')
-          : readRepoText(repoRoot, `skills/open-mograph/references/styles/${BLUEPRINT_FILES[styleId]}`);
+          ? readRepoText(repoRoot, 'skills/canvas/SKILL.md')
+          : readRepoText(repoRoot, `skills/reference/references/styles/${BLUEPRINT_FILES[styleId]}`);
       return {content: [{type: 'text', text}]};
     }
   );

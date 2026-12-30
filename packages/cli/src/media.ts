@@ -716,7 +716,7 @@ export const scaffoldProject = (
   const kitDst = path.join(srcDir, 'kit');
   fs.mkdirSync(kitDst, {recursive: true});
 
-  const workspaceKit = path.join(repoRoot, 'skills', 'open-mograph', 'scripts', 'kit');
+  const workspaceKit = path.join(repoRoot, 'skills', 'reference', 'scripts', 'kit');
   const kitSrc = fs.existsSync(workspaceKit)?workspaceKit:path.join(import.meta.dirname,'kit');
   if (fs.existsSync(kitSrc)) {
     fs.cpSync(kitSrc, kitDst, {recursive: true});

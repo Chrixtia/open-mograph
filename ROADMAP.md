@@ -2,13 +2,13 @@
 
 **First release goal** — A designer hands over a project, changes one title, moves the package to another machine and can still edit and render that title. Qualify each file type and operation on a named After Effects build. Keep Remotion, Three.js and Canvas available for their own deliverables.
 
-[File research and test cases](roadmap/file-support.md) · [AE implementation briefs](roadmap/README.md) · [Current capabilities](skills/open-mograph/references/capability-matrix.md) · [Progress log](#progress-log)
+[File research and test cases](roadmap/file-support.md) · [AE implementation briefs](roadmap/README.md) · [Current capabilities](skills/reference/references/capability-matrix.md) · [Progress log](#progress-log)
 
 ## What the evidence says
 
 The [candidate inventory](roadmap/ae-coverage-v1.json) starts at **24.0x55**, the version recorded by Orbit. It contains 388 features, 3,021 required operation and platform combinations and five documented exclusions. Without submitted host results all 3,021 remain open. This is a planning baseline. For each additional build, reconcile the inventory against release notes and both desktops before freezing its requirements.
 
-The repository contains structural reports for [18 AEP inputs](skills/open-mograph/references/aep-corpus-results.json), [24 project cases](skills/open-mograph/references/aep-project-results.json) and [eight FFX fixtures](skills/open-mograph/references/ffx-corpus-results.json). These establish what to retest. They cannot certify Adobe playback, visual fidelity or commercial plug-ins.
+The repository contains structural reports for [18 AEP inputs](skills/reference/references/aep-corpus-results.json), [24 project cases](skills/reference/references/aep-project-results.json) and [eight FFX fixtures](skills/reference/references/ffx-corpus-results.json). These establish what to retest. They cannot certify Adobe playback, visual fidelity or commercial plug-ins.
 
 ## Recommended first update
 
@@ -24,16 +24,16 @@ Without a desktop, build the next fixture and rejection case, fix unsafe resume 
 
 | Boundary | Owns | Change rule |
 | --- | --- | --- |
-| [Designer workflow](skills/open-mograph/references/designer-workflow.md) | Intent, deliverable, source custody and route | Expose a new operation only when the [matrix](skills/open-mograph/references/capability-matrix.md) names the tested route and limits. |
+| [Designer workflow](skills/reference/references/designer-workflow.md) | Intent, deliverable, source custody and route | Expose a new operation only when the [matrix](skills/reference/references/capability-matrix.md) names the tested route and limits. |
 | [Engine](packages/engine/src) | Versioned composition, clocks, property math and diagnostics | Keep host calls out of evaluation. Reuse the same fixture for CLI, MCP and editor changes. |
-| [Native scripts](skills/open-mograph/scripts) | Binary project and preset operations | Gate writes on preservation, expected values, new paths, read-back and exact undo where supported. Preserve opaque data. |
+| [Native scripts](skills/reference/scripts) | Binary project and preset operations | Gate writes on preservation, expected values, new paths, read-back and exact undo where supported. Preserve opaque data. |
 | [JSX exporter](packages/cli/src/ae.ts) and [bridge](packages/cli/src/ae-bridge.ts) | Create, inspect and patch on a named host | Re-resolve imported IDs, reject stale selection and capture a fresh snapshot after Save As. |
 | [CLI](packages/cli/src), [MCP](packages/mcp/src), [HTML runtime](packages/html-runtime/src) | User interfaces and packaging | Call shared operations. Keep capability and failure semantics identical across callers. Generate the kit and adapters via npm run sync. |
 | [Verification](research/mograph) | Independent expectations, rejection tests and release reports | Keep evidence separate from requirements. Compare observed properties and decoded frames before accepting a handoff. |
 
 ## How to use this roadmap
 
-Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), the [designer workflow](skills/open-mograph/references/designer-workflow.md) and [capability matrix](skills/open-mograph/references/capability-matrix.md). Reuse the engine, CLI, MCP tools, browser runtime, [six skills](README.md#skills) and binary workflows already here. For an existing file, separate inspection, targeted editing and preset application from new creative work.
+Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), the [designer workflow](skills/reference/references/designer-workflow.md) and [capability matrix](skills/reference/references/capability-matrix.md). Reuse the engine, CLI, MCP tools, browser runtime, [linked skills](README.md#skills) and binary workflows already here. For an existing file, separate inspection, targeted editing and preset application from new creative work.
 
 - **P0** protects saved work and proves the first handoff. **P1** makes repeated designer and developer work practical. **P2** requires evidence of demand or a demonstrated technical need.
 - Count the 69 parent tasks once. VFX-03a through VFX-03h are child checks. Checkboxes describe verified scope, not effort, total progress or release readiness.
@@ -43,11 +43,11 @@ Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), the [designer w
 
 Use one original, licensed test project from the first preview through delivery. Use the following settings for the regression fixture only.
 
-1. **Start with a visible move.** Keep the [pivot](skills/open-mograph/references/renderer-example.json) as a numeric control. Add a visible child logo under a null, a locked background and editable headline. Use 90 frames at 30 fps, an eased move and a legible hold. Add Trim Paths and an alpha matte as their implementations land. Leave the full test open until all are present.
+1. **Start with a visible move.** Keep the [pivot](skills/reference/references/renderer-example.json) as a numeric control. Add a visible child logo under a null, a locked background and editable headline. Use 90 frames at 30 fps, an eased move and a legible hold. Add Trim Paths and an alpha matte as their implementations land. Leave the full test open until all are present.
 2. **Make one edit.** Save, reopen, change only the headline in the inspector and scrub across the reveal. Undo and redo once. In a second revision, drag the pivot, reshape a path and adjust the speed curve. Pin feedback to a frame and revision. A later change invalidates affected approvals.
 3. **Automate the same edit.** Start from the same saved revision. Run the headline change through CLI and MCP by stable ID. Compare the resulting values and untouched fields with the UI version. Generate 1920×1080, 1080×1920 and 1080×1080 layouts. Swap the logo and try a long translation. Reject missing glyphs or overflow before delivery. Preserve locks, approved breaks, colors, safe areas, timing and key handles.
 4. **Hand off.** On a clean second machine, move one asset, relink by verified identity, switch from proxy to original, reopen and export only the requested outputs. A recipient must change the headline again in each output advertised as editable. Keep source alongside rendered outputs when requested.
-5. **Check frames and people.** Use [frame QA](skills/open-mograph/references/frame-qa.md) at displayed frames 0, 22, 44, 66 and 89. Compare independent, same-size SDR references at 512×288, 288×512 or 384×384 for the corresponding layout. Agree per-target numeric, pixel and text bounds tolerances before the run. Save golden, actual and diff for each frame. Inspect full-resolution type, alpha over light and dark backgrounds, key neighbors, the complete motion and any sound separately. Record unaided time to first edit, handoff failures and steps that required code.
+5. **Check frames and people.** Use [frame QA](skills/reference/references/frame-qa.md) at displayed frames 0, 22, 44, 66 and 89. Compare independent, same-size SDR references at 512×288, 288×512 or 384×384 for the corresponding layout. Agree per-target numeric, pixel and text bounds tolerances before the run. Save golden, actual and diff for each frame. Inspect full-resolution type, alpha over light and dark backgrounds, key neighbors, the complete motion and any sound separately. Record unaided time to first edit, handoff failures and steps that required code.
 
 **Pass per target.** All required properties meet the requested editability, all samples meet their recorded limits, the revision survives reopening and the recipient completes the edit. Any unexplained change to locked or unrelated content fails the run. Publish failures by renderer and version. A pass on one backend grants no status to another.
 
@@ -62,12 +62,12 @@ Use one original, licensed test project from the first preview through delivery.
 
 Dependencies: none. Establish a common vocabulary and avoid duplicate work.
 
-- [x] **FND-01 Capability audit:** [capability matrix](skills/open-mograph/references/capability-matrix.md), [designer workflow](skills/open-mograph/references/designer-workflow.md), [contribution workflow](CONTRIBUTING.md). Baseline scope and evidence recorded in [PR #33](https://github.com/Chrixtia/open-mograph/pull/33), merged; keep the matrix current as capabilities land.
-- [x] **FND-02 Unified composition schema:** [v1 contract, validation and example](skills/open-mograph/references/composition-schema.md). Separate from existing storyboard and renderer paths; validates structure, types, identities, references, key ordering and dependency cycles. CLI/MCP exposed; merged in [PR #34](https://github.com/Chrixtia/open-mograph/pull/34); renderer integration and any future cross-version migration remain separate.
-- [x] **FND-03 Time and coordinate contract:** [v1 time, space and color contract](skills/open-mograph/references/time-coordinate-contract.md); rational clocks, pixel aspect, source timing, explicit rounding, normalized/sample coordinates, anchor transforms, centered 3D basis and straight/linear-associated SDR conversion. No renderer integration.
-- [x] **FND-04 Renderer contract:** [numeric mapping contract, capability declarations, diagnostic report and original example](skills/open-mograph/references/renderer-contract.md). AE/AEP, Remotion, Three.js and Canvas map a bounded 2D transform/clock subset, preserve authored data, and explicitly report unsupported properties. CLI/MCP exposed; not actual renderer/host integration.
-- [x] **FND-05 Versioning and migrations:** [version policy, validated canonical copies and designer example](skills/open-mograph/references/composition-versioning.md). Explicit v1 dispatch, stable IDs/references, read-back and deterministic serialization; unknown versions rejected. No cross-version step exists until a successor schema is published.
-- [x] **FND-06 QA harness:** [shared frame QA contract and original licensed fixture](skills/open-mograph/references/frame-qa.md). Implemented deterministic sampling, explicit numeric and RGB perceptual-proxy tolerances, golden/actual/diff artifacts; CPU fixture and artifacts verified across Linux/Windows/macOS; no actual renderer parity claim.
+- [x] **FND-01 Capability audit:** [capability matrix](skills/reference/references/capability-matrix.md), [designer workflow](skills/reference/references/designer-workflow.md), [contribution workflow](CONTRIBUTING.md). Baseline scope and evidence recorded in [PR #33](https://github.com/Chrixtia/open-mograph/pull/33), merged; keep the matrix current as capabilities land.
+- [x] **FND-02 Unified composition schema:** [v1 contract, validation and example](skills/reference/references/composition-schema.md). Separate from existing storyboard and renderer paths; validates structure, types, identities, references, key ordering and dependency cycles. CLI/MCP exposed; merged in [PR #34](https://github.com/Chrixtia/open-mograph/pull/34); renderer integration and any future cross-version migration remain separate.
+- [x] **FND-03 Time and coordinate contract:** [v1 time, space and color contract](skills/reference/references/time-coordinate-contract.md); rational clocks, pixel aspect, source timing, explicit rounding, normalized/sample coordinates, anchor transforms, centered 3D basis and straight/linear-associated SDR conversion. No renderer integration.
+- [x] **FND-04 Renderer contract:** [numeric mapping contract, capability declarations, diagnostic report and original example](skills/reference/references/renderer-contract.md). AE/AEP, Remotion, Three.js and Canvas map a bounded 2D transform/clock subset, preserve authored data, and explicitly report unsupported properties. CLI/MCP exposed; not actual renderer/host integration.
+- [x] **FND-05 Versioning and migrations:** [version policy, validated canonical copies and designer example](skills/reference/references/composition-versioning.md). Explicit v1 dispatch, stable IDs/references, read-back and deterministic serialization; unknown versions rejected. No cross-version step exists until a successor schema is published.
+- [x] **FND-06 QA harness:** [shared frame QA contract and original licensed fixture](skills/reference/references/frame-qa.md). Implemented deterministic sampling, explicit numeric and RGB perceptual-proxy tolerances, golden/actual/diff artifacts; CPU fixture and artifacts verified across Linux/Windows/macOS; no actual renderer parity claim.
 - [ ] **FND-07 Desktop interoperability:** Run the [desktop protocol](#after-effects-interchange) for Windows and macOS, record host and plug-in manifests, attach reference renders and import/export reports, and expand the AEP/FFX corpus. Leave untested combinations open.
 
 The shared foundations can support other work now. Close Phase 0 when the baseline matrix, validated fixture, unsupported behavior and repeatable QA include the required FND-07 desktop results.
@@ -83,7 +83,7 @@ Start with [file routing and acceptance cases](roadmap/file-support.md). Extend 
 3. **Try a small host panel.** Keep the existing JSX route. Prototype [Adobe UXP](https://developer.adobe.com/after-effects/uxp/) behind the same snapshot and change-plan interface on supported builds. Start with read-only inventory, then one text change and Save As. Check [project methods](https://developer.adobe.com/after-effects/uxp/after-effects-api/project) and host support at runtime. Adopt only if it reduces manual steps while matching read-back and render evidence. Treat beta APIs as optional.
 4. **Test desktop results.** On Windows and macOS record AE build, OS, renderer, fonts, footage, color settings, plug-ins and fixture digest. Open, edit a visible control, save a copy, reopen, confirm the edit and render before/after with [aerender](https://helpx.adobe.com/after-effects/desktop/render-and-export/automate-rendering/automated-rendering-network-rendering.html) or the Render Queue. Align host frame numbering. Compare a changed frame and an unaffected region against approved references. Include a missing dependency and a cancelled save. Attach sanitized results per combination.
 
-Keep the [AEP](skills/open-mograph/references/aep-corpus-results.json), [undo](skills/open-mograph/references/aep-project-results.json) and [FFX](skills/open-mograph/references/ffx-corpus-results.json) reports as structural baselines. Record tested and failed counts by operation, fixture and version. A generated script, a simulated host, a binary reopen and an AE-rendered frame are different evidence. FND-07 requires actual desktop runs. Keep projects, machine paths and undo journals private.
+Keep the [AEP](skills/reference/references/aep-corpus-results.json), [undo](skills/reference/references/aep-project-results.json) and [FFX](skills/reference/references/ffx-corpus-results.json) reports as structural baselines. Record tested and failed counts by operation, fixture and version. A generated script, a simulated host, a binary reopen and an AE-rendered frame are different evidence. FND-07 requires actual desktop runs. Keep projects, machine paths and undo journals private.
 
 Reference the Adobe guides for [project formats](https://helpx.adobe.com/after-effects/desktop/work-with-projects/after-effects-projects/projects.html), [preset scope](https://helpx.adobe.com/after-effects/desktop/apply-effects-and-animation-presets/effects-and-animation-presets/effects-animation-presets-overview.html) and [Motion Graphics templates](https://helpx.adobe.com/after-effects/desktop/motion-graphics/work-with-motion-graphics-templates/creating-motion-graphics-templates.html) when expanding this matrix.
 
@@ -91,7 +91,7 @@ Reference the Adobe guides for [project formats](https://helpx.adobe.com/after-e
 
 ### Protect older projects — FND-05 follow-up with ANIM-05
 
-Keep validated v1 copies and strict readers. The [layer fixture](skills/open-mograph/references/layer-management-example.json) and the [legacy example](skills/open-mograph/references/composition-example.json) both declare v1. The reader at `1da8d4c` rejects the new fields. Keep minimum reader and required feature IDs in a package manifest outside strict v1 JSON. Check them before opening or exporting. Use a new schema version for incompatible changes with an explicit migration, retained validators and a loss report.
+Keep validated v1 copies and strict readers. The [layer fixture](skills/reference/references/layer-management-example.json) and the [legacy example](skills/reference/references/composition-example.json) both declare v1. The reader at `1da8d4c` rejects the new fields. Keep minimum reader and required feature IDs in a package manifest outside strict v1 JSON. Check them before opening or exporting. Use a new schema version for incompatible changes with an explicit migration, retained validators and a loss report.
 
 Test both fixtures against the current and legacy readers. Verify ID, order, links, values and key times after save and reopen. Test unknown features, malformed data and unsupported downgrade with zero destination writes. Never discard markers, group membership, solo or shy flags to force compatibility.
 
@@ -108,7 +108,7 @@ The current [chunk loop](packages/cli/src/media.ts) uses a composition directory
 
 ### Validate the requested output — SKILL-13 / UI-06
 
-The MP4 requirement applies to the optional [production v1 validator](packages/engine/src/storyboard.ts). Independent routes already exist. Keep old boards working. Introduce explicit delivery profiles for new requests and preserve the existing default when omitted. Update the [schema](packages/engine/src/storyboard.schema.json), [tests](packages/engine/tests/engine-v2.test.ts), [production guide](skills/open-mograph/references/production-team.md), CLI, MCP and generated adapters together. Preserve ordered human review, relative project paths and silence rules.
+The MP4 requirement applies to the optional [production v1 validator](packages/engine/src/storyboard.ts). Independent routes already exist. Keep old boards working. Introduce explicit delivery profiles for new requests and preserve the existing default when omitted. Update the [schema](packages/engine/src/storyboard.schema.json), [tests](packages/engine/tests/engine-v2.test.ts), [production guide](skills/reference/references/production-team.md), CLI, MCP and generated adapters together. Preserve ordered human review, relative project paths and silence rules.
 
 | Requested profile | Required evidence |
 | --- | --- |
@@ -137,6 +137,8 @@ Before rendering, resolve media, sequences, fonts, rights, plug-ins and linked d
 From the built checkout with the pinned Python dependencies installed, run `npm run verify:ae` for offline checks. Run `npm test`, `npm run sync:check` and `npm --workspace=showcase run typecheck` for integration. Follow the [coverage audit](roadmap/00-scope.md#run-the-coverage-audit) with a fresh evidence bundle for release qualification.
 
 ## Progress log
+
+- SKILL-01 / SKILL-12 — Split the package into [single-purpose skills](README.md#skills). Check names, handoffs, links, packaged CLI and archive contents before release. The main branch workflow publishes the verified ZIP and digest after all platform checks pass. Live publication awaits a successful run on main.
 
 - AE-00 / AE-06 — Added 17 file cases and explicit platform exclusions. Checked all 313 seeded match names against the pinned scripting guide. Remaining work includes the full importer and exporter inventory per build.
 - AE-07 — Strict coverage now checks the bytes of local artifacts after metadata coverage is complete. Offline tests reject missing, substituted and out-of-bundle evidence. Host provenance and recipient acceptance remain open.

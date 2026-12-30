@@ -1,6 +1,6 @@
 # Three motion studies
 
-[Briefs](./briefs.json) · [Comparison protocol](./PROTOCOL.md) · [Motion research](../../../skills/open-mograph/references/motion-direction.md) · [Reference board](./references/SOURCES.md)
+[Briefs](./briefs.json) · [Comparison protocol](./PROTOCOL.md) · [Motion research](../../../skills/reference/references/motion-direction.md) · [Reference board](./references/SOURCES.md)
 
 The set covers a railway ident, a factual explanation and a pocket instrument. Each prompt specifies eight seconds and a subject. All three use 1080 × 1080, 60 fps, 480 frames and original stereo sound. The examples use Remotion with Canvas and Three.js. The research draws on After Effects techniques. There is no After Effects project or reference render.
 
@@ -23,7 +23,7 @@ npm --workspace=showcase run studies -- control
 npm --workspace=showcase run studies -- compare
 ```
 
-Open `showcase/out/studies/compare.html` in an H.264-capable browser. To review your own pairs, use [the portable comparison tool](../../../skills/open-mograph/references/motion-direction.md#optional-offline-timing-review).
+Open `showcase/out/studies/compare.html` in an H.264-capable browser. To review your own pairs, use [the portable comparison tool](../../../skills/reference/references/motion-direction.md#optional-offline-timing-review).
 
 After draft approval, run the master render once. Each stage rechecks the unedited prompt and the storyboard.
 
@@ -48,7 +48,7 @@ The [protocol](./PROTOCOL.md) and all three [prompts](./briefs.json) were commit
 | [Freshwater](./Freshwater.json) | 05, data | What is the share and what does the whole represent? | A wave covers a text change. Keep 40 equal units fixed through the comparison. The [estimate](./references/SOURCES.md) includes ice. |
 | [Cadence](./Cadence.json) | 03, product | What is the device and when does a pad play? | Turn a lit 3D instrument in space. Tie the pad travel and recovery to an original four-bar [score](./score.json). |
 
-The [timing tracks](./timing.ts) and [tests](../../tests/studies.test.ts) hold the key times, values, influence handles, artwork, exposures and cut points constant. Only endpoint speeds on those tracks change. Both versions use Bézier interpolation. Both feed the same composition, the same half-scale rendering path and the same encoding settings. One combined frame drives the two display surfaces. [The review builder](../../../skills/open-mograph/scripts/compare.mjs) checks presentation timestamps before and after pairing.
+The [timing tracks](./timing.ts) and [tests](../../tests/studies.test.ts) hold the key times, values, influence handles, artwork, exposures and cut points constant. Only endpoint speeds on those tracks change. Both versions use Bézier interpolation. Both feed the same composition, the same half-scale rendering path and the same encoding settings. One combined frame drives the two display surfaces. [The review builder](../../../skills/reference/scripts/compare.mjs) checks presentation timestamps before and after pairing.
 
 This tests one choice in animation timing. It cannot compare the whole skill to its predecessor or establish a universal preference. The author knows the treatments and selected the three subjects. Automated test clicks are excluded. No independent preference votes were collected.
 

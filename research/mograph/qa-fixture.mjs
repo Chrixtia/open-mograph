@@ -8,7 +8,7 @@ import {framesToSeconds, transformCompositionPoint2D} from '../../packages/engin
 import {decodeRgba, encodeRgba, overLinear} from '../../packages/engine/src/vfx.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const read = name => JSON.parse(readFileSync(join(root,'skills/open-mograph/references',name),'utf8'));
+const read = name => JSON.parse(readFileSync(join(root,'skills/reference/references',name),'utf8'));
 const reference = read('qa-golden.json'), tolerances = read('qa-tolerances.json');
 // Independently specified candidate: do not derive expected values or pixels from the golden.
 const width = 8, height = 6, durationInFrames = 5, sampleCount = 3;

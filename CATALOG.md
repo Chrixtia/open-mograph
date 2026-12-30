@@ -8,7 +8,7 @@ Search by filename or Drive ID with `rg -F 'kinetic-typography' references/mogra
 
 ## Search by technique
 
-Start with the [second brain](skills/open-mograph/references/second-brain/README.md) for intent triggers, pacing, type and camera choices. The 14 clip shards cover all 374 video placements. Each cue links to an internal Markdown note by Drive ID and line. A sidecar supplies a reported length for 281 placements. The other 93 have no JSON duration here.
+Start with the [second brain](skills/reference/references/second-brain/README.md) for intent triggers, pacing, type and camera choices. The 14 clip shards cover all 374 video placements. Each cue links to an internal Markdown note by Drive ID and line. A sidecar supplies a reported length for 281 placements. The other 93 have no JSON duration here.
 
 ## Coverage
 

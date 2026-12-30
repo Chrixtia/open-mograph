@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {migrateComposition, migrateCompositionJson, SUPPORTED_COMPOSITION_VERSIONS} from '../src/composition-versioning.js';
 import {validateComposition, type CompositionDocument} from '../src/composition.js';
 
-const fixtureText = readFileSync(new URL('../../../skills/open-mograph/references/composition-example.json', import.meta.url),'utf8');
+const fixtureText = readFileSync(new URL('../../../skills/reference/references/composition-example.json', import.meta.url),'utf8');
 const fixture = () => JSON.parse(fixtureText) as CompositionDocument;
 const reorder = (v: any): any => Array.isArray(v) ? v.map(reorder) : v !== null && typeof v === 'object'
   ? Object.fromEntries(Object.entries(v).reverse().map(([k,x]) => [k,reorder(x)])) : v;

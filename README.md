@@ -11,7 +11,7 @@
 
 <p align="center">
   <strong>From brief to editable motion graphics</strong><br />
-  Six agent skills and an open-source engine for Remotion, Three.js and HTML Canvas.
+  Linked skills and an open-source engine for Remotion, Three.js and HTML Canvas.
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 Install the skills in Codex, Claude Code, Cursor or another compatible agent.
 
 ```sh
-npx skills add Chrixtia/open-mograph
+npx skills add Chrixtia/open-mograph --skill '*'
 ```
 
 Give your agent a subject, an action and any constraints.
@@ -46,7 +46,7 @@ Check the storyboard and key frames, then watch a half-size draft at full speed.
 From the repository root, try the same brief without installing dependencies. The first script proposes settings. The second finds up to three cited examples of cursor and progress animations.
 
 ```sh
-tools=skills/open-mograph/scripts
+tools=skills/reference/scripts
 node "$tools/brief.mjs" <<'BRIEF'
 Make a silent 12-second Reel
 of our CLI turning photos into
@@ -58,7 +58,7 @@ node "$tools/lookup.mjs" \
   06,07 cursor progress
 ```
 
-Read [how the brief is interpreted](./skills/open-mograph/references/intent.md) and [how to choose the picture and sound](./skills/open-mograph/references/creative-direction.md). Both scripts return text.
+Read [how the brief is interpreted](./skills/reference/references/intent.md) and [how to choose the picture and sound](./skills/reference/references/creative-direction.md). Both scripts return text.
 
 </details>
 
@@ -78,7 +78,7 @@ Three original shots, each compared with a variation of the same scene.
 | [**Iris**](./showcase/vfx/iris.py) | Look under the lens. At fixed power, a [broader light](./research/vfx-cgi.md#2-the-studio-light-floor-and-materials-in-iris) widened the median shadow edge on the floor from **2.78 to 21.69 pixels**. |
 | [**Sounding**](./showcase/vfx/sounding.js) | Trace the crest over the whale. Applying the [wave matte twice](./research/vfx-cgi.md#3-traveling-matte-in-sounding) would reduce the whale’s contribution by **14.06 percentage points** on average at partial overlaps. |
 
-[Compare the original layers](./skills/open-mograph/assets/vfx-studies.jpg) · [Rebuild the shots](./showcase/vfx/README.md) · [Read the measurements](./research/vfx-cgi.md)
+[Compare the original layers](./skills/reference/assets/vfx-studies.jpg) · [Rebuild the shots](./showcase/vfx/README.md) · [Read the measurements](./research/vfx-cgi.md)
 
 ### Four motion loops
 
@@ -128,11 +128,11 @@ The [research index](./research/README.md) links each question to its method, so
 | [Creative direction](./research/mograph/direction/README.md) | In a trial with two briefs, the same font pairing appeared in **10 of 10** original plans and **0 of 10** plans after revision. |
 | [Local contrast](./research/README.md#contact-sheet-study) | Across 408 contact sheets, **1,156 of 2,013** low-contrast cells had a high-contrast region. The audit now checks smaller areas. |
 | [Motion and audio](./research/README.md#motion-and-audio-study) | Of 29 clips, 27 yielded 351 motion bursts with a median duration of **375 ms**. Audio matches were close to the time-shifted control. |
-| [AE lyric edits](./skills/open-mograph/references/reference-ae-edit-grammar.md) | In five square edits, transitions took **200–400 ms** as each lyric moved into an app that illustrated it. |
+| [AE lyric edits](./skills/reference/references/reference-ae-edit-grammar.md) | In five square edits, transitions took **200–400 ms** as each lyric moved into an app that illustrated it. |
 | [Timing review](./showcase/src/studies/README.md#playback-record) | In *Cadence*, all **six** sampled pad lights peaked in the same frames as their audio attacks. |
 | [VFX and CGI](./research/vfx-cgi.md) | The [three shots](#vfx-and-cgi) test a clean plate, light size and a moving matte. A [photographed subject](./research/vfx-cgi.md#external-check-on-a-photographed-subject) tests the key against a published matte. |
 
-[Search the motion library](./skills/open-mograph/references/second-brain/README.md) · [Read the motion guide](./skills/open-mograph/references/motion-direction.md) · [Reproduce the checks](./research/README.md#run-the-checks)
+[Search the motion library](./skills/reference/references/second-brain/README.md) · [Read the motion guide](./skills/reference/references/motion-direction.md) · [Reproduce the checks](./research/README.md#run-the-checks)
 
 ## How the AI workflow works
 
@@ -140,15 +140,15 @@ A compatible agent uses Open Mograph's guidance and tools to turn a brief into a
 
 ![AI workflow: interpret the brief, resolve blockers, research and storyboard, review stills, author motion, review the draft, then render and deliver. Failed reviews return to the relevant work.](./assets/ai-workflow.webp)
 
-Start with the [designer workflow](./skills/open-mograph/references/designer-workflow.md) and [capability matrix](./skills/open-mograph/references/capability-matrix.md). Existing-file inspection and targeted edits are separate from new creative work. The [unified composition schema](./skills/open-mograph/references/composition-schema.md) is a versioned, validated project-data contract (not a renderer); the [time and coordinate contract](./skills/open-mograph/references/time-coordinate-contract.md) defines clocks, units and color; the [renderer contract](./skills/open-mograph/references/renderer-contract.md) offers read-only numeric mappings and unsupported-feature diagnostics. Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. See the [core skill](./skills/open-mograph/SKILL.md) for the full workflow.
+Start with the [designer workflow](./skills/reference/references/designer-workflow.md) and [capability matrix](./skills/reference/references/capability-matrix.md). Existing-file inspection and targeted edits are separate from new creative work. The [unified composition schema](./skills/reference/references/composition-schema.md) is a versioned, validated project-data contract (not a renderer); the [time and coordinate contract](./skills/reference/references/time-coordinate-contract.md) defines clocks, units and color; the [renderer contract](./skills/reference/references/renderer-contract.md) offers read-only numeric mappings and unsupported-feature diagnostics. Resolve blocking questions before production. Approve the stills and draft before moving on; after three unsuccessful draft rounds, stop. Follow the [linked skills](#skills) for each stage.
 
 ## After Effects
 
-The [compositing guide](./skills/open-mograph/references/vfx-cgi.md) covers Keylight, spill removal, tracking, light matching, shadows, color management and render passes.
+The [compositing guide](./skills/reference/references/vfx-cgi.md) covers Keylight, spill removal, tracking, light matching, shadows, color management and render passes.
 
-- **Pull a key.** Save [Screen Key](./skills/open-mograph/scripts/screen-key.html) locally and open it in a browser. Toggle the clean plate, inspect the wires and export the matte or transparent cutout.
-- **Light a model.** Edit the [studio light layout](./skills/open-mograph/scripts/studio-lights.json) and generate an HDR panorama for an Advanced 3D environment light.
-- **Inspect a composition.** Run [inspect-shot.jsx](./skills/open-mograph/scripts/inspect-shot.jsx) through **File → Scripts → Run Script File** for a read-only report on the camera, layers, effects and mattes.
+- **Pull a key.** Save [Screen Key](./skills/reference/scripts/screen-key.html) locally and open it in a browser. Toggle the clean plate, inspect the wires and export the matte or transparent cutout.
+- **Light a model.** Edit the [studio light layout](./skills/reference/scripts/studio-lights.json) and generate an HDR panorama for an Advanced 3D environment light.
+- **Inspect a composition.** Run [inspect-shot.jsx](./skills/reference/scripts/inspect-shot.jsx) through **File → Scripts → Run Script File** for a read-only report on the camera, layers, effects and mattes.
 
 The shots were rendered in Canvas and Blender Cycles, with a separate Three.js lighting test. The study scripts passed tests with simulated After Effects objects. They still need verification in After Effects.
 
@@ -159,7 +159,7 @@ From the repository root after the [local build](#local-development), run these 
 
 ```sh
 cli=packages/cli/dist/cli.js
-skill=skills/open-mograph
+skill=skills/reference
 tools=$skill/scripts
 out=showcase/out
 
@@ -181,7 +181,7 @@ node "$cli" export-ae \
 
 In `showcase/out`, inspect the `balloon/cutout` and `balloon/matte` PNGs, import `studio.hdr` as an environment light or open `Orbit.report.json` to check the export before running the JSX.
 
-The [Orbit example](./skills/open-mograph/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [exporter](./skills/open-mograph/references/export-ae.md) supports explicit text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project. For existing .aep projects, generate an inspector with `open-mograph import-ae --out inspect.jsx`, run it inside After Effects 22.0+ with the saved project open, add explicit edits to the exported JSON, then use `open-mograph apply-ae snapshot.json --out edit.jsx`. Run the edit JSX in AE to save a new .aep copy. This JSX route requires AE. For **direct binary .aep creation, inspection and editing on Linux without AE**, use the optional Python backend in the [headless AEP guide](./skills/open-mograph/references/native-aep.md), powered by the MIT-licensed [py-aep](https://github.com/forticheprod/py-aep) from Fortiche Production and Aurore Delaunay. For existing projects, the native tool supports an exact-byte no-op roundtrip gate, deep match-name/index property selection, and targeted numerical, keyframe and path edits. The [advanced transaction workflow](./skills/open-mograph/references/aep-transactions.md) supports structural edits, expressions (storage only), animated text/gradient edits, insertion/deletion of keys, cameras, track mattes, effect creation and hash-verified exact binary undo. The [native FFX preset and plug-in guide](./skills/open-mograph/references/aep-presets.md) adds direct compatible effect-only FFX imports, effect dependency catalog, verified parameter edits, and Adobe-hosted fallback. The pinned third-party compatibility corpus is documented in the guides; native AE rendering and plugin execution remain unverified.
+The [Orbit example](./skills/reference/references/ae-demo.json) specifies editable text and shapes in `aeLayers`. The [exporter](./skills/reference/references/export-ae.md) supports explicit text, rectangles, ellipses and local stills. Camera rigs, renderer effects and audio stay in the original project. For existing .aep projects, generate an inspector with `open-mograph import-ae --out inspect.jsx`, run it inside After Effects 22.0+ with the saved project open, add explicit edits to the exported JSON, then use `open-mograph apply-ae snapshot.json --out edit.jsx`. Run the edit JSX in AE to save a new .aep copy. This JSX route requires AE. For **direct binary .aep creation, inspection and editing on Linux without AE**, use the optional Python backend in the [headless AEP guide](./skills/reference/references/native-aep.md), powered by the MIT-licensed [py-aep](https://github.com/forticheprod/py-aep) from Fortiche Production and Aurore Delaunay. For existing projects, the native tool supports an exact-byte no-op roundtrip gate, deep match-name/index property selection, and targeted numerical, keyframe and path edits. The [advanced transaction workflow](./skills/reference/references/aep-transactions.md) supports structural edits, expressions (storage only), animated text/gradient edits, insertion/deletion of keys, cameras, track mattes, effect creation and hash-verified exact binary undo. The [native FFX preset and plug-in guide](./skills/reference/references/aep-presets.md) adds direct compatible effect-only FFX imports, effect dependency catalog, verified parameter edits, and Adobe-hosted fallback. The pinned third-party compatibility corpus is documented in the guides; native AE rendering and plugin execution remain unverified.
 
 To assemble the three VFX studies from rendered layers, follow the [study kit instructions](./showcase/vfx/ae/README.md).
 
@@ -189,29 +189,53 @@ To assemble the three VFX studies from rendered layers, follow the [study kit in
 
 ## Skills
 
-| Skill | Use it for |
+Open Mograph is a package of linked skills. Install all folders together. Start with **brief** for a new piece or **inspect** for an existing AE file. Enter at any later step when its inputs are ready. Each skill hands the next one the approved revision, artifact paths and outstanding checks using the [handoff rules](skills/reference/references/handoff.md).
+
+A silent video follows brief → reference → storyboard → stills → animate → draft → review → render → verify. An existing title change takes the shorter path inspect → edit → verify. Approval gates still apply to new creative work.
+
+| Skill | Job |
 | --- | --- |
-| [Open Mograph](./skills/open-mograph/SKILL.md) | Storyboards, animation, VFX, CGI, sound and review |
-| [Production team](./skills/open-mograph-production-team/SKILL.md) | Eight production roles with separate review decisions |
-| [Repo launch](./skills/open-mograph-repo-launch/SKILL.md) | Software demos, command-line tools and launches |
-| [Shorts](./skills/open-mograph-shorts/SKILL.md) | Vertical videos for Shorts, Reels and TikTok |
-| [Data visualization](./skills/open-mograph-dataviz/SKILL.md) | Charts, counters, maps and explainers |
-| [Web Canvas](./skills/open-mograph-web-canvas/SKILL.md) | Single-file browser animations with optional Web Audio |
+| [brief](./skills/brief/SKILL.md) | Turn a new motion request into a production brief with explicit constraints. |
+| [reference](./skills/reference/SKILL.md) | Find and document visual references for a motion brief. |
+| [launch](./skills/launch/SKILL.md) | Ground a software launch demonstration in observable product behavior. |
+| [chart](./skills/chart/SKILL.md) | Design an accurate animated comparison from supplied data. |
+| [vertical](./skills/vertical/SKILL.md) | Plan the safe framing of a vertical video. |
+| [storyboard](./skills/storyboard/SKILL.md) | Write a timed storyboard from an approved brief and documented references. |
+| [crew](./skills/crew/SKILL.md) | Assign production responsibilities for the scenes in a storyboard. |
+| [stills](./skills/stills/SKILL.md) | Prepare the still frames needed for the first approval gate. |
+| [animate](./skills/animate/SKILL.md) | Author a Remotion or Three.js motion track from approved stills. |
+| [composite](./skills/composite/SKILL.md) | Integrate a foreground element into a supplied plate. |
+| [canvas](./skills/canvas/SKILL.md) | Implement a Single-HTML Canvas animation from an approved board. |
+| [sound](./skills/sound/SKILL.md) | Prepare a synchronized sound effects track for an approved picture. |
+| [draft](./skills/draft/SKILL.md) | Produce a review copy at the approved frame rate. |
+| [review](./skills/review/SKILL.md) | Review a complete motion draft for the second approval gate. |
+| [render](./skills/render/SKILL.md) | Render the approved video master once at its locked settings. |
+| [inspect](./skills/inspect/SKILL.md) | Inspect an existing After Effects file without writing to it. |
+| [edit](./skills/edit/SKILL.md) | Apply a targeted change to a copy of an existing After Effects project. |
+| [preset](./skills/preset/SKILL.md) | Apply a verified animation preset to a specific AE layer. |
+| [export](./skills/export/SKILL.md) | Create a new editable After Effects project from explicit layer data. |
+| [verify](./skills/verify/SKILL.md) | Verify a delivered artifact against its approved requirements. |
+
+### Releases
+
+Every push to `main`, including merge, squash and rebase updates, waits for Linux, Windows and macOS CI. A successful run creates a GitHub Release tagged `skills-<full commit SHA>` containing `open-mograph.zip` and `open-mograph.zip.sha256`. Pull request builds only test the package. No npm publication or version bump is required.
+
+Download both assets from [Releases](https://github.com/Chrixtia/open-mograph/releases). From the download directory run `sha256sum -c open-mograph.zip.sha256` and extract into an empty staging folder. Install all child skill folders side by side in your agent's skills directory. Check for name collisions before copying. Remove old prefixed Open Mograph skills after confirming discovery. The shared tools now live in `reference/scripts`.
 
 ### Style blueprints
 
 Choose one of 14 guides for the action you want to show. Add a second when the format calls for it.
 
-- **Interfaces and products** · [App UI](./skills/open-mograph/references/styles/01-os-bento-ui.md) · [3D products](./skills/open-mograph/references/styles/03-3d-commercial-product.md) · [Software launches](./skills/open-mograph/references/styles/06-saas-repo-launch.md)
-- **Type and identity** · [Kinetic type](./skills/open-mograph/references/styles/02-kinetic-type-lyric.md) · [Swiss grids](./skills/open-mograph/references/styles/04-swiss-brutalist-grid.md) · [Lyric UI](./skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md) · [Logos](./skills/open-mograph/references/styles/10-logo-animation.md)
-- **Explanations** · [Charts and maps](./skills/open-mograph/references/styles/05-data-viz-vox-maps.md) · [Editorial collage](./skills/open-mograph/references/styles/08-editorial-collage-halation.md) · [Isometric scenes](./skills/open-mograph/references/styles/14-explainer-isometric.md)
-- **Formats and edits** · [Vertical video](./skills/open-mograph/references/styles/07-vertical-shorts-reels.md) · [Loops](./skills/open-mograph/references/styles/11-loop-gif-mograph.md) · [Anime edits](./skills/open-mograph/references/styles/12-anime-amv-edit.md) · [Sports broadcasts](./skills/open-mograph/references/styles/13-sports-broadcast-package.md)
+- **Interfaces and products** · [App UI](./skills/reference/references/styles/01-os-bento-ui.md) · [3D products](./skills/reference/references/styles/03-3d-commercial-product.md) · [Software launches](./skills/reference/references/styles/06-saas-repo-launch.md)
+- **Type and identity** · [Kinetic type](./skills/reference/references/styles/02-kinetic-type-lyric.md) · [Swiss grids](./skills/reference/references/styles/04-swiss-brutalist-grid.md) · [Lyric UI](./skills/reference/references/styles/09-ae-lyric-ui-edit.md) · [Logos](./skills/reference/references/styles/10-logo-animation.md)
+- **Explanations** · [Charts and maps](./skills/reference/references/styles/05-data-viz-vox-maps.md) · [Editorial collage](./skills/reference/references/styles/08-editorial-collage-halation.md) · [Isometric scenes](./skills/reference/references/styles/14-explainer-isometric.md)
+- **Formats and edits** · [Vertical video](./skills/reference/references/styles/07-vertical-shorts-reels.md) · [Loops](./skills/reference/references/styles/11-loop-gif-mograph.md) · [Anime edits](./skills/reference/references/styles/12-anime-amv-edit.md) · [Sports broadcasts](./skills/reference/references/styles/13-sports-broadcast-package.md)
 
 ## Local development
 
 For future updates, follow the [roadmap](./ROADMAP.md) and [contributor workflow](./CONTRIBUTING.md).
 
-Use **Node.js 22+** and npm. Install FFmpeg and FFprobe for media work. From the repository root, build the packages and the portable skill.
+Use **Node.js 22+** and npm. Install FFmpeg and FFprobe for media work. From the repository root, build the packages and the skill package.
 
 ```sh
 npm ci
@@ -229,12 +253,12 @@ npm install
 npm run studio
 ```
 
-For a new composition, edit `storyboard.json`, `references/` and `src/MainComp.tsx`. For a working demo, choose [`--template premium-morph`](./skills/open-mograph/references/premium-morph.md) or `--template commercial` during setup.
+For a new composition, edit `storyboard.json`, `references/` and `src/MainComp.tsx`. For a working demo, choose [`--template premium-morph`](./skills/reference/references/premium-morph.md) or `--template commercial` during setup.
 
 <details>
 <summary><strong>Validate, preview and render your project</strong></summary>
 
-Run from `my-edit` after filling in the [creative direction](./skills/open-mograph/references/creative-direction.md). Compare with an earlier board by adding `--compare-with previous.json` to validation.
+Run from `my-edit` after filling in the [creative direction](./skills/reference/references/creative-direction.md). Compare with an earlier board by adding `--compare-with previous.json` to validation.
 
 ```sh
 node open-mograph.mjs \
@@ -271,11 +295,11 @@ node packages/mcp/dist/server.js \
 Connect to `http://127.0.0.1:3333/mcp` with the same bearer token. Try `open-mograph://skill/vfx-cgi` for the guide or `open-mograph://blueprints/03` for the product workflow.
 
 <details>
-<summary><strong>Packages, portable skill and project checks</strong></summary>
+<summary><strong>Packages, skill package and project checks</strong></summary>
 
-[Engine](./packages/engine) · [CLI](./packages/cli) · [MCP](./packages/mcp) · [Canvas runtime](./packages/html-runtime) · [Python fallback](./skills/open-mograph/scripts/open_mograph_cli.py)
+[Engine](./packages/engine) · [CLI](./packages/cli) · [MCP](./packages/mcp) · [Canvas runtime](./packages/html-runtime) · [Python fallback](./skills/reference/scripts/open_mograph_cli.py)
 
-`npm run sync` builds `dist/open-mograph.skill` locally and refreshes the [digest](./dist/open-mograph.skill.sha256), [prompt packs](./dist/prompt-packs), [AGENTS.md](./AGENTS.md), [Claude](./CLAUDE.md), [Gemini](./GEMINI.md) and [Copilot](./.github/copilot-instructions.md) instructions.
+`npm run sync` builds `dist/open-mograph.zip` locally and refreshes the [digest](./dist/open-mograph.zip.sha256), [prompt packs](./dist/prompt-packs), [AGENTS.md](./AGENTS.md), [Claude](./CLAUDE.md), [Gemini](./GEMINI.md) and [Copilot](./.github/copilot-instructions.md) instructions.
 
 Run the [project checks](./.github/workflows/ci.yml) from the repository root after building.
 

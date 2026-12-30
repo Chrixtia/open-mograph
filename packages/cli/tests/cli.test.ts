@@ -37,7 +37,7 @@ import {
 const cliBin = path.resolve(import.meta.dirname, '../dist/cli.js');
 
 test('CLI validate-composition returns structured success and nonzero exit on invalid files', () => {
-  const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
+  const fixture = path.resolve(import.meta.dirname, '../../../skills/reference/references/composition-example.json');
   const ok = spawnSync('node', [cliBin, 'validate-composition', fixture, '--json'], {encoding:'utf8'});
   assert.equal(ok.status, 0, ok.stderr);
   assert.equal(JSON.parse(ok.stdout).valid, true);
@@ -62,7 +62,7 @@ test('CLI validate-composition returns structured success and nonzero exit on in
 });
 
 test('CLI migrate-composition produces a validated separate copy; rejects overwrite, invalid version or ambiguous JSON', () => {
-  const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
+  const fixture = path.resolve(import.meta.dirname, '../../../skills/reference/references/composition-example.json');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'om-migration-'));
   try {
     const source = path.join(tmp,'source.json');
@@ -96,7 +96,7 @@ test('CLI migrate-composition produces a validated separate copy; rejects overwr
 });
 
 test('CLI frame QA plans deterministic samples and rejects mismatches instead of overwriting references', () => {
-  const base=path.resolve(import.meta.dirname,'../../../skills/open-mograph/references');
+  const base=path.resolve(import.meta.dirname,'../../../skills/reference/references');
   const reference=path.join(base,'qa-golden.json'), tolerances=path.join(base,'qa-tolerances.json');
   const original=fs.readFileSync(reference,'utf8');
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'om-frame-qa-cli-'));
@@ -123,8 +123,8 @@ test('CLI frame QA plans deterministic samples and rejects mismatches instead of
 });
 
 test('CLI inspect-renderer is read-only, reports diagnostics and supports strict exit', () => {
-  const fixture = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/renderer-example.json');
-  const rich = path.resolve(import.meta.dirname, '../../../skills/open-mograph/references/composition-example.json');
+  const fixture = path.resolve(import.meta.dirname, '../../../skills/reference/references/renderer-example.json');
+  const rich = path.resolve(import.meta.dirname, '../../../skills/reference/references/composition-example.json');
   const original=fs.readFileSync(fixture,'utf8');
   for(const binary of [cliBin,path.resolve(import.meta.dirname,'../dist/open-mograph.mjs')]){
     const good=spawnSync('node',[binary,'inspect-renderer',fixture,'three','--strict'],{encoding:'utf8'});

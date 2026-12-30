@@ -8,7 +8,7 @@ const close=(actual:number,expected:number,tol=1e-7)=>assert.ok(Math.abs(actual-
 const vector=(actual:number[]|null,expected:number[],tol=1e-7)=>{
   assert.ok(actual);assert.equal(actual.length,expected.length);actual.forEach((x,i)=>close(x,expected[i],tol));
 };
-const fixture=()=>JSON.parse(fs.readFileSync(new URL('../../../skills/open-mograph/references/keyframe-graph-example.json',import.meta.url),'utf8')) as KeyframeGraph;
+const fixture=()=>JSON.parse(fs.readFileSync(new URL('../../../skills/reference/references/keyframe-graph-example.json',import.meta.url),'utf8')) as KeyframeGraph;
 const lines=(frames:number[],points:number[][]):KeyframeGraph=>({version:1,keys:frames.map((frame,i)=>({frame,value:points[i]})),segments:frames.slice(1).map(()=>({mode:'linear'}))});
 
 test('analytical arch arc length, inverse mapping, endpoints and tangent auto-orient',()=>{

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {parseBrief} from '../../skills/open-mograph/scripts/brief.mjs';
+import {parseBrief} from '../../skills/reference/scripts/brief.mjs';
 import {baseline, cases, evaluate, grade, weights} from './eval/run.mjs';
 
 const fixture = id => cases.find(row => row.id === id);

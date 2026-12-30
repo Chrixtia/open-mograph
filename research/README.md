@@ -8,24 +8,24 @@ Choose a question to see the evidence behind a design decision. The studies use 
 
 | Question | Evidence and method |
 | --- | --- |
-| [How do I find a relevant example?](../skills/open-mograph/references/second-brain/README.md) | The [catalog](../CATALOG.md) records 660 entries, including 374 video placements. The text index links each cue to a source note. |
+| [How do I find a relevant example?](../skills/reference/references/second-brain/README.md) | The [catalog](../CATALOG.md) records 660 entries, including 374 video placements. The text index links each cue to a source note. |
 | [What should a brief specify?](./mograph/eval/README.md) | A [64-case evaluation](./mograph/eval/cases.jsonl) compares starter settings and parsed requests. It scores 37 proposals and 27 clarification cases separately. |
 | [Do unrelated briefs keep getting the same look?](./mograph/direction/README.md) | Three planning rounds, two illustrated Canvas studies and a check on the timing of five paper, wood and water sounds. |
 | [When does local contrast matter?](#contact-sheet-study) | 6,546 cells in 408 contact sheets show how a small, detailed subject can disappear in a frame-wide average. |
 | [How closely do motion and audio line up?](#motion-and-audio-study) | Optical flow and audio onset measurements from 29 clips, including a time-shifted control. |
-| [How can an interface carry a lyric?](../skills/open-mograph/references/reference-ae-edit-grammar.md) | A frame-by-frame review of five square After Effects edits connects word placement, app transitions and the beat grid. |
+| [How can an interface carry a lyric?](../skills/reference/references/reference-ae-edit-grammar.md) | A frame-by-frame review of five square After Effects edits connects word placement, app transitions and the beat grid. |
 | [How much does speed change the read?](../showcase/src/studies/README.md) | Three original eight-second films pair the same poses with different timing. Read the [blind review protocol](../showcase/src/studies/PROTOCOL.md) first. |
 | [How do I test a composite?](./vfx-cgi.md) | Three original shots isolate screen color, lighting and foreground coverage. A separate photographed subject tests the key against a published matte. |
 
 ### From observation to practice
 
-- **Plan the shot.** [Interpret a brief](../skills/open-mograph/references/intent.md), [choose a visual and sound direction](../skills/open-mograph/references/creative-direction.md) and [record the sources](../skills/open-mograph/references/online-reference-research.md).
-- **Follow a reference.** Search the [style map](../skills/open-mograph/references/second-brain/style-archetypes.md), then read the relevant notes on [pacing](../skills/open-mograph/references/second-brain/pacing-timing.md), [typography](../skills/open-mograph/references/second-brain/typography.md) or [camera and transitions](../skills/open-mograph/references/second-brain/camera-transitions.md).
-- **Build and review.** Use the guides to [speed curves](../skills/open-mograph/references/motion-physics-and-curves.md), [blur and optics](../skills/open-mograph/references/velocity-blur-and-optics.md), [3D staging](../skills/open-mograph/references/threejs-3d-pipeline.md) and [render checks](../skills/open-mograph/references/remotion-pitfalls-and-qa.md).
+- **Plan the shot.** [Interpret a brief](../skills/reference/references/intent.md), [choose a visual and sound direction](../skills/reference/references/creative-direction.md) and [record the sources](../skills/reference/references/online-reference-research.md).
+- **Follow a reference.** Search the [style map](../skills/reference/references/second-brain/style-archetypes.md), then read the relevant notes on [pacing](../skills/reference/references/second-brain/pacing-timing.md), [typography](../skills/reference/references/second-brain/typography.md) or [camera and transitions](../skills/reference/references/second-brain/camera-transitions.md).
+- **Build and review.** Use the guides to [speed curves](../skills/reference/references/motion-physics-and-curves.md), [blur and optics](../skills/reference/references/velocity-blur-and-optics.md), [3D staging](../skills/reference/references/threejs-3d-pipeline.md) and [render checks](../skills/reference/references/remotion-pitfalls-and-qa.md).
 
 ## VFX and CGI
 
-[![Lift, Iris and Sounding shown at their inspection frames alongside the original plate or artwork and the comparison pass](../skills/open-mograph/assets/vfx-studies.jpg)](./vfx-cgi.md)
+[![Lift, Iris and Sounding shown at their inspection frames alongside the original plate or artwork and the comparison pass](../skills/reference/assets/vfx-studies.jpg)](./vfx-cgi.md)
 
 Read across each row at the same frame. Each study changes a specific part of its own shot.
 
@@ -33,7 +33,7 @@ Read across each row at the same frame. Each study changes a specific part of it
 - **Iris, frame 56.** Compare the small key, the broad key and the full studio. [Measure the floor shadow and rebuild the EXR light passes](./vfx-cgi.md#2-the-studio-light-floor-and-materials-in-iris).
 - **Sounding, frame 45.** Trace the full whale, water coverage and finished print. [Measure what happens if the wave hides the whale twice](./vfx-cgi.md#3-traveling-matte-in-sounding).
 
-[After Effects workflow](../skills/open-mograph/references/vfx-cgi.md) · [Source and render steps](../showcase/vfx/README.md) · [Independent layer checks](./vfx-cgi.md#can-someone-rebuild-the-images-from-the-exported-layers)
+[After Effects workflow](../skills/reference/references/vfx-cgi.md) · [Source and render steps](../showcase/vfx/README.md) · [Independent layer checks](./vfx-cgi.md#can-someone-rebuild-the-images-from-the-exported-layers)
 
 ## Run the checks
 

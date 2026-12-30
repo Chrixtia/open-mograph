@@ -1,10 +1,10 @@
 # After Effects interchange fixture protocol
 
-Use an independent run directory for each host and scenario. Start with the original [Orbit storyboard](../../../skills/open-mograph/references/ae-demo.json) so the fixture has supported editable properties and no paid plug-ins, external footage or fonts to transfer. The artifact verifier checks file structure, immutability and preservation of the values exposed by the existing AE bridge. Adobe reopens and snapshots the project on the desktop.
+Use an independent run directory for each host and scenario. Start with the original [Orbit storyboard](../../../skills/reference/references/ae-demo.json) so the fixture has supported editable properties and no paid plug-ins, external footage or fonts to transfer. The artifact verifier checks file structure, immutability and preservation of the values exposed by the existing AE bridge. Adobe reopens and snapshots the project on the desktop.
 
 ## Prepare and record the source
 
-Build the CLI and generate the [desktop bench bundle](../../../roadmap/01-host.md), or follow the [binary creation](../../../skills/open-mograph/references/native-aep.md) and [JSX export](../../../skills/open-mograph/references/export-ae.md) workflows. Keep the generated project beside its sanitized evidence. Copy the project to a new directory as `Source.aep`. Generate the existing inspector once.
+Build the CLI and generate the [desktop bench bundle](../../../roadmap/01-host.md), or follow the [binary creation](../../../skills/reference/references/native-aep.md) and [JSX export](../../../skills/reference/references/export-ae.md) workflows. Keep the generated project beside its sanitized evidence. Copy the project to a new directory as `Source.aep`. Generate the existing inspector once.
 
 ```sh
 node packages/cli/dist/cli.js import-ae --out /path/to/run/Inspect.jsx

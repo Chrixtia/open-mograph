@@ -1,6 +1,6 @@
 import React, {useLayoutEffect, useRef} from 'react';
 import * as T from 'three';
-import {lerp} from '../../../skills/open-mograph/scripts/kit/math';
+import {lerp} from '../../../skills/reference/scripts/kit/math';
 import {range, tau, width, height, period, stages} from './shared';
 import {twist as c} from './references/tokens.json';
 

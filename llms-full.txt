@@ -1,107 +1,528 @@
-<!-- SOURCE: skills/open-mograph/SKILL.md -->
+<!-- SOURCE: skills/animate/SKILL.md -->
 
 ---
-name: open-mograph
-description: >-
-  Use when interpreting rough video prompts, directing original motion graphics, choosing typography, colors or SFX, or creating and
-  reviewing After Effects style edits in Remotion, Three.js or single-file HTML Canvas. Covers VFX compositing, chroma key, lighting, camera tracking, CGI, kinetic type, app UI, product launches,
-  Swiss grids, data visualization, Shorts, Reels, lyrics, logos, loops, AMVs, sports packages and isometric explainers.
+name: animate
+description: Author a Remotion or Three.js motion track from approved stills.
 license: MIT
-compatibility: Remotion 4+, Node.js 22+ (@open-mograph/cli & @open-mograph/mcp), optional Three.js & Python 3 + ffmpeg
 ---
 
-# Open Mograph · Motion design and sound
+# Animate
 
-First read the [designer workflow](references/designer-workflow.md) and [capability matrix](references/capability-matrix.md). Route read-only inspection, targeted AEP edits, presets, new projects and repository maintenance separately. Repository agents must update ROADMAP.md before finishing each development task, marking only verified tasks complete. For the versioned editable data contract see [composition schema](references/composition-schema.md); see [time and coordinates](references/time-coordinate-contract.md) for clock/units/color; use [renderer contract](references/renderer-contract.md) for read-only mapping and diagnostics; validation is not rendering. Use [composition versioning](references/composition-versioning.md) for explicit validated canonical copies; never infer unknown versions. Use [keyframe graph](references/keyframe-graph.md) for JSON scalar/vector curves and sampled speed; use [motion paths](references/motion-path.md) for arc-length travel and tangent orientation; use [keyframe editing](references/keyframe-edit.md) for explicit non-destructive graph edits and retiming; use [transform hierarchy](references/transform-hierarchy.md) for read-only local/world matrices and explicit precomp instances; use [layer management](references/layer-management.md) for atomic composition/stack edits and timeline metadata; use [frame QA](references/frame-qa.md) for aligned regression samples, not a substitute for full visual review. Preserve original files and approved decisions; never claim unsupported features. For new creative work: **Phase 0 brief lock → A references → B storyboard → Gate 1 stills → C author → Gate 2 draft watch → D final + QA.** No gate, no next phase.
-For an explicit editable After Effects project or existing AEP edit, use the [headless AEP guide](references/native-aep.md) to directly create, inspect and edit binary projects with Python + py-aep, or the [AE-hosted bridge](references/export-ae.md) for desktop workflows. Author explicit scene aeLayers for creation. For existing projects, run the exact-byte roundtrip gate, inspect --deep, then apply only explicit supported propertyPath edits to a new file. For structural edits, expressions, animated text/gradients, key insertion/deletion and exact binary undo, use the [advanced AEP transaction guide](references/aep-transactions.md). Use the [native FFX and plug-in guide](references/aep-presets.md) for verified effect preset imports, plug-in parameter edits and automatic native/AE-hosted routing; never claim native plug-in execution in the cloud. Distinguish byte identity, decoded edit verification and validation in Adobe After Effects. AE-style requests alone keep the existing render paths.
-
-> **Entrypoints:** CLI `npx open-mograph` (`init`, `validate-storyboard`, `validate-composition`, `migrate-composition`, `inspect-renderer`, `qa-frame-plan`, `compare-qa-frames`, `export-ae`, `import-ae`, `apply-ae`, `key`, `audio`, `design-sfx`, `sfx`, `preflight`, `render --gl=auto --chunks=auto`, `qa`, `benchmark`, `sheet`, `gif`, `dissect`, `build-adapters`) · MCP `npx @open-mograph/mcp` · Engine [`scripts/kit/`](./scripts/kit/index.ts)
-> **Manuals:** [Grammar](./references/reference-ae-edit-grammar.md) · [Anti-Slop](./references/anti-ai-slop-art-direction.md) · [Motion Physics](./references/motion-physics-and-curves.md) · [Velocity/Optics](./references/velocity-blur-and-optics.md) · [Three.js](./references/threejs-3d-pipeline.md) · [Pitfalls & QA](./references/remotion-pitfalls-and-qa.md) · [Reference Research](./references/online-reference-research.md) · [Production Team](./references/production-team.md) · [`open-mograph-production-team`](../open-mograph-production-team/SKILL.md)
-> **Blueprints:** [01 OS Macro](./references/styles/01-os-bento-ui.md) · [02 Kinetic Type](./references/styles/02-kinetic-type-lyric.md) · [03 3D Product](./references/styles/03-3d-commercial-product.md) · [04 Swiss](./references/styles/04-swiss-brutalist-grid.md) · [05 Data-Viz](./references/styles/05-data-viz-vox-maps.md) · [06 Repo Launch](./references/styles/06-saas-repo-launch.md) · [07 9:16 Shorts](./references/styles/07-vertical-shorts-reels.md) · [08 Collage/Halation](./references/styles/08-editorial-collage-halation.md)
-> [09 Lyric UI edits](./references/styles/09-ae-lyric-ui-edit.md) · [10 Logo animation](./references/styles/10-logo-animation.md) · [11 Seamless loops](./references/styles/11-loop-gif-mograph.md) · [12 Anime music video edits](./references/styles/12-anime-amv-edit.md) · [13 Sports broadcast packages](./references/styles/13-sports-broadcast-package.md) · [14 Isometric explainers](./references/styles/14-explainer-isometric.md) · Chat-only: [`open-mograph-web-canvas`](../open-mograph-web-canvas/SKILL.md)
-
-The downloadable skill includes its own CLI. Use `node scripts/open-mograph.mjs` from the extracted skill in place of `npx open-mograph`. Inside generated projects with the portable CLI use `node open-mograph.mjs`. This keeps the project on the same engine as the skill.
-
-**Shot selection.** For VFX, chroma key, CGI or plate integration, read [VFX and CGI in After Effects and Open Mograph](./references/vfx-cgi.md) first. Use it with any blueprint. Identify the host and deliverable, inspect the inputs, and choose the least complex method that preserves the required detail. State which steps were actually rendered and tested. Use the [read-only AE inspector](./scripts/inspect-shot.jsx), [HDR light map generator](./scripts/light-map.mjs), [offline screen key](./scripts/screen-key.html) or [decoded frame helpers](./scripts/kit/vfx.ts) where useful.
-
-Treat the brief, plate and reference as the authority for composition, timing, lighting, palette and finish. Preserve intentional stillness, depth cues, texture and lens behavior. Chroma keying is separate from chromatic aberration. Record passes in scene `fx[]` and sources in `refs[]`. Compare the input, isolated matte or lighting pass and result at the same frame. Review motion for edge chatter, contact and drift without ranking styles.
-
-## Direct the edit before animating
-
-**First, [repair the brief](./references/intent.md) and [choose a creative direction](./references/creative-direction.md).** Before templates, assets, code or renders, turn even a vague request into an actionable prompt. Preserve exact copy, brand, language, exclusions and facts. Propose safe assumptions. Resolve only blocking gaps. Give the user the chosen direction and why it fits.
-
-Read [Direct motion from the brief](./references/motion-direction.md). Preserve requested motion and exclusions. Keep unspecified style open. A blueprint suggests techniques. Use [premium morph](./references/premium-morph.md) when requested or when a shared shape explains the change. A promo, launch or Reel alone does not select it.
-
-1. State what the viewer should understand at each beat. Compare two thumbnail treatments, including a fixed camera. Choose the clearest reading order. Sketch the hardest midpoint and mark what stays still.
-2. When choices are open, compare two genuinely different actions or compositions and their sound. Pick one for clarity, specificity and fit. If changing the client name would leave the whole design intact, revise it. Check recent work for repeated framing or motifs. Preserve established brand continuity.
-3. Build an original sequence from the brief. Use the included examples for timing and technique. Replace all demo branding, artwork and placeholder copy. Plan interaction, travel, contact and the final read on a single timeline.
-4. Render from that timeline and generate sound only for audible work. Review the full edit with and without audio. Fix weak handoffs before adding polish.
-
-## Core Mandates (Read Before Authoring)
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
 
 1. **Motion budget.** Choose `continuous` for sustained travel or `burst-hold` for action and reads. Use `evalTrack` for through-speed, separate incoming/outgoing velocities for contact, and stops for intentional rests. Declare holds in storyboard `exceptions` (dead air ≤20% runtime, reading hold ≥ max(0.8s, words÷3.5)). Never add drift to raise a score.
 2. **Camera.** Keep it still when position is evidence. For tracking, keep one rig and focal length. For optical moves accumulate `dLogZoom` and lock off-center focal targets within 0.01 px via `evalLockedOpticalZoom`.
 3. **Type and color serve the subject.** Justify each face by the actual letterforms, scale, role or script. One family or no type is valid. Bundle licensed files, use `useWaitForFonts()`, verify glyphs and fit with `<AutoFitText>`. Derive ink, background and emphasis from evidence or a stated concept. Check local contrast and supply a non-color cue.
 4. **Focus and legibility.** Remove debug labels and generic filler. Use contrast, scale or selective focus to isolate the subject. Avoid `backdropFilter` in CSS 3D. Check `verifyViewportVisibility`. Intentional lyric bleed must be declared and the keyword must stay readable.
+
 5. **1-of-1 Heroes, Repetition Legal With New State:** Every act introduces a unique `heroSurface`/`interactionMechanic` (`storyboard.json` + `validate-storyboard`). Repeating one hero across states, an exact loop ×2, or a compressed reprise is legal when each return carries a new state/mechanic — identical re-mounts with swapped text still fail.
-6. **Sound follows the action.** Plan material, force, contact and deliberate silence in Phase 0. Spot cues after picture lock. Silence or unrequested effects under speech/vocals → off. With music, keep accents 6–10 dB below the lead, duck effects and cap cut sounds at one per 4–5s. Anchor attack or peak, seed each cue and review with audio and muted. Metrics alone cannot pass a film.
-7. **Transitions.** Preserve an object's identity with `evalMorphBox` when its geometry carries the change. Otherwise use motivated staging, a matte, a direct state change or a cut. Avoid unrelated slide decks. Declare effect hits such as hard cuts, glitches or whips within `exceptions.effectHits ≤ 2`.
-8. **References first.** Run [reference research](./references/online-reference-research.md) before storyboard/code. Mark invented subjects clearly. Use licensed or original assets. Compose full-bleed or in a declared void with enough context to follow the action. Macro framing and camera drift are optional.
-9. **Canvas follows delivery.** Honor explicit dimensions or ratio, then platform or named template. If unspecified, propose 16:9 (1920×1080); use 9:16 for short-form vertical and 1:1 only when requested or called for by the destination.
-10. **Specialized grammar.** For app-hopping lyric edits, see [reference-ae-edit-grammar.md](./references/reference-ae-edit-grammar.md) for native containers, masks and word-to-letter escalation. Keep example timings and effects local to their style.
 
-## Studio Workflow
+Separate path from timing. Use [named curves](../reference/references/motion-physics-and-curves.md) or explicit speed handles. At each key decide whether to pass through, stop or make contact. Settle type before its read. A 200–400 ms transition and 40–60 ms stagger are starting points for UI. Match duration to distance and purpose. Never overshoot colour, opacity or reported values. Add blur, grain, glow and tactile sound only where motivated. Inspect critical frames before and after compositing.
 
-### Phase 0 — Intent and creative direction
-Read [brief interpretation](./references/intent.md). Identify what the viewer should see change. Preserve requested copy, assets, exclusions, aesthetic, audio and every deliverable. Separate source footage, props and shot timings from final output settings.
+Use the [Three.js guide](../reference/references/threejs-3d-pipeline.md) for spatial scenes. Keep the approved frame indices reproducible. Check the keys and their neighboring frames.
+
+## Handoff
+
+Send the composition and cue frames to [sound](../sound/SKILL.md) if audio is requested, otherwise send the silent composition to [draft](../draft/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/brief/SKILL.md -->
+
+---
+name: brief
+description: Turn a new motion request into a production brief with explicit constraints.
+license: MIT
+---
+
+# Brief
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Read [brief interpretation](../reference/references/intent.md). Identify what the viewer should see change. Preserve requested copy, assets, exclusions, aesthetic, audio and every deliverable. Separate source footage, props and shot timings from final output settings.
 1. Use explicit finals, then platform/template conventions, then stated defaults. Where unspecified, propose 1920×1080 (16:9), 60 fps and MP4. Use 9:16 for Shorts/Reels unless overridden. Propose runtime by purpose from the guide.
-2. With Node, run `node scripts/brief.mjs 'request'` from this skill or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
-3. Write the improved prompt with the viewer payoff, opening, action and final read. Set the type, palette roles, staging and sound plan using [creative direction](./references/creative-direction.md). Then choose an action-led blueprint from the [reference index](./references/second-brain/README.md), plus one companion if useful. Read the relevant facet and up to three cited examples. A note can suggest a technique. Mark further claims `[unverified-meta]`.
-4. State the proposed action, canvas per version, fps, duration/frames, loop, register, `motionBudget`, output formats and assumptions. Copy resolved locks to storyboard v2 only. Keep camera, audio, template and composition aligned. Draft at half scale and full fps.
-5. Follow the [production team workflow](./references/production-team.md). Each of the eight roles gives a separate verdict. A single agent takes the roles in sequence. Record verdicts in the storyboard `production` block when the project requires formal gates.
-### Phase A — Reference Research (enforced)
-Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. For authorized playable video, use `dissect` for timing, acts and camera. The text index never substitutes for playback or permission. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](./references/online-reference-research.md).
-```bash
-npx open-mograph init my-video --template blank   # author from the brief, named templates are worked examples
-cd my-video
-# Only with supplied music
-npx open-mograph audio track.mp3 public/audio.mp3 src/beat-sync.json --fps 60
+2. With Node, run `node ../reference/scripts/brief.mjs 'request'` from the brief directory or pass text on stdin. Review against conversation and attachments. Resolve conflicting specs, missing essentials and unsupported formats with the fewest questions. Never silently change requested fps, duration or ratio.
+
+Record the visible change, payoff, audience, exact copy, supplied assets, exclusions, motion budget, sound intent, format, dimensions, frame rate and duration in frames. Separate proposed defaults from approved decisions. For an existing project, skip creative planning.
+
+## Handoff
+
+Send the brief to [reference](../reference/SKILL.md). For an existing file send its path and requested operation to [inspect](../inspect/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/canvas/SKILL.md -->
+
+---
+name: canvas
+description: Implement a Single-HTML Canvas animation from an approved board.
+license: MIT
+---
+
+# Canvas
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Produce rich, deterministic 60 fps After Effects motion graphics inside a **single self-contained `.html` file**—zero Node.js, npm, Remotion, or headless Chromium setup required. Ideal for ChatGPT Canvas, Claude Artifacts, Gemini Canvas, Grok Web, and Meta Muse chat environments.
+
+## Composite decoded frames
+
+For VFX, follow the [shot and plate guide](../reference/references/vfx-cgi.md). Let the reference set the look. Apply UI palette and typography defaults only to UI work. The current runtime exposes `keyScreen`, `trackMatte`, `depthFog`, `overLinear`, `decodeRgba` and `encodeRgba`. Use matching dimensions and origin-clean sRGB pixel data. For example, with `om = window.OpenMograph` and an actual three-byte screen sample, `om.encodeRgba(om.overLinear(om.keyScreen(source.data, {screen: sample}), om.decodeRgba(back.data)))` returns straight RGBA bytes. Inspect the matte before the composite. Profile at delivery size and cache static passes.
+
+## Core Single-HTML Laws
+1. **Use Real AE Math (Zero Linear CSS Slides):** Import the compact `open-mograph-html.min.js` (`https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js`), or inline `AE_EASE` / `evalTrack` / `evalSpringTrack` / `evalCameraRig3D` directly when completely offline.
+2. **Draw from the frame number.** Use `createMotionStage({ canvas, width, height, fps, durationInFrames, sfxCues, renderFrame })`. Avoid incremental physics in `requestAnimationFrame`. Browser WebM capture follows a real-time clock and can drop frames on slow devices. For an exact master, step through every frame offline and mux the cue sheet at the same fps.
+3. **Sound.** Spot only justified actions. Set `sfxCues: []` for silence and protect any voice or music. The current runtime supports seeded paper, wood and water contacts with `frame` (start), `gain`, `pitchHz` and `durationSec`. Wire a mute toggle and `stage.exportWebM()`. Unmute by user gesture to include the effects in the capture. Verify the exported streams.
+4. **Art direction.** Follow [motion direction](../reference/references/motion-direction.md). Preserve the requested aesthetic and choose the type, palette and depth for the subject.
+5. **Choose the change.** Keep comparison frames still. For a continuous transformation use `om.evalMorphBox`. For contact or travel use `om.evalTrackWithVelocity` with signed speeds.
+6. **Reference fidelity.** Verify real app layouts, icons and colors. Use `om.evalFollowCamera2D` for a detail that needs tracking. Respect reduced motion.
+   **Type and color.** Choose a licensed face for the real words and script, or use no type. Await `document.fonts.load` and `document.fonts.ready`, measure with `ctx.measureText` and inspect glyphs. Derive ink, field and emphasis from the project, check text contrast in motion and pair color with another cue. Embed the licensed font and runtime in offline deliveries.
+
+## Minimal online example
+
+Replace this example’s tokens with the selected direction. For an offline artifact, inline the runtime and assets.
+```html
+<!doctype html>
+<html lang="en">
+<body style="margin:0;background:#0a0a0c;display:grid;place-items:center;min-height:100vh">
+  <canvas id="stage" style="width:min(96vw,1080px);aspect-ratio:16/9;border-radius:14px"></canvas>
+  <script src="https://cdn.jsdelivr.net/gh/Chrixtia/open-mograph@main/dist/open-mograph-html.min.js"></script>
+  <script>
+    const om = window.OpenMograph;
+    om.createMotionStage({
+      canvas: document.getElementById('stage'),
+      width: 1280, height: 720, fps: 60, durationInFrames: 300,
+      sfxCues: [], // Add only the selected contacts.
+      renderFrame: (ctx, f, { width, height }) => {
+        const cam = om.evalCameraRig3D(f, [
+          { s: 0, e: 80, dx: 90, dy: -20, zoomFactor: 1.08, ez: om.AE_EASE.aeFlowTail },
+          { s: 58, e: 160, dx: -140, dy: 30, zoomFactor: 1.14, ez: om.AE_EASE.aeFlowMid },
+        ], {}, { autoBank: true });
+        ctx.fillStyle = '#F5F2EB'; ctx.fillRect(0, 0, width, height);
+        ctx.save();
+        ctx.filter = om.computeCanvasBlurFilter(cam.velocity, cam.state);
+        om.applyCameraCanvas2D(ctx, cam.state, width, height);
+        const p = om.AE_EASE.expoSnap(om.clamp01(f / 26));
+        ctx.scale(Math.pow(3.2, 1 - p), Math.pow(3.2, 1 - p));
+        ctx.fillStyle = '#0A0A0C'; ctx.font = '800 84px system-ui, sans-serif';
+        ctx.textAlign = 'center'; ctx.fillText('Motion that flows.', 0, 0);
+        ctx.restore();
+      },
+    });
+  </script>
+</body>
+</html>
 ```
-### Phase B — Storyboard v2 = the Contract; Pick Blueprint `01`–`14`
+
+## Handoff
+
+Pass the HTML and its playback settings to [draft](../draft/SKILL.md). Embed the runtime before claiming offline playback. Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/chart/SKILL.md -->
+
+---
+name: chart
+description: Design an accurate animated comparison from supplied data.
+license: MIT
+---
+
+# Chart
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Use the [motion direction guide](../reference/references/motion-direction.md) to choose a comparison. Preserve units, denominators and scale. Start with a fixed view when position carries meaning.
+
+## Core Data Storytelling Rules
+Follow [Blueprint 05 — Data-Viz & Vox Maps](../reference/references/styles/05-data-viz-vox-maps.md):
+1. **Exact Source Numbers:** Trace every bar value, percentage, unit, and date directly to the user's supplied CSV/JSON data. Never fabricate or extrapolate unverified statistics.
+2. **Visual hierarchy.** Keep the figure, unit and comparison together. Select type for distinguishable numbers, color for the data relationship and a second cue such as a label or shape. Test the comparison in grayscale.
+3. **Precision.** Use tabular digits for counters and a monotone track for data. Stage grouping before emphasis. Keep marks countable. Avoid spring overshoot on reported quantities.
+
+## Handoff
+
+Send the data source, units, scale, verified values and proposed encoding to [storyboard](../storyboard/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/composite/SKILL.md -->
+
+---
+name: composite
+description: Integrate a foreground element into a supplied plate.
+license: MIT
+---
+
+# Composite
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+**Shot selection.** For VFX, chroma key, CGI or plate integration, read [VFX and CGI in After Effects and Open Mograph](../reference/references/vfx-cgi.md) first. Use it with any blueprint. Identify the host and deliverable, inspect the inputs, and choose the least complex method that preserves the required detail. State which steps were actually rendered and tested. Use the [read-only AE inspector](../reference/scripts/inspect-shot.jsx), [HDR light map generator](../reference/scripts/light-map.mjs), [offline screen key](../reference/scripts/screen-key.html) or [decoded frame helpers](../reference/scripts/kit/vfx.ts) where useful.
+
+Treat the brief, plate and reference as the authority for composition, timing, lighting, palette and finish. Preserve intentional stillness, depth cues, texture and lens behavior. Chroma keying is separate from chromatic aberration. Record passes in scene `fx[]` and sources in `refs[]`. Compare the input, isolated matte or lighting pass and result at the same frame. Review motion for edge chatter, contact and drift without ranking styles.
+
+Compare the original plate, matte and composite at the same frame. Inspect edges, contact shadows and temporal stability. Keep the original plate unchanged.
+
+## Handoff
+
+Pass the composited sequence and comparison frames to [draft](../draft/SKILL.md), or to [sound](../sound/SKILL.md) for requested cues. Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/crew/SKILL.md -->
+
+---
+name: crew
+description: Assign production responsibilities for the scenes in a storyboard.
+license: MIT
+---
+
+# Crew
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Use the [team contract](../reference/references/production-team.md) to fill the production block. Keep pending decisions open until their evidence exists.
+
+## The team
+
+Eight roles, exactly once each in the storyboard `production.team` block:
+
+| Role | Verdict it owns |
+| --- | --- |
+| `producer` | Objective, audience, message, deliverables, ship / no-ship |
+| `director` | Story, staging, hero continuity, Gate 1 stills |
+| `storyboard-artist` | A board that validates: scenes, timing, bridges |
+| `motion-designer` | 2D animation, typography, morphs, curves |
+| `3d-artist` | Three.js acts, lighting, materials, camera |
+| `sound-designer` | Music, anchored SFX, mix at −14±1 LUFS, TP ≤ −1 dBTP |
+| `editor` | Assembly, pacing, draft, final render once, mux |
+| `qa` | Metrics plus full watch; pass/fail with timestamps |
+
+Every scene gets one assignment: a `lead` role and optional `support` roles
+that never repeat the lead. The maker never approves their own work:
+director approves stills, QA approves the file, producer approves shipping.
+
+Keep the review order `gate-1-stills`, `gate-2-draft`, then `final-qa`. Assign each decision to its reviewer and leave it pending until they supply evidence.
+
+## Handoff
+
+Send the board with lead, support and reviewer assignments to [stills](../stills/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/draft/SKILL.md -->
+
+---
+name: draft
+description: Produce a review copy at the approved frame rate.
+license: MIT
+---
+
+# Draft
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Read the approved stills and board revision. Use half-size framing and the final frame rate, duration and sound policy. For Remotion run `preflight src/index.ts MainComp storyboard.json --out-dir out/preflight` and produce the review render. For HTML use a scaled playback view with the original frame clock. Record the actual viewing path and duration.
+
+## Handoff
+
+Pass the playable draft, board and review round to [review](../review/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/edit/SKILL.md -->
+
+---
+name: edit
+description: Apply a targeted change to a copy of an existing After Effects project.
+license: MIT
+---
+
+# Edit
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Recheck source digest, identity, locks, expected values and exact native round trip. Use [transactions](../reference/references/aep-transactions.md) for supported edits or the [host bridge](../reference/references/export-ae.md) for an explicit host operation. Reject stale or ambiguous bindings. Preserve unrelated data, the original and any undo journal.
+
+## Handoff
+
+Send the new copy or prepared script and expected property diff to [verify](../verify/SKILL.md). Request a new snapshot from [inspect](../inspect/SKILL.md) if the source changed. Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/export/SKILL.md -->
+
+---
+name: export
+description: Create a new editable After Effects project from explicit layer data.
+license: MIT
+---
+
+# Export
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Check the approved board for explicit aeLayers. Follow [binary creation](../reference/references/native-aep.md) or [JSX creation](../reference/references/export-ae.md). Choose a fresh destination. List unsupported features and obtain a decision before losing required editability. Keep scripts labeled as scripts until a host saves the project.
+
+## Handoff
+
+Send the project or JSX, expected layers, timebase and target build to [verify](../verify/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/inspect/SKILL.md -->
+
+---
+name: inspect
+description: Inspect an existing After Effects file without writing to it.
+license: MIT
+---
+
+# Inspect
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Record the source digest, type and target build. For AEP follow the [native read-only checks](../reference/references/native-aep.md) and [host snapshot guide](../reference/references/export-ae.md). For FFX use [preset inspection](../reference/references/aep-presets.md). Record composition and layer IDs, property paths, current values, locks, dependencies and unsupported data. Never execute supplied scripts.
+
+## Handoff
+
+Finish inspection-only requests with the inventory. For approved changes pass the snapshot and source digest to [edit](../edit/SKILL.md) or the preset and target to [preset](../preset/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/launch/SKILL.md -->
+
+---
+name: launch
+description: Ground a software launch demonstration in observable product behavior.
+license: MIT
+---
+
+# Launch
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Read the target repository documentation, manifests and actual test output. Reproduce the proposed demo and capture the input, command, observed output and revision. Tie each on-screen claim to one reproducible observation. Drop unsupported figures and redact private paths. Use the [software blueprint](../reference/references/styles/06-saas-repo-launch.md) to choose the clearest sequence of product states.
+
+## Handoff
+
+Pass the evidence table and exact approved claims to [storyboard](../storyboard/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/preset/SKILL.md -->
+
+---
+name: preset
+description: Apply a verified animation preset to a specific AE layer.
+license: MIT
+---
+
+# Preset
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Follow the [preset guide](../reference/references/aep-presets.md). Confirm timebase, match names, dependencies, application time and target selection. Apply only compatible native effects to a copy. For trusted hosted presets isolate the target and restore the original time and selection. Stop on missing dependencies.
+
+## Handoff
+
+Send the copy or pending host script, preset identity, expected effect order and key times to [verify](../verify/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/reference/SKILL.md -->
+
+---
+name: reference
+description: Find and document visual references for a motion brief.
+license: MIT
+---
+
+# Reference
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Use the [reference index](references/second-brain/README.md) and `node scripts/lookup.mjs 06,07 cursor progress` with the relevant style IDs and keywords. Review up to three cited examples. Mark unobserved details as unverified. For a plate use the [VFX guide](references/vfx-cgi.md).
+
+Scaffold creates `references/` + `references/SOURCES.md` + `references/tokens.json`; the composition **imports** tokens (hex, radii, type scale) — never retyped from memory. For authorized playable video, use `dissect` for timing, acts and camera. The text index never substitutes for playback or permission. Storyboard scenes cite ref ids (`refs[]`); validation fails on an unknown ref id. Bar: current version + date, light+dark pair, state coverage, negative references. Detail: [online-reference-research.md](../reference/references/online-reference-research.md).
+
+## Handoff
+
+Send the brief, sources and tokens to [storyboard](../storyboard/SKILL.md). If a specialist is needed first, route product claims to [launch](../launch/SKILL.md), data comparisons to [chart](../chart/SKILL.md) or phone layouts to [vertical](../vertical/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/render/SKILL.md -->
+
+---
+name: render
+description: Render the approved video master once at its locked settings.
+license: MIT
+---
+
+# Render
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Check the approved draft revision and render estimate first. Match frame count, dimensions, fps, alpha and audio requirements. Write a new output path. For Remotion use the package CLI with `render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto`. Include audio options only when requested. Preserve the approved source and record the exact command.
+
+## Handoff
+
+Send the master, board and render settings to [verify](../verify/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/review/SKILL.md -->
+
+---
+name: review
+description: Review a complete motion draft for the second approval gate.
+license: MIT
+---
+
+# Review
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with timestamped notes (fresh critic where possible); motion strips/onion skins across each transition from the rendered file. Fix as a batch, re-check touched beats only. Round 3 still failing → stop, report, don't render final.
+
+Record timestamp, expected behavior, observation and owner for every issue. If playback is unavailable, leave the verdict pending. Never approve from a contact sheet alone.
+
+## Handoff
+
+Return fixes to [animate](../animate/SKILL.md), [canvas](../canvas/SKILL.md), [composite](../composite/SKILL.md) or [sound](../sound/SKILL.md). Send approved video to [render](../render/SKILL.md) or approved HTML to [verify](../verify/SKILL.md) with the recorded verdict. Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/sound/SKILL.md -->
+
+---
+name: sound
+description: Prepare a synchronized sound effects track for an approved picture.
+license: MIT
+---
+
+# Sound
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+**Sound follows the action.** Plan material, force, contact and deliberate silence in Phase 0. Spot cues after picture lock. Silence or unrequested effects under speech/vocals → off. With music, keep accents 6–10 dB below the lead, duck effects and cap cut sounds at one per 4–5s. Anchor attack or peak, seed each cue and review with audio and muted. Metrics alone cannot pass a film.
+
+Map approved actions to frame-indexed cues. Preserve intentional silence. For a silent request skip synthesis and mixing. Use `design-sfx storyboard.json --out src/sfx-cues.json` and `sfx src/sfx-cues.json out/sfx.wav` when applicable. Check sync against the project clock.
+
+## Handoff
+
+Send picture, cue sheet and any requested track to [draft](../draft/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/stills/SKILL.md -->
+
+---
+name: stills
+description: Prepare the still frames needed for the first approval gate.
+license: MIT
+---
+
+# Stills
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
+
+Record the frame numbers and board revision. Wait for the requested approval before authoring motion.
+
+## Handoff
+
+Return rejected framing to [storyboard](../storyboard/SKILL.md). Send approved stills and timing to [animate](../animate/SKILL.md) for Remotion, [canvas](../canvas/SKILL.md) for browser output, [composite](../composite/SKILL.md) for plate integration or [export](../export/SKILL.md) for an editable AE project. Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/storyboard/SKILL.md -->
+
+---
+name: storyboard
+description: Write a timed storyboard from an approved brief and documented references.
+license: MIT
+---
+
+# Storyboard
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Use [creative direction](../reference/references/creative-direction.md) to compare two openings, including a fixed camera. Pick the one that makes the change easiest to follow. Give each scene a frame range, action, focal subject, transition and source IDs.
 
 Choose by what drives the edit. For example, use 02 when words carry the action, 09 when an interface performs the lyric, and 12 when footage leads. Use 07 for vertical staging alongside the primary style. Pass the two-digit ID to MCP and the full filename stem as storyboard `styleId` (or `hybrid` for a blend).
 
 Compare the opening, a transition midpoint and the landing in a reference strip. Record what stays fixed, what changes and where the eye lands in `SOURCES.md`. Contact sheets establish composition and sequence. Verify timing, easing and audio against playable media before claiming a match. Treat blueprint studies as starting points for original work.
 
-Per-scene optional blocks (backward-compatible, enums over free text; a field not validated/QA-checked doesn't get added): `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validator enforces enums + budgets + reading time, not banned-word regex. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
-For new work, carry the refined prompt, visual rationale, typography and sound plan into `direction`. Set `brief.sfx` and `brief.excludeSfx` per version and replace starter cues. Run `npx open-mograph validate-storyboard storyboard.json --require-direction`. Add `--compare-with previous.json` when checking a related board. Inspect compiled effects for excluded sounds.
-For an animated headline mark `readableFrames` as absolute frames `[first fully legible, first exiting)`. Older boards use the whole scene. Other optional fields include `stagingMode` (fullBleed|void), `semanticMap` (lyric fragment → app/mechanic), `revealLevel` (word|char|letter|keypress|swap), `camera` (subject, zoom range, move), `easing` (named house token), `fx`, `audioCues` (anchor frame + type), `refs[]`, `accentColor`, `exceptions` (effectHits ≤2, deadAirSec ≤20%, staticEnding, holdBudget, croppedPlane). Validation checks values, budgets and reading time. Word-cue timing (manual JSON first) lands reveals on vocal onsets ±3f; cuts may anticipate onsets 10–80ms.
-### Gate 1 — Stills Approval (no render until pass)
-Render **4–8 key stills** at final framing — hero (≥⅓ frame height), transition midpoint, settle, loop-seam pair — plus contact sheet; compare against the reference board (layout, hex, icons, copy). Send stills for approval **before** motion code/render. Fail → fix look/storyboard, re-still. Animating an unapproved look is the most expensive mistake.
-### Phase C — Author the motion
-Separate path from timing. Use [named curves](./references/motion-physics-and-curves.md) or explicit speed handles. At each key decide whether to pass through, stop or make contact. Settle type before its read. A 200–400 ms transition and 40–60 ms stagger are starting points for UI. Match duration to distance and purpose. Never overshoot colour, opacity or reported values. Add blur, grain, glow and tactile sound only where motivated. Inspect critical frames before and after compositing.
-```bash
-npx open-mograph design-sfx storyboard.json --out src/sfx-cues.json  # audible projects with motion cues only
-npx open-mograph sfx src/sfx-cues.json out/sfx.wav --mix-music public/audio.mp3 --out-mixed out/audio-mix.m4a
-npx open-mograph preflight src/index.ts MainComp storyboard.json --out-dir out/preflight
-```
-### Gate 2 — Draft Full-Watch (max 3 rounds)
-Half-scale, **full-fps** draft (e.g. 540×540 @60) watched **in full** with timestamped notes (fresh critic where possible); motion strips/onion skins across each transition from the rendered file. Fix as a batch, re-check touched beats only. Round 3 still failing → stop, report, don't render final.
-### Phase D — Final Render Once + Truthful QA
+Carry the refined brief, visual rationale, typography and sound intent into `direction`. Set `brief.sfx` and `brief.excludeSfx` per version. Replace starter cues and link each scene to its sources with `refs[]`. Mark headline `readableFrames` as absolute frames from the first legible frame to the first exiting frame, exclusive. Preserve the approved reading time. For related versions compare with `--compare-with previous.json`.
 
-For a timing comparison, use [the offline review](./references/motion-direction.md#4-check-for-bias) with `scripts/compare.mjs`. Keep poses and edit points fixed. Allow ties and reveal the key after all choices.
+Run `validate-storyboard storyboard.json --require-direction` with the package CLI. Resolve timing gaps and unknown references before handing off.
 
-Estimate render cost from preflight timing before committing; render final **once** at locked canvas/fps. Run QA with the board and inspect the intended focal region even when the center is still. The profile honours declared exceptions; checks: sync offset in frames (median, fail >3f), readability (min size, dwell, contrast), overshoot/settle, accent/colour discipline, loudness **−14±1 LUFS / true peak ≤−1 dBTP**, loop-seam diff, reference fidelity, aspect preserved, **no free beat points** (no beat file = no beat score). Automated metrics fail, never pass alone — full watch required. Detail: [remotion-pitfalls-and-qa.md](./references/remotion-pitfalls-and-qa.md).
-```bash
-npx open-mograph render src/index.ts MainComp out/final.mp4 --gl=auto --chunks=auto # add --audio and --sfx only if used
-npx open-mograph benchmark out/final.mp4 --storyboard storyboard.json --strict # add --beat-sync only with measured cues
-npx open-mograph sheet out/final.mp4 out/sheet_2fps.png --fps 2
-```
-*(Python fallback: `python3 scripts/open_mograph_cli.py` for Python-only installs.)*
+## Handoff
+
+For a formal production send the board to [crew](../crew/SKILL.md). Otherwise send the validated board to [stills](../stills/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/aep-presets.md -->
+<!-- SOURCE: skills/verify/SKILL.md -->
+
+---
+name: verify
+description: Verify a delivered artifact against its approved requirements.
+license: MIT
+---
+
+# Verify
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Open the actual output and identify its source revision. Check every requested deliverable separately.
+
+- Video: decode dimensions, fps, duration, alpha and requested audio. Run `benchmark out/final.mp4 --storyboard storyboard.json --strict`, use [frame comparisons](../reference/references/frame-qa.md) and watch the entire file.
+- HTML: open offline, check dependencies, resize and test playback at the beginning, midpoint and loop boundary.
+- AE: compare source digest and reopened properties with the expected diff. Verify untouched layers. Report structural checks, host reopen and rendered evidence separately. Leave unavailable host checks pending.
+
+Record evidence paths and a verdict for each requirement. A passing metric alone cannot approve delivery.
+
+## Handoff
+
+Return the report to the requester. On failure send the exact reproduction to the producing skill, such as [render](../render/SKILL.md) for an incorrect encode or [edit](../edit/SKILL.md) for a wrong property. Never silently repeat an approved render. Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/vertical/SKILL.md -->
+
+---
+name: vertical
+description: Plan the safe framing of a vertical video.
+license: MIT
+---
+
+# Vertical
+
+Check the [workflow](../reference/references/designer-workflow.md) and [capability matrix](../reference/references/capability-matrix.md) for the requested route.
+
+Scale the example margins to the actual platform and supplied overlay. Preserve the requested ratio.
+
+## Safe Zones & Pacing Laws
+1. **Strict `1080×1920` Safe Clearance:** Follow [Blueprint 07 — Vertical Shorts & Reels](../reference/references/styles/07-vertical-shorts-reels.md):
+   - Keep **top `220 px`** (`y < 220`), **bottom `340 px`** (`y > 1580`), and **right `160 px`** (`x > 920`) clear of focal captions and UI buttons so TikTok/Shorts overlays never block key content.
+   - Center primary captions & heroes inside `x: 64..920 px`, `y: 260..1440 px` and enforce `<AutoFitText maxWidth={820} />` + `verifyViewportVisibility`.
+2. **Opening.** Establish a recognizable subject early. Time each change to the action and allow the message to be read. A vertical canvas does not dictate pace.
+3. **Chunked Kinetic Captions (`1–4` Words):** Emphasize a keyword with weight, scale or a brand accent. Never cram multi-line paragraphs near bottom frame edges.
+
+For each scene give the canvas, crop, platform overlays, caption bounds and available focal area. Flag a conflict when inherited copy cannot fit at a readable size.
+
+## Handoff
+
+Send the layout and safe bounds to [storyboard](../storyboard/SKILL.md). Follow the [handoff rules](../reference/references/handoff.md).
+
+---
+
+<!-- SOURCE: skills/reference/references/aep-presets.md -->
 
 # Native animation presets and effect plug-in dependencies
 
@@ -141,8 +562,8 @@ and plug-in vendor product/parameter names identify compatibility only.
 ## Cloud workflow
 
 ```sh
-python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-p=skills/open-mograph/scripts/aep-presets.py
+python3 -m pip install -r skills/reference/scripts/aep-requirements.txt
+p=skills/reference/scripts/aep-presets.py
 python3 "$p" inspect MyPreset.ffx Preset.json
 python3 "$p" roundtrip MyPreset.ffx Preset-Copy.ffx
 python3 "$p" catalog Client.aep EffectCatalog.json
@@ -289,9 +710,9 @@ Headless CI cannot replace this desktop release gate.
 ## Reproducible verification
 
 ```sh
-python3 skills/open-mograph/scripts/aep-presets-test.py /tmp/ffx-cache \
+python3 skills/reference/scripts/aep-presets-test.py /tmp/ffx-cache \
   --aep-cache /tmp/aep-corpus --download --report ffx-results.json
-python3 skills/open-mograph/scripts/test_aep_presets.py -v
+python3 skills/reference/scripts/test_aep_presets.py -v
 ```
 
 Use the existing AEP corpus test/download instructions for the pinned
@@ -311,7 +732,7 @@ specified structural test cases, not universal FFX/plugin compatibility.
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/aep-transactions.md -->
+<!-- SOURCE: skills/reference/references/aep-transactions.md -->
 
 # Advanced native AEP project transactions
 
@@ -332,10 +753,10 @@ Credit: Fortiche Production / Aurore Delaunay, MIT, py-aep 0.21.0.
 Install the optional dependency and inspect the actual file:
 
 ```sh
-python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-tx=skills/open-mograph/scripts/aep-project.py
+python3 -m pip install -r skills/reference/scripts/aep-requirements.txt
+tx=skills/reference/scripts/aep-project.py
 python3 "$tx" inventory Client.aep Plan.json
-python3 skills/open-mograph/scripts/aep-native.py inspect Client.aep Deep.json --deep
+python3 skills/reference/scripts/aep-native.py inspect Client.aep Deep.json --deep
 ```
 
 Inventory records item/comp/layer IDs, parenting/source IDs, expressions,
@@ -430,8 +851,8 @@ queue. Original sources: [Airbnb Lottie iOS](https://github.com/airbnb/lottie-io
 are distributed.
 
 ```sh
-python3 skills/open-mograph/scripts/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
-python3 skills/open-mograph/scripts/test_aep_project.py -v
+python3 skills/reference/scripts/aep-project-test.py /tmp/aep-corpus --download --report project-results.json
+python3 skills/reference/scripts/test_aep_project.py -v
 ```
 
 The recorded Linux cloud run passed 24/24 exact no-op round trips (72 compositions, 265 layers), 80/80 edit transactions (126 verified operations), 80/80 byte-exact undos, 1,714 unchanged serialized item/layer scope checks and 2,117 unchanged global root chunk checks. Nine synthetic native/transaction regression tests passed.
@@ -450,7 +871,7 @@ frame comparison remain necessary to claim visual equivalence.
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/anti-ai-slop-art-direction.md -->
+<!-- SOURCE: skills/reference/references/anti-ai-slop-art-direction.md -->
 
 # Anti-AI-Slop Art Direction & Studio Polish Standards
 
@@ -581,7 +1002,7 @@ luminance/saturation extremes deliberately.
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/capability-matrix.md -->
+<!-- SOURCE: skills/reference/references/capability-matrix.md -->
 
 # Open Mograph capability matrix
 
@@ -612,14 +1033,14 @@ Baseline audit for roadmap FND-01, December 2026. This is a snapshot of the repo
 | Masks, mattes, compositing, chroma key | P | N | P | P | S | [VFX/CGI](vfx-cgi.md), [linear compositing](../scripts/kit/vfx.ts), [transactions](aep-transactions.md); documented key/matte helpers, broader modes and tracking remain planned |
 | Procedural particles, IK, optical flow | R | N | R | R | R | Roadmap specialist capabilities, not verified common features |
 | Time remapping / timeline editing | N | N | P | P | P | [Motion curves](motion-physics-and-curves.md), [keyframe editing](keyframe-edit.md); graph-level timing operations, no general editable time-remap/timeline model |
-| Audio, sound design, sync | N | N | S | P | P | [SFX](../scripts/kit/sfx.ts), [core skill](../SKILL.md); synthesis/analysis and browser Web Audio, no AE audio export promise |
+| Audio, sound design, sync | N | N | S | P | P | [SFX](../scripts/kit/sfx.ts), [sound](../../sound/SKILL.md); synthesis/analysis and browser Web Audio, no AE audio export promise |
 | Undo and source preservation | S | H | N | N | N | [Transactions](aep-transactions.md): exact undo, bounded journal, new path; desktop copy or undo group, not byte-exact desktop undo |
 | Render / visual QA | N | H | S | P | P | [QA](remotion-pitfalls-and-qa.md), [VFX](vfx-cgi.md), companion web-canvas skill; structural AEP check alone cannot establish visual quality |
 | Original visual editor / curve UI | R | N | R | R | R | Roadmap Phase 5; existing review helpers are not a full editor |
 
 ## Discoverable implementation and test inventory
 
-- Engine: packages/engine/src, with math/curves, camera3d, typography, ae-fx, vfx, motion-blur, layout3d, three, storyboard, verifier, sfx, dataviz and premium modules. The portable skill mirrors its public helpers under scripts/kit.
+- Engine: packages/engine/src, with math/curves, camera3d, typography, ae-fx, vfx, motion-blur, layout3d, three, storyboard, verifier, sfx, dataviz and premium modules. The skill package mirrors its public helpers under scripts/kit.
 - HTML runtime: packages/html-runtime/src/runtime.ts, including shared track/camera/VFX helpers, createMotionStage and Web Audio; parity regression suite in packages/html-runtime/tests/parity.test.ts.
 - CLI: packages/cli/src (storyboard, media/render, key, audio, AE bridge, QA, adapters); CLI tests in packages/cli/tests including ae.test.ts and ae-bridge.test.ts. JSX tests use simulated host objects. The bridge snapshot includes precomp source item IDs. The interchange evidence checker compares those bindings across item renumbering; desktop capture and render qualification remain open.
 - MCP: packages/mcp/src/tools.ts exposes guidance, storyboard validation, scaffolding, audio/render/QA and other tools; packages/mcp/tests/mcp.test.ts verifies discovery and calls.
@@ -635,7 +1056,7 @@ FND-02 adds the [unified composition schema v1](composition-schema.md) with data
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/composition-schema.md -->
+<!-- SOURCE: skills/reference/references/composition-schema.md -->
 
 # Unified composition schema v1 (FND-02)
 
@@ -645,7 +1066,7 @@ The [JSON schema](../scripts/kit/composition.schema.json) represents editable pr
 
 From a built repository root (the paths below are illustrative):
 
-    node packages/cli/dist/cli.js validate-composition skills/open-mograph/references/composition-example.json --json
+    node packages/cli/dist/cli.js validate-composition skills/reference/references/composition-example.json --json
 
 From an extracted skill use its portable CLI:
 
@@ -674,7 +1095,7 @@ For a new designer request, only use the composition contract where the downstre
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/composition-versioning.md -->
+<!-- SOURCE: skills/reference/references/composition-versioning.md -->
 
 # Composition versioning and migrations (FND-05)
 
@@ -684,7 +1105,7 @@ Use the [composition schema](composition-schema.md) when working with the editab
 
 For the original [composition example](composition-example.json), from a built repository:
 
-    node packages/cli/dist/cli.js migrate-composition skills/open-mograph/references/composition-example.json --to 1 --out composition-copy.json
+    node packages/cli/dist/cli.js migrate-composition skills/reference/references/composition-example.json --to 1 --out composition-copy.json
     node packages/cli/dist/cli.js validate-composition composition-copy.json --json
     node packages/cli/dist/cli.js inspect-renderer composition-copy.json canvas
 
@@ -711,7 +1132,7 @@ This milestone provides version dispatch, validation and stable serialization, n
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/creative-direction.md -->
+<!-- SOURCE: skills/reference/references/creative-direction.md -->
 
 # Turn intent into a picture and a sound
 
@@ -778,11 +1199,13 @@ If a prior project is relevant, append `--compare-with previous.json` or supply 
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/designer-workflow.md -->
+<!-- SOURCE: skills/reference/references/designer-workflow.md -->
 
 # Designer workflow — choose the route before authoring
 
 Use this entry point for any designer request. The designer's approved files, copy, timing, style, deliverable and exclusions are the authority. Never replace their editable source with a flattened video or rebuild an existing AE project without explicit permission.
+
+Use the [handoff rules](handoff.md) when passing work to the next skill.
 
 ## 1. Identify the job
 
@@ -830,7 +1253,7 @@ Targeted file edits do not require inventing a new storyboard or creative brief,
 
 ## 4. New work: keep the established studio approval gates
 
-Use [core skill](../SKILL.md) Phase 0 → references → storyboard → stills approval → motion authoring → half-scale full-speed draft approval → final render and honest QA. For an explicitly editable AE project, author explicit aeLayers and use [native creation](native-aep.md) or [desktop JSX export](export-ae.md). For web/video use the supported renderer and retain editable source. For VFX, read [VFX/CGI](vfx-cgi.md). Follow the user's chosen canvas, frame rate, references and assets; don't substitute defaults for approved values.
+Use [brief](../../brief/SKILL.md) → references → storyboard → stills approval → motion authoring → half-scale full-speed draft approval → final render and honest QA. For an explicitly editable AE project, author explicit aeLayers and use [native creation](native-aep.md) or [desktop JSX export](export-ae.md). For web/video use the supported renderer and retain editable source. For VFX, read [VFX/CGI](vfx-cgi.md). Follow the user's chosen canvas, frame rate, references and assets; don't substitute defaults for approved values.
 
 For regression comparisons, use [frame QA](frame-qa.md) with aligned independently sampled frames and explicit numeric/visual tolerances. It supplements the visual review, not evidence of a host run.
 
@@ -848,7 +1271,7 @@ Never claim a roadmap item, unsupported mapping, a generated script or a mock te
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/export-ae.md -->
+<!-- SOURCE: skills/reference/references/export-ae.md -->
 
 # Editable After Effects projects
 
@@ -857,7 +1280,7 @@ For direct binary creation and editing **without After Effects installed**, use 
 Use only for explicit requests for an editable After Effects project. From the repository root after `npm run build`, generate the three-second Orbit demo with one command.
 
 ```sh
-node packages/cli/dist/cli.js export-ae skills/open-mograph/references/ae-demo.json --out packages/cli/dist/demo.jsx
+node packages/cli/dist/cli.js export-ae skills/reference/references/ae-demo.json --out packages/cli/dist/demo.jsx
 ```
 
 Check the exit status and adjacent `demo.report.json` before running the script. Layer errors block generation. Never run a stale JSX from an earlier export. The script contains its own data and needs no Node runtime in AE. Only explicit layers are built. Remotion, Three.js, Canvas, scene effects, camera rigs, easing and audio are outside this format.
@@ -958,7 +1381,7 @@ API references: [Project](https://ae-scripting.docsforadobe.dev/general/project/
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/frame-qa.md -->
+<!-- SOURCE: skills/reference/references/frame-qa.md -->
 
 # Shared frame QA harness (FND-06)
 
@@ -972,11 +1395,11 @@ From a repository root with npm dependencies:
 
     node --import tsx research/mograph/qa-fixture.mjs qa-fixture-output
     node packages/cli/dist/cli.js qa-frame-plan 5 3
-    node packages/cli/dist/cli.js compare-qa-frames skills/open-mograph/references/qa-golden.json qa-fixture-output/candidate.json skills/open-mograph/references/qa-tolerances.json
+    node packages/cli/dist/cli.js compare-qa-frames skills/reference/references/qa-golden.json qa-fixture-output/candidate.json skills/reference/references/qa-tolerances.json
 
 The producer separately exercises existing engine track, clock, point transform, linear decode/over/encode math; the checked-in golden is analytical, not regenerated from the engine under test. The producer creates a **new** directory containing report.json, candidate.json and lossless P3 PPM golden/actual/absolute-channel-difference images per frame. It fails on existing directories, never updates the reference, and exits nonzero for comparison failure. CI runs the same fixture on Linux, Windows and macOS and publishes platform-named visual regression artifacts (even if the comparison fails). These are CPU reference images, not full renderer outputs.
 
-The portable skill uses `node scripts/open-mograph.mjs` in place of the built CLI. The Python-only fallback does not supply these commands. The engine subpath `@open-mograph/engine/frame-qa` and portable kit provide `qaFramePlan` and `compareQaFrames`. MCP provides `plan_qa_frames`, `compare_qa_frames`, guide, golden and tolerance resources; tools read only supplied objects and never write or render.
+The release package uses `node reference/scripts/open-mograph.mjs` in place of the built CLI. The Python-only fallback does not supply these commands. The engine subpath `@open-mograph/engine/frame-qa` and portable kit provide `qaFramePlan` and `compareQaFrames`. MCP provides `plan_qa_frames`, `compare_qa_frames`, guide, golden and tolerance resources; tools read only supplied objects and never write or render.
 
 ## Frame set v1
 
@@ -995,7 +1418,31 @@ A passing result means the supplied aligned samples matched the specified bounds
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/intent.md -->
+<!-- SOURCE: skills/reference/references/handoff.md -->
+
+# Passing work between Open Mograph skills
+
+Install all folders side by side. Start with [brief](../../brief/SKILL.md) for new work, [inspect](../../inspect/SKILL.md) for existing AE files, or the narrowest matching skill when its inputs already exist. Use the same project folder throughout. Open the next linked SKILL.md and continue in the same conversation when authorized. A handoff does not require another agent.
+
+Before switching, record the following in the conversation or the project's existing job notes. Use paths relative to the project. Preserve exact user constraints and provide the smallest useful set of files.
+
+- **Next** — one linked skill and the specific job to do.
+- **Inputs** — revision, artifact paths, approved decisions, expected result and any rejected alternatives.
+- **Checks** — what ran, the observed result and evidence paths. Name any pending approval or unavailable check.
+
+Read those files before acting. If an input changed, return to the skill responsible for it and invalidate affected approvals. Stop at a missing required approval, a conflicting lock or the requested deliverable. For feedback, send the failing frame or property and expected value back to its owner. Never start a new production just to inspect or repair a file.
+
+Example handoff from stills to animate
+
+> Next, animate the approved reveal in revision 3 using storyboard.json and stills/022.png. Keep 90 frames at 30 fps and silence. The user approved stills 0, 22, 44 and 89 for revision 3. Check that the title lands on frame 44. Send the result to draft.
+
+## Tools
+
+Use Node.js 22 or later. In the release ZIP the CLI is `reference/scripts/open-mograph.mjs`. Invoke it with Node from the project directory using the absolute path to that script, followed by the documented subcommand. In a source checkout run `npm ci` and `npm run build`, then use `packages/cli/dist/cli.js`. Shared helpers and manuals live in the reference folder. The CLI can initialize a new project with `init my-video --template blank`. Keep existing projects intact.
+
+---
+
+<!-- SOURCE: skills/reference/references/intent.md -->
 
 # Turn a request into a production brief
 
@@ -1069,7 +1516,7 @@ The helper is a deterministic English-language aid. Review its result against th
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/keyframe-edit.md -->
+<!-- SOURCE: skills/reference/references/keyframe-edit.md -->
 
 # Keyframe editing operations (ANIM-03)
 
@@ -1125,7 +1572,7 @@ Tests also cover selection collisions, handle metadata, detached copies, malform
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/keyframe-graph.md -->
+<!-- SOURCE: skills/reference/references/keyframe-graph.md -->
 
 # Keyframe graph v1 (ANIM-01)
 
@@ -1188,7 +1635,7 @@ The tests compare known temporal and spatial cubics, signed velocity, finite dif
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/layer-management.md -->
+<!-- SOURCE: skills/reference/references/layer-management.md -->
 
 # Composition and layer management (ANIM-05)
 
@@ -1240,7 +1687,7 @@ Run `node --import tsx --test packages/engine/tests/layer-management.test.ts` fr
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/motion-direction.md -->
+<!-- SOURCE: skills/reference/references/motion-direction.md -->
 
 # Direct motion from the brief
 
@@ -1321,7 +1768,7 @@ Open the resulting HTML in an H.264-capable browser. It embeds both drafts, so k
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/motion-path.md -->
+<!-- SOURCE: skills/reference/references/motion-path.md -->
 
 # Advanced motion paths (ANIM-02)
 
@@ -1372,7 +1819,7 @@ The tests also compare an independent densely subdivided nonplanar cubic, revers
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/motion-physics-and-curves.md -->
+<!-- SOURCE: skills/reference/references/motion-physics-and-curves.md -->
 
 # Motion Physics, AE Speed Graphs & Continuous Keyframes
 
@@ -1502,7 +1949,7 @@ are critically damped). **No elastic default anywhere.**
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/native-aep.md -->
+<!-- SOURCE: skills/reference/references/native-aep.md -->
 
 # Headless native After Effects projects (.aep)
 
@@ -1535,8 +1982,8 @@ Adobe documents [AEP as binary and AEPX as partially binary-encoded XML](https:/
 From the repo root (or the extracted skill root, adjusting the paths):
 
 ```sh
-python3 -m pip install -r skills/open-mograph/scripts/aep-requirements.txt
-native=skills/open-mograph/scripts/aep-native.py
+python3 -m pip install -r skills/reference/scripts/aep-requirements.txt
+native=skills/reference/scripts/aep-native.py
 ```
 
 Use a virtual environment if needed. These commands do not start AE, require
@@ -1545,7 +1992,7 @@ an Adobe license or require a network connection after dependency installation.
 ## Create, inspect, edit
 
 ```sh
-python3 "$native" create skills/open-mograph/references/ae-demo.json Orbit.aep
+python3 "$native" create skills/reference/references/ae-demo.json Orbit.aep
 python3 "$native" inspect Orbit.aep Orbit.json
 ```
 
@@ -1656,7 +2103,7 @@ test locally with Python and network access, or omit `--download` for a populate
 cache:
 
 ```sh
-python3 skills/open-mograph/scripts/aep-corpus-test.py /tmp/aep-corpus --download --report report.json
+python3 skills/reference/scripts/aep-corpus-test.py /tmp/aep-corpus --download --report report.json
 ```
 
 The test records unchanged binary roundtrip, targeted edit, read-back, edit
@@ -1671,7 +2118,7 @@ being editable or usable in another AE version.
 ## Verification
 
 ```sh
-python3 skills/open-mograph/scripts/test_aep_native.py -v
+python3 skills/reference/scripts/test_aep_native.py -v
 ```
 
 The tests actually create, read, edit, save and reparse binary files with one
@@ -1689,7 +2136,7 @@ desktop smoke test before asserting app compatibility.
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/online-reference-research.md -->
+<!-- SOURCE: skills/reference/references/online-reference-research.md -->
 
 # Online Reference Research — Mandatory for Every Video Request
 
@@ -1787,7 +2234,7 @@ Run this pass at the start of Phase A, before scaffolding scenes:
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/premium-morph.md -->
+<!-- SOURCE: skills/reference/references/premium-morph.md -->
 
 # Directing premium morph edits
 
@@ -1894,7 +2341,7 @@ Check the first frame, fastest midpoint and landing of every move. Look for inve
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/production-team.md -->
+<!-- SOURCE: skills/reference/references/production-team.md -->
 
 # Production Team — One Shape, Every Studio
 
@@ -2016,7 +2463,7 @@ Run any flagship-class piece the same way:
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/reference-ae-edit-grammar.md -->
+<!-- SOURCE: skills/reference/references/reference-ae-edit-grammar.md -->
 
 # Reference AE Edit Grammar — App-Hopping Lyric Edits
 
@@ -2167,7 +2614,7 @@ Lowercase sans, soft glow, no logos.
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/remotion-pitfalls-and-qa.md -->
+<!-- SOURCE: skills/reference/references/remotion-pitfalls-and-qa.md -->
 
 # Remotion Pitfalls & Anti-PowerPoint QA Standards
 
@@ -2270,7 +2717,7 @@ QA compares full-frame luma variation with the strongest region in a 4×4 grid a
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/renderer-contract.md -->
+<!-- SOURCE: skills/reference/references/renderer-contract.md -->
 
 # Composition renderer mapping contract (FND-04)
 
@@ -2280,7 +2727,7 @@ This is a **read-only numeric preflight**, not an exporter, renderer, layer fact
 
 From a built repository or the extracted skill, respectively:
 
-    node packages/cli/dist/cli.js inspect-renderer skills/open-mograph/references/renderer-example.json three
+    node packages/cli/dist/cli.js inspect-renderer skills/reference/references/renderer-example.json three
     node scripts/open-mograph.mjs inspect-renderer references/renderer-example.json canvas
 
 This command is Node-based (not available in the Python-only fallback). The engine exports `inspectRenderer(document, renderer)`, `rendererCapability(renderer)` and `RENDERER_IDS` from `@open-mograph/engine/renderer-contract`. MCP exposes `inspect_renderer` (composition, renderer, optional strict), this guide and the [original example](renderer-example.json).
@@ -2312,7 +2759,7 @@ Tests verify numeric mappings for all five targets, actual Three object transfor
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/second-brain/camera-transitions.md -->
+<!-- SOURCE: skills/reference/references/second-brain/camera-transitions.md -->
 
 # Plan one continuous handoff
 
@@ -2335,7 +2782,7 @@ Use one rig and one focal length. See the [transition presets](../premium-morph.
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/second-brain/pacing-timing.md -->
+<!-- SOURCE: skills/reference/references/second-brain/pacing-timing.md -->
 
 # Budget time for the read
 
@@ -2365,7 +2812,7 @@ One internal review of a broadcast ident describes about three seconds of conver
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/second-brain/README.md -->
+<!-- SOURCE: skills/reference/references/second-brain/README.md -->
 
 # Motion reference index
 
@@ -2388,7 +2835,7 @@ node scripts/lookup.mjs 04 grid wipe
 node scripts/lookup.mjs 11 loop river
 ```
 
-From the repository root, prefix the script path with `skills/open-mograph/`. In a text-only client, search `clips/NN.jsonl` directly. Each of the 14 files contains one line per video placement. The lookup ranks clips by the number of distinct search terms matched in tags, filenames or cues. Exact tags break ties, followed by input style and file order. At most three matching records are returned. Without search terms it samples the first three rows. An empty match means try another term or consult the blueprint.
+From the repository root, prefix the script path with `skills/reference/`. In a text-only client, search `clips/NN.jsonl` directly. Each of the 14 files contains one line per video placement. The lookup ranks clips by the number of distinct search terms matched in tags, filenames or cues. Exact tags break ties, followed by input style and file order. At most three matching records are returned. Without search terms it samples the first three rows. An empty match means try another term or consult the blueprint.
 
 ## Reading the evidence
 
@@ -2416,7 +2863,7 @@ To audit a refresh, keep private text checkpoints as `note-<id>.json` with just 
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/second-brain/style-archetypes.md -->
+<!-- SOURCE: skills/reference/references/second-brain/style-archetypes.md -->
 
 # Choose the action that carries the edit
 
@@ -2448,7 +2895,7 @@ These are proposed routes. The last column links to a clip record with the Drive
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/second-brain/typography.md -->
+<!-- SOURCE: skills/reference/references/second-brain/typography.md -->
 
 # Decide where the words live
 
@@ -2469,7 +2916,7 @@ Use bundled fonts and wait for them before measuring. Refit after changing weigh
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/01-os-bento-ui.md -->
+<!-- SOURCE: skills/reference/references/styles/01-os-bento-ui.md -->
 
 # Style Blueprint 01 — OS / Bento / Glass UI Kinetic
 
@@ -2566,7 +3013,7 @@ Study [Elio Khattar’s Dynamic Island reveal](https://www.youtube.com/watch?v=r
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/02-kinetic-type-lyric.md -->
+<!-- SOURCE: skills/reference/references/styles/02-kinetic-type-lyric.md -->
 
 # Style Blueprint 02 — Kinetic Typography & Curved Lyric Flow
 
@@ -2632,7 +3079,7 @@ In [McKenna Capener’s Espresso](https://www.youtube.com/watch?v=nZ_nkOKEWk4), 
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/03-3d-commercial-product.md -->
+<!-- SOURCE: skills/reference/references/styles/03-3d-commercial-product.md -->
 
 # Style Blueprint 03 — 3D Commercial & Studio Product Launch
 
@@ -2700,7 +3147,7 @@ The [Glowura serum study by harish.3d](https://www.youtube.com/watch?v=FV6-7cbj_
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/04-swiss-brutalist-grid.md -->
+<!-- SOURCE: skills/reference/references/styles/04-swiss-brutalist-grid.md -->
 
 # Style Blueprint 04 — Swiss / Neo-Brutalist Graphic Grid
 
@@ -2764,7 +3211,7 @@ In [SOLACE Studio’s Bauhaus](https://www.youtube.com/watch?v=tZb0Cd7Ivuc), rul
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/05-data-viz-vox-maps.md -->
+<!-- SOURCE: skills/reference/references/styles/05-data-viz-vox-maps.md -->
 
 # Style Blueprint 05 — Data-Viz, Editorial Charts & Vox Maps
 
@@ -2836,7 +3283,7 @@ Study the unit grids in [Vox’s wealth inequality explainer](https://www.youtub
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/06-saas-repo-launch.md -->
+<!-- SOURCE: skills/reference/references/styles/06-saas-repo-launch.md -->
 
 # Style Blueprint 06 — SaaS & Open-Source Repo Launch Trailers
 
@@ -2887,7 +3334,7 @@ Study the close views of working screens in [Introducing the new Linear](https:/
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/07-vertical-shorts-reels.md -->
+<!-- SOURCE: skills/reference/references/styles/07-vertical-shorts-reels.md -->
 
 # Style Blueprint 07 — Vertical `9:16` Shorts, Reels & TikTok
 
@@ -2935,7 +3382,7 @@ Mathias Lynge’s hand-drawn crosswalk study uses accumulating traffic in an ove
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/08-editorial-collage-halation.md -->
+<!-- SOURCE: skills/reference/references/styles/08-editorial-collage-halation.md -->
 
 # Style Blueprint 08 — Editorial Collage, Paper Cutouts & 35mm Halation
 
@@ -2998,7 +3445,7 @@ In Jeff MB’s collage exercise, a counting hand changes poses against creased p
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/09-ae-lyric-ui-edit.md -->
+<!-- SOURCE: skills/reference/references/styles/09-ae-lyric-ui-edit.md -->
 
 # Style Blueprint 09 — Lyric UI edits
 
@@ -3023,7 +3470,7 @@ Clip both scenes to one moving boundary. At the midpoint, keep the sender or wav
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/10-logo-animation.md -->
+<!-- SOURCE: skills/reference/references/styles/10-logo-animation.md -->
 
 # Style Blueprint 10 — Logo animation
 
@@ -3042,7 +3489,7 @@ Use for a standalone ident or a demonstration of a visual identity. Start with t
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/11-loop-gif-mograph.md -->
+<!-- SOURCE: skills/reference/references/styles/11-loop-gif-mograph.md -->
 
 # Style Blueprint 11 — Seamless loops
 
@@ -3067,7 +3514,7 @@ For a staged loop, bend the row into an arc, close the arc into a ring, then unf
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/12-anime-amv-edit.md -->
+<!-- SOURCE: skills/reference/references/styles/12-anime-amv-edit.md -->
 
 # Style Blueprint 12 — Anime music video edits
 
@@ -3086,7 +3533,7 @@ Use when the footage carries the emotional arc and type punctuates it. Work with
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/13-sports-broadcast-package.md -->
+<!-- SOURCE: skills/reference/references/styles/13-sports-broadcast-package.md -->
 
 # Style Blueprint 13 — Sports broadcast packages
 
@@ -3109,7 +3556,7 @@ Build enter, live and exit states independently. Reserve fixed-width tabular dig
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/styles/14-explainer-isometric.md -->
+<!-- SOURCE: skills/reference/references/styles/14-explainer-isometric.md -->
 
 # Style Blueprint 14 — Isometric explainers
 
@@ -3128,7 +3575,7 @@ Use when the viewer needs to understand a route or dependency. For quantitative 
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/threejs-3d-pipeline.md -->
+<!-- SOURCE: skills/reference/references/threejs-3d-pipeline.md -->
 
 # Three.js + `@remotion/three` 3D Commercial Pipeline
 
@@ -3195,7 +3642,7 @@ npx remotion gpu
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/time-coordinate-contract.md -->
+<!-- SOURCE: skills/reference/references/time-coordinate-contract.md -->
 
 # Composition v1 time, coordinates and color (FND-03)
 
@@ -3248,7 +3695,7 @@ The optional clock and PAR fields are additive to v1; original v1 documents with
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/transform-hierarchy.md -->
+<!-- SOURCE: skills/reference/references/transform-hierarchy.md -->
 
 # Transform hierarchy (ANIM-04)
 
@@ -3286,7 +3733,7 @@ Regression suite: `node --import tsx --test packages/engine/tests/transform-hier
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/velocity-blur-and-optics.md -->
+<!-- SOURCE: skills/reference/references/velocity-blur-and-optics.md -->
 
 # Velocity Motion Blur, Locked Optical Zoom & AE Finishing FX
 
@@ -3345,7 +3792,7 @@ Animate `focusZ` inside `CamMove3D` (`dFocusZ`) with `dofAperture={0.015}` on `<
 
 ---
 
-<!-- SOURCE: skills/open-mograph/references/vfx-cgi.md -->
+<!-- SOURCE: skills/reference/references/vfx-cgi.md -->
 
 # VFX and CGI in After Effects and Open Mograph
 

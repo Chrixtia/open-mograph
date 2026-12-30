@@ -1,6 +1,6 @@
 import React from 'react';
-import {MorphSequence} from '../../../skills/open-mograph/scripts/kit/director';
-import {MaskPortal} from '../../../skills/open-mograph/scripts/kit/premium';
+import {MorphSequence} from '../../../skills/reference/scripts/kit/director';
+import {MaskPortal} from '../../../skills/reference/scripts/kit/premium';
 import {burst, period, pose, range, scene, stages, tau} from './shared';
 import {glass as c} from './references/tokens.json';
 

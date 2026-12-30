@@ -4,7 +4,7 @@ Start with **Build Studies.jsx** in the extracted folder. The three films are si
 
 The script builds six compositions from local files. The wiring has been tested with mock After Effects objects. The importer, project and effects still need a native AE check. You can also open each shot’s `reference.mp4` and the matching PNGs directly.
 
-**Included tools.** Open `Screen Key.html` locally in a browser. The installable `open-mograph.skill` contains the VFX guide, keyboard and mouse controls for the keyer, the command-line tool and the shot inspector. It is a ZIP archive that you can also extract to read `open-mograph/references/vfx-cgi.md`. If included, open `Proof.html` for the synchronized viewer and `Field guide.pdf` for the illustrated comparisons.
+**Included tools.** Open `Screen Key.html` locally in a browser. The installable `open-mograph.zip` contains the VFX guide, keyboard and mouse controls for the keyer, the command-line tool and the shot inspector. It is a ZIP archive that you can also extract to read `reference/references/vfx-cgi.md`. If included, open `Proof.html` for the synchronized viewer and `Field guide.pdf` for the illustrated comparisons.
 
 ## Setup
 

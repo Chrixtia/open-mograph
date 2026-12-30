@@ -16,7 +16,7 @@ export function checkDependabotDependencyUpdate(base, head, cwd = process.cwd())
   validateShas(base, head);
   const changes = execFileSync('git', ['diff', '--name-status', '--no-renames', '-z', base + '...' + head],
     {cwd, encoding: 'utf8'}).split('\0').filter(Boolean);
-  const allowed = /^(?:package(?:-lock)?\.json|packages\/(?:cli|engine|html-runtime|mcp)\/package\.json|showcase\/package\.json|skills\/open-mograph\/scripts\/aep-requirements\.txt|\.github\/workflows\/[^/]+\.ya?ml)$/;
+  const allowed = /^(?:package(?:-lock)?\.json|packages\/(?:cli|engine|html-runtime|mcp)\/package\.json|showcase\/package\.json|skills\/reference\/scripts\/aep-requirements\.txt|\.github\/workflows\/[^/]+\.ya?ml)$/;
   return changes.length > 0 && changes.length % 2 === 0 &&
     changes.every((part, i) => i % 2 === 0 ? part === 'M' || part === 'A' : allowed.test(part));
 }

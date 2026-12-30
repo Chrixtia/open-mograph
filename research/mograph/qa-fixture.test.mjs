@@ -10,7 +10,7 @@ test('shared CPU fixture independently matches licensed golden and emits real fr
   const root=fileURLToPath(new URL('../../',import.meta.url));
   const tmp=mkdtempSync(join(tmpdir(),'om-frame-qa-')), out=join(tmp,'evidence');
   try {
-    const golden=join(root,'skills/open-mograph/references/qa-golden.json');
+    const golden=join(root,'skills/reference/references/qa-golden.json');
     const original=readFileSync(golden);
     const run=()=>spawnSync(process.execPath,['--import','tsx','research/mograph/qa-fixture.mjs',out],{cwd:root,encoding:'utf8'});
     const result=run();

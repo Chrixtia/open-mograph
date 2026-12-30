@@ -6,7 +6,7 @@ import {inspectRenderer, rendererCapability, RENDERER_IDS, type RendererId} from
 import {transformCompositionPoint2D, compositionToCentered3D} from '../src/composition-space.js';
 import type {CompositionDocument} from '../src/composition.js';
 const fixture = (name='renderer-example') => JSON.parse(readFileSync(new URL(
-  '../../../skills/open-mograph/references/'+name+'.json',import.meta.url),'utf8')) as CompositionDocument;
+  '../../../skills/reference/references/'+name+'.json',import.meta.url),'utf8')) as CompositionDocument;
 const report = (doc:unknown, renderer:RendererId) => {
   const r=inspectRenderer(doc,renderer);
   if(!r.valid) throw Error(r.errors.join('; '));

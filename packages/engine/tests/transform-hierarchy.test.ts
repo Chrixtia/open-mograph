@@ -5,7 +5,7 @@ import {compileTransformHierarchy, mapHierarchyPoint} from '../src/transform-hie
 import {transformCompositionPoint2D} from '../src/composition-space.js';
 import {inspectRenderer} from '../src/renderer-contract.js';
 import type {CompositionDocument, CompositionLayer, CompositionProperty} from '../src/composition.js';
-const fixture=()=>JSON.parse(readFileSync(new URL('../../../skills/open-mograph/references/transform-hierarchy-example.json',import.meta.url),'utf8')) as CompositionDocument;
+const fixture=()=>JSON.parse(readFileSync(new URL('../../../skills/reference/references/transform-hierarchy-example.json',import.meta.url),'utf8')) as CompositionDocument;
 const near=(actual:readonly number[],expected:readonly number[])=>{
   assert.equal(actual.length,expected.length);
   actual.forEach((v,i)=>assert.ok(Math.abs(v-expected[i])<1e-9,`${v} != ${expected[i]}`));

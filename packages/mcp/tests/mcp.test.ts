@@ -32,11 +32,11 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/core'));
     assert.ok(resources.resources.some((r) => r.uri === 'open-mograph://skill/production-team'));
     const manual = await client.readResource({uri: 'open-mograph://skill/creative-direction'});
-    assert.equal(manual.contents[0].text, fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/creative-direction.md'), 'utf8'));
+    assert.equal(manual.contents[0].text, fs.readFileSync(path.join(repoRoot, 'skills/reference/references/creative-direction.md'), 'utf8'));
     for (const name of ['designer-workflow', 'capability-matrix', 'keyframe-graph', 'keyframe-edit', 'transform-hierarchy', 'layer-management', 'motion-path']) {
       const uri = 'open-mograph://skill/' + name;
       assert.ok(resources.resources.some(r => r.uri === uri));
-      const expected = fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/' + name + '.md'), 'utf8');
+      const expected = fs.readFileSync(path.join(repoRoot, 'skills/reference/references/' + name + '.md'), 'utf8');
       assert.equal((await client.readResource({uri})).contents[0].text, expected);
     }
     assert.ok(names.includes('validate_composition'));
@@ -54,7 +54,7 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     assert.equal((await compare(golden)).isError,false);
     const badFrame=structuredClone(golden);badFrame.frames[0].rgb[0]=255;
     assert.equal((await compare(badFrame)).isError,true);
-    const composition = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/composition-example.json'),'utf8'));
+    const composition = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills/reference/references/composition-example.json'),'utf8'));
     const migrated = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:1}});
     assert.equal(migrated.isError,false);
     const migration = JSON.parse((migrated.content as {text:string}[])[0].text);
@@ -63,7 +63,7 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     const rejected = await client.callTool({name:'migrate_composition',arguments:{composition,targetVersion:2}});
     assert.equal(rejected.isError,true);
     assert.equal('canonicalJson' in JSON.parse((rejected.content as {text:string}[])[0].text),false);
-    const rendererExample = JSON.parse(fs.readFileSync(path.join(repoRoot,'skills/open-mograph/references/renderer-example.json'),'utf8'));
+    const rendererExample = JSON.parse(fs.readFileSync(path.join(repoRoot,'skills/reference/references/renderer-example.json'),'utf8'));
     const mapped = await client.callTool({name:'inspect_renderer',arguments:{composition:rendererExample,renderer:'three',strict:true}});
     assert.equal(mapped.isError,false);
     assert.equal(JSON.parse((mapped.content as {text:string}[])[0].text).rendered,false);
@@ -82,7 +82,7 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     timed.compositions[0].fps=29.97;
     assert.equal((await client.callTool({name:'validate_composition',arguments:{composition:timed}})).isError,true);
     const rendererResource = (await client.readResource({uri:'open-mograph://skill/renderer-example.json'})).contents[0];
-    assert.equal(rendererResource.text,fs.readFileSync(path.join(repoRoot,'skills/open-mograph/references/renderer-example.json'),'utf8'));
+    assert.equal(rendererResource.text,fs.readFileSync(path.join(repoRoot,'skills/reference/references/renderer-example.json'),'utf8'));
     const compositionSchema = await client.readResource({uri:'open-mograph://schema/composition'});
     assert.equal(compositionSchema.contents[0].text,fs.readFileSync(path.join(repoRoot,'packages/engine/src/composition.schema.json'),'utf8'));
     const withoutDirection = await client.callTool({
@@ -98,15 +98,15 @@ test('MCP Server lists resources/tools and executes validate_storyboard, verify_
     });
     assert.match((compared.content[0] as {text: string}).text, /Repeated choices.*palette.*action/);
     const teamSkill = await client.readResource({uri: 'open-mograph://skill/production-team'});
-    assert.ok((teamSkill.contents[0].text as string).includes('open-mograph-production-team'));
+    assert.ok((teamSkill.contents[0].text as string).includes('crew'));
     assert.ok((teamSkill.contents[0].text as string).includes('gate-1-stills'));
 
     const guideUri = 'open-mograph://skill/vfx-cgi';
     assert.ok(resources.resources.some((r) => r.uri === guideUri));
-    const guide = fs.readFileSync(path.join(repoRoot, 'skills/open-mograph/references/vfx-cgi.md'), 'utf8');
+    const guide = fs.readFileSync(path.join(repoRoot, 'skills/reference/references/vfx-cgi.md'), 'utf8');
     assert.equal((await client.readResource({uri: guideUri})).contents[0].text, guide);
     const schema = JSON.parse(fs.readFileSync(path.join(repoRoot, 'packages/engine/src/storyboard.schema.json'), 'utf8'));
-    const styles = path.join(repoRoot, 'skills/open-mograph/references/styles');
+    const styles = path.join(repoRoot, 'skills/reference/references/styles');
     const files = fs.readdirSync(styles).filter((file) => /^\d{2}-.*\.md$/.test(file)).sort();
     assert.deepEqual(schema.properties.styleId.enum, [...files.map((file) => file.slice(0, -3)), 'hybrid']);
     for (const file of files) {
@@ -192,7 +192,7 @@ test('published MCP guide and linked examples work away from the repository', as
     const uri = 'open-mograph://skill/vfx-cgi';
     const item = (await client.readResource({uri})).contents[0];
     assert.ok('text' in item);
-    const skill = path.resolve(import.meta.dirname, '../../../skills/open-mograph');
+    const skill = path.resolve(import.meta.dirname, '../../../skills/reference');
     const manual = fs.readFileSync(path.join(skill, 'references/vfx-cgi.md'), 'utf8');
     assert.equal(item.text, manual);
     const links = [...manual.matchAll(/(?:\(|\]: )(\.\.?\/[^\s)]+)/g)].map(match => match[1]);
@@ -234,6 +234,11 @@ test('published MCP guide and linked examples work away from the repository', as
     assert.equal(rendererExample.text,fs.readFileSync(path.join(skill,'references/renderer-example.json'),'utf8'));
     const compositionSchema = (await client.readResource({uri:'open-mograph://schema/composition'})).contents[0];
     assert.equal(compositionSchema.text,fs.readFileSync(path.resolve(skill,'../../packages/engine/src/composition.schema.json'),'utf8'));
+    for (const name of fs.readdirSync(path.dirname(skill))) {
+      const uri = 'open-mograph://skill/' + name;
+      const resource = (await client.readResource({uri})).contents[0];
+      assert.equal(resource.text, fs.readFileSync(path.resolve(skill, '..', name, 'SKILL.md'), 'utf8'));
+    }
     const core = (await client.readResource({uri: 'open-mograph://skill/core'})).contents[0];
     assert.match(String(core.text), /references\/vfx-cgi\.md/);
   } finally {

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 import {json, readManifest} from './manifest.mjs';
-import {readClips, routes} from '../../skills/open-mograph/scripts/lookup.mjs';
+import {readClips, routes} from '../../skills/reference/scripts/lookup.mjs';
 
 const dir = process.argv[2];
 if (!dir) throw new Error('Usage: node research/mograph/audit-notes.mjs CHECKPOINT_DIRECTORY');

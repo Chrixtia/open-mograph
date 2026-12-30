@@ -15,7 +15,7 @@ The numeric graph and hierarchy already evaluate bounded transforms. Adobe timin
 
 Move one key on the second instance only. Check neighboring samples, curve handles, unchanged first instance and the reopened AE render. Broken expression dependencies must produce a named diagnostic.
 
-Use the [time contract](../skills/open-mograph/references/time-coordinate-contract.md) and [keyframe graph](../skills/open-mograph/references/keyframe-graph.md). For a first fixture at 30 fps, put an untrimmed source at parent frames 0 and 10. With no stretch/remap, at parent frame 15 expect source frames 15 and 5. Editing the second instance's transform must leave the shared source and first instance intact. Check expression source, evaluated value, sample frame and renderer independently.
+Use the [time contract](../skills/reference/references/time-coordinate-contract.md) and [keyframe graph](../skills/reference/references/keyframe-graph.md). For a first fixture at 30 fps, put an untrimmed source at parent frames 0 and 10. With no stretch/remap, at parent frame 15 expect source frames 15 and 5. Editing the second instance's transform must leave the shared source and first instance intact. Check expression source, evaluated value, sample frame and renderer independently.
 
 ## Run the nested timeline fixture
 
@@ -33,7 +33,7 @@ The checker uses independent clock expectations. The engine regression uses thos
 
 ## Native key movement
 
-Use the [move-key transaction](../skills/open-mograph/references/aep-transactions.md#operation-reference) to retime an existing numeric property key. Real Orbit projects verified frame 20 to frame 32 on both native formats and byte-exact undo. A separate binary test retimed only the Later instance of a shared precomp and verified that the other instance and the source chunks stayed unchanged. The native route verifies file structure and key metadata. Desktop curve read-back, expression evaluation and rendering remain open.
+Use the [move-key transaction](../skills/reference/references/aep-transactions.md#operation-reference) to retime an existing numeric property key. Real Orbit projects verified frame 20 to frame 32 on both native formats and byte-exact undo. A separate binary test retimed only the Later instance of a shared precomp and verified that the other instance and the source chunks stayed unchanged. The native route verifies file structure and key metadata. Desktop curve read-back, expression evaluation and rendering remain open.
 
 ## Expression controls fixture
 

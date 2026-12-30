@@ -10,8 +10,8 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-REFERENCES = ROOT / "skills/open-mograph/references"
-NATIVE = ROOT / "skills/open-mograph/scripts/aep-native.py"
+REFERENCES = ROOT / "skills/reference/references"
+NATIVE = ROOT / "skills/reference/scripts/aep-native.py"
 CLI = ROOT / "packages/cli/dist/cli.js"
 
 
